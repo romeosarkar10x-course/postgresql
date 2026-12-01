@@ -1,4 +1,17 @@
-# PostgreSQL query workshop
+# The Night Market Ledger · A PostgreSQL campaign
+
+At dusk, the ferry arrives with the first merchants for the lantern fair. Isha, the market treasurer, puts a ledger on your desk. “A hundred paid orders. A hundred and twenty-seven lines on my payout sheet. Which number do I sign?” She gives you the brass key to the records office. This is your first shift as its keeper.
+
+## Campaign map
+
+| Act | Modules | What brings you back to the database |
+| --- | --- | --- |
+| I · The extra receipts | 1–4 | Reconcile Isha’s ledger and give each merchant a statement they can check. Your corrected report becomes the one the market runs at opening time. |
+| II · The queue at the gate | 5–8 | Niko, the ferry dispatcher, needs one order while a boat is unloading. Isha needs every order for tonight’s settlement. Try an index on a copy of the ledger, replay both jobs and the incoming cargo batch, then decide whether to keep it. |
+| III · The lantern fair | 9–11 | One popular stall takes most of the orders. Yesterday’s fast lookup slows down and two clerks are waiting on the same payment. Use the plans, session activity and your earlier measurements to piece together what happened. |
+| IV · The second port | 12 | A neighboring port adopts your ledger. Its trading patterns differ. Lead the investigation independently and hand the next keeper a tested fix and instructions for reversing it. |
+
+After the campaign, the advanced studios become optional commissions. Take a cartographer’s commission to study hierarchical trade routes with recursive SQL, or help a warehouse keeper decide how to partition years of cargo events. The quest log lists the SQL skill, prerequisites and completion evidence alongside each title so you can go straight to what you want to learn.
 
 ## What you will be able to do
 
@@ -44,9 +57,11 @@ After the core, choose a studio by the question you want to answer. Each opens w
 
 Apply each studio to a second domain such as ticketing or telemetry. The final portfolio should include a query review, an API tuning investigation, an analytical report and a concurrency incident with enough evidence for a teammate to reproduce each conclusion.
 
-## A lab you will encounter early
+## Opening quest · Whose receipt is it?
 
-**Ticket.** A merchant sees 127 paid orders in a report. The orders table contains 100 paid orders. Can both numbers be explained? The fixtures include split payments, an unpaid order, and two orders with the same total.
+Choose your first lead. **Visit the quay** and Niko shows you a single order paid in two installments. Start with its ID and trace it across the join. **Stay in the records office** and Isha hands you the reporting query. Start by counting the rows before and after each join, then find an example that explains the change. Both leads open the same SQL editor and dataset. You can follow the other lead whenever you like.
+
+Before signing the sheet, Isha will ask which orders it includes and how much each is owed. The fixture also includes an unpaid order and two orders with the same total.
 
 1. Predict how many rows a join from paid orders to their payments can produce. Write down the intended grain of the report.
 2. Run this against the proposed shop schema. A payment row and an order are different units of measurement.
@@ -80,7 +95,7 @@ The statistics labs will distinguish current activity from cumulative counters a
 
 ## Interactive course design
 
-**Learner experience.** Start with a short placement lab covering a join, a count and a plan. Each lesson opens with a business question, a schema explorer with sample rows, and a SQL editor. Predict an outcome, run SQL, inspect results, and submit. Feedback shows a concrete failing case and offers progressive hints. After a successful submission, compare a worked solution with your own and explain one design choice. A saved notebook retains SQL, parameters, plans and reflections for later review.
+**Learner experience.** The first shift doubles as placement. Each quest opens with a short scene and a choice of lead, with the schema and editor one click away. Predict an outcome, run SQL, inspect results and submit evidence. A character can point to a specific discrepancy in your result, then offer a hint on request. When the result passes, explain one choice and file the SQL in your casebook. A later quest loads that work alongside a reference solution so you can revisit your decisions. Save the current lead, attempts, plans and resolution locally. Scenes can be skipped or replayed, and a direct challenge pass earns the same progression.
 
 **Practice environment.** The proposed first release is a single-user local browser app with a small API and a real PostgreSQL instance through Docker Compose. Use a pinned PostgreSQL major version chosen for the learner’s target. Keep progress separate from the resettable exercise database. Use deterministic seeds, a tiny hand-checkable fixture, a larger skewed fixture for plans, and independent sessions for concurrency labs. Give the runner lesson-scoped privileges, cancellation, timeouts and a result display limit. The grader compares complete results independently of the display limit.
 
@@ -90,7 +105,7 @@ The statistics labs will distinguish current activity from cumulative counters a
 
 | Delivery | Acceptance check |
 | --- | --- |
-| 1. One complete lesson | Start locally, open the paid-orders ticket, run SQL, receive a counterexample, fix it, save progress, and reset data without losing the submission. |
+| 1. One playable quest | Start locally, choose either lead in the receipt case, run SQL, receive a concrete counterexample, fix the payout sheet and get Isha’s sign-off. Resume the casebook after restarting and replay the other lead with fresh data. |
 | 2. Foundations and clean SQL | Complete modules 1–4 through the editor. Equivalent solutions pass hidden fixtures. Placement and review link to the relevant exercises. |
 | 3. Performance workbench | Switch data scale, inspect a real plan tree, and compare two saved runs with the same parameters. Complete the count, indexing, rewrite and statistics labs. |
 | 4. Operational labs and capstone | Run two independent sessions, inspect blocking, compare workload snapshots, and export a final investigation with SQL and evidence. |
