@@ -4,13 +4,13 @@
 
 Given a feature request such as “show each customer’s most recent paid order,” define exactly which rows belong in the result, write SQL a teammate can review, measure its behavior on representative data, and defend a change with evidence. The final assessment gives you an unfamiliar workload so you can test whether those skills transfer.
 
-This repository starts with the curriculum and application plan. The proposed pace is 12 weeks at 4–6 hours a week. The modules are competency-based, so the diagnostic can shorten the route and any lab can be repeated. The focus is query engineering, with database internals and operations taught where they explain query behavior.
+This repository starts with the curriculum and application plan. The course is self-paced. Each core module has a challenge you can attempt first. A pass unlocks the next module and keeps the worked examples available for review. The focus is query engineering, with database internals and operations taught where they explain query behavior.
 
 ## Learning roadmap
 
 This route assumes intermediate SQL experience from MariaDB and school coursework. Use familiar SELECT, JOIN and GROUP BY exercises as a placement check. If you can explain the grain and pass the edge cases, move directly to the PostgreSQL bridge. There, rewrite a familiar report with FILTER, compare DISTINCT ON with row_number() for latest-per-group selection, and inspect how PostgreSQL sorts NULLs. Each tuning module pairs a selective API request with a broad analytical report on the same schema.
 
-| Week | Focus | Practical checkpoint |
+| Module | Focus | Practical checkpoint |
 | --- | --- | --- |
 | 1 | Schema exploration, types, keys, constraints, NULL, filtering, ordering and limits | Explore a shop database. Count orders and the customers who placed them. Return a deterministic latest page when timestamps tie. |
 | 2 | Clean SQL and result contracts | State what one output row represents. Refactor a billing report with explicit columns, meaningful aliases, qualified names, and named steps. Review it against examples with missing values and boundary dates. |
@@ -25,7 +25,24 @@ This route assumes intermediate SQL experience from MariaDB and school coursewor
 | 11 | Workload diagnosis | Rank statements over a measured interval by total execution time and calls. Investigate a frequent cheap query and a rare slow one. Use a client latency sample and active-session evidence to prioritize a fix. |
 | 12 | Independent capstone and review | Investigate a slow merchant dashboard with a correctness bug and a write-heavy endpoint sharing its tables. Submit corrected SQL, reproducible measurements, before/after plans, trade-offs and a rollback decision. |
 
-**Further specialization.** For backend work, continue with prepared statements and parameter-sensitive plans, JSONB/GIN, upserts and transaction retries. For analytics, continue with partition pruning, BRIN, parallel aggregation and materialized view refresh. Choose one and repeat the capstone on a different schema.
+## Advanced studios
+
+After the core, choose a studio by the question you want to answer. Each opens with a challenge and ends with a fresh dataset or parameter distribution. Work through all of them for breadth, or jump directly to a gap identified by your capstone.
+
+| Studio | Investigation | Evidence to produce |
+| --- | --- | --- |
+| Relational and temporal design | Model subscriptions, currencies, time zones and effective dates. Compare constraints, generated columns, normalization and precomputed summaries. | A migration and queries that handle an overlapping subscription, a daylight-saving boundary and a refund. |
+| Analytical SQL | Build cohorts, retention, gaps and islands, rolling windows, grouping sets and a recursive hierarchy. | A report with hand-verified denominators, missing periods and frame boundaries. |
+| PostgreSQL data types and search | Query JSONB, arrays, ranges, full-text documents and trigram matches. Compare relational fields and specialized indexes. | An access-method comparison covering GIN, GiST and B-tree with representative operators, index size and update cost. |
+| High-volume event data | Partition by time, inspect pruning, compare BRIN with B-tree, and vary physical row order. | Plans for recent and historical ranges, a retention procedure and a documented scale where partitioning pays off. |
+| Planner internals | Investigate generic and custom prepared plans, correlation, join ordering, parallel workers, sort spills and hash batches. | A parameter matrix and a diagnosis that survives a change in data distribution. |
+| Application access patterns | Compare N+1 requests, batching, prepared statements, streaming, keyset cursors and pooling. | Endpoint benchmarks with round trips, response size, server time and client percentiles measured separately. |
+| Write-intensive systems | Explore HOT updates, fillfactor, WAL, autovacuum, COPY, upserts and lock-aware migrations. | A repeatable ingest benchmark and a migration rehearsal under concurrent reads and writes. |
+| Transaction correctness | Reproduce write skew, deadlocks and serialization failures in coordinated sessions. | A timeline, an invariant check and a bounded retry strategy tested under contention. |
+| Reusable SQL and permission boundaries | Design views, materialized views, functions, triggers, roles and row-level security for a multi-tenant report. | Tests for tenant isolation and freshness plus plans under the actual application role. |
+| Operational depth | Investigate replica lag, long transactions, connection saturation and stale statistics. Rehearse a backup and restore of the lab. | An incident report that separates database wait time from query work and verifies restored data with a known workload. |
+
+Apply each studio to a second domain such as ticketing or telemetry. The final portfolio should include a query review, an API tuning investigation, an analytical report and a concurrency incident with enough evidence for a teammate to reproduce each conclusion.
 
 ## A lab you will encounter early
 
@@ -45,7 +62,7 @@ This route assumes intermediate SQL experience from MariaDB and school coursewor
 
 3. Count paid orders directly. Find IDs that appear more than once after the join and check for paid orders with no matching payment. Equal totals alone cannot establish that the same orders are present.
 4. Return one row per paid order and its total captured payment amount, including zero when there are no captures. The grader checks IDs and amounts on a second dataset. A blanket DISTINCT or a sum of distinct amounts can hide a defect.
-5. In week 6, revisit the same SQL on a larger fixture. Predict the largest intermediate result, inspect actual rows and loops, and compare a rewrite that aggregates payments before joining. Record whether the extra aggregation helps for one merchant and for all merchants.
+5. In module 6, revisit the same SQL on a larger fixture. Predict the largest intermediate result, inspect actual rows and loops, and compare a rewrite that aggregates payments before joining. Record whether the extra aggregation helps for one merchant and for all merchants.
 
 ## What to measure
 
@@ -74,8 +91,10 @@ The statistics labs will distinguish current activity from cumulative counters a
 | Delivery | Acceptance check |
 | --- | --- |
 | 1. One complete lesson | Start locally, open the paid-orders ticket, run SQL, receive a counterexample, fix it, save progress, and reset data without losing the submission. |
-| 2. Foundations and clean SQL | Complete weeks 1–4 through the editor. Equivalent solutions pass hidden fixtures. Placement and review link to the relevant exercises. |
+| 2. Foundations and clean SQL | Complete modules 1–4 through the editor. Equivalent solutions pass hidden fixtures. Placement and review link to the relevant exercises. |
 | 3. Performance workbench | Switch data scale, inspect a real plan tree, and compare two saved runs with the same parameters. Complete the count, indexing, rewrite and statistics labs. |
 | 4. Operational labs and capstone | Run two independent sessions, inspect blocking, compare workload snapshots, and export a final investigation with SQL and evidence. |
+
+After milestone 4, deliver the advanced studios in independent packs. Each pack needs a reproducible fixture, a guided investigation, a transfer challenge and a worked review.
 
 The proposed first build is milestone 1. It tests the learning loop and the grading model before the full lesson library is authored.
