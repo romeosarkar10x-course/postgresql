@@ -38,6 +38,27 @@ This route assumes intermediate SQL experience from MariaDB and school coursewor
 | 11 | Workload diagnosis | Rank statements over a measured interval by total execution time and calls. Investigate a frequent cheap query and a rare slow one. Use a client latency sample and active-session evidence to prioritize a fix. |
 | 12 | Independent capstone and review | Investigate a slow merchant dashboard with a correctness bug and a write-heavy endpoint sharing its tables. Submit corrected SQL, reproducible measurements, before/after plans, trade-offs and a rollback decision. |
 
+## Inside PostgreSQL · Beneath the records office
+
+Start this path alongside module 5. Isha counts 100 orders, keeps her transaction open, and asks Niko to record one more sale. He commits it and counts 101. Can she count again and still get 100? Predict each answer, then replay the exchange in two sessions under READ COMMITTED and REPEATABLE READ. In the latter, establish Isha’s snapshot with her first count. This quest connects an ordinary SQL question to a physical one. Which row versions can PostgreSQL count for this reader?
+
+| Enter after | Question at the port | Experiment and completion evidence |
+| --- | --- | --- |
+| Row counts, module 5 | How can two exact counts disagree? | Use the two-session script above. Draw a timeline of INSERT, COMMIT and both reads. Mark when each snapshot was established. Repeat with a rollback and predict both answers before running it. |
+| Plans, module 6 | How does a line of SQL become work? | Follow a payout query through parsing, analysis, view rewriting, planning and execution. Run it for a small stall and the entire port. Annotate one estimate and one actual measurement, then identify the input responsible for most of the work. |
+| Indexes, module 7 | Where does a lookup go after finding an index entry? | Trace a B-tree leaf entry to its row version on a heap page. Compare plans for a lookup that returns an indexed column and one that also needs a merchant note. For an index-only plan, record heap fetches on a freshly vacuumed fixture and after an update. Explain the result using the visibility map. |
+| Skew, module 9 | Why did the nightly sort start using temporary files? | Replay the same report at two session-local sort memory settings. Record sort method, temporary blocks, output rows and elapsed time. Predict the effect of adding a second sort or running several reports at once. |
+| Writes, module 10 | Why does a ledger with a stable order count keep growing? | Update the same batch on two table copies with space reserved on each page. Give only one copy a B-tree index on the changed column. Compare HOT update counters and relation sizes, then hold and release an old snapshot during vacuum. Explain which space becomes reusable. |
+| Operations, module 11 | What survives when the records office loses power? | In a disposable cluster with synchronous commit enabled, commit one receipt and leave a second transaction open. Simulate an abrupt server stop, restart, check the visible receipts and inspect recovery logs. Sketch the roles of write-ahead logging (WAL), checkpoints and replay. |
+
+Read the relevant engine chapter after making a prediction, then revise your explanation against the observed evidence. [Query processing](https://www.postgresql.org/docs/current/query-path.html) · [Page layout](https://www.postgresql.org/docs/current/storage-page-layout.html) · [Heap-only tuples](https://www.postgresql.org/docs/current/storage-hot.html) · [Write-ahead logging](https://www.postgresql.org/docs/current/wal-intro.html)
+
+### Where this can take you
+
+- **Query and performance engineering.** Take the planner and application studios. Finish by predicting the crossover between an index lookup and a sequential scan, then finding it experimentally on the port’s data. This is the shortest route back to writing better SQL.
+- **Database reliability and operations.** Take the transaction and operational studios. Finish by restoring a disposable port database to a chosen point in time and reconciling its ledger against known commits.
+- **Database engine development.** If you want to see how PostgreSQL implements these decisions, use a debug build matching the lab version. Trace a sequential scan through the C executor, observe how LIMIT stops it from requesting more tuples, and add a diagnostic counter in your local build. Deliver a source walkthrough and a regression check. Familiarity with C and a debugger is the entry point for this optional branch.
+
 ## Advanced studios
 
 After the core, choose a studio by the question you want to answer. Each opens with a challenge and ends with a fresh dataset or parameter distribution. Work through all of them for breadth, or jump directly to a gap identified by your capstone.
@@ -109,6 +130,7 @@ The statistics labs will distinguish current activity from cumulative counters a
 | 2. Foundations and clean SQL | Complete modules 1–4 through the editor. Equivalent solutions pass hidden fixtures. Placement and review link to the relevant exercises. |
 | 3. Performance workbench | Switch data scale, inspect a real plan tree, and compare two saved runs with the same parameters. Complete the count, indexing, rewrite and statistics labs. |
 | 4. Operational labs and capstone | Run two independent sessions, inspect blocking, compare workload snapshots, and export a final investigation with SQL and evidence. |
+| 5. Internals investigations | Replay the two-reader timeline step by step, inspect heap fetches and maintenance counters, and run crash recovery on an isolated disposable cluster. Record predictions and observations in the casebook. |
 
 After milestone 4, deliver the advanced studios in independent packs. Each pack needs a reproducible fixture, a guided investigation, a transfer challenge and a worked review.
 
