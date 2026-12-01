@@ -1,0 +1,16 @@
+-- A merchant with no sales, an unmatched paid order, equal capture amounts and a time boundary.
+INSERT INTO merchants VALUES (71,'South Ferry','Quay'), (72,'Sailmaker','Quay');
+INSERT INTO orders (id,merchant_id,customer_id,status,placed_at,total) VALUES
+    (901,71,NULL,'paid','2025-03-01 00:00:00+00',40),
+    (902,71,1,'paid','2025-03-01 00:00:00+00',40),
+    (903,1,1,'pending','2025-02-28 23:59:59+00',40),
+    (904,1,1,'paid','2025-03-01 00:00:00+00',0);
+INSERT INTO payments VALUES
+    (901,902,'captured',20), (902,902,'captured',20),
+    (903,903,'pending',40), (904,904,'failed',9);
+INSERT INTO order_items VALUES (901,901,2,20), (902,902,1,40), (903,903,1,40);
+UPDATE workload_samples SET calls_after = 17, ms_after = 20000 WHERE query_name = 'monthly report';
+INSERT INTO workload_samples VALUES ('payout audit',2,5,1.2,20.8);
+INSERT INTO bookings VALUES
+    (81,'B','2025-02-01 14:59+00','2025-02-01 18:00+00'),
+    (82,'B','2025-02-01 18:00+00','2025-02-01 20:00+00');

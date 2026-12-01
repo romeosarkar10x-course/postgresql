@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102626">
+  <title>The Night Market Ledger · PostgreSQL workshop</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#quest">Skip to quest</a>
+  <header class="appbar">
+    <div class="identity"><img src="mark.svg" width="35" height="35" alt=""><span>Records Office</span></div>
+    <div class="bar-actions">
+      <button class="quiet mobile-log" id="browse"><i data-icon="list"></i>Quest log</button>
+      <button class="quiet" id="casebook"><i data-icon="book"></i>Casebook</button>
+      <span class="connection" id="connection" role="status">Connecting</span>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="rail" id="rail" aria-label="Quest navigation">
+      <div class="rail-heading"><h2>Quest log</h2><button class="quiet mobile-log" id="close-rail">Close</button></div>
+      <div class="progress-line"><label for="course-progress">Course progress</label><span id="completed-count">—</span></div>
+      <progress id="course-progress" value="0" max="1"></progress>
+      <nav id="quest-list" aria-label="Course quests"></nav>
+    </aside>
+    <main>
+      <section class="cover" aria-labelledby="campaign-title">
+        <div class="cover-content"><h1 id="campaign-title">The Night<br><em>Market Ledger</em></h1><p>A PostgreSQL role-playing course</p></div>
+      </section>
+      <section class="load" id="loading" role="status">Opening the ledger…</section>
+      <section class="quest" id="quest" tabindex="-1" hidden>
+        <div class="route"><span id="route-track"></span><span aria-hidden="true">/</span><span id="route-act"></span></div>
+        <div class="quest-heading"><h2 id="quest-title"></h2><span id="quest-state"></span></div>
+        <p class="skill" id="quest-skill"></p>
+        <div class="desk">
+          <article class="brief">
+            <div class="panel-heading"><i data-icon="scroll"></i><h3>Quest brief</h3></div>
+            <p id="scene"></p>
+            <div id="leads" hidden></div>
+            <h4>Your objective</h4><p id="task"></p>
+            <details class="fold" id="lesson-details"><summary>Field guide</summary><div id="lesson"></div></details>
+            <details class="fold" id="steps-details" hidden><summary>Guided lab steps</summary><ol id="steps"></ol></details>
+            <details class="fold" id="hint-details"><summary>Hints</summary><ol id="hints"></ol><button class="small" id="more-hints">Reveal a hint</button></details>
+            <details class="fold" id="solution-details"><summary>Worked solution</summary><pre id="worked"></pre><p id="review"></p></details>
+          </article>
+          <section class="workbench" aria-label="SQL workbench">
+            <div class="panel-heading bench-heading"><i data-icon="terminal"></i><h3>SQL workbench</h3>
+              <label class="session-label"><span class="sr">Database session</span><select id="session"><option value="A">Session A</option><option value="B">Session B</option></select></label>
+            </div>
+            <div class="editor">
+              <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+              <div class="code-stack"><pre id="syntax" aria-hidden="true"></pre><textarea id="sql" aria-label="SQL query" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div>
+            </div>
+            <div class="toolbar">
+              <button class="primary" id="run" title="Run SQL (Ctrl or Command + Enter)"><i data-icon="play"></i>Run SQL</button>
+              <button class="small" id="explain">Explain</button>
+              <button class="small submit" id="submit"><i data-icon="check"></i>Submit</button>
+            </div>
+            <div class="run-status" role="status" id="run-status"></div>
+            <div class="tabs" aria-label="Workbench panels">
+              <button data-pane="results" aria-pressed="true">Results</button><button data-pane="schema">Schema</button><button data-pane="plans">Plans</button><button data-pane="runs">Runs</button><button data-pane="notes">Notes</button>
+            </div>
+            <div class="pane" id="pane-results"></div>
+            <div class="pane" id="pane-schema" hidden></div>
+            <div class="pane" id="pane-plans" hidden></div>
+            <div class="pane" id="pane-runs" hidden></div>
+            <div class="pane" id="pane-notes" hidden>
+              <label for="note">Case notes</label><p class="muted">Record your prediction, what you measured, and what changed.</p>
+              <textarea id="note" rows="5" placeholder="My prediction…"></textarea>
+            </div>
+            <div class="bench-foot"><button class="text-button" id="reset"><i data-icon="reset"></i>Lab settings</button><button class="text-button" id="save"><i data-icon="save"></i><span id="save-label">Save draft</span></button></div>
+          </section>
+        </div>
+        <button class="small next" id="next" hidden>Next quest</button>
+      </section>
+    </main>
+  </div>
+  <dialog id="journal"><div class="dialog-head"><h2>Your casebook</h2><button class="small" data-close="journal">Close</button></div><div id="journal-body"></div><div class="dialog-foot"><button class="small" id="export"><i data-icon="download"></i>Export casebook</button></div></dialog>
+  <dialog id="settings"><div class="dialog-head"><h2>Lab settings</h2><button class="small" data-close="settings">Close</button></div>
+    <p>Rebuild this quest’s database to replay the case. This discards its table changes and closes both sessions. Your saved work and progress stay in the casebook.</p>
+    <label for="scale">Fixture size</label><select id="scale"><option value="small">Small · hand-checkable data</option><option value="large">Large · performance practice</option></select>
+    <div class="dialog-foot"><button class="primary" id="confirm-reset">Rebuild lab</button></div>
+  </dialog>
+</body>
+</html>

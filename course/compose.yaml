@@ -1,0 +1,49 @@
+name: night-market-ledger
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: night_market
+      POSTGRES_USER: course_admin
+      POSTGRES_PASSWORD: local-course-only
+      TZ: UTC
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    volumes:
+      - ledger_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U course_admin -d night_market"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://course_admin:local-course-only@db/night_market
+      PORT: "8000"
+    ports:
+      - "127.0.0.1:${LEDGER_PORT:-8000}:8000"
+    volumes:
+      - ledger_progress:/var/lib/ledger
+  benchmark:
+    image: postgres:17
+    profiles: [fieldwork]
+    user: postgres
+    network_mode: none
+    entrypoint: ["/bin/sh", "/fieldwork/benchmark.sh"]
+    volumes:
+      - ./fieldwork/benchmark.sh:/fieldwork/benchmark.sh:ro
+      - ./db:/fixtures:ro
+  recovery:
+    image: postgres:17
+    profiles: [fieldwork]
+    user: postgres
+    network_mode: none
+    entrypoint: ["/bin/sh", "/fieldwork/recovery.sh"]
+    volumes:
+      - ./fieldwork/recovery.sh:/fieldwork/recovery.sh:ro
+volumes:
+  ledger_db:
+  ledger_progress:

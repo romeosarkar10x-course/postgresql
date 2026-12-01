@@ -1,0 +1,1716 @@
+[
+  {
+    "id": "the-extra-receipts",
+    "title": "Whose receipt is it?",
+    "track": "Campaign",
+    "act": "I · The extra receipts",
+    "skill": "Row counts and join grain",
+    "scene": "Isha drops a bundle of receipts on the records desk. “A hundred paid orders. A hundred and twenty-seven lines on my sheet. Which number do I sign?” Niko remembers a customer paying in two installments.",
+    "task": "Give Isha one row with paid_orders (all paid orders), joined_rows (payment rows joined to paid orders, every payment status), and represented_orders (distinct paid orders in that join). Use the three column names in that order.",
+    "lesson": [
+      "Choose a lead. At the quay, group payments by order_id and look for a count above one. In the records office, start by counting paid orders without joining anything. Both leads test what one row stands for.",
+      "An inner join produces one row per matching pair. One order can appear several times or disappear if it has no matching payment. COUNT(*) measures pairs in the joined result. COUNT(DISTINCT o.id) measures the number of represented orders.",
+      "A table alias keeps the origin of id visible. Give each count an explicit name so a future reader can see the unit."
+    ],
+    "hints": [
+      "Count paid orders in a separate scalar subquery.",
+      "For the other two counts join payments to orders on p.order_id = o.id, then filter to o.status = 'paid'."
+    ],
+    "starter": "SELECT o.id AS order_id, p.id AS payment_id\nFROM orders AS o\nJOIN payments AS p ON p.order_id = o.id\nWHERE o.status = 'paid'\nORDER BY o.id, p.id\nLIMIT 12;",
+    "solution": "SELECT\n    (SELECT count(*) FROM orders WHERE status = 'paid') AS paid_orders,\n    count(*) AS joined_rows,\n    count(DISTINCT o.id) AS represented_orders\nFROM orders AS o\nJOIN payments AS p ON p.order_id = o.id\nWHERE o.status = 'paid';",
+    "review": "Sign the paid_orders count if the question is how many orders were paid. Before signing a payout amount, determine which payment statuses move money and whether missing captures must appear.",
+    "mode": "result",
+    "ordered": false,
+    "leads": [
+      {
+        "title": "Visit the quay",
+        "instruction": "Niko offers a split receipt. Find an order with several payments, then follow its ID into the report.",
+        "starter": "SELECT order_id, count(*) AS payment_rows\nFROM payments GROUP BY order_id\nHAVING count(*) > 1 ORDER BY order_id;"
+      },
+      {
+        "title": "Open the ledger",
+        "instruction": "Isha needs the total number of paid orders first. Count them, then compare that figure with the joined report.",
+        "starter": "SELECT count(*) AS paid_orders\nFROM orders WHERE status = 'paid';"
+      }
+    ]
+  },
+  {
+    "id": "the-empty-stall",
+    "title": "The empty stall",
+    "track": "Campaign",
+    "act": "I · The extra receipts",
+    "skill": "Readable SQL and outer joins",
+    "scene": "A merchant opens a fresh stall and finds her statement missing. Isha wants every registered merchant on the morning sheet, including those still waiting for their first paid sale.",
+    "task": "Return merchant_id, merchant_name, paid_orders, booked_total for every merchant. Count paid orders and sum their order totals. Use zero for both measures when there are none. Sort by merchant_id.",
+    "lesson": [
+      "Code review. Run the inherited query and look for Glass Gull. Predict why that merchant disappears. Make one change at a time: preserve the merchant, define what the count measures, label the amounts, then put each major clause on its own line.",
+      "Start the query from the entity that must always appear. A LEFT JOIN preserves one padded row for a merchant without a match. Filtering the nullable side in WHERE can discard that row.",
+      "COUNT(o.id) counts matched orders because a primary key is non-null. SUM ignores nulls and returns NULL over no non-null input. COALESCE supplies the business default for an empty statement."
+    ],
+    "hints": [
+      "Put o.status = 'paid' in the ON clause.",
+      "Group by m.id and m.name. Count o.id and coalesce the sum to zero."
+    ],
+    "starter": "SELECT m.id,m.name,count(*),sum(o.total) FROM merchants m\nLEFT JOIN orders o ON o.merchant_id=m.id WHERE o.status='paid' GROUP BY m.id,m.name;",
+    "solution": "SELECT m.id AS merchant_id, m.name AS merchant_name,\n       count(o.id) AS paid_orders, coalesce(sum(o.total), 0) AS booked_total\nFROM merchants AS m\nLEFT JOIN orders AS o ON o.merchant_id = m.id AND o.status = 'paid'\nGROUP BY m.id, m.name\nORDER BY m.id;",
+    "review": "Read your answer aloud as a result contract. Can Isha identify one row's meaning, the columns' units, the paid-order rule, and the treatment of an empty stall without consulting the fixture? Compare the reference's aliases, indentation and clause placement. Equivalent SQL can satisfy the same contract.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "payout-sheet",
+    "title": "The split payment",
+    "track": "Campaign",
+    "act": "I · The extra receipts",
+    "skill": "Pre-aggregation and missing matches",
+    "scene": "Two customers owe the same amount. One paid in installments and another has a capture pending. Isha needs a signed line for each paid order.",
+    "task": "Return order_id and captured_total for every paid order. Sum only captured payments and use zero if there are none. Preserve equal amounts from different payments. Sort by order_id.",
+    "lesson": [
+      "Put each payment into its order's bucket before assembling the report. The resulting relation has at most one captured total per order.",
+      "SUM(DISTINCT amount) collapses two legitimate installments of equal value. DISTINCT is meaningful only when you can define the identity being deduplicated."
+    ],
+    "hints": [
+      "Build one row per order_id from captured payments.",
+      "LEFT JOIN that summary onto paid orders, then use COALESCE."
+    ],
+    "starter": "SELECT order_id, status, amount FROM payments ORDER BY order_id, id LIMIT 15;",
+    "solution": "WITH captures AS (\n    SELECT order_id, sum(amount) AS captured_total\n    FROM payments\n    WHERE status = 'captured'\n    GROUP BY order_id\n)\nSELECT o.id AS order_id, coalesce(c.captured_total, 0) AS captured_total\nFROM orders AS o\nLEFT JOIN captures AS c ON c.order_id = o.id\nWHERE o.status = 'paid'\nORDER BY o.id;",
+    "review": "Trace a split payment, a paid order with no captured amount, and two equal installments through the query. Each offers a different counterexample to a plausible shortcut.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "first-three",
+    "title": "Three seals per customer",
+    "track": "Campaign",
+    "act": "I · The extra receipts",
+    "skill": "Window functions and tie-breaking",
+    "scene": "Customers can reclaim three receipts at the gate. Niko has promised to lay out the three most recent paid orders for each customer, even when boats arrive at exactly the same time.",
+    "task": "Exclude anonymous orders. For each customer_id with paid orders, return up to three rows as customer_id, order_id, position. Rank newest placed_at first, breaking ties by larger id first. Sort by customer_id, then position.",
+    "lesson": [
+      "GROUP BY collapses a group. A window annotates every input row while retaining its identity. PARTITION BY starts a fresh ranking for each customer.",
+      "ROW_NUMBER assigns unique positions. Its ORDER BY needs a total ordering for repeatable results. The window is evaluated after WHERE, so filter positions in an outer query."
+    ],
+    "hints": [
+      "Use row_number() OVER (PARTITION BY customer_id ORDER BY placed_at DESC, id DESC).",
+      "Name the ranked rows in a CTE and filter position <= 3."
+    ],
+    "starter": "SELECT customer_id, id, placed_at FROM orders WHERE status = 'paid' LIMIT 10;",
+    "solution": "WITH ranked AS (\n    SELECT customer_id, id AS order_id,\n           row_number() OVER (\n               PARTITION BY customer_id ORDER BY placed_at DESC, id DESC\n           ) AS position\n    FROM orders\n    WHERE status = 'paid' AND customer_id IS NOT NULL\n)\nSELECT customer_id, order_id, position\nFROM ranked\nWHERE position <= 3\nORDER BY customer_id, position;",
+    "review": "RANK permits more than three rows when ties share a position. As a second exercise, select only the newest order per customer using DISTINCT ON (customer_id) and a compatible ORDER BY.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "ledger-inventory",
+    "title": "How large is the ledger?",
+    "track": "Campaign",
+    "act": "II · The queue at the gate",
+    "skill": "Exact counts, estimates and relation size",
+    "scene": "The harbor master asks for the size of the ledger before buying more storage. Isha gives a row count. Niko gives a number of bytes. Both need labels.",
+    "task": "Inspect orders. Run an exact count, read n_live_tup, and measure heap and total relation bytes. Record the figures, when an estimate is sufficient, and why the total can exceed the heap.",
+    "lesson": [
+      "A SELECT count(*) counts visible rows in its snapshot. PostgreSQL can choose different scans to produce that exact answer. On a large table, checking every visible entry has a cost.",
+      "pg_stat_user_tables.n_live_tup estimates live rows. pg_relation_size measures the main fork by default. pg_total_relation_size also includes associated indexes and auxiliary storage. Schema-qualifying the statistics filter ties it to this quest's copy of orders."
+    ],
+    "hints": [
+      "SELECT count(*) FROM orders is an exact observation.",
+      "Use current_schema() when finding the table in pg_stat_user_tables. Pass 'orders'::regclass to the size functions."
+    ],
+    "starter": "SELECT count(*) AS exact_rows FROM orders;",
+    "solution": "SELECT (SELECT count(*) FROM orders) AS exact_rows,\n       n_live_tup AS estimated_rows,\n       pg_relation_size(relid) AS heap_bytes,\n       pg_total_relation_size(relid) AS total_bytes\nFROM pg_stat_user_tables\nWHERE schemaname = current_schema() AND relname = 'orders';",
+    "review": "Record the scale and cache state before comparing two runs. An exact count on one table answers a different question from the sum of estimates across all tables.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "count\\s*\\(",
+      "pg_stat_user_tables",
+      "pg_total_relation_size"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS exact_rows FROM orders;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT (SELECT count(*) FROM orders) AS exact_rows,\n           n_live_tup AS estimated_rows,\n           pg_relation_size(relid) AS heap_bytes,\n           pg_total_relation_size(relid) AS total_bytes\n    FROM pg_stat_user_tables\n    WHERE schemaname = current_schema() AND relname = 'orders';"
+      }
+    ]
+  },
+  {
+    "id": "plan-trail",
+    "title": "Footprints in the plan",
+    "track": "Campaign",
+    "act": "II · The queue at the gate",
+    "skill": "Actual rows, loops and buffers",
+    "scene": "Isha can sign the payout sheet, but the queue stretches to the quay. Find where PostgreSQL spends its effort building the same sheet for one merchant.",
+    "task": "Run Plan on the starter. Repeat with the merchant predicate removed. Record one node's estimated rows, actual rows, loops and buffer activity for each, then explain how the input changed.",
+    "lesson": [
+      "Read the tree from scans upward. Each plan node describes a stream of rows passed to its parent. Estimated cost uses planner units. EXPLAIN ANALYZE executes the query and reports observed work.",
+      "Actual Rows is an average per invocation. Multiply by Actual Loops for approximate total rows produced at that node. A parent includes its children's buffers, so summing the tree double-counts activity."
+    ],
+    "hints": [
+      "Find the scan feeding the aggregate or join.",
+      "A shared buffer hit is a page found in PostgreSQL's cache. A read can still be served by the operating system cache."
+    ],
+    "starter": "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\nFROM orders AS o\nLEFT JOIN payments AS p ON p.order_id = o.id\nWHERE o.merchant_id = 1\nGROUP BY o.id;",
+    "solution": "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\nFROM orders AS o\nLEFT JOIN payments AS p ON p.order_id = o.id\nGROUP BY o.id;",
+    "review": "A selective filter can reduce join input early. Compare row flows and repeated work before blaming a specific join algorithm; the same plan shape can be appropriate on both small fixtures.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "explain.*merchant_id\\s*=\\s*1",
+      "explain(?!.*merchant_id\\s*=).*join\\s+payments"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\n    FROM orders AS o\n    LEFT JOIN payments AS p ON p.order_id = o.id\n    WHERE o.merchant_id = 1\n    GROUP BY o.id;"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\n    FROM orders AS o\n    LEFT JOIN payments AS p ON p.order_id = o.id\n    GROUP BY o.id;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "explain.*merchant_id\\s*=\\s*1",
+        "label": "Plan the single-merchant payout."
+      },
+      {
+        "pattern": "explain(?!.*merchant_id\\s*=).*join\\s+payments",
+        "label": "Plan the same report for the port."
+      }
+    ]
+  },
+  {
+    "id": "gate-index",
+    "title": "A faster gate lookup",
+    "track": "Campaign",
+    "act": "II · The queue at the gate",
+    "skill": "Multicolumn B-tree design",
+    "scene": "A dispatcher needs the latest five paid orders at one stall. Every extra index must earn its keep because the same ledger receives deliveries all evening.",
+    "task": "Plan the starter before and after creating a partial B-tree index for this predicate and ordering. Compare buffer use, sort nodes and index size. Explain whether you would keep the index on the current fixture.",
+    "lesson": [
+      "Put the equality key first, then the columns supplying the requested order. The id tie-breaker makes the page stable. A partial index stores only rows that satisfy its predicate.",
+      "Run CREATE INDEX gate_paid ON orders (merchant_id, placed_at DESC, id DESC) WHERE status = 'paid' as a separate statement. A small table can still favor a sequential scan. Scale the fixture before measuring if available.",
+      "Measure index bytes with SELECT pg_relation_size('gate_paid'::regclass). Adding an index also consumes write throughput; compare the same insert batch with and without it before proposing deployment."
+    ],
+    "hints": [
+      "Collect the baseline before creating gate_paid.",
+      "Use Plan again on the identical query and parameters."
+    ],
+    "starter": "SELECT id, placed_at FROM orders\nWHERE merchant_id = 1 AND status = 'paid'\nORDER BY placed_at DESC, id DESC LIMIT 5;",
+    "solution": "SELECT id, placed_at FROM orders\nWHERE merchant_id = 1 AND status = 'paid'\nORDER BY placed_at DESC, id DESC LIMIT 5;",
+    "review": "A kept index should have a workload benefit, a storage budget and a measured write cost. Record the plan PostgreSQL actually chose.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "explain.*orders",
+      "create\\s+index.*on\\s+orders",
+      "pg_relation_size"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id, placed_at FROM orders\n    WHERE merchant_id = 1 AND status = 'paid'\n    ORDER BY placed_at DESC, id DESC LIMIT 5;",
+        "scale": "large"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE INDEX gate_paid ON orders (merchant_id, placed_at DESC, id DESC) WHERE status = 'paid';"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id, placed_at FROM orders\n    WHERE merchant_id = 1 AND status = 'paid'\n    ORDER BY placed_at DESC, id DESC LIMIT 5;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT pg_relation_size('gate_paid'::regclass) AS index_bytes;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "explain.*orders",
+        "label": "Plan the lookup before creating the index."
+      },
+      {
+        "pattern": "create\\s+index.*orders",
+        "label": "Create the candidate index."
+      },
+      {
+        "pattern": "explain.*orders",
+        "label": "Plan the lookup again with the index present."
+      }
+    ]
+  },
+  {
+    "id": "next-ferry",
+    "title": "The next ferry page",
+    "track": "Campaign",
+    "act": "II · The queue at the gate",
+    "skill": "Keyset pagination",
+    "scene": "A clerk wrote down the timestamp and ID from the last ticket on page one. The next page must continue exactly where that ticket ended, even if many tickets have the same timestamp.",
+    "task": "Within merchant 1's paid orders, use the third newest row as a cursor. Return the next five rows as order_id and placed_at in descending (placed_at, id) order. Return no rows when the cursor does not exist.",
+    "lesson": [
+      "A keyset cursor carries every ordering key. With descending keys a row sorts after the cursor when its tuple of keys is smaller.",
+      "Find the demonstration cursor with OFFSET 2 LIMIT 1. In a real endpoint the client returns that cursor, so the database can seek directly into an appropriate index."
+    ],
+    "hints": [
+      "Use a CTE for the cursor and CROSS JOIN it to the candidate rows.",
+      "Use (o.placed_at, o.id) < (c.placed_at, c.id)."
+    ],
+    "starter": "SELECT id, placed_at FROM orders WHERE merchant_id = 1 AND status = 'paid' ORDER BY placed_at DESC, id DESC LIMIT 3;",
+    "solution": "WITH cursor_row AS (\n    SELECT placed_at, id FROM orders\n    WHERE merchant_id = 1 AND status = 'paid'\n    ORDER BY placed_at DESC, id DESC OFFSET 2 LIMIT 1\n)\nSELECT o.id AS order_id, o.placed_at\nFROM orders AS o CROSS JOIN cursor_row AS c\nWHERE o.merchant_id = 1 AND o.status = 'paid'\n  AND (o.placed_at, o.id) < (c.placed_at, c.id)\nORDER BY o.placed_at DESC, o.id DESC LIMIT 5;",
+    "review": "A timestamp alone can skip tied rows. A keyset cursor assumes stable ordering keys; updates to those keys between requests can still move a row across the boundary.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "fair-skew",
+    "title": "One stall takes the fair",
+    "track": "Campaign",
+    "act": "III · The lantern fair",
+    "skill": "Selectivity and statistics",
+    "scene": "Queues form outside a single lantern stall. A plan that seemed reasonable for the quiet end of the quay now underestimates the work.",
+    "task": "Find the busiest and least busy represented merchants. Plan an order lookup for each. Inspect pg_stats for merchant_id, and record the row estimates, actual rows and why a skewed distribution matters.",
+    "lesson": [
+      "Group orders by merchant_id and order by count(*) to choose two real IDs. Run the starter with each, replacing 1. Load the larger fixture first if the small ledger has similar merchant volumes.",
+      "ANALYZE samples data. PostgreSQL stores frequent values and frequencies in pg_stats, along with distinct-count estimates and histogram bounds. Separate single-column statistics can miss correlations between filters.",
+      "Inspect the statistics with SELECT n_distinct, most_common_vals::text, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id'."
+    ],
+    "hints": [
+      "Use SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC.",
+      "Two equal plan shapes can have very different input sizes."
+    ],
+    "starter": "SELECT id, total FROM orders WHERE merchant_id = 1;",
+    "solution": "SELECT n_distinct, most_common_vals::text AS common_ids, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id';",
+    "review": "A frequent-value list helps the planner specialize equality estimates. If two filters interact, test a multicolumn statistics object in the planner studio.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "group\\s+by\\s+(?:\\w+\\.)?merchant_id",
+      "explain.*merchant_id\\s*=",
+      "pg_stats"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
+        "scale": "large"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id, total FROM orders WHERE merchant_id = 1;"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id, total FROM orders WHERE merchant_id = 2;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT n_distinct, most_common_vals::text AS common_ids, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id';"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "explain.*merchant_id\\s*=\\s*1\\b",
+        "label": "Plan the busy merchant lookup."
+      },
+      {
+        "pattern": "explain.*merchant_id\\s*=\\s*[2-9]\\d*\\b",
+        "label": "Plan a quieter merchant lookup."
+      }
+    ]
+  },
+  {
+    "id": "blocked-clerk",
+    "title": "The clerk who must wait",
+    "track": "Campaign",
+    "act": "III · The lantern fair",
+    "skill": "Transactions and blocking",
+    "scene": "Two clerks try to reserve the same receipt. Niko can see a working database and an idle clerk, but cannot yet tell which transaction owns the lock.",
+    "task": "In session A open a transaction and lock the first order. In B open a transaction and try the same lock with NOWAIT. Roll back B after its error, release A, then retry the lock from B. Describe which session was waiting on what.",
+    "lesson": [
+      "Run BEGIN in A, then the starter. A row lock remains held until the transaction ends. Ordinary SELECT under MVCC can usually read a visible version while the lock exists.",
+      "In B run BEGIN, then append NOWAIT to the lock query. PostgreSQL should report a lock conflict immediately. ROLLBACK ends the test transaction in B. COMMIT A, then run the plain lock query again in B.",
+      "For a real waiting session use pg_blocking_pids(pid) and inspect the transaction age of the blocker. A blocked statement's elapsed time can be dominated by waiting."
+    ],
+    "hints": [
+      "Use the same quest, fixture and ORDER BY id LIMIT 1 in both sessions.",
+      "The expected NOWAIT error is part of the experiment. Clear B with ROLLBACK."
+    ],
+    "starter": "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;",
+    "solution": "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;",
+    "review": "Reducing time between acquiring the row and committing shortens the contention window. A retry still needs to recheck the business invariant.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "^\\s*begin",
+      "for\\s+update",
+      "^\\s*(commit|end)"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE NOWAIT;",
+        "expectedError": "55P03"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "ROLLBACK;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "^\\s*begin",
+        "label": "Open A’s transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "for\\s+update",
+        "label": "Lock the order in A.",
+        "session": "A"
+      },
+      {
+        "pattern": "for\\s+update.*nowait",
+        "label": "Observe the NOWAIT conflict in B.",
+        "session": "B",
+        "error": "55P03"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Release A’s row lock.",
+        "session": "A"
+      },
+      {
+        "pattern": "for\\s+update",
+        "label": "Retry the row lock in B.",
+        "session": "B"
+      }
+    ]
+  },
+  {
+    "id": "workload-watch",
+    "title": "A thousand small delays",
+    "track": "Campaign",
+    "act": "III · The lantern fair",
+    "skill": "Workload statistics",
+    "scene": "One ferry captain reports a slow manifest. Hundreds of other trips each lose a little time. Isha wants to know which problem costs the port more over a shift.",
+    "task": "Use the paired counter snapshots in workload_samples. Return query_name, calls_delta, total_ms_delta and mean_ms for each statement. Compute the interval mean to two decimal places and sort by total_ms_delta descending, breaking ties by query_name.",
+    "lesson": [
+      "pg_stat_statements accumulates calls and execution time per statement identity. Subtract a start snapshot from an end snapshot over a known interval. A counter reset or an evicted entry breaks the comparison.",
+      "Divide the change in total time by the change in calls. Averaging two cumulative means gives neither the interval mean nor a tail percentile. In a real investigation also collect client latency samples and execution plans."
+    ],
+    "hints": [
+      "Subtract counters before dividing. Cast to numeric to avoid integer division.",
+      "Use NULLIF(calls_delta, 0) to handle a quiet interval."
+    ],
+    "starter": "SELECT * FROM workload_samples ORDER BY query_name;",
+    "solution": "WITH deltas AS (\n    SELECT query_name,\n           calls_after - calls_before AS calls_delta,\n           ms_after - ms_before AS total_ms_delta\n    FROM workload_samples\n)\nSELECT query_name, calls_delta, total_ms_delta,\n       round(total_ms_delta::numeric / nullif(calls_delta, 0), 2) AS mean_ms\nFROM deltas\nORDER BY total_ms_delta DESC, query_name;",
+    "review": "The frequent lookup consumed 6,000 ms during this interval. The report averaged 2,500 ms per call. Which one to address depends on the service objective. Try SELECT calls, total_exec_time FROM public.pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5 for a live cumulative view.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "second-port",
+    "title": "The second port",
+    "track": "Campaign",
+    "act": "IV · The second port",
+    "skill": "Independent reconciliation",
+    "scene": "A second port has copied Isha's report. A clerk joined orders directly to payments, summed order totals, and billed a merchant twice. The harbor council asks you to rebuild the dashboard and defend its cost.",
+    "task": "Return one row for every merchant as merchant_id, paid_orders, booked_total, captured_total, outstanding. For paid orders only, outstanding is booked_total minus captured_total (keep negative balances). Empty merchants show zeros. Sort by merchant_id. Plan your answer and describe a write-side trade-off in your notes. Before submitting, run Plan on your final SQL and write at least 20 characters of casebook evidence about the plan and write cost.",
+    "lesson": [
+      "Draft the result contract before writing SQL. The final grain is a merchant; the intermediate grain for an order's captured money is an order. A one-to-many join before summing booked values multiplies the order total.",
+      "Review the report using three witnesses: an empty merchant, an order paid in parts, and a capture lagging the booked amount. Compare plans on both fixture sizes. Save one concrete observation, the parameter you tested, and how you would reverse an index change.",
+      "Transfer challenge on the larger port fixture. Capture a plan for merchant 1 alone and for all merchants. Identify the first node where their row counts diverge, propose an index or rewrite, and record what observation would make you reverse that change."
+    ],
+    "hints": [
+      "Aggregate captured payments by order_id first.",
+      "Use merchants as the preserved side, filter paid orders in their JOIN, and calculate outstanding in an outer SELECT."
+    ],
+    "starter": "SELECT m.id, o.id AS order_id, o.total, p.amount FROM merchants AS m LEFT JOIN orders AS o ON o.merchant_id = m.id LEFT JOIN payments AS p ON p.order_id = o.id LIMIT 15;",
+    "solution": "WITH captures AS (\n    SELECT order_id, sum(amount) AS amount FROM payments\n    WHERE status = 'captured' GROUP BY order_id\n), balances AS (\n    SELECT m.id AS merchant_id, count(o.id) AS paid_orders,\n           coalesce(sum(o.total), 0) AS booked_total,\n           coalesce(sum(c.amount), 0) AS captured_total\n    FROM merchants AS m\n    LEFT JOIN orders AS o ON o.merchant_id = m.id AND o.status = 'paid'\n    LEFT JOIN captures AS c ON c.order_id = o.id\n    GROUP BY m.id\n)\nSELECT merchant_id, paid_orders, booked_total, captured_total,\n       booked_total - captured_total AS outstanding\nFROM balances ORDER BY merchant_id;",
+    "review": "A correlated capture lookup can compete for one merchant with an appropriate payment index. Pre-aggregating payments can suit a port-wide dashboard. Prove result equality first, then explain which plan fits each workload.",
+    "mode": "result",
+    "ordered": true,
+    "requiresPlan": true
+  },
+  {
+    "id": "two-counts",
+    "title": "Two honest counts",
+    "track": "Internals",
+    "act": "Beneath the records office",
+    "skill": "Snapshots and MVCC",
+    "scene": "Isha writes one number in the ledger and leaves her transaction open. Niko records another order. Both insist their counts are exact.",
+    "task": "In A begin REPEATABLE READ and count orders. In B insert a pending order by copying an existing order with a fresh id, and commit it. Count again in A before and after ending its transaction. Repeat under READ COMMITTED. Record the count sequence for each isolation level.",
+    "lesson": [
+      "Run each statement separately. In A use BEGIN ISOLATION LEVEL REPEATABLE READ, then SELECT count(*) FROM orders. This first read establishes the snapshot.",
+      "In B use BEGIN, then INSERT INTO orders (id, merchant_id, customer_id, status, placed_at, total) SELECT (SELECT max(id) + 1 FROM orders), merchant_id, customer_id, 'pending', placed_at, total FROM orders ORDER BY id LIMIT 1, then COMMIT. This fresh-ID trick is confined to the two-clerk lab.",
+      "READ COMMITTED gets a fresh view for successive statements. REPEATABLE READ retains the established snapshot through commit. Reset the quest fixture before repeating if you want identical starting counts."
+    ],
+    "hints": [
+      "Use the session switch without ending A's transaction.",
+      "Run the count once more after COMMIT in A."
+    ],
+    "starter": "SELECT count(*) AS visible_orders FROM orders;",
+    "solution": "SELECT count(*) AS visible_orders FROM orders;",
+    "review": "A table is shared physical storage, while each reader sees the versions allowed by its snapshot. This is why one universally exact cached row count cannot answer every transaction.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "repeatable\\s+read",
+      "insert\\s+into\\s+orders",
+      "count\\s*\\(",
+      "read\\s+committed"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS visible_orders FROM orders;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "INSERT INTO orders (id, merchant_id, customer_id, status, placed_at, total)\nSELECT (SELECT max(id) + 1 FROM orders), merchant_id, customer_id, 'pending', placed_at, total\nFROM orders ORDER BY id LIMIT 1;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS visible_orders FROM orders;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS visible_orders FROM orders;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN ISOLATION LEVEL READ COMMITTED;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS visible_orders FROM orders;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "INSERT INTO orders (id, merchant_id, customer_id, status, placed_at, total)\nSELECT (SELECT max(id) + 1 FROM orders), merchant_id, customer_id, 'pending', placed_at, total\nFROM orders ORDER BY id LIMIT 1;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS visible_orders FROM orders;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) AS visible_orders FROM orders;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "repeatable\\s+read",
+        "label": "Start repeatable read in A.",
+        "session": "A"
+      },
+      {
+        "pattern": "count\\s*\\(",
+        "label": "Record A’s baseline count.",
+        "session": "A"
+      },
+      {
+        "pattern": "insert\\s+into\\s+orders",
+        "label": "Insert the second clerk’s order in B.",
+        "session": "B"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Commit the new order in B.",
+        "session": "B"
+      },
+      {
+        "pattern": "count\\s*\\(",
+        "label": "Repeat the count in A’s open transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Finish A’s transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "count\\s*\\(",
+        "label": "Count again with a new snapshot in A.",
+        "session": "A"
+      },
+      {
+        "pattern": "read\\s+committed",
+        "label": "Start read committed in A.",
+        "session": "A"
+      },
+      {
+        "pattern": "count\\s*\\(",
+        "label": "Record A’s baseline count.",
+        "session": "A"
+      },
+      {
+        "pattern": "insert\\s+into\\s+orders",
+        "label": "Insert the second clerk’s order in B.",
+        "session": "B"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Commit the new order in B.",
+        "session": "B"
+      },
+      {
+        "pattern": "count\\s*\\(",
+        "label": "Repeat the count in A’s open transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Finish A’s transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "count\\s*\\(",
+        "label": "Count again with a new snapshot in A.",
+        "session": "A"
+      }
+    ]
+  },
+  {
+    "id": "query-path",
+    "title": "The translated manifest",
+    "track": "Internals",
+    "act": "Beneath the records office",
+    "skill": "Parser, rewriter, planner and executor",
+    "scene": "The keeper inherits a view called paid_manifest. The table names have vanished from the clerk's SQL, yet the execution plan still names the base ledger.",
+    "task": "Create a view paid_manifest with the paid order id and merchant_id. Explain a lookup through the view and the equivalent direct query. Record which base relation appears and which stages transform SQL into work.",
+    "lesson": [
+      "Run CREATE VIEW paid_manifest AS SELECT id, merchant_id FROM orders WHERE status = 'paid'. A view stores a query definition. Rewrite expands the reference, and the planner can combine the outer predicate with its filters.",
+      "The parser and analyzer establish structure, names and types. The planner chooses an execution strategy. The executor then requests rows from plan nodes. Compare actual work for SELECT id FROM paid_manifest WHERE merchant_id = 1 and the equivalent direct filter."
+    ],
+    "hints": [
+      "The plan can show orders even when the visible query names only paid_manifest.",
+      "Trace estimated and actual rows at the first scan."
+    ],
+    "starter": "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;",
+    "solution": "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;",
+    "review": "A regular view can package a result contract while allowing its query to be planned alongside the caller's predicates. Barriers such as aggregation can change which predicates move.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "create\\s+(or\\s+replace\\s+)?view\\s+paid_manifest",
+      "explain.*paid_manifest",
+      "explain.*from\\s+orders"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE VIEW paid_manifest AS SELECT id, merchant_id FROM orders WHERE status = 'paid';"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id FROM paid_manifest WHERE merchant_id = 1;"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "create\\s+(or\\s+replace\\s+)?view\\s+paid_manifest",
+        "label": "Create the paid order view."
+      },
+      {
+        "pattern": "explain.*paid_manifest",
+        "label": "Plan a lookup through the view."
+      },
+      {
+        "pattern": "explain.*from\\s+orders",
+        "label": "Plan its equivalent base-table query."
+      }
+    ]
+  },
+  {
+    "id": "heap-visit",
+    "title": "A page in the vault",
+    "track": "Internals",
+    "act": "Beneath the records office",
+    "skill": "Heap pages and visibility maps",
+    "scene": "Niko asks for an order ID. The index already holds it. Why might the keeper still open the heap page?",
+    "task": "Run VACUUM (ANALYZE) orders outside a transaction, then Plan the ID-only lookup. Update one matched row and plan it again. Compare heap fetches or report the scan actually chosen, and explain the role of page visibility.",
+    "lesson": [
+      "A B-tree entry identifies a heap tuple; MVCC visibility usually depends on heap metadata. If the visibility map marks a heap page all-visible, an index-only scan can skip consulting that page.",
+      "Try SELECT id FROM orders WHERE id BETWEEN 1 AND 5. Compare it with SELECT id, total FROM orders WHERE id BETWEEN 1 AND 5. The second projection needs data outside the primary key.",
+      "Use UPDATE orders SET total = total WHERE id = 1, then rerun the index-only candidate. With a small fixture the planner may choose to scan the heap directly. Report that observation and repeat at larger scale."
+    ],
+    "hints": [
+      "VACUUM must run between transactions.",
+      "Heap Fetches is a field of an index-only scan. If absent, identify which scan PostgreSQL used."
+    ],
+    "starter": "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;",
+    "solution": "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;",
+    "review": "Index coverage determines whether an index-only plan is possible. The visibility map influences how much heap work that plan performs.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "vacuum.*orders",
+      "explain.*where\\s+id",
+      "update\\s+orders"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "VACUUM (ANALYZE) orders;",
+        "scale": "large"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id, total FROM orders WHERE id BETWEEN 1 AND 5;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE orders SET total = total WHERE id = 1;"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "vacuum.*orders",
+        "label": "Vacuum the starting heap."
+      },
+      {
+        "pattern": "explain.*where\\s+id",
+        "label": "Plan the ID range lookup."
+      },
+      {
+        "pattern": "update\\s+orders",
+        "label": "Change a row on a matched heap page."
+      },
+      {
+        "pattern": "explain.*where\\s+id",
+        "label": "Plan the lookup after the update."
+      }
+    ]
+  },
+  {
+    "id": "sort-spill",
+    "title": "The overflowing sort room",
+    "track": "Internals",
+    "act": "Beneath the records office",
+    "skill": "Executor memory and temporary I/O",
+    "scene": "The manifests must be sorted overnight. A clerk has only a small desk, and the unused sheets spill into the hall.",
+    "task": "Open a transaction, set work_mem to 64kB, and Plan the starter. Repeat at 16MB, then commit. Compare the sort method, temporary blocks and row count. Explain how concurrent sorts change the memory budget.",
+    "lesson": [
+      "Use BEGIN followed by SET LOCAL work_mem = '64kB'. Plan the supplied query, then SET LOCAL work_mem = '16MB' and Plan again. The input is deterministic so both runs sort the same keys.",
+      "A blocking sort must consume its input before returning fully sorted output. A top-N sort under LIMIT may keep much less data. The supplied query omits LIMIT deliberately.",
+      "work_mem applies per operation. A plan with several sorts or hashes and parallel workers can have several allocations, multiplied further by concurrent sessions."
+    ],
+    "hints": [
+      "Find Sort Method, Sort Space Type and temporary block fields.",
+      "An external merge sort indicates spilled data. Record what happened even when the observed method differs."
+    ],
+    "starter": "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
+    "solution": "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
+    "review": "Memory competes across the workload. A local setting and a measured reduction in temporary work make stronger evidence than raising a global setting after one slow query.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "set\\s+local\\s+work_mem.*64",
+      "set\\s+local\\s+work_mem.*16",
+      "explain.*generate_series"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SET LOCAL work_mem = '64kB';"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SET LOCAL work_mem = '16MB';"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "set\\s+local\\s+work_mem.*64",
+        "label": "Set the smaller local budget."
+      },
+      {
+        "pattern": "explain.*generate_series",
+        "label": "Measure the low-memory sort."
+      },
+      {
+        "pattern": "set\\s+local\\s+work_mem.*16",
+        "label": "Raise the local budget."
+      },
+      {
+        "pattern": "explain.*generate_series",
+        "label": "Measure the same sort again."
+      }
+    ]
+  },
+  {
+    "id": "ledger-growth",
+    "title": "The ledger that grew",
+    "track": "Internals",
+    "act": "Beneath the records office",
+    "skill": "Row versions and HOT updates",
+    "scene": "The number of orders stays steady while the ledger grows. Isha asks which clerk has been adding pages.",
+    "task": "Create two copies of orders with fillfactor 70. Index total on one. Update total in both, then read heap sizes and HOT update counters. Record why available space and the changed columns affect the result.",
+    "lesson": [
+      "Use CREATE TABLE hot_copy WITH (fillfactor=70) AS TABLE orders, then CREATE TABLE indexed_copy WITH (fillfactor=70) AS TABLE orders. Run CREATE INDEX copy_total_idx ON indexed_copy(total).",
+      "Run UPDATE hot_copy SET total = total + 1 WHERE id % 10 = 0, then the same UPDATE on indexed_copy. A new row version can remain on its original page if space allows. Changing a B-tree indexed column requires a new index entry.",
+      "Read counters after the updates commit. Cumulative statistics can lag. Ordinary vacuum makes removable space reusable. A long-lived snapshot can keep old versions visible."
+    ],
+    "hints": [
+      "Query pg_stat_user_tables for both copies in current_schema().",
+      "Compare n_tup_upd and n_tup_hot_upd. Use relation sizes as supporting evidence."
+    ],
+    "starter": "SELECT count(*) FROM orders;",
+    "solution": "SELECT relname, n_tup_upd, n_tup_hot_upd, pg_relation_size(relid) AS heap_bytes\nFROM pg_stat_user_tables\nWHERE schemaname = current_schema() AND relname IN ('hot_copy','indexed_copy')\nORDER BY relname;",
+    "review": "Two identical counts can hide different numbers of old row versions and index entries. Fewer HOT updates on the indexed copy is evidence of extra index maintenance.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "create\\s+table\\s+hot_copy",
+      "create\\s+index.*indexed_copy",
+      "update\\s+hot_copy",
+      "update\\s+indexed_copy",
+      "n_tup_hot_upd"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE hot_copy WITH (fillfactor=70) AS TABLE orders;",
+        "scale": "large"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE indexed_copy WITH (fillfactor=70) AS TABLE orders;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE INDEX copy_total_idx ON indexed_copy(total);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE hot_copy SET total = total + 1 WHERE id % 10 = 0;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE indexed_copy SET total = total + 1 WHERE id % 10 = 0;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT relname, n_tup_upd, n_tup_hot_upd, pg_relation_size(relid) AS heap_bytes\n    FROM pg_stat_user_tables\n    WHERE schemaname = current_schema() AND relname IN ('hot_copy','indexed_copy')\n    ORDER BY relname;"
+      }
+    ]
+  },
+  {
+    "id": "last-commit",
+    "title": "The last durable receipt",
+    "track": "Internals",
+    "act": "Beneath the records office",
+    "skill": "Write-ahead logging and recovery",
+    "scene": "A lamp goes out while a settlement is being recorded. A clerk asks whether seeing changed pages in memory is enough to promise the customer a durable receipt.",
+    "task": "Observe the local WAL insert position before and after an UPDATE in an explicit transaction. Roll that transaction back and check the row. Explain why generating WAL and committing a business change are different events.",
+    "lesson": [
+      "Read and save the starter result in session A. Run BEGIN, then UPDATE orders SET total = total + 1 WHERE id = 1. Read the WAL position and row again, then ROLLBACK. Read both once more.",
+      "Write-ahead logging orders durable WAL records before the data pages they describe. Recovery can redo changes after a checkpoint. Whether a transaction committed still governs the visibility of its row versions.",
+      "WAL position is shared across the PostgreSQL instance, so an observed difference can include other sessions. To quantify a difference, pass the later and earlier positions to pg_wal_lsn_diff.",
+      "Optional recovery fieldwork from the repository directory: docker compose --profile fieldwork run --rm recovery. Compare the recovered receipts in this separate disposable cluster with your prediction."
+    ],
+    "hints": [
+      "Run the starter before modifying the row, inside the transaction, and after rolling back.",
+      "Use SHOW synchronous_commit to inspect the durability setting."
+    ],
+    "starter": "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;",
+    "solution": "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;",
+    "review": "WAL can advance even though rolling back restores the visible amount. A WAL position alone cannot certify that a named receipt committed.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "pg_current_wal_insert_lsn",
+      "update\\s+orders",
+      "^\\s*rollback"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SHOW synchronous_commit;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE orders SET total = total + 1 WHERE id = 1;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "ROLLBACK;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "pg_current_wal_insert_lsn",
+        "label": "Read the opening WAL position."
+      },
+      {
+        "pattern": "update\\s+orders",
+        "label": "Update the receipt."
+      },
+      {
+        "pattern": "pg_current_wal_insert_lsn",
+        "label": "Read WAL and receipt inside the transaction."
+      },
+      {
+        "pattern": "^\\s*rollback",
+        "label": "Roll back the receipt change."
+      },
+      {
+        "pattern": "pg_current_wal_insert_lsn",
+        "label": "Observe the final receipt and WAL position."
+      }
+    ]
+  },
+  {
+    "id": "temporal-contracts",
+    "title": "A berth at midnight",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Temporal data and half-open ranges",
+    "scene": "The harbormaster sells adjacent berth reservations. Two captains can exchange a berth at noon, but their bookings must never occupy the same instant.",
+    "task": "Using the reservations in the starter, return earlier_id and later_id for pairs at the same berth whose [start, end) intervals overlap. Name each pair once using ascending IDs and sort by both IDs.",
+    "lesson": [
+      "A half-open interval includes its start and excludes its end. Consecutive reservations can meet exactly at a boundary. tstzrange stores an interval between absolute instants and the && operator tests overlap.",
+      "Pass explicit UTC offsets in seed literals. A real booking table can enforce the same rule concurrently with a GiST exclusion constraint on berth equality and range overlap, using the appropriate operator classes."
+    ],
+    "hints": [
+      "Construct tstzrange(starts_at, ends_at, '[)') for both rows.",
+      "Self-join on equal berth and a.id < b.id."
+    ],
+    "starter": "SELECT id, berth, starts_at, ends_at FROM bookings ORDER BY id;",
+    "solution": "SELECT a.id AS earlier_id, b.id AS later_id\nFROM bookings AS a\nJOIN bookings AS b\n  ON a.berth = b.berth AND a.id < b.id\n AND tstzrange(a.starts_at, a.ends_at, '[)') && tstzrange(b.starts_at, b.ends_at, '[)')\nORDER BY a.id, b.id;",
+    "review": "The row at noon touches two adjacent bookings without making those adjacent bookings overlap each other. A self-join reports the two conflicts involving booking 3.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "cohort-book",
+    "title": "Returning crews",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Cohort retention and denominators",
+    "scene": "The guild wants to know whether customers come back the month after their first paid order. A member with five orders in February still counts as one returning customer.",
+    "task": "For each first-purchase month among identified customers with paid orders, return cohort_month (UTC month start as date), customers, next_month_customers and retention_pct rounded to two decimals. Use the observed ledger, with zero returns if no next-month order is present. Sort by cohort_month.",
+    "lesson": [
+      "Form customer-month activity before counting customers. Convert timestamps to the reporting timezone before truncating to month. MIN(month) gives a customer's first observed purchase month.",
+      "The cohort denominator contains all first-month customers. Preserve it with a left join when seeking their activity in the next calendar month. A recent cohort has limited observation time, so label the window when comparing rates."
+    ],
+    "hints": [
+      "Deduplicate customer_id and month. Exclude anonymous orders.",
+      "For each customer, join activity on cohort_month + interval '1 month'. Count the matched customer IDs."
+    ],
+    "starter": "SELECT customer_id, placed_at FROM orders WHERE status = 'paid' AND customer_id IS NOT NULL LIMIT 10;",
+    "solution": "WITH activity AS (\n    SELECT DISTINCT customer_id, date_trunc('month', placed_at AT TIME ZONE 'UTC')::date AS month\n    FROM orders WHERE status = 'paid' AND customer_id IS NOT NULL\n), first_month AS (\n    SELECT customer_id, min(month) AS cohort_month FROM activity GROUP BY customer_id\n)\nSELECT f.cohort_month, count(*) AS customers, count(a.customer_id) AS next_month_customers,\n       round(100.0 * count(a.customer_id) / count(*), 2) AS retention_pct\nFROM first_month AS f\nLEFT JOIN activity AS a ON a.customer_id = f.customer_id\n                       AND a.month = (f.cohort_month + interval '1 month')::date\nGROUP BY f.cohort_month ORDER BY f.cohort_month;",
+    "review": "Repeated purchases within the same month leave the numerator unchanged. Missing customer IDs do not combine into one fictional customer.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "catalogue-search",
+    "title": "Letters from the ferry",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "JSONB containment and GIN",
+    "scene": "Orders arrive with a delivery instruction inside a JSON document. The dispatcher wants to know how many paid orders will travel by ferry for each active ferry merchant.",
+    "task": "Return merchant_id and ferry_orders for merchants with at least one paid order whose details JSON contains delivery = ferry. Sort by ferry_orders descending and then merchant_id ascending. Explain the query to inspect the scan.",
+    "lesson": [
+      "JSONB retains the distinction between strings, numbers and booleans. The containment operator @> matches a structural fragment, so a document with additional fields can still match.",
+      "For an experiment, create a GIN index on orders using gin(details jsonb_path_ops) and plan the containment query again. An expression B-tree index on (details->>'delivery') serves an equality workload with a different predicate. Measure on a representative distribution."
+    ],
+    "hints": [
+      "Use details @> '{\"delivery\":\"ferry\"}'::jsonb.",
+      "Group paid matching rows by merchant_id."
+    ],
+    "starter": "SELECT id, details FROM orders ORDER BY id LIMIT 8;",
+    "solution": "SELECT merchant_id, count(*) AS ferry_orders\nFROM orders\nWHERE status = 'paid' AND details @> '{\"delivery\":\"ferry\"}'::jsonb\nGROUP BY merchant_id ORDER BY ferry_orders DESC, merchant_id;",
+    "review": "An index method supports particular operators. Verify the actual predicate and its selectivity before choosing a GIN index.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "event-archives",
+    "title": "Warehouses by the month",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Partition bounds and pruning",
+    "scene": "The tide office files cargo events in two monthly warehouses. A February request should open only the warehouse that could contain its rows.",
+    "task": "Create monthly range partitions, insert events, then Plan a February query. Compare it with a query wrapping the partition key in to_char. Record the partitions scanned and the bounds that allowed pruning.",
+    "lesson": [
+      "Run CREATE TABLE cargo_events (occurred date, quantity integer) PARTITION BY RANGE (occurred). Then CREATE TABLE cargo_jan PARTITION OF cargo_events FOR VALUES FROM ('2025-01-01') TO ('2025-02-01'). Create cargo_feb with bounds '2025-02-01' and '2025-03-01'.",
+      "Run INSERT INTO cargo_events VALUES ('2025-01-31',1), ('2025-02-01',2), ('2025-02-28',3). Plan SELECT sum(quantity) FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01'. Compare WHERE to_char(occurred,'YYYY-MM') = '2025-02'.",
+      "Partition bounds describe which rows can live in a child. Pruning uses conditions it can relate to those bounds. BRIN summarizes page ranges within a relation and is useful when physical order correlates with the filter key."
+    ],
+    "hints": [
+      "A range partition's upper bound is exclusive.",
+      "Check plan relation names even when there is no explicit Append node."
+    ],
+    "starter": "SELECT date '2025-02-01' AS first_february_day;",
+    "solution": "SELECT sum(quantity) AS february_quantity FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01';",
+    "review": "The expected quantity is five. Pruning and indexing solve different problems and can be used together.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "partition\\s+by\\s+range",
+      "partition\\s+of",
+      "insert\\s+into\\s+cargo_events",
+      "explain.*cargo_events.*occurred\\s*>=",
+      "explain.*to_char"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE cargo_events (occurred date, quantity integer) PARTITION BY RANGE (occurred);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE cargo_jan PARTITION OF cargo_events FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE cargo_feb PARTITION OF cargo_events FOR VALUES FROM ('2025-02-01') TO ('2025-03-01');"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "INSERT INTO cargo_events VALUES ('2025-01-31',1), ('2025-02-01',2), ('2025-02-28',3);"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT sum(quantity) AS february_quantity FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01';"
+      },
+      {
+        "session": "A",
+        "action": "explain",
+        "sql": "SELECT sum(quantity) FROM cargo_events WHERE to_char(occurred,'YYYY-MM') = '2025-02';"
+      }
+    ]
+  },
+  {
+    "id": "planner-desk",
+    "title": "The planner's desk",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Custom and generic plans",
+    "scene": "The registry prepares one lookup for every stall. Most executions visit a tiny merchant, while one stall holds almost the entire fair.",
+    "task": "Use the larger fixture. Prepare a parameterized merchant lookup, force a custom plan, then a generic plan for the same value. Record estimate and scan changes. Try a second value and explain which workload might favor reuse.",
+    "lesson": [
+      "Run PREPARE stall_lookup(integer) AS SELECT id FROM orders WHERE merchant_id = $1. In the same session run BEGIN, then SET LOCAL plan_cache_mode = force_custom_plan.",
+      "Run EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(1) using Run. Repeat with 2. Set plan_cache_mode with SET LOCAL to force_generic_plan and repeat. COMMIT returns to normal settings. DEALLOCATE stall_lookup when finished.",
+      "A custom plan can use the actual parameter value. A generic plan amortizes planning across executions. With skew the cost of one generic choice depends on which values occur in the application."
+    ],
+    "hints": [
+      "Collect all four parameter/plan combinations.",
+      "Look for a literal constant or parameter marker in the filter as well as row estimates."
+    ],
+    "starter": "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
+    "solution": "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
+    "review": "One winner on one value cannot justify a connection-wide change. Compare planning time and accumulated execution time at realistic call frequencies.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "prepare\\s+stall_lookup",
+      "force_custom_plan",
+      "force_generic_plan",
+      "explain.*execute\\s+stall_lookup"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "PREPARE stall_lookup(integer) AS SELECT id FROM orders WHERE merchant_id = $1;",
+        "scale": "large"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SET LOCAL plan_cache_mode = force_custom_plan;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(1);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(2);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SET LOCAL plan_cache_mode = force_generic_plan;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(1);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(2);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "DEALLOCATE stall_lookup;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "prepare\\s+stall_lookup",
+        "label": "Prepare the parameterized lookup."
+      },
+      {
+        "pattern": "force_custom_plan",
+        "label": "Select custom planning."
+      },
+      {
+        "pattern": "explain.*execute\\s+stall_lookup\\s*\\(1\\)",
+        "label": "Measure a custom plan for the busy stall."
+      },
+      {
+        "pattern": "explain.*execute\\s+stall_lookup\\s*\\(2\\)",
+        "label": "Measure a custom plan for the quiet stall."
+      },
+      {
+        "pattern": "force_generic_plan",
+        "label": "Select generic planning."
+      },
+      {
+        "pattern": "explain.*execute\\s+stall_lookup\\s*\\(1\\)",
+        "label": "Measure the generic plan on the busy stall."
+      },
+      {
+        "pattern": "explain.*execute\\s+stall_lookup\\s*\\(2\\)",
+        "label": "Measure the generic plan on the quiet stall."
+      }
+    ]
+  },
+  {
+    "id": "batch-manifests",
+    "title": "One trip to the registry",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Batching and LATERAL",
+    "scene": "Niko makes one registry trip per merchant to fetch the latest paid order. The port asks for a single manifest, including merchants who have yet to sell anything.",
+    "task": "Return merchant_id, order_id and placed_at for every merchant. Pick its newest paid order, breaking timestamp ties by highest id. Use NULLs for merchants without a paid order. Sort by merchant_id.",
+    "lesson": [
+      "A LATERAL subquery can refer to the current outer row. A left lateral join with LIMIT 1 keeps one output row per merchant, including empty merchants.",
+      "A single request saves client round trips while a nested plan can still perform one index probe per merchant. Compare that with DISTINCT ON over all eligible orders. Measure client latency separately from plan execution time."
+    ],
+    "hints": [
+      "Use LEFT JOIN LATERAL (...) AS latest ON true.",
+      "Order the lateral lookup by placed_at DESC, id DESC and limit it to one row."
+    ],
+    "starter": "SELECT id, name FROM merchants ORDER BY id;",
+    "solution": "SELECT m.id AS merchant_id, latest.id AS order_id, latest.placed_at\nFROM merchants AS m\nLEFT JOIN LATERAL (\n    SELECT o.id, o.placed_at FROM orders AS o\n    WHERE o.merchant_id = m.id AND o.status = 'paid'\n    ORDER BY o.placed_at DESC, o.id DESC LIMIT 1\n) AS latest ON true\nORDER BY m.id;",
+    "review": "Try the same query with a suitable multicolumn index. A single network round trip can still contain repeated inner work, shown by loops in the plan.",
+    "mode": "result",
+    "ordered": true
+  },
+  {
+    "id": "cargo-ingest",
+    "title": "The repeated cargo file",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Idempotent ingestion and write costs",
+    "scene": "Two copies of the same cargo manifest arrive. A clerk needs to replay a partly ingested batch while keeping the newest revision per cargo ID.",
+    "task": "Create cargo_state with a primary key and revision. Insert a batch, replay it with ON CONFLICT, then apply a newer and an older revision. Show the final row and explain how the condition prevents overwriting new data.",
+    "lesson": [
+      "Run CREATE TABLE cargo_state (id integer PRIMARY KEY, revision integer NOT NULL, units integer NOT NULL). The unique key gives PostgreSQL a conflict arbiter.",
+      "Run INSERT INTO cargo_state VALUES (1,1,20) ON CONFLICT (id) DO UPDATE SET revision = excluded.revision, units = excluded.units WHERE excluded.revision > cargo_state.revision. Replay it, then try (1,2,21), then (1,1,7) with the same conflict action.",
+      "The source must define what equal revisions mean. Conflicting payloads with the same revision require an explicit policy. Large ingest systems often stage rows with COPY and validate them before merging."
+    ],
+    "hints": [
+      "The WHERE after DO UPDATE compares the proposed and existing revisions.",
+      "Submit a SELECT from cargo_state after trying both stale and fresh input."
+    ],
+    "starter": "SELECT id, total FROM orders LIMIT 3;",
+    "solution": "SELECT id, revision, units FROM cargo_state ORDER BY id;",
+    "review": "The final row should read 1, 2, 21. A replay can still acquire locks and incur work even when the condition skips an update.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "create\\s+table\\s+cargo_state",
+      "on\\s+conflict.*do\\s+update.*where",
+      "from\\s+cargo_state"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE cargo_state (id integer PRIMARY KEY, revision integer NOT NULL, units integer NOT NULL);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "INSERT INTO cargo_state VALUES (1,1,20)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "INSERT INTO cargo_state VALUES (1,1,20)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "INSERT INTO cargo_state VALUES (1,2,21)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "INSERT INTO cargo_state VALUES (1,1,7)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT id, revision, units FROM cargo_state ORDER BY id;"
+      }
+    ]
+  },
+  {
+    "id": "night-watch",
+    "title": "Two keepers on watch",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Write skew and serializable retries",
+    "scene": "Two keepers share a rule. At least one must be on watch. Each sees the other on duty and tries to leave at the same time.",
+    "task": "Create a two-row watch table. Reproduce write skew under REPEATABLE READ, reset both flags, then replay under SERIALIZABLE. Record the read and write sequence and explain how a client handles a serialization failure.",
+    "lesson": [
+      "Run CREATE TABLE watch (id integer PRIMARY KEY, on_duty boolean NOT NULL), then INSERT INTO watch VALUES (1,true),(2,true). In A and B separately run BEGIN ISOLATION LEVEL REPEATABLE READ. Both must run SELECT count(*) FROM watch WHERE on_duty before either writes.",
+      "A runs UPDATE watch SET on_duty = false WHERE id = 1. B updates id = 2. Commit both. Count on_duty rows. Reset using UPDATE watch SET on_duty = true outside the transaction. Repeat in the same order with BEGIN ISOLATION LEVEL SERIALIZABLE in both.",
+      "A serializable transaction may fail on a statement or commit. Roll it back and retry the entire read/check/write decision using fresh data. Once only one keeper remains, the application should decline the departure."
+    ],
+    "hints": [
+      "Different write targets avoid a direct same-row write conflict.",
+      "Issue both reads before either update. A serialization failure is a meaningful result."
+    ],
+    "starter": "SELECT current_setting('transaction_isolation') AS isolation;",
+    "solution": "SELECT count(*) AS keepers_on_watch FROM watch WHERE on_duty;",
+    "review": "Snapshot stability alone allows two decisions that together break a cross-row rule. Serializable execution rejects an unsafe combination; the client must reevaluate its decision.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "create\\s+table\\s+watch",
+      "repeatable\\s+read",
+      "serializable",
+      "update\\s+watch",
+      "from\\s+watch"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE watch (id integer PRIMARY KEY, on_duty boolean NOT NULL);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "INSERT INTO watch VALUES (1,true),(2,true);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "BEGIN ISOLATION LEVEL REPEATABLE READ;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) FROM watch WHERE on_duty;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT count(*) FROM watch WHERE on_duty;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE watch SET on_duty = false WHERE id = 1;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "UPDATE watch SET on_duty = false WHERE id = 2;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) FROM watch WHERE on_duty;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE watch SET on_duty = true;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN ISOLATION LEVEL SERIALIZABLE;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "BEGIN ISOLATION LEVEL SERIALIZABLE;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) FROM watch WHERE on_duty;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT count(*) FROM watch WHERE on_duty;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "UPDATE watch SET on_duty = false WHERE id = 1;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "UPDATE watch SET on_duty = false WHERE id = 2;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "COMMIT;",
+        "expectedError": "40001"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) FROM watch WHERE on_duty;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "repeatable\\s+read",
+        "label": "Begin repeatable read in session A.",
+        "session": "A"
+      },
+      {
+        "pattern": "repeatable\\s+read",
+        "label": "Begin repeatable read in session B.",
+        "session": "B"
+      },
+      {
+        "pattern": "from\\s+watch",
+        "label": "Observe the watch before either write.",
+        "session": "A"
+      },
+      {
+        "pattern": "from\\s+watch",
+        "label": "Observe the watch before either write.",
+        "session": "B"
+      },
+      {
+        "pattern": "update\\s+watch",
+        "label": "Update the keeper in their own session.",
+        "session": "A"
+      },
+      {
+        "pattern": "update\\s+watch",
+        "label": "Update the keeper in their own session.",
+        "session": "B"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Commit A’s departure.",
+        "session": "A"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Commit B’s first departure.",
+        "session": "B"
+      },
+      {
+        "pattern": "serializable",
+        "label": "Begin serializable in session A.",
+        "session": "A"
+      },
+      {
+        "pattern": "serializable",
+        "label": "Begin serializable in session B.",
+        "session": "B"
+      },
+      {
+        "pattern": "from\\s+watch",
+        "label": "Observe the watch before either write.",
+        "session": "A"
+      },
+      {
+        "pattern": "from\\s+watch",
+        "label": "Observe the watch before either write.",
+        "session": "B"
+      },
+      {
+        "pattern": "update\\s+watch",
+        "label": "Update the keeper in their own session.",
+        "session": "A"
+      },
+      {
+        "pattern": "update\\s+watch",
+        "label": "Update the keeper in their own session.",
+        "session": "B"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Commit A’s departure.",
+        "session": "A"
+      },
+      {
+        "pattern": "commit",
+        "label": "Observe the serialization failure in B.",
+        "session": "B",
+        "error": "40001"
+      }
+    ]
+  },
+  {
+    "id": "merchant-window",
+    "title": "A window for one merchant",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Reusable views and row-level access",
+    "scene": "Isha wants a reusable report for one stall. A buyer who changes a filter must never gain access to a competing merchant's records.",
+    "task": "Create tenant_ledger as a copy of orders, enable and force row-level security, and add a SELECT policy allowing merchant_id = 1. Inspect the policy catalog and count visible merchants in this owner session. Explain the role under which you tested.",
+    "lesson": [
+      "Run CREATE TABLE tenant_ledger AS TABLE orders. Run ALTER TABLE tenant_ledger ENABLE ROW LEVEL SECURITY and ALTER TABLE tenant_ledger FORCE ROW LEVEL SECURITY. Forcing the policy makes the ordinary table owner participate in this exercise.",
+      "Run CREATE POLICY stall_one ON tenant_ledger FOR SELECT USING (merchant_id = 1). Compare SELECT DISTINCT merchant_id FROM tenant_ledger with the full orders table. Inspect pg_policies filtered by current_schema().",
+      "The constant policy represents a single training tenant. In an application, derive tenant identity from an authenticated, trusted context. Test with the actual application role. Superusers and roles with BYPASSRLS have separate behavior."
+    ],
+    "hints": [
+      "Current_schema() identifies the private quest schema.",
+      "Row visibility and ordinary SQL privileges are both part of the access decision."
+    ],
+    "starter": "SELECT current_user, current_schema();",
+    "solution": "SELECT schemaname, tablename, policyname, cmd, qual FROM pg_policies WHERE schemaname = current_schema() AND tablename = 'tenant_ledger';",
+    "review": "An application WHERE clause is easy to omit. A database policy can apply consistently across eligible queries, provided the executing role is subject to it.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "enable\\s+row\\s+level\\s+security",
+      "force\\s+row\\s+level\\s+security",
+      "create\\s+policy",
+      "from\\s+tenant_ledger",
+      "pg_policies"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE TABLE tenant_ledger AS TABLE orders;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "ALTER TABLE tenant_ledger ENABLE ROW LEVEL SECURITY;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "ALTER TABLE tenant_ledger FORCE ROW LEVEL SECURITY;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "CREATE POLICY stall_one ON tenant_ledger FOR SELECT USING (merchant_id = 1);"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT DISTINCT merchant_id FROM tenant_ledger;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT schemaname, tablename, policyname, cmd, qual FROM pg_policies WHERE schemaname = current_schema() AND tablename = 'tenant_ledger';"
+      }
+    ]
+  },
+  {
+    "id": "recovery-watch",
+    "title": "The port after the storm",
+    "track": "Studios",
+    "act": "Commissions from the harbor",
+    "skill": "Monitoring and recovery verification",
+    "scene": "The ferry office is slow after a storm. The operations ledger records active sessions, a long transaction and the last archived settlement. The harbor master asks what evidence justifies reopening.",
+    "task": "Observe both learner sessions in pg_stat_activity with their state, transaction age and waits. Keep a read transaction open in A while observing from B. Describe one observation and how you would verify a restored ledger against known transactions.",
+    "lesson": [
+      "In session A run BEGIN and SELECT count(*) FROM orders. Keep A open. In B run the observation query. Idle in transaction indicates the client is between statements with a transaction open; its age and wait context help diagnosis.",
+      "Use SELECT pg_blocking_pids(pid) FROM pg_stat_activity WHERE usename = current_user to distinguish an actual blocking relationship from an idle client. Commit A and inspect again.",
+      "From the repository directory run the optional live field exercise: docker compose --profile fieldwork run --rm recovery. It operates on a separate disposable cluster. Compare the recovered business rows against the known committed and uncommitted receipts. A running server alone is insufficient verification."
+    ],
+    "hints": [
+      "Read session B's own activity as well as A's.",
+      "Filter on current_user; the other quest workspaces have their own database roles."
+    ],
+    "starter": "SELECT application_name, state, wait_event_type, clock_timestamp() - xact_start AS xact_age FROM pg_stat_activity WHERE usename = current_user ORDER BY application_name;",
+    "solution": "SELECT application_name, state, wait_event_type, pg_blocking_pids(pid) AS blockers FROM pg_stat_activity WHERE usename = current_user ORDER BY application_name;",
+    "review": "An incident report should document the observation interval, the affected workload, and a successful business-level verification after recovery.",
+    "mode": "investigation",
+    "ordered": false,
+    "evidence": [
+      "^\\s*begin",
+      "from\\s+pg_stat_activity",
+      "pg_blocking_pids",
+      "^\\s*commit"
+    ],
+    "walkthrough": [
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "BEGIN;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "SELECT count(*) FROM orders;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT application_name, state, wait_event_type, clock_timestamp() - xact_start AS xact_age FROM pg_stat_activity WHERE usename = current_user ORDER BY application_name;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT application_name, state, wait_event_type, pg_blocking_pids(pid) AS blockers FROM pg_stat_activity WHERE usename = current_user ORDER BY application_name;"
+      },
+      {
+        "session": "A",
+        "action": "run",
+        "sql": "COMMIT;"
+      },
+      {
+        "session": "B",
+        "action": "run",
+        "sql": "SELECT application_name, state, wait_event_type, clock_timestamp() - xact_start AS xact_age FROM pg_stat_activity WHERE usename = current_user ORDER BY application_name;"
+      }
+    ],
+    "evidenceSequence": [
+      {
+        "pattern": "^\\s*begin",
+        "label": "Start A’s longer transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "from\\s+orders",
+        "label": "Read the ledger in A.",
+        "session": "A"
+      },
+      {
+        "pattern": "pg_stat_activity",
+        "label": "Inspect session states from B.",
+        "session": "B"
+      },
+      {
+        "pattern": "^\\s*commit",
+        "label": "Close A’s transaction.",
+        "session": "A"
+      },
+      {
+        "pattern": "pg_stat_activity",
+        "label": "Check session states again from B.",
+        "session": "B"
+      }
+    ]
+  }
+]
