@@ -87,3 +87,5 @@ dialog{border:1px solid #a6b7a0;border-radius:8px;background:var(--paper);color:
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.code-stack>pre{display:none}.code-stack>textarea{color:CanvasText}.editor{border:1px solid CanvasText}}
 #lesson p,#task,#scene,#review,#leads p,.fold li{white-space:pre-line}
+
+.quest-link,.journal-row,.next{text-decoration:none}

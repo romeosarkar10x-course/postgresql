@@ -1,0 +1,93 @@
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createRoot } from "react-dom/client";
+import { HashRouter, Routes, Route, Navigate, Link, useParams } from "react-router-dom";
+import { ResultAsync } from "neverthrow";
+import { z } from "zod";
+import { request, questsSchema, progressSchema, historySchema, preference } from "./api";
+import type { Quest } from "./api";
+import { Course } from "./course";
+import { Icon } from "./Icon";
+import { QuestView } from "./Quest";
+import mark from "./mark.svg";
+
+function Casebook({course,journal}: {course:Course,journal:React.RefObject<HTMLDialogElement|null>}) {
+  const [exporting,setExporting] = useState(false);
+  const [error,setError] = useState("");
+  const entries = course.quests.filter(q=>course.progress[q.id] || course.dirty.has(q.id));
+  async function download() {
+    setExporting(true);setError("");
+    try {
+      const entries=[];
+      for(const q of course.quests) {
+        const history=await request("history?id="+encodeURIComponent(q.id),historySchema);
+        if(history.isErr()){setError(history.error);return;}
+        if(course.progress[q.id] || course.dirty.has(q.id) || history.value.length)
+          entries.push({id:q.id,title:q.title,...course.progress[q.id],...course.draft(q),history:history.value});
+      }
+      const url=URL.createObjectURL(new Blob([JSON.stringify({course:"The Night Market Ledger",exported:new Date().toISOString(),entries},null,2)],{type:"application/json"}));
+      const link=document.createElement("a");link.href=url;link.download="night-market-casebook.json";link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    } finally {setExporting(false);}
+  }
+  return <dialog ref={journal}><div className="dialog-head"><h2>Your casebook</h2><button className="small" onClick={()=>journal.current?.close()}>Close</button></div>
+    {error && <p role="alert">{error}</p>}{entries.length ? entries.map(q=><Link className="journal-row" key={q.id} to={"/"+q.id} onClick={()=>journal.current?.close()}><span>{q.title}</span><small>{course.progress[q.id]?.completed?"Completed":"In progress"}</small></Link>) : <p>Your saved queries, notes and completed quests will appear here.</p>}
+    <div className="dialog-foot"><button className="small" disabled={exporting} onClick={download}><Icon name="download"/>Export casebook</button></div></dialog>;
+}
+function Workshop({course,q}: {course:Course,q:Quest}) {
+  useSyncExternalStore(course.subscribe,course.snapshot);
+  const [rail,setRail] = useState(false);
+  const browse = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const journal = useRef<HTMLDialogElement>(null);
+  const previous = useRef(q.id);
+  useEffect(()=>{
+    if(previous.current!==q.id){
+      const section=document.getElementById("quest");
+      section?.focus({preventScroll:true});section?.scrollIntoView({block:"start"});
+      previous.current=q.id;setRail(false);
+    }
+  },[q]);
+  useEffect(()=>{if(rail)close.current?.focus();},[rail]);
+  const count=course.quests.filter(item=>course.progress[item.id]?.completed).length;
+  function closeRail(){setRail(false);browse.current?.focus();}
+  return <div onKeyDown={e=>{if(e.key==="Escape" && rail)closeRail();}}>
+    <a className="skip" href="#quest" onClick={e=>{e.preventDefault();document.getElementById("quest")?.focus();}}>Skip to quest</a>
+    <header className="appbar"><div className="identity"><img src={mark} width="35" height="35" alt=""/><span>Records Office</span></div><div className="bar-actions">
+      <button ref={browse} className="quiet mobile-log" aria-controls="rail" aria-expanded={rail} onClick={()=>setRail(!rail)}><Icon name="list"/>Quest log</button>
+      <button className="quiet" onClick={()=>journal.current?.showModal()}><Icon name="book"/>Casebook</button><span className="connection connected" role="status">Local workshop</span></div></header>
+    <div className="layout"><aside className={"rail"+(rail?" open":"")} id="rail" aria-label="Quest navigation">
+      <div className="rail-heading"><h2>Quest log</h2><button ref={close} className="quiet mobile-log" onClick={closeRail}>Close</button></div>
+      <div className="progress-line"><label htmlFor="course-progress">Course progress</label><span>{count} / {course.quests.length}</span></div>
+      <progress id="course-progress" max={course.quests.length} value={count}/>
+      <nav id="quest-list" aria-label="Course quests">{Array.from(new Set(course.quests.map(item=>item.track))).map(track=>{
+        const list=course.quests.filter(item=>item.track===track);
+        return <details className="track" key={track} open={track===q.track}><summary><Icon name={track==="Campaign"?"flag":track==="Internals"?"layers":"compass"}/>{track}</summary>
+          {list.map((item,i)=><Fragment key={item.id}>{item.act!==list[i-1]?.act && <div className="act-name">{item.act}</div>}
+            <Link className={"quest-link"+(course.progress[item.id]?.completed?" done":"")} aria-label={course.progress[item.id]?.completed?item.title+" · completed":undefined}
+              aria-current={q.id===item.id} to={"/"+item.id} onClick={()=>setRail(false)}><span className="step"/><span>{item.title}</span></Link></Fragment>)}</details>;
+      })}</nav></aside><main><section className="cover" aria-labelledby="campaign-title"><div className="cover-content"><h1 id="campaign-title">The Night<br/><em>Market Ledger</em></h1><p>A PostgreSQL role-playing course</p></div></section>
+      <QuestView key={q.id} course={course} q={q}/></main></div><Casebook course={course} journal={journal}/></div>;
+}
+function CourseRoute({course}: {course:Course}) {
+  const {id}=useParams();
+  const quest=course.quests.find(q=>q.id===id);
+  if (quest) return <Workshop course={course} q={quest}/>;
+  const saved=preference("quest",z.string(),"");
+  const fallback=course.quests.find(q=>q.id===saved) ?? course.quests[0];
+  return fallback ? <Navigate replace to={"/"+fallback.id}/> : null;
+}
+function App() {
+  const [course,setCourse]=useState<Course>();
+  const [error,setError]=useState("");
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    void ResultAsync.combine([request("quests",questsSchema),request("progress",progressSchema)] as const)
+      .match(([quests,progress])=>{if(active)setCourse(new Course(quests,progress));},msg=>{if(active)setError(msg);});
+    return ()=>{active=false;};
+  },[attempt]);
+  if(!course)return <main className="load" role="status">{error?<><p>{error}</p><button className="small" onClick={()=>{setError("");setAttempt(attempt+1);}}>Try again</button></>:"Opening the ledger…"}</main>;
+  return <Routes><Route path="/:id?" element={<CourseRoute course={course}/>}/><Route path="*" element={<Navigate replace to="/"/>}/></Routes>;
+}
+const root=document.getElementById("root");
+if(root)createRoot(root).render(<HashRouter><App/></HashRouter>);

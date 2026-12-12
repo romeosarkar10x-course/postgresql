@@ -129,7 +129,7 @@ class Handler(SimpleHTTPRequestHandler):
     sys_version = ""
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT / "web"), **kwargs)
+        super().__init__(*args, directory=str(ROOT / "dist"), **kwargs)
 
     def json_response(self, status, data):
         encoded = json.dumps(data, ensure_ascii=False, allow_nan=False).encode()

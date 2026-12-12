@@ -14,7 +14,7 @@ Open **http://127.0.0.1:8000** and choose *Whose receipt is it?* Pick a lead, ru
 
 - **Navigation.** All 28 quests are available from the log. Start with the campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** Each quest has its own tables and two independent database sessions. Run one statement at a time. Use **Lab settings** to restore the small fixture or add 60,000 skewed orders. Reset closes both sessions and replaces that quest’s tables. The casebook lives in a separate volume.
-- **Local operation.** The first launch downloads the images and Python dependencies. The learner interface and database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
+- **Local operation.** The first launch downloads the images and frontend and Python dependencies. The learner interface and database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md) to trace how LIMIT affects the work of a scan and a sort.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point restore in an independent PostgreSQL cluster. Compare the printed receipts with your predictions.
 - **Verification.** Run `./tests/verify.sh` to check the course through its HTTP API in a temporary Compose project. The script uses its own fixtures and checks saved progress after restarting the server.
@@ -154,3 +154,7 @@ The statistics labs distinguish current activity from cumulative counters and re
 Advanced studios use the same editor and casebook. Their field guides introduce related topics and offer further experiments after the graded exercise.
 
 The same learning loop runs across the campaign, internals investigations and advanced studios.
+
+## Frontend development
+
+Use Node.js 24 or newer and pnpm 12.21.0. Run `pnpm install --frozen-lockfile` and `pnpm dev` for the Vite development server. It forwards API requests to the course service on port 8000. Run `pnpm build` to type-check the React frontend and compile it into `dist/`. The Compose image performs this build automatically.
