@@ -26,7 +26,7 @@ any point.
   tab in order. Earlier commits can survive a later failure. Run guided steps individually. Workshop accepts a script.
   Reports accept one statement. Decisions use a choice and optional notes. Use **Lab settings** to restore the small
   fixture or add 60,000 rows for the selected dataset. Reset closes both sessions and replaces that quest’s tables. The
-  casebook lives in a separate volume.
+  casebook uses a separate volume by default. You can [store progress in Turso](#store-course-progress-in-turso).
 - **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
   database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
@@ -147,12 +147,66 @@ business verification and compare both results with your objectives.
 key restoration, archive gaps, alert delivery, connection pooling, major-version upgrades and provider-specific failover
 procedures. Local drills cannot establish production recovery times or certify a deployment.
 
+## Store course progress in Turso
+
+The casebook stores completed exercises, SQL drafts, notes, conclusions, assistance flags, plans and up to 200 runs per
+quest. With Turso enabled, this data goes to your Turso database. PostgreSQL still runs the exercises locally. Browser
+preferences, open SQL tabs and backups of unsaved drafts stay on that device. Anyone using the same Turso database
+shares one learner profile. Use a dedicated database and avoid putting secrets in SQL or notes.
+
+### Configure the connection
+
+Create `.env` next to `compose.yaml` using [.env.example](.env.example) as a template. If the file exists, edit it in
+place. Supply a database URL and a token with permission to create tables, read and write.
+
+```dotenv
+TURSO_DATABASE_URL=libsql://your-database.turso.io
+TURSO_AUTH_TOKEN=your-database-token
+```
+
+Keep the token server-side. Git and Docker builds ignore `.env`. Compose passes both settings to the app at runtime, and
+`pnpm start` loads the file for local development. Reserve `DATABASE_URL` and `PROGRAM_DATABASE_URL` for PostgreSQL.
+Setting only one Turso variable causes startup to fail.
+
+### Move an existing local casebook once
+
+Skip this section for a new learner or when connecting another computer to a populated Turso database. To copy your
+current Docker volume into an **empty** Turso casebook, let draft saves finish, then run these commands from the
+repository root before starting the updated app.
+
+```sh
+docker compose build app
+docker compose stop app
+docker compose run --rm --no-deps app node server/import-casebook.ts
+```
+
+The importer reads `/var/lib/ledger/casebook.sqlite3` without changing it. It copies all four tables in one transaction
+and refuses to merge into a casebook that already has rows. Check the reported row count. If the import fails, resolve
+the error before continuing. For a host installation, set `STATE_DIR` to the local casebook directory and run
+`node --env-file=.env server/import-casebook.ts` instead.
+
+### Start and verify
+
+```sh
+docker compose up -d --build --wait
+curl -fsS http://127.0.0.1:8000/api/health
+```
+
+Look for `"casebook":"turso"` in the response. Open the course, check a saved exercise, then reload in another browser
+to verify that the server returns the same progress. After rotating the token, update `.env` and run
+`docker compose up -d --force-recreate app`.
+
+Turso requires network access. A connection failure does not switch storage automatically. The browser keeps a backup of
+unsaved drafts. To return to local SQLite, remove or blank both Turso settings and recreate the app. This opens the
+original local casebook in the `ledger_progress` volume. Changes made in Turso stay there and do not sync back to the
+local file. Keep the volume if you want to retain the original copy.
+
 ## Workbench and development
 
 Open **Show tables** to browse the quest schema. Clicking a table opens a Data tab. Use a SQL tab for Explain and
 Submit. Loading a guided step opens a new tab in the indicated session. SQL tabs are saved in this browser by quest and
-session. The casebook saves the active SQL, notes, completion, the latest 200 runs per quest and captured plans in
-SQLite.
+session. The casebook saves the active SQL, notes, completion, the latest 200 runs per quest and captured plans in local
+SQLite or Turso.
 
 Switching between A and B keeps both PostgreSQL sessions alive. Each uses a dedicated SQL backend and a metadata
 connection. Use `SELECT pg_backend_pid()` to identify the SQL backend. Stop targets only the running session. Idle
