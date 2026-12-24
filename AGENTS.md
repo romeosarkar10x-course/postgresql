@@ -1,13 +1,11 @@
 # Git commits
 
 - Always use `Codex <codex@openai.com>` as both author and committer. Never commit under the user's identity.
-- Make agent commits unsigned with `--no-gpg-sign`. Leave the user's Git configuration unchanged.
-- Set the identity explicitly for every commit, including amendments. For example, run
+- Disable signing for each agent commit. Leave the user's Git configuration unchanged.
+- Use command-scoped settings for every commit, including amendments.
 
 ```sh
-GIT_AUTHOR_NAME=Codex GIT_AUTHOR_EMAIL=codex@openai.com \
-GIT_COMMITTER_NAME=Codex GIT_COMMITTER_EMAIL=codex@openai.com \
-git commit --no-gpg-sign -m "Describe the change"
+git -c user.name=Codex -c user.email=codex@openai.com -c commit.gpgSign=false commit -m "Describe the change"
 ```
 
 - Verify both identities and the unsigned status with `git log -1 --format='%an <%ae> | %cn <%ce> | %G?'`.
