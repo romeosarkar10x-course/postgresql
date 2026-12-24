@@ -1,0 +1,192 @@
+# PostgreSQL 17 course expansion
+
+## Handoff
+
+Build on the Night Market Ledger so an intermediate SQL learner can design, query, change, troubleshoot and operate a
+PostgreSQL database independently. The learner already knows some MariaDB and wants fluency in core PostgreSQL. Keep the
+market story, real database, two sessions, casebook and offline UI. Exclude extension-specific coursework. The existing
+lab uses `pg_stat_statements` for instrumentation. No new lesson should require installing an extension.
+
+**Start with milestone 1.** Ship a working set of exercises before building new grading infrastructure. Work through the
+remaining milestones in order, updating the checklist with the exercises delivered, tests run and next unfinished task.
+The counts below are proposed planning targets. A topic earns coverage when a learner solves a problem and gets
+meaningful feedback.
+
+Read [AGENTS.md](AGENTS.md) before committing. Keep each logical change in its own commit. Preserve existing quest IDs,
+saved progress, drafts and lab data. Use disposable databases for testing.
+
+## Starting point
+
+The [course index](content/course.json5) contains 28 quests across 12 campaign entries, six internals investigations and
+ten studios. Eleven check query results and 17 are guided investigations. The
+[README roadmap](README.md#learning-roadmap) describes several exercises that have yet to be implemented. Audit the
+playable tasks before counting any topic as complete.
+
+- The result grader checks column names, duplicate counts, values and requested ordering against visible and hidden
+  data. Retain support for equivalent SQL.
+- Investigations check statement patterns, sometimes session order and SQLSTATE, plus a 20-character note. This verifies
+  participation. It cannot tell whether the learner understood the outcome.
+- The current capstone reuses merchants, orders and payments. Keep it as a campaign checkpoint. Reserve final assessment
+  for unfamiliar schemas and workloads.
+- Existing [benchmark](fieldwork/benchmark.sh), [recovery](fieldwork/recovery.sh) and [executor](fieldwork/executor.md)
+  activities are useful foundations. Give each a prediction, a measurable result and an independent follow-up.
+
+## Milestone 1 — Ship ten independent SQL challenges
+
+Use the existing result grader and market tables. Add a Practice track with two acts of five quests in
+[course.json5](content/course.json5). Keep the current opening quest first. Add one compact JSON5 file per task in
+`content/practice/`. Follow [first-three.json5](content/campaign/first-three.json5) for the shape of a result quest.
+
+| Proposed ID        | Learner task                                                                                                             | Counterexample the tests must catch                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `anonymous-orders` | Count identified and anonymous paid orders by merchant, including empty merchants.                                       | A padded outer-join row counted as an anonymous order              |
+| `unpaid-customers` | List registered customers who have never placed a paid order.                                                            | A NULL customer ID poisoning `NOT IN`                              |
+| `capture-gaps`     | Find paid orders with no captured payment.                                                                               | A pending or failed payment treated as a capture                   |
+| `safe-ratios`      | Compute the paid share of all orders for each merchant, with NULL for no orders.                                         | Integer division, a zero denominator or a lost merchant            |
+| `march-boundary`   | Return February 2025 orders by UTC calendar month.                                                                       | An order at exactly midnight on March 1                            |
+| `latest-capture`   | Return the highest-ID captured payment per order.                                                                        | A higher-ID failed payment or an amount taken from a different row |
+| `repeat-buyers`    | Find identified customers who bought from two or more merchants.                                                         | Two orders from the same merchant                                  |
+| `daily-gaps`       | Produce a daily paid-order count for a fixed week, including empty days.                                                 | Missing dates or counting an outer-join placeholder                |
+| `running-balance`  | Compute a merchant’s running paid total in timestamp and ID order.                                                       | Tied timestamps sharing a cumulative total                         |
+| `reconcile-lines`  | Find paid orders where the sum of quantity times unit price differs from the booked total. Define missing lines as zero. | Dropped orders or equal line values collapsed by `DISTINCT`        |
+
+- [ ] Define exact output names, row meaning, sorting, rounding and NULL behavior. Give each task a starter for
+      inspecting data, two progressive hints, a worked answer and an explanation of a likely wrong answer.
+- [ ] Check [seed.sql](db/seed.sql) and [hidden.sql](db/hidden.sql) for each counterexample. Add deterministic cases
+      where needed. For example, ensure the test set contains a customer with no paid orders and a payment whose highest
+      ID is a failure. Recheck the original quests after changing shared data.
+- [ ] Replace the fixed 28 and 11 assertions in [smoke.ts](tests/smoke.ts) with checks against the loaded index and
+      expected IDs and modes. Keep independent regression checks for the original quests. Remove reliance on the first
+      array position in [browser.spec.ts](tests/browser.spec.ts) by selecting the opening quest by ID.
+- [ ] Exercise every new solution and one plausible wrong answer per task against PostgreSQL. Include a wrong answer
+      that passes visible data and fails hidden data. Verify an equivalent alternative passes.
+- [ ] Check the Practice track label, navigation, draft persistence, hints, submission feedback and completion after a
+      restart. Update learner-facing counts in [COURSE.md](COURSE.md) and [README.md](README.md).
+
+**Exit check.** With only these additions, the app has 38 quests, including 21 result challenges. All original quests
+still load and grade. The ten tasks count toward the practice targets below.
+
+## Practice budget
+
+Aim for **410 distinct exercises in total**, plus six projects. Count existing quests once under their main skill.
+Assign each new exercise one primary area and optional secondary skills. A walkthrough step, a parameter change and a
+second solution to the same prompt do not earn extra counts.
+
+| Area                               |  Target | Topics to implement and revisit                                                                                                                                                                                       |
+| ---------------------------------- | ------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SQL fundamentals                   |      40 | Identifiers, literals, casts, operator precedence, three-valued logic, `IS DISTINCT FROM`, conditional expressions, NULL ordering, deterministic pagination                                                           |
+| Joins and set operations           |      40 | Inner, outer, self and cross joins, fan-out, correlated subqueries, semi/anti-joins, `ANY`, `ALL`, `LATERAL`, `UNION`, `INTERSECT`, `EXCEPT` and duplicate-preserving variants                                        |
+| Aggregation and analytical SQL     |      45 | `FILTER`, ordered aggregates, `HAVING`, grouping sets, rollups, cubes, ranking, offsets, window frames, percentiles, cohorts, gaps and islands                                                                        |
+| Advanced queries                   |      30 | `DISTINCT ON`, set-returning functions, series, CTE materialization, recursive hierarchies, cycle handling, sessionization, keyset pagination                                                                         |
+| Types, functions and operators     |      45 | Precision, overflow, text, regex, collations, timestamps, intervals, DST, UUID, binary, arrays, JSONB, SQL/JSON, ranges, multiranges, enums, domains, composites, network types, built-in full-text search            |
+| Modeling and DDL                   |      30 | Normalization, schemas, keys, constraints, exclusions, deferral, referential actions, sequences, identity and generated columns, views, materialized views, temporary and unlogged tables, dependencies, partitioning |
+| Writes and migrations              |      30 | `INSERT … SELECT`, `UPDATE … FROM`, `DELETE … USING`, `RETURNING`, upserts, `MERGE`, writable CTEs, `COPY`, staging, deduplication, backfills and rollback                                                            |
+| Server programming                 |      30 | SQL functions, PL/pgSQL, procedures, variables, control flow, set returns, exceptions, dynamic SQL, volatility, execution privileges, triggers, transition tables, cursors, `LISTEN` and `NOTIFY`                     |
+| Plans and indexes                  |      35 | B-tree, Hash, GIN, GiST, SP-GiST, BRIN, operator classes, partial, expression and covering indexes, join strategies, bitmap scans, statistics, parallelism, spills, prepared plans and index maintenance              |
+| Transactions and concurrency       |      25 | Savepoints, isolation, snapshots, row and table locks, deadlocks, advisory locks, `SKIP LOCKED`, write skew, bounded retries and invariant checks                                                                     |
+| Internals, security and operations |      30 | Heap pages, TOAST, HOT, visibility, freezing, autovacuum, buffers, WAL, checkpoints, roles, ownership, grants, RLS, authentication, catalogs, monitoring, psql, backups, recovery and replication                     |
+| Mixed independent challenges       |      30 | Unseen schemas, ambiguous requirements, broken reports, migration reviews, workload diagnosis and delayed retests                                                                                                     |
+| **Total**                          | **410** | **Exclude capstones from this count.**                                                                                                                                                                                |
+
+## Milestone 2 — Build repetition and independent assessment
+
+- [ ] Map existing and new exercises to the table above. Track the primary skill, difficulty, prerequisites and
+      assessment type. Identify skills that appear only in hints or reviews.
+- [ ] For each major skill, progress from a worked example to focused practice, debugging a wrong answer, an unaided
+      problem and a later mixed problem on a different dataset. Let experienced learners start with the unaided problem.
+- [ ] Add practice filters for skill, difficulty and unfinished work before the quest log becomes hard to navigate. Keep
+      IDs stable when rearranging chapters. Let learners review assisted solves separately and retry from a blank editor
+      without deleting their notes.
+- [ ] Introduce a second dataset for ticketing. Select the dataset consistently for the learner lab, visible grader,
+      hidden grader, reset and scale operations. Keep the market dataset as the default for old quests.
+- [ ] Expand the first five areas of the practice budget. Include exercises where a familiar MariaDB assumption causes a
+      wrong PostgreSQL result. Require deterministic results wherever ordering matters.
+
+**Exit check.** A learner can study a skill, return to it later and solve an unfamiliar variant without a query
+scaffold. A ticketing reset leaves the market lab and saved progress intact.
+
+## Milestone 3 — Grade database changes and server programs
+
+- [ ] Add a separate assessment path for writes and DDL. Run submissions under restricted roles against fresh isolated
+      fixtures. Check resulting rows, catalog properties, permitted changes, expected failures and repeat execution.
+      Clean up after success, failure and timeout.
+- [ ] Start with a migration that adds a constraint to dirty data. Test an existing row, an invalid future insert and a
+      valid future insert. Reject a solution that deletes unrelated data or merely prints the desired result.
+- [ ] Add empty-schema design tasks and realistic migrations. Include a staged import, a replayed batch, concurrent
+      writes during a backfill and a rollback rehearsal.
+- [ ] Add function, procedure and trigger exercises with behavioral tests for NULLs, multiple affected rows, exceptions
+      and transaction rollback. Check function signatures and privileges when relevant.
+- [ ] Review [server/sql.ts](server/sql.ts) before adding statement types. Keep the shared editor restricted. Use
+      disposable fieldwork clusters for privileged administration, role management, file access and exercises that need
+      capabilities outside the editor.
+
+**Exit check.** Two different correct implementations pass. A query that imitates the result, a partial migration and an
+implementation that violates an invariant fail with specific feedback. Failed submissions cannot affect another quest or
+grader.
+
+## Milestone 4 — Deepen performance, concurrency and operations
+
+- [ ] Pair selective lookups with broad reports on small and skewed data. Compare estimates, actual rows, loops,
+      buffers, temporary I/O, index size and write cost. Verify equivalent results before comparing performance. Avoid
+      fixed timing thresholds or requiring a single plan shape.
+- [ ] Add a real blocked wait alongside the current `NOWAIT` exercise. Coordinate sessions with observable checkpoints.
+      Test deadlocks, queues, savepoints and serialization retries using SQLSTATE and the final business invariant.
+- [ ] Extend internals labs with predictions and measured outcomes for old snapshots, vacuum, freezing, WAL and
+      checkpoints. Use the existing recovery script, then have the learner restore a different known point and verify
+      the surviving records.
+- [ ] Test grants and row security under separate application roles. Cover default privileges, ownership and
+      `search_path`. Include denied reads and writes.
+- [ ] Add disposable fieldwork for psql, logical dump and restore, physical backup, replication lag, failover and
+      connection pressure. Document setup, teardown and the evidence to collect.
+- [ ] Replace note-length-only assessment with structured observations where possible. Use a review rubric for
+      explanations that require human judgment. Show which parts are automatically verified.
+
+**Exit check.** The learner can diagnose an unfamiliar slow query, reproduce a contention problem, explain the evidence
+and demonstrate a safe recovery. Lab cleanup succeeds even after an expected error.
+
+## Milestone 5 — Assess transfer with six independent projects
+
+Start each project with requirements, sample records and acceptance tests. Let the learner choose the schema and
+approach where appropriate. Keep worked solutions out of the initial prompt. Change the data distribution or introduce a
+new requirement after the first submission.
+
+| Project                  | Evidence of independent work                                                                       |
+| ------------------------ | -------------------------------------------------------------------------------------------------- |
+| Banking ledger           | Balanced transfers, idempotent retries, concurrent updates and reconciliation after a failure      |
+| Ticket reservations      | No double booking under competing requests, expiring holds and a repeatable concurrency test       |
+| Analytics warehouse      | Cohorts, retention and rolling metrics checked against hand-calculated boundary cases              |
+| Multi-tenant application | Role matrix, cross-tenant denial tests, audit history and an upgrade that preserves isolation      |
+| Event ingestion          | Replay-safe imports, partition pruning, retention, measured write cost and a rollback plan         |
+| Production incident      | Reproduction, blocker and plan evidence, tested remediation, restoration check and incident report |
+
+**Completion standard.** On unseen data, the learner can write correct SQL from a blank editor, explain edge cases,
+defend a schema, modify it safely and verify the outcome. Require correctness and data integrity before awarding
+performance credit. Review trade-offs and failure recovery separately. Record assisted attempts and offer a fresh
+independent retest.
+
+## Implementation and verification checklist
+
+- [ ] Keep the authoring format compact. [server/course.ts](server/course.ts) resolves each include to
+      `content/<lowercase track>/<id>.json5`. The filename supplies the ID. Track and act come from the index.
+      Walkthrough steps default to session A and action `run`. Use unquoted keys and trailing commas.
+- [ ] Coordinate assessment changes across [contracts](shared/contracts.ts), [database](server/database.ts),
+      [grading](server/grading.ts), [casebook](server/state.ts) and [quest UI](web/Quest.tsx). Keep older saved records
+      readable.
+- [ ] Use Node.js 24 and the pnpm version pinned in [package.json](package.json). Run the following checks from the
+      repository root for each completed milestone.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm test
+pnpm lint
+pnpm format:check
+pnpm build
+./tests/verify.sh
+```
+
+- [ ] For UI changes, run `pnpm test:browser` after building with Chromium installed and `DATABASE_URL` pointing to a
+      disposable PostgreSQL 17 database configured as described in the
+      [development guide](README.md#workbench-and-development). Browser and integration tests rebuild schemas. Run them
+      separately.
+- [ ] Check the learner-facing documentation against the actual graded tasks. Mark optional reading and future work
+      clearly. Report delivered IDs, remaining gaps, commands run and any checks that could not run in the next handoff.
