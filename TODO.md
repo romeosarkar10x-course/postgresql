@@ -1,0 +1,31 @@
+# Production PostgreSQL training
+
+Pick this up after the core course. Start with the existing [production skills path](README.md#production-skills-path)
+and [operations labs](fieldwork/operations.md). They already cover logical restores, point-in-time recovery, a live
+migration, contention, roles and failover. Keep new rehearsals on disposable infrastructure with synthetic data.
+
+## Next rehearsals
+
+- [ ] **Backups and restore drills**. Set a recovery point objective (acceptable data loss) and a recovery time
+      objective (acceptable downtime). Automate logical and physical backups, archive WAL, encrypt an off-site copy with
+      separately recoverable keys, and test retention. Restore on a clean host and verify roles, sequences, constraints,
+      row counts and application reads. Record actual loss and elapsed time.
+- [ ] **Accidental deletion and corruption**. Recover to just before a bad transaction in a separate cluster. Reconcile
+      later valid writes before merging recovered rows. Rehearse a missing WAL segment and an unreadable backup.
+      Document which recovery points remain reachable and when to escalate.
+- [ ] **Application migrations**. Run old and new app versions together through an expand, backfill and contract
+      sequence. Enforce lock budgets, resume an interrupted batch, handle an invalid concurrent index and rehearse
+      rollback before dropping old columns. Track latency and replication lag.
+- [ ] **Connections and overload**. Size a pool under a connection budget. Test transaction pooling with session state,
+      cancellation, timeouts and bounded retries. Verify that saturation leaves an administrative connection.
+- [ ] **Monitoring and incident response**. Establish a baseline for query latency, locks, disk and WAL growth, vacuum
+      progress, replication lag and backup age. Trigger each alert, verify the runbook and write a short incident report
+      with measured recovery times.
+- [ ] **Security and availability**. Rotate credentials and TLS certificates, audit least privilege, fence a failed
+      primary before promotion, reconnect clients and rebuild the standby. Check for missing or duplicated writes.
+- [ ] **Upgrades and managed services**. Rehearse a major-version upgrade on a restored copy. Compare plans and
+      application behavior, prove the fallback path and map backup, restore and failover responsibilities to a managed
+      service.
+
+For each rehearsal, save the failure scenario, commands, expected invariant, observed evidence and cleanup steps. Repeat
+on changed data without the walkthrough before marking it complete.
