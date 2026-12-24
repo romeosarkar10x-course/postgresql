@@ -1,7 +1,7 @@
+import { loadCourse } from "../server/course.ts";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { questsSchema } from "../shared/contracts.ts";
-const quests = questsSchema.parse(JSON.parse(readFileSync("content/quests.json", "utf8")));
+const quests = loadCourse();
 const editor = (p: Page) => p.locator(".cm-content:visible");
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 const results = (p: Page) => p.locator('[data-component="Results"]:visible');

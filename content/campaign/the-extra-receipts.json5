@@ -1,0 +1,31 @@
+{
+    title: "Whose receipt is it?",
+    skill: "Row counts and join grain",
+    scene: "Isha drops a bundle of receipts on the records desk. “A hundred paid orders. A hundred and twenty-seven lines on my sheet. Which number do I sign?” Niko remembers a customer paying in two installments.",
+    task: "Give Isha one row with paid_orders (all paid orders), joined_rows (payment rows joined to paid orders, every payment status), and represented_orders (distinct paid orders in that join). Use the three column names in that order.",
+    lesson: [
+        "Choose a lead. At the quay, group payments by order_id and look for a count above one. In the records office, start by counting paid orders without joining anything. Both leads test what one row stands for.",
+        "An inner join produces one row per matching pair. One order can appear several times or disappear if it has no matching payment. COUNT(*) measures pairs in the joined result. COUNT(DISTINCT o.id) measures the number of represented orders.",
+        "A table alias keeps the origin of id visible. Give each count an explicit name so a future reader can see the unit.",
+    ],
+    hints: [
+        "Count paid orders in a separate scalar subquery.",
+        "For the other two counts join payments to orders on p.order_id = o.id, then filter to o.status = 'paid'.",
+    ],
+    starter: "SELECT o.id AS order_id, p.id AS payment_id\nFROM orders AS o\nJOIN payments AS p ON p.order_id = o.id\nWHERE o.status = 'paid'\nORDER BY o.id, p.id\nLIMIT 12;",
+    solution: "SELECT\n    (SELECT count(*) FROM orders WHERE status = 'paid') AS paid_orders,\n    count(*) AS joined_rows,\n    count(DISTINCT o.id) AS represented_orders\nFROM orders AS o\nJOIN payments AS p ON p.order_id = o.id\nWHERE o.status = 'paid';",
+    review: "Sign the paid_orders count if the question is how many orders were paid. Before signing a payout amount, determine which payment statuses move money and whether missing captures must appear.",
+    mode: "result",
+    leads: [
+        {
+            title: "Visit the quay",
+            instruction: "Niko offers a split receipt. Find an order with several payments, then follow its ID into the report.",
+            starter: "SELECT order_id, count(*) AS payment_rows\nFROM payments GROUP BY order_id\nHAVING count(*) > 1 ORDER BY order_id;",
+        },
+        {
+            title: "Open the ledger",
+            instruction: "Isha needs the total number of paid orders first. Count them, then compare that figure with the joined report.",
+            starter: "SELECT count(*) AS paid_orders\nFROM orders WHERE status = 'paid';",
+        },
+    ],
+}

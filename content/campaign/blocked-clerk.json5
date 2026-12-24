@@ -1,0 +1,36 @@
+{
+    title: "The clerk who must wait",
+    skill: "Transactions and blocking",
+    scene: "Two clerks try to reserve the same receipt. Niko can see a working database and an idle clerk, but cannot yet tell which transaction owns the lock.",
+    task: "In session A open a transaction and lock the first order. In B open a transaction and try the same lock with NOWAIT. Roll back B after its error, release A, then retry the lock from B. Describe which session was waiting on what.",
+    lesson: [
+        "Run BEGIN in A, then the starter. A row lock remains held until the transaction ends. Ordinary SELECT under MVCC can usually read a visible version while the lock exists.",
+        "In B run BEGIN, then append NOWAIT to the lock query. PostgreSQL should report a lock conflict immediately. ROLLBACK ends the test transaction in B. COMMIT A, then run the plain lock query again in B.",
+        "For a real waiting session use pg_blocking_pids(pid) and inspect the transaction age of the blocker. A blocked statement's elapsed time can be dominated by waiting.",
+    ],
+    hints: [
+        "Use the same quest, fixture and ORDER BY id LIMIT 1 in both sessions.",
+        "The expected NOWAIT error is part of the experiment. Clear B with ROLLBACK.",
+    ],
+    starter: "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;",
+    solution: "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;",
+    review: "Reducing time between acquiring the row and committing shortens the contention window. A retry still needs to recheck the business invariant.",
+    mode: "investigation",
+    evidence: ["^\\s*begin", "for\\s+update", "^\\s*(commit|end)"],
+    walkthrough: [
+        { sql: "BEGIN;" },
+        { sql: "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;" },
+        { session: "B", sql: "BEGIN;" },
+        { session: "B", sql: "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE NOWAIT;", expectedError: "55P03" },
+        { session: "B", sql: "ROLLBACK;" },
+        { sql: "COMMIT;" },
+        { session: "B", sql: "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;" },
+    ],
+    evidenceSequence: [
+        { pattern: "^\\s*begin", label: "Open A’s transaction.", session: "A" },
+        { pattern: "for\\s+update", label: "Lock the order in A.", session: "A" },
+        { pattern: "for\\s+update.*nowait", label: "Observe the NOWAIT conflict in B.", session: "B", error: "55P03" },
+        { pattern: "^\\s*commit", label: "Release A’s row lock.", session: "A" },
+        { pattern: "for\\s+update", label: "Retry the row lock in B.", session: "B" },
+    ],
+}

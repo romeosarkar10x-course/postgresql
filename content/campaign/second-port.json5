@@ -1,0 +1,21 @@
+{
+    title: "The second port",
+    skill: "Independent reconciliation",
+    scene: "A second port has copied Isha's report. A clerk joined orders directly to payments, summed order totals, and billed a merchant twice. The harbor council asks you to rebuild the dashboard and defend its cost.",
+    task: "Return one row for every merchant as merchant_id, paid_orders, booked_total, captured_total, outstanding. For paid orders only, outstanding is booked_total minus captured_total (keep negative balances). Empty merchants show zeros. Sort by merchant_id. Plan your answer and describe a write-side trade-off in your notes. Before submitting, run Plan on your final SQL and write at least 20 characters of casebook evidence about the plan and write cost.",
+    lesson: [
+        "Draft the result contract before writing SQL. The final grain is a merchant; the intermediate grain for an order's captured money is an order. A one-to-many join before summing booked values multiplies the order total.",
+        "Review the report using three witnesses: an empty merchant, an order paid in parts, and a capture lagging the booked amount. Compare plans on both fixture sizes. Save one concrete observation, the parameter you tested, and how you would reverse an index change.",
+        "Transfer challenge on the larger port fixture. Capture a plan for merchant 1 alone and for all merchants. Identify the first node where their row counts diverge, propose an index or rewrite, and record what observation would make you reverse that change.",
+    ],
+    hints: [
+        "Aggregate captured payments by order_id first.",
+        "Use merchants as the preserved side, filter paid orders in their JOIN, and calculate outstanding in an outer SELECT.",
+    ],
+    starter: "SELECT m.id, o.id AS order_id, o.total, p.amount FROM merchants AS m LEFT JOIN orders AS o ON o.merchant_id = m.id LEFT JOIN payments AS p ON p.order_id = o.id LIMIT 15;",
+    solution: "WITH captures AS (\n    SELECT order_id, sum(amount) AS amount FROM payments\n    WHERE status = 'captured' GROUP BY order_id\n), balances AS (\n    SELECT m.id AS merchant_id, count(o.id) AS paid_orders,\n           coalesce(sum(o.total), 0) AS booked_total,\n           coalesce(sum(c.amount), 0) AS captured_total\n    FROM merchants AS m\n    LEFT JOIN orders AS o ON o.merchant_id = m.id AND o.status = 'paid'\n    LEFT JOIN captures AS c ON c.order_id = o.id\n    GROUP BY m.id\n)\nSELECT merchant_id, paid_orders, booked_total, captured_total,\n       booked_total - captured_total AS outstanding\nFROM balances ORDER BY merchant_id;",
+    review: "A correlated capture lookup can compete for one merchant with an appropriate payment index. Pre-aggregating payments can suit a port-wide dashboard. Prove result equality first, then explain which plan fits each workload.",
+    mode: "result",
+    ordered: true,
+    requiresPlan: true,
+}

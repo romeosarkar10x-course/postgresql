@@ -40,7 +40,7 @@ export const questsSchema = z
                 .array(
                     z.object({
                         session: sessionSchema.default("A"),
-                        action: actionSchema,
+                        action: actionSchema.default("run"),
                         sql: str,
                         scale: scaleSchema.optional(),
                         expectedError: str.optional(),

@@ -1,0 +1,19 @@
+{
+    title: "Three seals per customer",
+    skill: "Window functions and tie-breaking",
+    scene: "Customers can reclaim three receipts at the gate. Niko has promised to lay out the three most recent paid orders for each customer, even when boats arrive at exactly the same time.",
+    task: "Exclude anonymous orders. For each customer_id with paid orders, return up to three rows as customer_id, order_id, position. Rank newest placed_at first, breaking ties by larger id first. Sort by customer_id, then position.",
+    lesson: [
+        "GROUP BY collapses a group. A window annotates every input row while retaining its identity. PARTITION BY starts a fresh ranking for each customer.",
+        "ROW_NUMBER assigns unique positions. Its ORDER BY needs a total ordering for repeatable results. The window is evaluated after WHERE, so filter positions in an outer query.",
+    ],
+    hints: [
+        "Use row_number() OVER (PARTITION BY customer_id ORDER BY placed_at DESC, id DESC).",
+        "Name the ranked rows in a CTE and filter position <= 3.",
+    ],
+    starter: "SELECT customer_id, id, placed_at FROM orders WHERE status = 'paid' LIMIT 10;",
+    solution: "WITH ranked AS (\n    SELECT customer_id, id AS order_id,\n           row_number() OVER (\n               PARTITION BY customer_id ORDER BY placed_at DESC, id DESC\n           ) AS position\n    FROM orders\n    WHERE status = 'paid' AND customer_id IS NOT NULL\n)\nSELECT customer_id, order_id, position\nFROM ranked\nWHERE position <= 3\nORDER BY customer_id, position;",
+    review: "RANK permits more than three rows when ties share a position. As a second exercise, select only the newest order per customer using DISTINCT ON (customer_id) and a compatible ORDER BY.",
+    mode: "result",
+    ordered: true,
+}

@@ -1,0 +1,37 @@
+{
+    title: "The last durable receipt",
+    skill: "Write-ahead logging and recovery",
+    scene: "A lamp goes out while a settlement is being recorded. A clerk asks whether seeing changed pages in memory is enough to promise the customer a durable receipt.",
+    task: "Observe the local WAL insert position before and after an UPDATE in an explicit transaction. Roll that transaction back and check the row. Explain why generating WAL and committing a business change are different events.",
+    lesson: [
+        "Read and save the starter result in session A. Run BEGIN, then UPDATE orders SET total = total + 1 WHERE id = 1. Read the WAL position and row again, then ROLLBACK. Read both once more.",
+        "Write-ahead logging orders durable WAL records before the data pages they describe. Recovery can redo changes after a checkpoint. Whether a transaction committed still governs the visibility of its row versions.",
+        "WAL position is shared across the PostgreSQL instance, so an observed difference can include other sessions. To quantify a difference, pass the later and earlier positions to pg_wal_lsn_diff.",
+        "Optional recovery fieldwork from the repository directory: docker compose --profile fieldwork run --rm recovery. Compare the recovered receipts in this separate disposable cluster with your prediction.",
+    ],
+    hints: [
+        "Run the starter before modifying the row, inside the transaction, and after rolling back.",
+        "Use SHOW synchronous_commit to inspect the durability setting.",
+    ],
+    starter: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;",
+    solution: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;",
+    review: "WAL can advance even though rolling back restores the visible amount. A WAL position alone cannot certify that a named receipt committed.",
+    mode: "investigation",
+    evidence: ["pg_current_wal_insert_lsn", "update\\s+orders", "^\\s*rollback"],
+    walkthrough: [
+        { sql: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;" },
+        { sql: "SHOW synchronous_commit;" },
+        { sql: "BEGIN;" },
+        { sql: "UPDATE orders SET total = total + 1 WHERE id = 1;" },
+        { sql: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;" },
+        { sql: "ROLLBACK;" },
+        { sql: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;" },
+    ],
+    evidenceSequence: [
+        { pattern: "pg_current_wal_insert_lsn", label: "Read the opening WAL position." },
+        { pattern: "update\\s+orders", label: "Update the receipt." },
+        { pattern: "pg_current_wal_insert_lsn", label: "Read WAL and receipt inside the transaction." },
+        { pattern: "^\\s*rollback", label: "Roll back the receipt change." },
+        { pattern: "pg_current_wal_insert_lsn", label: "Observe the final receipt and WAL position." },
+    ],
+}

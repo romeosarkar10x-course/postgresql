@@ -1,0 +1,33 @@
+{
+    title: "Footprints in the plan",
+    skill: "Actual rows, loops and buffers",
+    scene: "Isha can sign the payout sheet, but the queue stretches to the quay. Find where PostgreSQL spends its effort building the same sheet for one merchant.",
+    task: "Run Plan on the starter. Repeat with the merchant predicate removed. Record one node's estimated rows, actual rows, loops and buffer activity for each, then explain how the input changed.",
+    lesson: [
+        "Read the tree from scans upward. Each plan node describes a stream of rows passed to its parent. Estimated cost uses planner units. EXPLAIN ANALYZE executes the query and reports observed work.",
+        "Actual Rows is an average per invocation. Multiply by Actual Loops for approximate total rows produced at that node. A parent includes its children's buffers, so summing the tree double-counts activity.",
+    ],
+    hints: [
+        "Find the scan feeding the aggregate or join.",
+        "A shared buffer hit is a page found in PostgreSQL's cache. A read can still be served by the operating system cache.",
+    ],
+    starter: "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\nFROM orders AS o\nLEFT JOIN payments AS p ON p.order_id = o.id\nWHERE o.merchant_id = 1\nGROUP BY o.id;",
+    solution: "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\nFROM orders AS o\nLEFT JOIN payments AS p ON p.order_id = o.id\nGROUP BY o.id;",
+    review: "A selective filter can reduce join input early. Compare row flows and repeated work before blaming a specific join algorithm; the same plan shape can be appropriate on both small fixtures.",
+    mode: "investigation",
+    evidence: ["explain.*merchant_id\\s*=\\s*1", "explain(?!.*merchant_id\\s*=).*join\\s+payments"],
+    walkthrough: [
+        {
+            action: "explain",
+            sql: "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\n    FROM orders AS o\n    LEFT JOIN payments AS p ON p.order_id = o.id\n    WHERE o.merchant_id = 1\n    GROUP BY o.id;",
+        },
+        {
+            action: "explain",
+            sql: "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\n    FROM orders AS o\n    LEFT JOIN payments AS p ON p.order_id = o.id\n    GROUP BY o.id;",
+        },
+    ],
+    evidenceSequence: [
+        { pattern: "explain.*merchant_id\\s*=\\s*1", label: "Plan the single-merchant payout." },
+        { pattern: "explain(?!.*merchant_id\\s*=).*join\\s+payments", label: "Plan the same report for the port." },
+    ],
+}

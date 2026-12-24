@@ -1,0 +1,25 @@
+{
+    title: "How large is the ledger?",
+    skill: "Exact counts, estimates and relation size",
+    scene: "The harbor master asks for the size of the ledger before buying more storage. Isha gives a row count. Niko gives a number of bytes. Both need labels.",
+    task: "Inspect orders. Run an exact count, read n_live_tup, and measure heap and total relation bytes. Record the figures, when an estimate is sufficient, and why the total can exceed the heap.",
+    lesson: [
+        "A SELECT count(*) counts visible rows in its snapshot. PostgreSQL can choose different scans to produce that exact answer. On a large table, checking every visible entry has a cost.",
+        "pg_stat_user_tables.n_live_tup estimates live rows. pg_relation_size measures the main fork by default. pg_total_relation_size also includes associated indexes and auxiliary storage. Schema-qualifying the statistics filter ties it to this quest's copy of orders.",
+    ],
+    hints: [
+        "SELECT count(*) FROM orders is an exact observation.",
+        "Use current_schema() when finding the table in pg_stat_user_tables. Pass 'orders'::regclass to the size functions.",
+    ],
+    starter: "SELECT count(*) AS exact_rows FROM orders;",
+    solution: "SELECT (SELECT count(*) FROM orders) AS exact_rows,\n       n_live_tup AS estimated_rows,\n       pg_relation_size(relid) AS heap_bytes,\n       pg_total_relation_size(relid) AS total_bytes\nFROM pg_stat_user_tables\nWHERE schemaname = current_schema() AND relname = 'orders';",
+    review: "Record the scale and cache state before comparing two runs. An exact count on one table answers a different question from the sum of estimates across all tables.",
+    mode: "investigation",
+    evidence: ["count\\s*\\(", "pg_stat_user_tables", "pg_total_relation_size"],
+    walkthrough: [
+        { sql: "SELECT count(*) AS exact_rows FROM orders;" },
+        {
+            sql: "SELECT (SELECT count(*) FROM orders) AS exact_rows,\n           n_live_tup AS estimated_rows,\n           pg_relation_size(relid) AS heap_bytes,\n           pg_total_relation_size(relid) AS total_bytes\n    FROM pg_stat_user_tables\n    WHERE schemaname = current_schema() AND relname = 'orders';",
+        },
+    ],
+}

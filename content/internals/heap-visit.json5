@@ -1,0 +1,33 @@
+{
+    title: "A page in the vault",
+    skill: "Heap pages and visibility maps",
+    scene: "Niko asks for an order ID. The index already holds it. Why might the keeper still open the heap page?",
+    task: "Run VACUUM (ANALYZE) orders outside a transaction, then Plan the ID-only lookup. Update one matched row and plan it again. Compare heap fetches or report the scan actually chosen, and explain the role of page visibility.",
+    lesson: [
+        "A B-tree entry identifies a heap tuple; MVCC visibility usually depends on heap metadata. If the visibility map marks a heap page all-visible, an index-only scan can skip consulting that page.",
+        "Try SELECT id FROM orders WHERE id BETWEEN 1 AND 5. Compare it with SELECT id, total FROM orders WHERE id BETWEEN 1 AND 5. The second projection needs data outside the primary key.",
+        "Use UPDATE orders SET total = total WHERE id = 1, then rerun the index-only candidate. With a small fixture the planner may choose to scan the heap directly. Report that observation and repeat at larger scale.",
+    ],
+    hints: [
+        "VACUUM must run between transactions.",
+        "Heap Fetches is a field of an index-only scan. If absent, identify which scan PostgreSQL used.",
+    ],
+    starter: "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;",
+    solution: "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;",
+    review: "Index coverage determines whether an index-only plan is possible. The visibility map influences how much heap work that plan performs.",
+    mode: "investigation",
+    evidence: ["vacuum.*orders", "explain.*where\\s+id", "update\\s+orders"],
+    walkthrough: [
+        { sql: "VACUUM (ANALYZE) orders;", scale: "large" },
+        { action: "explain", sql: "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;" },
+        { action: "explain", sql: "SELECT id, total FROM orders WHERE id BETWEEN 1 AND 5;" },
+        { sql: "UPDATE orders SET total = total WHERE id = 1;" },
+        { action: "explain", sql: "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;" },
+    ],
+    evidenceSequence: [
+        { pattern: "vacuum.*orders", label: "Vacuum the starting heap." },
+        { pattern: "explain.*where\\s+id", label: "Plan the ID range lookup." },
+        { pattern: "update\\s+orders", label: "Change a row on a matched heap page." },
+        { pattern: "explain.*where\\s+id", label: "Plan the lookup after the update." },
+    ],
+}

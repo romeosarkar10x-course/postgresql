@@ -1,14 +1,44 @@
+import { loadCourse } from "../server/course.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { globSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Casebook } from "../server/state.ts";
 import { inspect } from "../server/sql.ts";
 import { value } from "../server/database.ts";
 import { investigation } from "../server/grading.ts";
-import { historySchema, questsSchema } from "../shared/contracts.ts";
+import { historySchema } from "../shared/contracts.ts";
+
+test("the course index includes every topic exactly once", () => {
+    const paths = loadCourse().map(({ track, id }) => join(track.toLowerCase(), id + ".json5"));
+    assert.deepEqual(paths.sort(), globSync("*/*.json5", { cwd: "content" }).sort());
+});
+
+test("course includes preserve order and identify duplicate or missing topics", (t) => {
+    const root = mkdtempSync(join(tmpdir(), "course-"));
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    mkdirSync(join(root, "campaign"));
+    for (const id of ["one", "two"])
+        copyFileSync("content/campaign/blocked-clerk.json5", join(root, "campaign", id + ".json5"));
+    const index = (...ids: string[]) =>
+        writeFileSync(
+            join(root, "course.json5"),
+            `[{ track: 'Campaign', act: 'Test', include: ${JSON.stringify(ids)}, }]`,
+        );
+    index("two", "one");
+    const quests = loadCourse(root);
+    assert.deepEqual(
+        quests.map((q) => q.id),
+        ["two", "one"],
+    );
+    assert.deepEqual(quests[0]?.walkthrough[0], { session: "A", action: "run", sql: "BEGIN;" });
+    index("one", "one");
+    assert.throws(() => loadCourse(root), /Duplicate quest ID.*one/);
+    index("missing");
+    assert.throws(() => loadCourse(root), /missing\.json5/);
+});
 
 test("update a Python casebook in place and retain the newest 200 observations", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "legacy-"));
@@ -72,9 +102,7 @@ test("numeric precision, JSON keys, array order, timestamps and NULL", () => {
     assert.notDeepEqual(value(null, 25), value("NULL", 25));
 });
 test("missing, reordered and failed observations cannot satisfy investigation checkpoints", () => {
-    const q = questsSchema
-        .parse(JSON.parse(readFileSync("content/quests.json", "utf8")))
-        .find((q) => q.id === "blocked-clerk")!;
+    const q = loadCourse().find((q) => q.id === "blocked-clerk")!;
     const rows = q.walkthrough.map((step) => ({
         statement: inspect(step.sql)[0]!.statement,
         session: step.session,

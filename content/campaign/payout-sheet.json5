@@ -1,0 +1,19 @@
+{
+    title: "The split payment",
+    skill: "Pre-aggregation and missing matches",
+    scene: "Two customers owe the same amount. One paid in installments and another has a capture pending. Isha needs a signed line for each paid order.",
+    task: "Return order_id and captured_total for every paid order. Sum only captured payments and use zero if there are none. Preserve equal amounts from different payments. Sort by order_id.",
+    lesson: [
+        "Put each payment into its order's bucket before assembling the report. The resulting relation has at most one captured total per order.",
+        "SUM(DISTINCT amount) collapses two legitimate installments of equal value. DISTINCT is meaningful only when you can define the identity being deduplicated.",
+    ],
+    hints: [
+        "Build one row per order_id from captured payments.",
+        "LEFT JOIN that summary onto paid orders, then use COALESCE.",
+    ],
+    starter: "SELECT order_id, status, amount FROM payments ORDER BY order_id, id LIMIT 15;",
+    solution: "WITH captures AS (\n    SELECT order_id, sum(amount) AS captured_total\n    FROM payments\n    WHERE status = 'captured'\n    GROUP BY order_id\n)\nSELECT o.id AS order_id, coalesce(c.captured_total, 0) AS captured_total\nFROM orders AS o\nLEFT JOIN captures AS c ON c.order_id = o.id\nWHERE o.status = 'paid'\nORDER BY o.id;",
+    review: "Trace a split payment, a paid order with no captured amount, and two equal installments through the query. Each offers a different counterexample to a plausible shortcut.",
+    mode: "result",
+    ordered: true,
+}

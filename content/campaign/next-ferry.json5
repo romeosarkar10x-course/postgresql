@@ -1,0 +1,19 @@
+{
+    title: "The next ferry page",
+    skill: "Keyset pagination",
+    scene: "A clerk wrote down the timestamp and ID from the last ticket on page one. The next page must continue exactly where that ticket ended, even if many tickets have the same timestamp.",
+    task: "Within merchant 1's paid orders, use the third newest row as a cursor. Return the next five rows as order_id and placed_at in descending (placed_at, id) order. Return no rows when the cursor does not exist.",
+    lesson: [
+        "A keyset cursor carries every ordering key. With descending keys a row sorts after the cursor when its tuple of keys is smaller.",
+        "Find the demonstration cursor with OFFSET 2 LIMIT 1. In a real endpoint the client returns that cursor, so the database can seek directly into an appropriate index.",
+    ],
+    hints: [
+        "Use a CTE for the cursor and CROSS JOIN it to the candidate rows.",
+        "Use (o.placed_at, o.id) < (c.placed_at, c.id).",
+    ],
+    starter: "SELECT id, placed_at FROM orders WHERE merchant_id = 1 AND status = 'paid' ORDER BY placed_at DESC, id DESC LIMIT 3;",
+    solution: "WITH cursor_row AS (\n    SELECT placed_at, id FROM orders\n    WHERE merchant_id = 1 AND status = 'paid'\n    ORDER BY placed_at DESC, id DESC OFFSET 2 LIMIT 1\n)\nSELECT o.id AS order_id, o.placed_at\nFROM orders AS o CROSS JOIN cursor_row AS c\nWHERE o.merchant_id = 1 AND o.status = 'paid'\n  AND (o.placed_at, o.id) < (c.placed_at, c.id)\nORDER BY o.placed_at DESC, o.id DESC LIMIT 5;",
+    review: "A timestamp alone can skip tied rows. A keyset cursor assumes stable ordering keys; updates to those keys between requests can still move a row across the boundary.",
+    mode: "result",
+    ordered: true,
+}

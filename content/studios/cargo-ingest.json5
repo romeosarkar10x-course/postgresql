@@ -1,0 +1,38 @@
+{
+    title: "The repeated cargo file",
+    skill: "Idempotent ingestion and write costs",
+    scene: "Two copies of the same cargo manifest arrive. A clerk needs to replay a partly ingested batch while keeping the newest revision per cargo ID.",
+    task: "Create cargo_state with a primary key and revision. Insert a batch, replay it with ON CONFLICT, then apply a newer and an older revision. Show the final row and explain how the condition prevents overwriting new data.",
+    lesson: [
+        "Run CREATE TABLE cargo_state (id integer PRIMARY KEY, revision integer NOT NULL, units integer NOT NULL). The unique key gives PostgreSQL a conflict arbiter.",
+        "Run INSERT INTO cargo_state VALUES (1,1,20) ON CONFLICT (id) DO UPDATE SET revision = excluded.revision, units = excluded.units WHERE excluded.revision > cargo_state.revision. Replay it, then try (1,2,21), then (1,1,7) with the same conflict action.",
+        "The source must define what equal revisions mean. Conflicting payloads with the same revision require an explicit policy. Large ingest systems often stage rows with COPY and validate them before merging.",
+    ],
+    hints: [
+        "The WHERE after DO UPDATE compares the proposed and existing revisions.",
+        "Submit a SELECT from cargo_state after trying both stale and fresh input.",
+    ],
+    starter: "SELECT id, total FROM orders LIMIT 3;",
+    solution: "SELECT id, revision, units FROM cargo_state ORDER BY id;",
+    review: "The final row should read 1, 2, 21. A replay can still acquire locks and incur work even when the condition skips an update.",
+    mode: "investigation",
+    evidence: ["create\\s+table\\s+cargo_state", "on\\s+conflict.*do\\s+update.*where", "from\\s+cargo_state"],
+    walkthrough: [
+        {
+            sql: "CREATE TABLE cargo_state (id integer PRIMARY KEY, revision integer NOT NULL, units integer NOT NULL);",
+        },
+        {
+            sql: "INSERT INTO cargo_state VALUES (1,1,20)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;",
+        },
+        {
+            sql: "INSERT INTO cargo_state VALUES (1,1,20)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;",
+        },
+        {
+            sql: "INSERT INTO cargo_state VALUES (1,2,21)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;",
+        },
+        {
+            sql: "INSERT INTO cargo_state VALUES (1,1,7)\nON CONFLICT (id) DO UPDATE\nSET revision = excluded.revision, units = excluded.units\nWHERE excluded.revision > cargo_state.revision;",
+        },
+        { sql: "SELECT id, revision, units FROM cargo_state ORDER BY id;" },
+    ],
+}

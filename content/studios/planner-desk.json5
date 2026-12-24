@@ -1,0 +1,52 @@
+{
+    title: "The planner's desk",
+    skill: "Custom and generic plans",
+    scene: "The registry prepares one lookup for every stall. Most executions visit a tiny merchant, while one stall holds almost the entire fair.",
+    task: "Use the larger fixture. Prepare a parameterized merchant lookup, force a custom plan, then a generic plan for the same value. Record estimate and scan changes. Try a second value and explain which workload might favor reuse.",
+    lesson: [
+        "Run PREPARE stall_lookup(integer) AS SELECT id FROM orders WHERE merchant_id = $1. In the same session run BEGIN, then SET LOCAL plan_cache_mode = force_custom_plan.",
+        "Run EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(1) using Run. Repeat with 2. Set plan_cache_mode with SET LOCAL to force_generic_plan and repeat. COMMIT returns to normal settings. DEALLOCATE stall_lookup when finished.",
+        "A custom plan can use the actual parameter value. A generic plan amortizes planning across executions. With skew the cost of one generic choice depends on which values occur in the application.",
+    ],
+    hints: [
+        "Collect all four parameter/plan combinations.",
+        "Look for a literal constant or parameter marker in the filter as well as row estimates.",
+    ],
+    starter: "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
+    solution: "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
+    review: "One winner on one value cannot justify a connection-wide change. Compare planning time and accumulated execution time at realistic call frequencies.",
+    mode: "investigation",
+    evidence: [
+        "prepare\\s+stall_lookup",
+        "force_custom_plan",
+        "force_generic_plan",
+        "explain.*execute\\s+stall_lookup",
+    ],
+    walkthrough: [
+        { sql: "PREPARE stall_lookup(integer) AS SELECT id FROM orders WHERE merchant_id = $1;", scale: "large" },
+        { sql: "BEGIN;" },
+        { sql: "SET LOCAL plan_cache_mode = force_custom_plan;" },
+        { sql: "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(1);" },
+        { sql: "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(2);" },
+        { sql: "SET LOCAL plan_cache_mode = force_generic_plan;" },
+        { sql: "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(1);" },
+        { sql: "EXPLAIN (ANALYZE, BUFFERS) EXECUTE stall_lookup(2);" },
+        { sql: "COMMIT;" },
+        { sql: "DEALLOCATE stall_lookup;" },
+    ],
+    evidenceSequence: [
+        { pattern: "prepare\\s+stall_lookup", label: "Prepare the parameterized lookup." },
+        { pattern: "force_custom_plan", label: "Select custom planning." },
+        { pattern: "explain.*execute\\s+stall_lookup\\s*\\(1\\)", label: "Measure a custom plan for the busy stall." },
+        { pattern: "explain.*execute\\s+stall_lookup\\s*\\(2\\)", label: "Measure a custom plan for the quiet stall." },
+        { pattern: "force_generic_plan", label: "Select generic planning." },
+        {
+            pattern: "explain.*execute\\s+stall_lookup\\s*\\(1\\)",
+            label: "Measure the generic plan on the busy stall.",
+        },
+        {
+            pattern: "explain.*execute\\s+stall_lookup\\s*\\(2\\)",
+            label: "Measure the generic plan on the quiet stall.",
+        },
+    ],
+}

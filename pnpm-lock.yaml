@@ -237,6 +237,9 @@ importers:
             "@uidex-kit/transport-ws":
                 specifier: 0.2.0
                 version: 0.2.0
+            json5:
+                specifier: 2.2.3
+                version: 2.2.3
             neverthrow:
                 specifier: ^8
                 version: 8.2.0

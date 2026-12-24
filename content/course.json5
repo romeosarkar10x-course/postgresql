@@ -1,0 +1,36 @@
+// Includes load in order from <lowercase track>/<id>.json5.
+[
+    {
+        track: "Campaign",
+        act: "I · The extra receipts",
+        include: ["the-extra-receipts", "the-empty-stall", "payout-sheet", "first-three"],
+    },
+    {
+        track: "Campaign",
+        act: "II · The queue at the gate",
+        include: ["ledger-inventory", "plan-trail", "gate-index", "next-ferry"],
+    },
+    { track: "Campaign", act: "III · The lantern fair", include: ["fair-skew", "blocked-clerk", "workload-watch"] },
+    { track: "Campaign", act: "IV · The second port", include: ["second-port"] },
+    {
+        track: "Internals",
+        act: "Beneath the records office",
+        include: ["two-counts", "query-path", "heap-visit", "sort-spill", "ledger-growth", "last-commit"],
+    },
+    {
+        track: "Studios",
+        act: "Commissions from the harbor",
+        include: [
+            "temporal-contracts",
+            "cohort-book",
+            "catalogue-search",
+            "event-archives",
+            "planner-desk",
+            "batch-manifests",
+            "cargo-ingest",
+            "night-watch",
+            "merchant-window",
+            "recovery-watch",
+        ],
+    },
+]

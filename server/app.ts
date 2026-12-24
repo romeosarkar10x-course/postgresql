@@ -1,16 +1,16 @@
+import { loadCourse } from "./course.ts";
 import { createServer, type IncomingMessage } from "node:http";
-import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { randomUUID } from "node:crypto";
 import { attachWebSocket } from "@uidex-kit/transport-ws/node";
-import { bodySchema, questsSchema, type Session } from "../shared/contracts.ts";
+import { bodySchema, type Session } from "../shared/contracts.ts";
 import { LabError } from "./sql.ts";
 import { setup, prepare, lab } from "./database.ts";
 import { Casebook } from "./state.ts";
 import { peer } from "./peer.ts";
 
-const quests = questsSchema.parse(JSON.parse(readFileSync("content/quests.json", "utf8")));
+const quests = loadCourse();
 const book = new Casebook(process.env.STATE_DIR ?? "/tmp/ledger-state");
 type Peer = ReturnType<typeof peer>;
 const labs = new Map(

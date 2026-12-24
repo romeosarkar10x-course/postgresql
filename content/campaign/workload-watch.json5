@@ -1,0 +1,19 @@
+{
+    title: "A thousand small delays",
+    skill: "Workload statistics",
+    scene: "One ferry captain reports a slow manifest. Hundreds of other trips each lose a little time. Isha wants to know which problem costs the port more over a shift.",
+    task: "Use the paired counter snapshots in workload_samples. Return query_name, calls_delta, total_ms_delta and mean_ms for each statement. Compute the interval mean to two decimal places and sort by total_ms_delta descending, breaking ties by query_name.",
+    lesson: [
+        "pg_stat_statements accumulates calls and execution time per statement identity. Subtract a start snapshot from an end snapshot over a known interval. A counter reset or an evicted entry breaks the comparison.",
+        "Divide the change in total time by the change in calls. Averaging two cumulative means gives neither the interval mean nor a tail percentile. In a real investigation also collect client latency samples and execution plans.",
+    ],
+    hints: [
+        "Subtract counters before dividing. Cast to numeric to avoid integer division.",
+        "Use NULLIF(calls_delta, 0) to handle a quiet interval.",
+    ],
+    starter: "SELECT * FROM workload_samples ORDER BY query_name;",
+    solution: "WITH deltas AS (\n    SELECT query_name,\n           calls_after - calls_before AS calls_delta,\n           ms_after - ms_before AS total_ms_delta\n    FROM workload_samples\n)\nSELECT query_name, calls_delta, total_ms_delta,\n       round(total_ms_delta::numeric / nullif(calls_delta, 0), 2) AS mean_ms\nFROM deltas\nORDER BY total_ms_delta DESC, query_name;",
+    review: "The frequent lookup consumed 6,000 ms during this interval. The report averaged 2,500 ms per call. Which one to address depends on the service objective. Try SELECT calls, total_exec_time FROM public.pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5 for a live cumulative view.",
+    mode: "result",
+    ordered: true,
+}

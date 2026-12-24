@@ -1,0 +1,40 @@
+{
+    title: "The overflowing sort room",
+    skill: "Executor memory and temporary I/O",
+    scene: "The manifests must be sorted overnight. A clerk has only a small desk, and the unused sheets spill into the hall.",
+    task: "Open a transaction, set work_mem to 64kB, and Plan the starter. Repeat at 16MB, then commit. Compare the sort method, temporary blocks and row count. Explain how concurrent sorts change the memory budget.",
+    lesson: [
+        "Use BEGIN followed by SET LOCAL work_mem = '64kB'. Plan the supplied query, then SET LOCAL work_mem = '16MB' and Plan again. The input is deterministic so both runs sort the same keys.",
+        "A blocking sort must consume its input before returning fully sorted output. A top-N sort under LIMIT may keep much less data. The supplied query omits LIMIT deliberately.",
+        "work_mem applies per operation. A plan with several sorts or hashes and parallel workers can have several allocations, multiplied further by concurrent sessions.",
+    ],
+    hints: [
+        "Find Sort Method, Sort Space Type and temporary block fields.",
+        "An external merge sort indicates spilled data. Record what happened even when the observed method differs.",
+    ],
+    starter: "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
+    solution: "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
+    review: "Memory competes across the workload. A local setting and a measured reduction in temporary work make stronger evidence than raising a global setting after one slow query.",
+    mode: "investigation",
+    evidence: ["set\\s+local\\s+work_mem.*64", "set\\s+local\\s+work_mem.*16", "explain.*generate_series"],
+    walkthrough: [
+        { sql: "BEGIN;" },
+        { sql: "SET LOCAL work_mem = '64kB';" },
+        {
+            action: "explain",
+            sql: "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
+        },
+        { sql: "SET LOCAL work_mem = '16MB';" },
+        {
+            action: "explain",
+            sql: "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
+        },
+        { sql: "COMMIT;" },
+    ],
+    evidenceSequence: [
+        { pattern: "set\\s+local\\s+work_mem.*64", label: "Set the smaller local budget." },
+        { pattern: "explain.*generate_series", label: "Measure the low-memory sort." },
+        { pattern: "set\\s+local\\s+work_mem.*16", label: "Raise the local budget." },
+        { pattern: "explain.*generate_series", label: "Measure the same sort again." },
+    ],
+}

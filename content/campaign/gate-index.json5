@@ -1,0 +1,35 @@
+{
+    title: "A faster gate lookup",
+    skill: "Multicolumn B-tree design",
+    scene: "A dispatcher needs the latest five paid orders at one stall. Every extra index must earn its keep because the same ledger receives deliveries all evening.",
+    task: "Plan the starter before and after creating a partial B-tree index for this predicate and ordering. Compare buffer use, sort nodes and index size. Explain whether you would keep the index on the current fixture.",
+    lesson: [
+        "Put the equality key first, then the columns supplying the requested order. The id tie-breaker makes the page stable. A partial index stores only rows that satisfy its predicate.",
+        "Run CREATE INDEX gate_paid ON orders (merchant_id, placed_at DESC, id DESC) WHERE status = 'paid' as a separate statement. A small table can still favor a sequential scan. Scale the fixture before measuring if available.",
+        "Measure index bytes with SELECT pg_relation_size('gate_paid'::regclass). Adding an index also consumes write throughput; compare the same insert batch with and without it before proposing deployment.",
+    ],
+    hints: ["Collect the baseline before creating gate_paid.", "Use Plan again on the identical query and parameters."],
+    starter: "SELECT id, placed_at FROM orders\nWHERE merchant_id = 1 AND status = 'paid'\nORDER BY placed_at DESC, id DESC LIMIT 5;",
+    solution: "SELECT id, placed_at FROM orders\nWHERE merchant_id = 1 AND status = 'paid'\nORDER BY placed_at DESC, id DESC LIMIT 5;",
+    review: "A kept index should have a workload benefit, a storage budget and a measured write cost. Record the plan PostgreSQL actually chose.",
+    mode: "investigation",
+    evidence: ["explain.*orders", "create\\s+index.*on\\s+orders", "pg_relation_size"],
+    walkthrough: [
+        {
+            action: "explain",
+            sql: "SELECT id, placed_at FROM orders\n    WHERE merchant_id = 1 AND status = 'paid'\n    ORDER BY placed_at DESC, id DESC LIMIT 5;",
+            scale: "large",
+        },
+        { sql: "CREATE INDEX gate_paid ON orders (merchant_id, placed_at DESC, id DESC) WHERE status = 'paid';" },
+        {
+            action: "explain",
+            sql: "SELECT id, placed_at FROM orders\n    WHERE merchant_id = 1 AND status = 'paid'\n    ORDER BY placed_at DESC, id DESC LIMIT 5;",
+        },
+        { sql: "SELECT pg_relation_size('gate_paid'::regclass) AS index_bytes;" },
+    ],
+    evidenceSequence: [
+        { pattern: "explain.*orders", label: "Plan the lookup before creating the index." },
+        { pattern: "create\\s+index.*orders", label: "Create the candidate index." },
+        { pattern: "explain.*orders", label: "Plan the lookup again with the index present." },
+    ],
+}

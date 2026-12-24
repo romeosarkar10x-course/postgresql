@@ -1,0 +1,36 @@
+{
+    title: "A window for one merchant",
+    skill: "Reusable views and row-level access",
+    scene: "Isha wants a reusable report for one stall. A buyer who changes a filter must never gain access to a competing merchant's records.",
+    task: "Create tenant_ledger as a copy of orders, enable and force row-level security, and add a SELECT policy allowing merchant_id = 1. Inspect the policy catalog and count visible merchants in this owner session. Explain the role under which you tested.",
+    lesson: [
+        "Run CREATE TABLE tenant_ledger AS TABLE orders. Run ALTER TABLE tenant_ledger ENABLE ROW LEVEL SECURITY and ALTER TABLE tenant_ledger FORCE ROW LEVEL SECURITY. Forcing the policy makes the ordinary table owner participate in this exercise.",
+        "Run CREATE POLICY stall_one ON tenant_ledger FOR SELECT USING (merchant_id = 1). Compare SELECT DISTINCT merchant_id FROM tenant_ledger with the full orders table. Inspect pg_policies filtered by current_schema().",
+        "The constant policy represents a single training tenant. In an application, derive tenant identity from an authenticated, trusted context. Test with the actual application role. Superusers and roles with BYPASSRLS have separate behavior.",
+    ],
+    hints: [
+        "Current_schema() identifies the private quest schema.",
+        "Row visibility and ordinary SQL privileges are both part of the access decision.",
+    ],
+    starter: "SELECT current_user, current_schema();",
+    solution: "SELECT schemaname, tablename, policyname, cmd, qual FROM pg_policies WHERE schemaname = current_schema() AND tablename = 'tenant_ledger';",
+    review: "An application WHERE clause is easy to omit. A database policy can apply consistently across eligible queries, provided the executing role is subject to it.",
+    mode: "investigation",
+    evidence: [
+        "enable\\s+row\\s+level\\s+security",
+        "force\\s+row\\s+level\\s+security",
+        "create\\s+policy",
+        "from\\s+tenant_ledger",
+        "pg_policies",
+    ],
+    walkthrough: [
+        { sql: "CREATE TABLE tenant_ledger AS TABLE orders;" },
+        { sql: "ALTER TABLE tenant_ledger ENABLE ROW LEVEL SECURITY;" },
+        { sql: "ALTER TABLE tenant_ledger FORCE ROW LEVEL SECURITY;" },
+        { sql: "CREATE POLICY stall_one ON tenant_ledger FOR SELECT USING (merchant_id = 1);" },
+        { sql: "SELECT DISTINCT merchant_id FROM tenant_ledger;" },
+        {
+            sql: "SELECT schemaname, tablename, policyname, cmd, qual FROM pg_policies WHERE schemaname = current_schema() AND tablename = 'tenant_ledger';",
+        },
+    ],
+}

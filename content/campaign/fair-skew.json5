@@ -1,0 +1,35 @@
+{
+    title: "One stall takes the fair",
+    skill: "Selectivity and statistics",
+    scene: "Queues form outside a single lantern stall. A plan that seemed reasonable for the quiet end of the quay now underestimates the work.",
+    task: "Find the busiest and least busy represented merchants. Plan an order lookup for each. Inspect pg_stats for merchant_id, and record the row estimates, actual rows and why a skewed distribution matters.",
+    lesson: [
+        "Group orders by merchant_id and order by count(*) to choose two real IDs. Run the starter with each, replacing 1. Load the larger fixture first if the small ledger has similar merchant volumes.",
+        "ANALYZE samples data. PostgreSQL stores frequent values and frequencies in pg_stats, along with distinct-count estimates and histogram bounds. Separate single-column statistics can miss correlations between filters.",
+        "Inspect the statistics with SELECT n_distinct, most_common_vals::text, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id'.",
+    ],
+    hints: [
+        "Use SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC.",
+        "Two equal plan shapes can have very different input sizes.",
+    ],
+    starter: "SELECT id, total FROM orders WHERE merchant_id = 1;",
+    solution: "SELECT n_distinct, most_common_vals::text AS common_ids, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id';",
+    review: "A frequent-value list helps the planner specialize equality estimates. If two filters interact, test a multicolumn statistics object in the planner studio.",
+    mode: "investigation",
+    evidence: ["group\\s+by\\s+(?:\\w+\\.)?merchant_id", "explain.*merchant_id\\s*=", "pg_stats"],
+    walkthrough: [
+        {
+            sql: "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
+            scale: "large",
+        },
+        { action: "explain", sql: "SELECT id, total FROM orders WHERE merchant_id = 1;" },
+        { action: "explain", sql: "SELECT id, total FROM orders WHERE merchant_id = 2;" },
+        {
+            sql: "SELECT n_distinct, most_common_vals::text AS common_ids, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id';",
+        },
+    ],
+    evidenceSequence: [
+        { pattern: "explain.*merchant_id\\s*=\\s*1\\b", label: "Plan the busy merchant lookup." },
+        { pattern: "explain.*merchant_id\\s*=\\s*[2-9]\\d*\\b", label: "Plan a quieter merchant lookup." },
+    ],
+}

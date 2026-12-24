@@ -1,0 +1,33 @@
+{
+    title: "The translated manifest",
+    skill: "Parser, rewriter, planner and executor",
+    scene: "The keeper inherits a view called paid_manifest. The table names have vanished from the clerk's SQL, yet the execution plan still names the base ledger.",
+    task: "Create a view paid_manifest with the paid order id and merchant_id. Explain a lookup through the view and the equivalent direct query. Record which base relation appears and which stages transform SQL into work.",
+    lesson: [
+        "Run CREATE VIEW paid_manifest AS SELECT id, merchant_id FROM orders WHERE status = 'paid'. A view stores a query definition. Rewrite expands the reference, and the planner can combine the outer predicate with its filters.",
+        "The parser and analyzer establish structure, names and types. The planner chooses an execution strategy. The executor then requests rows from plan nodes. Compare actual work for SELECT id FROM paid_manifest WHERE merchant_id = 1 and the equivalent direct filter.",
+    ],
+    hints: [
+        "The plan can show orders even when the visible query names only paid_manifest.",
+        "Trace estimated and actual rows at the first scan.",
+    ],
+    starter: "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;",
+    solution: "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;",
+    review: "A regular view can package a result contract while allowing its query to be planned alongside the caller's predicates. Barriers such as aggregation can change which predicates move.",
+    mode: "investigation",
+    evidence: [
+        "create\\s+(or\\s+replace\\s+)?view\\s+paid_manifest",
+        "explain.*paid_manifest",
+        "explain.*from\\s+orders",
+    ],
+    walkthrough: [
+        { sql: "CREATE VIEW paid_manifest AS SELECT id, merchant_id FROM orders WHERE status = 'paid';" },
+        { action: "explain", sql: "SELECT id FROM paid_manifest WHERE merchant_id = 1;" },
+        { action: "explain", sql: "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;" },
+    ],
+    evidenceSequence: [
+        { pattern: "create\\s+(or\\s+replace\\s+)?view\\s+paid_manifest", label: "Create the paid order view." },
+        { pattern: "explain.*paid_manifest", label: "Plan a lookup through the view." },
+        { pattern: "explain.*from\\s+orders", label: "Plan its equivalent base-table query." },
+    ],
+}

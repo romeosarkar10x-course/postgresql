@@ -1,0 +1,19 @@
+{
+    title: "Returning crews",
+    skill: "Cohort retention and denominators",
+    scene: "The guild wants to know whether customers come back the month after their first paid order. A member with five orders in February still counts as one returning customer.",
+    task: "For each first-purchase month among identified customers with paid orders, return cohort_month (UTC month start as date), customers, next_month_customers and retention_pct rounded to two decimals. Use the observed ledger, with zero returns if no next-month order is present. Sort by cohort_month.",
+    lesson: [
+        "Form customer-month activity before counting customers. Convert timestamps to the reporting timezone before truncating to month. MIN(month) gives a customer's first observed purchase month.",
+        "The cohort denominator contains all first-month customers. Preserve it with a left join when seeking their activity in the next calendar month. A recent cohort has limited observation time, so label the window when comparing rates.",
+    ],
+    hints: [
+        "Deduplicate customer_id and month. Exclude anonymous orders.",
+        "For each customer, join activity on cohort_month + interval '1 month'. Count the matched customer IDs.",
+    ],
+    starter: "SELECT customer_id, placed_at FROM orders WHERE status = 'paid' AND customer_id IS NOT NULL LIMIT 10;",
+    solution: "WITH activity AS (\n    SELECT DISTINCT customer_id, date_trunc('month', placed_at AT TIME ZONE 'UTC')::date AS month\n    FROM orders WHERE status = 'paid' AND customer_id IS NOT NULL\n), first_month AS (\n    SELECT customer_id, min(month) AS cohort_month FROM activity GROUP BY customer_id\n)\nSELECT f.cohort_month, count(*) AS customers, count(a.customer_id) AS next_month_customers,\n       round(100.0 * count(a.customer_id) / count(*), 2) AS retention_pct\nFROM first_month AS f\nLEFT JOIN activity AS a ON a.customer_id = f.customer_id\n                       AND a.month = (f.cohort_month + interval '1 month')::date\nGROUP BY f.cohort_month ORDER BY f.cohort_month;",
+    review: "Repeated purchases within the same month leave the numerator unchanged. Missing customer IDs do not combine into one fictional customer.",
+    mode: "result",
+    ordered: true,
+}

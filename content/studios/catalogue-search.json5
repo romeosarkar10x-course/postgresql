@@ -1,0 +1,16 @@
+{
+    title: "Letters from the ferry",
+    skill: "JSONB containment and GIN",
+    scene: "Orders arrive with a delivery instruction inside a JSON document. The dispatcher wants to know how many paid orders will travel by ferry for each active ferry merchant.",
+    task: "Return merchant_id and ferry_orders for merchants with at least one paid order whose details JSON contains delivery = ferry. Sort by ferry_orders descending and then merchant_id ascending. Explain the query to inspect the scan.",
+    lesson: [
+        "JSONB retains the distinction between strings, numbers and booleans. The containment operator @> matches a structural fragment, so a document with additional fields can still match.",
+        "For an experiment, create a GIN index on orders using gin(details jsonb_path_ops) and plan the containment query again. An expression B-tree index on (details->>'delivery') serves an equality workload with a different predicate. Measure on a representative distribution.",
+    ],
+    hints: ['Use details @> \'{"delivery":"ferry"}\'::jsonb.', "Group paid matching rows by merchant_id."],
+    starter: "SELECT id, details FROM orders ORDER BY id LIMIT 8;",
+    solution: "SELECT merchant_id, count(*) AS ferry_orders\nFROM orders\nWHERE status = 'paid' AND details @> '{\"delivery\":\"ferry\"}'::jsonb\nGROUP BY merchant_id ORDER BY ferry_orders DESC, merchant_id;",
+    review: "An index method supports particular operators. Verify the actual predicate and its selectivity before choosing a GIN index.",
+    mode: "result",
+    ordered: true,
+}

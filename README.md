@@ -71,6 +71,18 @@ Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay,
 **disposable** database. Both `pnpm test:integration` and `pnpm test:browser` rebuild quest schemas. Run them separately
 after building. Install Chromium with `pnpm exec playwright install chromium` or set `CHROMIUM` to its executable path.
 
+## Editing the course
+
+[course.json5](content/course.json5) lists the topics in display order. Each `include` entry loads one file from the
+lowercase track folder. For example, `"first-three"` under `Campaign` loads
+[first-three.json5](content/campaign/first-three.json5). Keep existing filenames stable because saved progress uses the
+filename without its extension as the quest ID.
+
+To add a topic, copy a similar file, give it a unique lowercase hyphenated name and add that name to the appropriate
+`include` list. The index supplies the track and act. Walkthrough steps default to session A and action `run`, so
+`{ sql: "BEGIN;" }` is enough. JSON5 allows comments, unquoted keys and trailing commas. Run `pnpm test` to validate the
+course, then restart the server or rebuild the Compose app to load changes.
+
 ## Campaign map
 
 | Act                        | Modules | What brings you back to the database                                                                                                                                                                                                         |

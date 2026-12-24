@@ -1,0 +1,19 @@
+{
+    title: "One trip to the registry",
+    skill: "Batching and LATERAL",
+    scene: "Niko makes one registry trip per merchant to fetch the latest paid order. The port asks for a single manifest, including merchants who have yet to sell anything.",
+    task: "Return merchant_id, order_id and placed_at for every merchant. Pick its newest paid order, breaking timestamp ties by highest id. Use NULLs for merchants without a paid order. Sort by merchant_id.",
+    lesson: [
+        "A LATERAL subquery can refer to the current outer row. A left lateral join with LIMIT 1 keeps one output row per merchant, including empty merchants.",
+        "A single request saves client round trips while a nested plan can still perform one index probe per merchant. Compare that with DISTINCT ON over all eligible orders. Measure client latency separately from plan execution time.",
+    ],
+    hints: [
+        "Use LEFT JOIN LATERAL (...) AS latest ON true.",
+        "Order the lateral lookup by placed_at DESC, id DESC and limit it to one row.",
+    ],
+    starter: "SELECT id, name FROM merchants ORDER BY id;",
+    solution: "SELECT m.id AS merchant_id, latest.id AS order_id, latest.placed_at\nFROM merchants AS m\nLEFT JOIN LATERAL (\n    SELECT o.id, o.placed_at FROM orders AS o\n    WHERE o.merchant_id = m.id AND o.status = 'paid'\n    ORDER BY o.placed_at DESC, o.id DESC LIMIT 1\n) AS latest ON true\nORDER BY m.id;",
+    review: "Try the same query with a suitable multicolumn index. A single network round trip can still contain repeated inner work, shown by loops in the plan.",
+    mode: "result",
+    ordered: true,
+}

@@ -1,0 +1,20 @@
+{
+    title: "The empty stall",
+    skill: "Readable SQL and outer joins",
+    scene: "A merchant opens a fresh stall and finds her statement missing. Isha wants every registered merchant on the morning sheet, including those still waiting for their first paid sale.",
+    task: "Return merchant_id, merchant_name, paid_orders, booked_total for every merchant. Count paid orders and sum their order totals. Use zero for both measures when there are none. Sort by merchant_id.",
+    lesson: [
+        "Code review. Run the inherited query and look for Glass Gull. Predict why that merchant disappears. Make one change at a time: preserve the merchant, define what the count measures, label the amounts, then put each major clause on its own line.",
+        "Start the query from the entity that must always appear. A LEFT JOIN preserves one padded row for a merchant without a match. Filtering the nullable side in WHERE can discard that row.",
+        "COUNT(o.id) counts matched orders because a primary key is non-null. SUM ignores nulls and returns NULL over no non-null input. COALESCE supplies the business default for an empty statement.",
+    ],
+    hints: [
+        "Put o.status = 'paid' in the ON clause.",
+        "Group by m.id and m.name. Count o.id and coalesce the sum to zero.",
+    ],
+    starter: "SELECT m.id,m.name,count(*),sum(o.total) FROM merchants m\nLEFT JOIN orders o ON o.merchant_id=m.id WHERE o.status='paid' GROUP BY m.id,m.name;",
+    solution: "SELECT m.id AS merchant_id, m.name AS merchant_name,\n       count(o.id) AS paid_orders, coalesce(sum(o.total), 0) AS booked_total\nFROM merchants AS m\nLEFT JOIN orders AS o ON o.merchant_id = m.id AND o.status = 'paid'\nGROUP BY m.id, m.name\nORDER BY m.id;",
+    review: "Read your answer aloud as a result contract. Can Isha identify one row's meaning, the columns' units, the paid-order rule, and the treatment of an empty stall without consulting the fixture? Compare the reference's aliases, indentation and clause placement. Equivalent SQL can satisfy the same contract.",
+    mode: "result",
+    ordered: true,
+}

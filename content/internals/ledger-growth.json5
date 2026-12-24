@@ -1,0 +1,36 @@
+{
+    title: "The ledger that grew",
+    skill: "Row versions and HOT updates",
+    scene: "The number of orders stays steady while the ledger grows. Isha asks which clerk has been adding pages.",
+    task: "Create two copies of orders with fillfactor 70. Index total on one. Update total in both, then read heap sizes and HOT update counters. Record why available space and the changed columns affect the result.",
+    lesson: [
+        "Use CREATE TABLE hot_copy WITH (fillfactor=70) AS TABLE orders, then CREATE TABLE indexed_copy WITH (fillfactor=70) AS TABLE orders. Run CREATE INDEX copy_total_idx ON indexed_copy(total).",
+        "Run UPDATE hot_copy SET total = total + 1 WHERE id % 10 = 0, then the same UPDATE on indexed_copy. A new row version can remain on its original page if space allows. Changing a B-tree indexed column requires a new index entry.",
+        "Read counters after the updates commit. Cumulative statistics can lag. Ordinary vacuum makes removable space reusable. A long-lived snapshot can keep old versions visible.",
+    ],
+    hints: [
+        "Query pg_stat_user_tables for both copies in current_schema().",
+        "Compare n_tup_upd and n_tup_hot_upd. Use relation sizes as supporting evidence.",
+    ],
+    starter: "SELECT count(*) FROM orders;",
+    solution: "SELECT relname, n_tup_upd, n_tup_hot_upd, pg_relation_size(relid) AS heap_bytes\nFROM pg_stat_user_tables\nWHERE schemaname = current_schema() AND relname IN ('hot_copy','indexed_copy')\nORDER BY relname;",
+    review: "Two identical counts can hide different numbers of old row versions and index entries. Fewer HOT updates on the indexed copy is evidence of extra index maintenance.",
+    mode: "investigation",
+    evidence: [
+        "create\\s+table\\s+hot_copy",
+        "create\\s+index.*indexed_copy",
+        "update\\s+hot_copy",
+        "update\\s+indexed_copy",
+        "n_tup_hot_upd",
+    ],
+    walkthrough: [
+        { sql: "CREATE TABLE hot_copy WITH (fillfactor=70) AS TABLE orders;", scale: "large" },
+        { sql: "CREATE TABLE indexed_copy WITH (fillfactor=70) AS TABLE orders;" },
+        { sql: "CREATE INDEX copy_total_idx ON indexed_copy(total);" },
+        { sql: "UPDATE hot_copy SET total = total + 1 WHERE id % 10 = 0;" },
+        { sql: "UPDATE indexed_copy SET total = total + 1 WHERE id % 10 = 0;" },
+        {
+            sql: "SELECT relname, n_tup_upd, n_tup_hot_upd, pg_relation_size(relid) AS heap_bytes\n    FROM pg_stat_user_tables\n    WHERE schemaname = current_schema() AND relname IN ('hot_copy','indexed_copy')\n    ORDER BY relname;",
+        },
+    ],
+}

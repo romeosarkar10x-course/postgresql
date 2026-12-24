@@ -1,0 +1,40 @@
+{
+    title: "Warehouses by the month",
+    skill: "Partition bounds and pruning",
+    scene: "The tide office files cargo events in two monthly warehouses. A February request should open only the warehouse that could contain its rows.",
+    task: "Create monthly range partitions, insert events, then Plan a February query. Compare it with a query wrapping the partition key in to_char. Record the partitions scanned and the bounds that allowed pruning.",
+    lesson: [
+        "Run CREATE TABLE cargo_events (occurred date, quantity integer) PARTITION BY RANGE (occurred). Then CREATE TABLE cargo_jan PARTITION OF cargo_events FOR VALUES FROM ('2025-01-01') TO ('2025-02-01'). Create cargo_feb with bounds '2025-02-01' and '2025-03-01'.",
+        "Run INSERT INTO cargo_events VALUES ('2025-01-31',1), ('2025-02-01',2), ('2025-02-28',3). Plan SELECT sum(quantity) FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01'. Compare WHERE to_char(occurred,'YYYY-MM') = '2025-02'.",
+        "Partition bounds describe which rows can live in a child. Pruning uses conditions it can relate to those bounds. BRIN summarizes page ranges within a relation and is useful when physical order correlates with the filter key.",
+    ],
+    hints: [
+        "A range partition's upper bound is exclusive.",
+        "Check plan relation names even when there is no explicit Append node.",
+    ],
+    starter: "SELECT date '2025-02-01' AS first_february_day;",
+    solution: "SELECT sum(quantity) AS february_quantity FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01';",
+    review: "The expected quantity is five. Pruning and indexing solve different problems and can be used together.",
+    mode: "investigation",
+    evidence: [
+        "partition\\s+by\\s+range",
+        "partition\\s+of",
+        "insert\\s+into\\s+cargo_events",
+        "explain.*cargo_events.*occurred\\s*>=",
+        "explain.*to_char",
+    ],
+    walkthrough: [
+        { sql: "CREATE TABLE cargo_events (occurred date, quantity integer) PARTITION BY RANGE (occurred);" },
+        { sql: "CREATE TABLE cargo_jan PARTITION OF cargo_events FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');" },
+        { sql: "CREATE TABLE cargo_feb PARTITION OF cargo_events FOR VALUES FROM ('2025-02-01') TO ('2025-03-01');" },
+        { sql: "INSERT INTO cargo_events VALUES ('2025-01-31',1), ('2025-02-01',2), ('2025-02-28',3);" },
+        {
+            action: "explain",
+            sql: "SELECT sum(quantity) AS february_quantity FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01';",
+        },
+        {
+            action: "explain",
+            sql: "SELECT sum(quantity) FROM cargo_events WHERE to_char(occurred,'YYYY-MM') = '2025-02';",
+        },
+    ],
+}

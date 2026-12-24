@@ -1,0 +1,19 @@
+{
+    title: "A berth at midnight",
+    skill: "Temporal data and half-open ranges",
+    scene: "The harbormaster sells adjacent berth reservations. Two captains can exchange a berth at noon, but their bookings must never occupy the same instant.",
+    task: "Using the reservations in the starter, return earlier_id and later_id for pairs at the same berth whose [start, end) intervals overlap. Name each pair once using ascending IDs and sort by both IDs.",
+    lesson: [
+        "A half-open interval includes its start and excludes its end. Consecutive reservations can meet exactly at a boundary. tstzrange stores an interval between absolute instants and the && operator tests overlap.",
+        "Pass explicit UTC offsets in seed literals. A real booking table can enforce the same rule concurrently with a GiST exclusion constraint on berth equality and range overlap, using the appropriate operator classes.",
+    ],
+    hints: [
+        "Construct tstzrange(starts_at, ends_at, '[)') for both rows.",
+        "Self-join on equal berth and a.id < b.id.",
+    ],
+    starter: "SELECT id, berth, starts_at, ends_at FROM bookings ORDER BY id;",
+    solution: "SELECT a.id AS earlier_id, b.id AS later_id\nFROM bookings AS a\nJOIN bookings AS b\n  ON a.berth = b.berth AND a.id < b.id\n AND tstzrange(a.starts_at, a.ends_at, '[)') && tstzrange(b.starts_at, b.ends_at, '[)')\nORDER BY a.id, b.id;",
+    review: "The row at noon touches two adjacent bookings without making those adjacent bookings overlap each other. A self-join reports the two conflicts involving booking 3.",
+    mode: "result",
+    ordered: true,
+}
