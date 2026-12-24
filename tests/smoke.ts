@@ -36,7 +36,7 @@ Object.assign(globalThis, {
 });
 function launch() {
     const child = spawn(process.execPath, ["server/app.ts"], {
-        env: { ...process.env, PORT: "18000", STATE_DIR: state },
+        env: { ...process.env, TURSO_DATABASE_URL: "", TURSO_AUTH_TOKEN: "", PORT: "18000", STATE_DIR: state },
         stdio: ["ignore", "pipe", "inherit"],
     });
     return {

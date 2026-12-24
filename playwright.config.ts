@@ -14,6 +14,8 @@ export default defineConfig({
     webServer: {
         command: "node server/app.ts",
         env: {
+            TURSO_DATABASE_URL: "",
+            TURSO_AUTH_TOKEN: "",
             PORT: "18001",
             STATE_DIR: mkdtempSync(join(tmpdir(), "ledger-browser-")),
         },

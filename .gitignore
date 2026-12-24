@@ -6,3 +6,7 @@ dist/
 test-results/
 playwright-report/
 project-attempts.tsv
+
+.env
+.env.*
+!.env.example

@@ -7,7 +7,7 @@
         "dev": "vite",
         "build": "pnpm typecheck && vite build",
         "typecheck": "tsc && tsc -p tsconfig.node.json",
-        "start": "node server/app.ts",
+        "start": "node --env-file-if-exists=.env server/app.ts",
         "test": "node --test tests/*.test.ts",
         "test:integration": "node tests/smoke.ts",
         "test:browser": "playwright test tests/browser.spec.ts",
@@ -19,6 +19,7 @@
     "dependencies": {
         "@fontsource-variable/space-grotesk": "^5.3.1",
         "@fontsource/space-mono": "^5.3.1",
+        "@libsql/client": "^0.18.0",
         "@uidex-kit/client": "0.2.1",
         "@uidex-kit/driver-postgres": "0.2.1",
         "@uidex-kit/protocol": "0.2.1",

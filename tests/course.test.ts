@@ -83,22 +83,22 @@ test("course includes preserve order and identify duplicate or missing topics", 
     assert.throws(() => loadCourse(root), /missing\.json5/);
 });
 
-test("update a Python casebook in place and retain the newest 200 observations", (t) => {
+test("update a Python casebook in place and retain the newest 200 observations", async (t) => {
     const dir = mkdtempSync(join(tmpdir(), "legacy-"));
     const db = new DatabaseSync(join(dir, "casebook.sqlite3"));
     db.exec(readFileSync("tests/fixtures/legacy.sql", "utf8"));
     db.close();
-    const book = new Casebook(dir);
+    const book = await Casebook.open(dir);
     t.after(() => {
         book.db.close();
         rmSync(dir, { recursive: true });
     });
     const id = "second-port";
-    const previous = historySchema.parse(book.history(id))[0]!;
+    const previous = historySchema.parse(await book.history(id))[0]!;
     assert.equal(previous.plan?.Plan["Node Type"], "Result");
-    assert.equal(book.evidence(id)[0]?.explained, inspect("explain select 1;")[0]?.explained);
-    book.save(id, { note: "new" });
-    assert.deepEqual(book.progress()[id], {
+    assert.equal((await book.evidence(id))[0]?.explained, inspect("explain select 1;")[0]?.explained);
+    await book.save(id, { note: "new" });
+    assert.deepEqual((await book.progress())[id], {
         id,
         sql: "SELECT 1;",
         note: "new",
@@ -106,7 +106,7 @@ test("update a Python casebook in place and retain the newest 200 observations",
         completed: true,
     });
     for (let n = 0; n < 201; n++)
-        book.record(id, String(n), {
+        await book.record(id, String(n), {
             sql: String(n),
             action: "run",
             session: "B",
@@ -114,9 +114,9 @@ test("update a Python casebook in place and retain the newest 200 observations",
             columns: [],
             elapsed_ms: 0,
         });
-    assert.equal(book.history(id).length, 200);
-    assert.equal(book.history(id)[0].sql, "200");
-    assert.equal(book.evidence(id)[0]?.statement, "1");
+    assert.equal((await book.history(id)).length, 200);
+    assert.equal((await book.history(id))[0].sql, "200");
+    assert.equal((await book.evidence(id))[0]?.statement, "1");
 });
 test("parse the whole script before execution and preserve Unicode SQL", () => {
     assert.deepEqual(
@@ -188,20 +188,20 @@ test("all investigations assess a conclusion or measured snapshot counts", () =>
     }
 });
 
-test("conclusions survive autosaves and reopening an existing casebook", (t) => {
+test("conclusions survive autosaves and reopening an existing casebook", async (t) => {
     const dir = mkdtempSync(join(tmpdir(), "conclusion-"));
     const id = "blocked-clerk";
-    const book = new Casebook(dir);
-    book.save(id, { note: "Keep this note", sql: "SELECT 1", lead: "Keep this lead" }, true);
-    book.save(id, { conclusion: "Selected response" });
-    book.save(id, { sql: "SELECT 2" });
+    const book = await Casebook.open(dir);
+    await book.save(id, { note: "Keep this note", sql: "SELECT 1", lead: "Keep this lead" }, true);
+    await book.save(id, { conclusion: "Selected response" });
+    await book.save(id, { sql: "SELECT 2" });
     book.db.close();
-    const reopened = new Casebook(dir);
+    const reopened = await Casebook.open(dir);
     t.after(() => {
         reopened.db.close();
         rmSync(dir, { recursive: true, force: true });
     });
-    const saved = progressSchema.parse(reopened.progress())[id]!;
+    const saved = progressSchema.parse(await reopened.progress())[id]!;
     assert.deepEqual(saved, {
         sql: "SELECT 2",
         note: "Keep this note",
@@ -209,9 +209,9 @@ test("conclusions survive autosaves and reopening an existing casebook", (t) => 
         completed: true,
         conclusion: "Selected response",
     });
-    reopened.save(id, { conclusion: "" });
-    assert.equal(reopened.progress()[id]?.conclusion, "");
-    assert.equal(reopened.progress()[id]?.completed, true);
+    await reopened.save(id, { conclusion: "" });
+    assert.equal((await reopened.progress())[id]?.conclusion, "");
+    assert.equal((await reopened.progress())[id]?.completed, true);
 });
 
 test("practice paths point to playable prerequisites and independent drills start blank", () => {
@@ -227,20 +227,20 @@ test("practice paths point to playable prerequisites and independent drills star
         assert.equal(q.dataset === "stock", q.mode === "change", q.id);
     }
 });
-test("assisted completion survives a blank retry until the independent solve", (t) => {
+test("assisted completion survives a blank retry until the independent solve", async (t) => {
     const dir = mkdtempSync(join(tmpdir(), "assisted-"));
-    const book = new Casebook(dir);
+    const book = await Casebook.open(dir);
     t.after(() => {
         book.db.close();
         rmSync(dir, { recursive: true, force: true });
     });
     const id = "anonymous-orders";
-    book.save(id, { assisted: true, note: "Compare counts" }, true);
-    book.save(id, { assisted: false, sql: "" });
-    assert.equal(book.progress()[id]?.assistedSolve, true);
-    book.save(id, {}, true);
-    assert.equal(book.progress()[id]?.assistedSolve, false);
-    assert.equal(book.progress()[id]?.note, "Compare counts");
+    await book.save(id, { assisted: true, note: "Compare counts" }, true);
+    await book.save(id, { assisted: false, sql: "" });
+    assert.equal((await book.progress())[id]?.assistedSolve, true);
+    await book.save(id, {}, true);
+    assert.equal((await book.progress())[id]?.assistedSolve, false);
+    assert.equal((await book.progress())[id]?.note, "Compare counts");
 });
 
 test("server programming keeps choice, matching and executable practice separate", () => {

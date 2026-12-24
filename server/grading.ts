@@ -3,7 +3,12 @@ import type { Casebook } from "./state.ts";
 import { gradeResult } from "./database.ts";
 import { inspect, type Statement } from "./sql.ts";
 
-export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, note: string, conclusion?: string) {
+export function investigation(
+    q: Quest,
+    rows: Awaited<ReturnType<Casebook["evidence"]>>,
+    note: string,
+    conclusion?: string,
+) {
     if (!q.evidence.length) return "This investigation needs an evidence rubric before it can be assessed.";
     for (const [i, pattern] of q.evidence.entries()) {
         const match = new RegExp(pattern, "is");
@@ -58,7 +63,7 @@ export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, 
         : null;
 }
 export async function grade(q: Quest, book: Casebook, answer: Statement, note: string, conclusion?: string) {
-    const rows = book.evidence(q.id);
+    const rows = q.mode === "investigation" || q.requiresPlan ? await book.evidence(q.id) : [];
     if (q.mode === "investigation") return investigation(q, rows, note, conclusion);
     const problem = await gradeResult(q.solution, answer.sql, q.ordered, q.dataset);
     if (problem || !q.requiresPlan) return problem;

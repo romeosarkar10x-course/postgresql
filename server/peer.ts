@@ -1,7 +1,7 @@
 import type { DriverConnection, AccessProfile, DatabaseDriver } from "@uidex-kit/server";
 import type { QueryId, QueryPage, RpcError } from "@uidex-kit/protocol";
 import { postgresDriver } from "@uidex-kit/driver-postgres";
-import { errAsync, okAsync } from "neverthrow";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import { randomUUID } from "node:crypto";
 import { config, type Lab } from "./database.ts";
 import { inspect, LabError, type Statement } from "./sql.ts";
@@ -43,7 +43,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
     const pending = new Map<QueryId, Run>();
     const visible = ({ schema }: { schema?: string | undefined }) =>
         schema === lab.schema || schema === "pg_catalog" || schema === "information_schema";
-    function record(run: Run, part: Statement, sample?: Sample, error?: string) {
+    async function record(run: Run, part: Statement, sample?: Sample, error?: string) {
         if (closed || (error && error !== "55P03" && error !== "40001")) return;
         // UIDEX generates this exact quoted SELECT when a Data tab opens.
         if (run.action === "run" && /^SELECT \* FROM "(?:[^"]|"")+"\."(?:[^"]|"")+" LIMIT 2000;$/.test(part.sql))
@@ -61,7 +61,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
             ? []
             : (sample?.rows.slice(0, 4).map((row) => row.map((v) => (v && typeof v === "object" ? v.value : v))) ?? []);
         if (JSON.stringify(rows).length > 16000) rows = [["(large value omitted from casebook)"]];
-        book.record(q.id, part.statement, {
+        await book.record(q.id, part.statement, {
             session: label,
             action: run.action,
             sql: run.intent?.answer.sql ?? part.sql,
@@ -74,13 +74,17 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
         });
         if (!error && run.intent) run.intent.confirmed = true;
     }
-    function failure(run: Run, error: RpcError) {
+    async function failure(run: Run, error: RpcError) {
         // The driver numbers script failures after collecting each preceding statement.
         const number = /^Statement (\d+): /.exec(error.message);
         const index = number ? Number(number[1]) - 1 : 0;
         if (error.kind === "database" && error.sqlState && run.parts[index] && (number || run.parts.length === 1)) {
-            for (const part of run.parts.slice(0, index)) record(run, part);
-            record(run, run.parts[index]!, undefined, error.sqlState);
+            try {
+                for (const part of run.parts.slice(0, index)) await record(run, part);
+                await record(run, run.parts[index]!, undefined, error.sqlState);
+            } catch {
+                return { ...error, message: error.message + " Casebook unavailable. The run could not be saved." };
+            }
         }
         if (error.sqlState === "25P02")
             return {
@@ -93,6 +97,12 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
                 message: error.message + " Earlier commits can persist. Run ROLLBACK if the transaction failed.",
             };
         return error;
+    }
+    function saved<T>(result: T, write: Promise<void>) {
+        return ResultAsync.fromPromise(write, (): RpcError => ({
+            kind: "outcomeUnknown",
+            message: "SQL ran but the casebook save could not be confirmed. Check the database before retrying.",
+        })).map(() => result);
     }
     function wrap(raw: DriverConnection): DriverConnection {
         connection = raw;
@@ -145,20 +155,23 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
                 const run = pending.get(id);
                 return raw
                     .fetch(id, limit)
-                    .map((page) => {
-                        if (run && pending.delete(id)) record(run, run.parts[0]!, page);
-                        return page;
-                    })
+                    .andThen((page) =>
+                        run && pending.delete(id) ? saved(page, record(run, run.parts[0]!, page)) : okAsync(page),
+                    )
                     .mapErr((e) => (run && pending.delete(id) ? failure(run, e) : e));
             },
             scriptResult(id) {
                 touch();
                 const run = pending.get(id);
                 return raw.scriptResult!(id)
-                    .map((results) => {
-                        if (run && pending.delete(id))
-                            results.forEach((result, i) => record(run, run.parts[i]!, result));
-                        return results;
+                    .andThen((results) => {
+                        if (!run || !pending.delete(id)) return okAsync(results);
+                        return saved(
+                            results,
+                            (async () => {
+                                for (const [i, result] of results.entries()) await record(run, run.parts[i]!, result);
+                            })(),
+                        );
                     })
                     .mapErr((e) => (run && pending.delete(id) ? failure(run, e) : e));
             },
@@ -223,7 +236,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
             if (action === "explain") return { passed: false, feedback: "Plan saved." };
             const problem = await grade(q, book, answer, note, conclusion);
             if (closed) throw new LabError("Session changed during grading.");
-            if (!problem) book.save(q.id, {}, true);
+            if (!problem) await book.save(q.id, {}, true);
             return {
                 passed: !problem,
                 feedback:

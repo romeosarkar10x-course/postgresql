@@ -9,11 +9,12 @@ import { attachWebSocket } from "@uidex-kit/transport-ws/node";
 import { bodySchema, type Session } from "../shared/contracts.ts";
 import { LabError } from "./sql.ts";
 import { setup, prepare, lab } from "./database.ts";
-import { Casebook } from "./state.ts";
+import { Casebook, tursoClient } from "./state.ts";
 import { peer } from "./peer.ts";
 
 const quests = loadCourse();
-const book = new Casebook(process.env.STATE_DIR ?? "/tmp/ledger-state");
+const remote = tursoClient();
+const book = await Casebook.open(process.env.STATE_DIR ?? "/tmp/ledger-state", remote);
 type Peer = ReturnType<typeof peer>;
 const labs = new Map(
     quests.map((q) => [
@@ -46,7 +47,7 @@ async function post(path: string, req: IncomingMessage) {
     const ws = labs.get(id);
     if (!ws) throw new LabError("Choose a quest.");
     if (path === "/api/progress") {
-        book.save(id, body);
+        await book.save(id, body);
         return { ok: true };
     }
     if (ws.q.mode === "program") {
@@ -58,7 +59,7 @@ async function post(path: string, req: IncomingMessage) {
             () => {},
         );
         const problem = await work;
-        book.save(id, body, !problem);
+        await book.save(id, body, !problem);
         return { passed: !problem, feedback: problem ?? "All checks passed. " + ws.q.review };
     }
     if (ws.q.mode === "matching") {
@@ -80,7 +81,7 @@ async function post(path: string, req: IncomingMessage) {
         const expected: string[] = JSON.parse(ws.q.solution);
         const wrong = ws.q.prompts!.filter((_, i) => answers[i] !== expected[i]);
         const passed = !wrong.length;
-        book.save(id, body, passed);
+        await book.save(id, body, passed);
         return {
             passed,
             feedback: passed ? "All pairs correct.\n" + ws.q.review : "Revisit these pairs: " + wrong.join(" · "),
@@ -91,7 +92,7 @@ async function post(path: string, req: IncomingMessage) {
         if (path !== "/api/decision" || !answer || !ws.q.choices?.includes(answer))
             throw new LabError("Choose one of the listed responses.");
         const passed = answer === ws.q.solution;
-        book.save(id, body, passed);
+        await book.save(id, body, passed);
         return { passed, feedback: passed ? "Correct. " + ws.q.review : ws.q.corrections![answer] };
     }
     if (path === "/api/reset" || path === "/api/token") {
@@ -123,7 +124,7 @@ async function post(path: string, req: IncomingMessage) {
         const started = performance.now();
         const problem = await gradeChange(ws.q, body.sql);
         if (ws.slots.get(session) !== p) throw new LabError("Session changed during grading.");
-        book.record(id, body.sql, {
+        await book.record(id, body.sql, {
             session,
             sql: body.sql,
             action: "submit",
@@ -131,7 +132,7 @@ async function post(path: string, req: IncomingMessage) {
             columns: ["Assessment"],
             rows: [[problem ?? "Passed"]],
         });
-        if (!problem) book.save(id, {}, true);
+        if (!problem) await book.save(id, {}, true);
         return { passed: !problem, feedback: problem ?? "Signed off. The isolated database passed the change checks." };
     }
     if (path === "/api/action" && body.action && body.sql)
@@ -165,11 +166,12 @@ const server = createServer(async (req, res) => {
             if (Number(req.headers["content-length"]) > 300000) return send(413, { error: "Request too large." });
             return send(200, await post(path, req));
         }
-        if (path === "/api/health") return send(200, { ok: true });
+        if (path === "/api/health") return send(200, { ok: true, casebook: remote ? "turso" : "local" });
         if (path === "/api/quests") return send(200, quests);
-        if (path === "/api/progress") return send(200, book.progress());
+        if (path === "/api/recorded-quests") return send(200, await book.recordedQuests());
+        if (path === "/api/progress") return send(200, await book.progress());
         const id = url.searchParams.get("id") ?? quests[0]!.id;
-        if (path === "/api/history" && labs.has(id)) return send(200, book.history(id));
+        if (path === "/api/history" && labs.has(id)) return send(200, await book.history(id));
         const file = path === "/" ? "/index.html" : path;
         const type = mime[extname(file)];
         if (type && /^\/(assets\/)?[\w.-]+$/.test(file)) {

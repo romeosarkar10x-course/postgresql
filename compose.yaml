@@ -36,6 +36,8 @@ services:
             db:
                 condition: service_healthy
         environment:
+            TURSO_DATABASE_URL: ${TURSO_DATABASE_URL:-}
+            TURSO_AUTH_TOKEN: ${TURSO_AUTH_TOKEN:-}
             PROGRAM_DATABASE_URL: postgresql://postgres:local-program-lab@programs/postgres
             DATABASE_URL: postgresql://course_admin:local-course-only@db/night_market
             PORT: "8000"

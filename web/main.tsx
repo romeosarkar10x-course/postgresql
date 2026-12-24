@@ -19,21 +19,19 @@ function Casebook({ course, journal }: { course: Course; journal: React.RefObjec
         setExporting(true);
         setError("");
         try {
+            const recorded = await request("recorded-quests", z.array(z.string()));
+            if (recorded.isErr()) return setError(recorded.error);
+            const withRuns = new Set(recorded.value);
             const entries = [];
             for (const q of course.quests) {
-                const history = await request("history?id=" + encodeURIComponent(q.id), historySchema);
-                if (history.isErr()) {
-                    setError(history.error);
-                    return;
+                if (!course.progress[q.id] && !course.dirty.has(q.id) && !withRuns.has(q.id)) continue;
+                let history: z.infer<typeof historySchema> = [];
+                if (withRuns.has(q.id)) {
+                    const result = await request("history?id=" + encodeURIComponent(q.id), historySchema);
+                    if (result.isErr()) return setError(result.error);
+                    history = result.value;
                 }
-                if (course.progress[q.id] || course.dirty.has(q.id) || history.value.length)
-                    entries.push({
-                        id: q.id,
-                        title: q.title,
-                        ...course.progress[q.id],
-                        ...course.draft(q),
-                        history: history.value,
-                    });
+                entries.push({ id: q.id, title: q.title, ...course.progress[q.id], ...course.draft(q), history });
             }
             const url = URL.createObjectURL(
                 new Blob(
