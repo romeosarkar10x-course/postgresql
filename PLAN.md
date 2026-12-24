@@ -166,13 +166,13 @@ independent retest.
 
 ## Implementation and verification checklist
 
-- [ ] Keep the authoring format compact. [server/course.ts](server/course.ts) resolves each include to
+- [x] Keep the authoring format compact. [server/course.ts](server/course.ts) resolves each include to
       `content/<lowercase track>/<id>.json5`. The filename supplies the ID. Track and act come from the index.
       Walkthrough steps default to session A and action `run`. Use unquoted keys and trailing commas.
-- [ ] Coordinate assessment changes across [contracts](shared/contracts.ts), [database](server/database.ts),
+- [x] Coordinate assessment changes across [contracts](shared/contracts.ts), [database](server/database.ts),
       [grading](server/grading.ts), [casebook](server/state.ts) and [quest UI](web/Quest.tsx). Keep older saved records
       readable.
-- [ ] Use Node.js 24 and the pnpm version pinned in [package.json](package.json). Run the following checks from the
+- [x] Use Node.js 24 and the pnpm version pinned in [package.json](package.json). Run the following checks from the
       repository root for each completed milestone.
 
 ```sh
@@ -184,11 +184,11 @@ pnpm build
 ./tests/verify.sh
 ```
 
-- [ ] For UI changes, run `pnpm test:browser` after building with Chromium installed and `DATABASE_URL` pointing to a
+- [x] For UI changes, run `pnpm test:browser` after building with Chromium installed and `DATABASE_URL` pointing to a
       disposable PostgreSQL 17 database configured as described in the
       [development guide](README.md#workbench-and-development). Browser and integration tests rebuild schemas. Run them
       separately.
-- [ ] Check the learner-facing documentation against the actual graded tasks. Mark optional reading and future work
+- [x] Check the learner-facing documentation against the actual graded tasks. Mark optional reading and future work
       clearly. Report delivered IDs, remaining gaps, commands run and any checks that could not run in the next handoff.
 
 ## Delivery log
@@ -208,3 +208,11 @@ pnpm build
    Replayed contention, operations, benchmark and both recovery points on PostgreSQL 17. The snapshot grader compares
    the six submitted counts with session A. Other explanations still need human review. All six repository checks and
    eight browser tests passed. Next, run the independent projects.
+5. [Six independent commissions](fieldwork/projects/README.md) ship bank, tickets, analytics, tenants, events and
+   incident. Tested both rounds of each against temporary implementations in fresh clusters. Human review remains
+   required for design, performance, recovery and independence. The project harness records self-declared assistance.
+
+The five milestones now have working assessments. The budget of 410 is a proposed expansion target. The app has 61
+quests including the campaign checkpoint, plus separate fieldwork and six projects. Do not count walkthrough steps or
+project retries as new exercises. Next expansion priorities are more independent type, indexing and migration cases and
+additional structured observation checks.

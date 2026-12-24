@@ -37,6 +37,8 @@ your concluding query. The field guide, progressive hints and worked solution ar
   vacuum, backup, promotion and the second restore point.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point
   restore in an independent PostgreSQL cluster. Compare the printed receipts with your predictions.
+- **Final assessment.** Start one of the [six independent projects](fieldwork/projects/README.md) in a blank SQL file.
+  They have separate automatic checks and review criteria.
 - **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose
   project. The script uses its own fixtures and checks saved progress after restarting the server.
 
