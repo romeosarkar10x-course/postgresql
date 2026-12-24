@@ -7,10 +7,10 @@ PostgreSQL database independently. The learner already knows some MariaDB and wa
 market story, real database, two sessions, casebook and offline UI. Exclude extension-specific coursework. The existing
 lab uses `pg_stat_statements` for instrumentation. No new lesson should require installing an extension.
 
-**Current status.** All five milestones have shipped. The course now meets the 410-exercise budget across 12 areas. The
-six projects and separate fieldwork are additional. See the delivery log for assessment types and remaining gaps. The
-counts below are proposed planning targets. A topic earns coverage when a learner solves a problem and gets meaningful
-feedback.
+**Current status.** All five milestones have shipped. The course has 448 exercises across 12 areas, including the
+original 410-exercise budget. The six projects and separate fieldwork are additional. See the delivery log for
+assessment types and remaining gaps. The counts below are proposed planning targets. A topic earns coverage when a
+learner solves a problem and gets meaningful feedback.
 
 Read [AGENTS.md](AGENTS.md) before committing. Keep each logical change in its own commit. Preserve existing quest IDs,
 saved progress, drafts and lab data. Use disposable databases for testing.
@@ -220,7 +220,7 @@ deleted row, idempotent replay, lock timeout, concurrent writes, validation and 
 install, unit tests, lint, formatting, build, Compose integration and nine Chromium tests. No live course volumes were
 used for verification.
 
-## Practice expansion
+## Practice expansion to 410 exercises
 
 The first two expansion rounds added 142 exercises and then 57 analytical and advanced queries, bringing the committed
 total to 260. The next round integrated 52 drafted reports and added 98 activities. The index in
@@ -250,11 +250,38 @@ treating these as evidence of transfer.
 
 Each decision checks a selected answer and gives feedback on each alternative. The reasoning in case notes needs human
 review. Use the [till commissions](fieldwork/changes.md) for executable server programs and the
-[operations notebook](fieldwork/operations.md) for hands-on work. The next priority is more independently graded
-programs and structured checks for investigations. The production rehearsal backlog remains in [TODO.md](TODO.md).
+[operations notebook](fieldwork/operations.md) for hands-on work. Structured checks for investigations remain a
+priority. The production rehearsal backlog remains in [TODO.md](TODO.md).
 
 Verification used Node 24 and pnpm 12.21.0. Frozen install, ten unit tests, lint, formatting, build, the isolated
 PostgreSQL 17 replay and ten Chromium tests passed. The replay checked 293 SQL-based activities, all three options for
 each of 117 decisions, six broken transfer starters and restart persistence. After the browser run, the tag position and
 storage override reports gained stronger hidden checks and the full database replay passed again. The separate projects
 and production rehearsals were outside this verification run.
+
+## Server programming expansion
+
+The 30 existing decisions now sit alongside [eight matching exercises](content/sets/program-matches.json5) and
+[30 executable assignments](content/programs). This brings the area to 68 activities and the course to 448. Each
+matching exercise counts once. The individual pairs, behavior checks and separate till commissions do not add to the
+total.
+
+| Programming assignments    | Count | Evidence                                                        |
+| -------------------------- | ----: | --------------------------------------------------------------- |
+| SQL functions              |     4 | Return values, types, NULL handling, boundaries and set results |
+| PL/pgSQL control flow      |     7 | Branches, loops, exceptions, set returns and data changes       |
+| Dynamic SQL and privileges |     4 | Quoted identifiers, bound values, volatility and grants         |
+| Procedures                 |     5 | Multi-table changes, errors, replay and caller rollback         |
+| Triggers                   |     5 | Changed rows, deletes, no-ops and statement transition tables   |
+| Cursors                    |     2 | Cursor behavior and result ordering                             |
+| Notifications              |     3 | Actual channel and payload delivery                             |
+
+The [program grader](server/programs.ts) creates a database and restricted login per submission on the separate Compose
+service. The main SQL workbench keeps its existing statement restrictions. Checks exercise behavior on fixed fixtures.
+Review implementation choices such as locking strategy separately when they require concurrent sessions.
+
+Verification used Node 24 and pnpm 12.21.0. The frozen install, 11 unit tests, lint, formatting, build, isolated Compose
+replay and 12 Chromium tests passed. The browser suite covers partial matches, wrong submissions, successful retries and
+persistence. The program suite now includes 136 checks across 30 assignments. Negative tests cover a missing routine,
+rounding, volatility, grants, rollback-related state, trigger summaries, notification channels and statement timeout.
+The replay also checks that disposable logins and databases are gone.

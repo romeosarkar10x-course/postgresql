@@ -17,15 +17,15 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
 your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
-- **Navigation.** The quest log lists 410 exercises across 12 skills. Filter by assessment, skill, difficulty or
+- **Navigation.** The quest log lists 448 exercises across 12 skills. Filter by assessment, skill, difficulty or
   progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
   studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
-- **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
-  Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier
-  commits can survive a later failure. Run guided steps individually. Workshop accepts a script. Reports accept one
-  statement. Decisions use a choice and optional notes. Use **Lab settings** to restore the small fixture or add 60,000
-  rows for the selected dataset. Reset closes both sessions and replaces that quest’s tables. The casebook lives in a
-  separate volume.
+- **Lab controls.** SQL workbench quests have their own tables and two independent database sessions. Use **Run
+  statement** (Ctrl or Command + Enter) for the statement under the cursor or your selection. **Run all** executes the
+  tab in order. Earlier commits can survive a later failure. Run guided steps individually. Workshop accepts a script.
+  Reports accept one statement. Decisions use a choice and optional notes. Use **Lab settings** to restore the small
+  fixture or add 60,000 rows for the selected dataset. Reset closes both sessions and replaces that quest’s tables. The
+  casebook lives in a separate volume.
 - **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
   database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
@@ -60,10 +60,24 @@ and hidden fixtures. For example, search for `fk-index-audit` to find foreign ke
 `receipt-seek` in **Decisions** to choose the index order for a limited lookup. Each decision gives feedback on the
 selected answer. Use the case notes to explain your choice and compare your reasoning with the review.
 
-**Server programming** cases ask you to reason about code and its effects. To write and run your own function, procedure
-and trigger, use the [three server programming commissions](fieldwork/changes.md#three-server-programming-commissions).
-The shared editor restricts those statements. For a later retest, filter by **Mixed** and choose a report without a
-starter.
+### Server programming
+
+Filter **Skill** by **Server programming**. Switch **Assessment** to choose a learning activity.
+
+- **decision** offers 30 multiple-choice cases. Start with `fee-overflow` to predict how integer arithmetic can fail.
+- **matching** offers eight sets. Try `match-contracts` to connect a function’s behavior to its declaration. Use each
+  option once. Checking a partial solution is disabled, and choosing an option again moves it to the new row.
+- **program** offers 30 hands-on assignments. Start with `freight-brackets`. Inspect **Starting schema and data**, write
+  the full routine in **SQL definitions**, then choose **Submit program**. Try a load of 49 kg on paper before checking
+  your answer. A failed check identifies the behavior to revisit.
+
+Each program gets a fresh PostgreSQL 17 database and a restricted login. The lab creates the `counter` schema and loads
+the fixture. Submit up to twelve routine definitions, trigger declarations, routine privilege statements or function
+alterations together. The checks share one session and the database is discarded afterward. Drafts and notes stay in the
+casebook. For an integrated challenge, complete the
+[three till commissions](fieldwork/changes.md#three-server-programming-commissions).
+
+### Assistance and retries
 
 Revealing a hint or opening a worked solution marks the attempt assisted. **Assisted solves** shows quests whose latest
 successful attempt used that help. **Retry from blank** opens an empty SQL tab and keeps notes, prior tabs and
@@ -136,8 +150,11 @@ indentation in the generated lockfile.
 
 For local development, use Node.js 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`,
 `pnpm test` and `pnpm build`. Set `DATABASE_URL` to a dedicated PostgreSQL 17 database with provisioning privileges and
-`pg_stat_statements` preloaded. Set `STATE_DIR` to the casebook directory and run `pnpm start`. For live editing, run
-`pnpm dev` in another terminal. Vite proxies HTTP and WebSockets to port 8000.
+`pg_stat_statements` preloaded. For program submissions and full integration and browser tests, set
+`PROGRAM_DATABASE_URL` to an administrative connection on a **separate disposable PostgreSQL 17 instance** with
+permission to create databases and login roles. Compose provisions the `programs` service automatically with temporary
+storage and no published port. Use this course on a trusted local machine. Set `STATE_DIR` to the casebook directory and
+run `pnpm start`. For live editing, run `pnpm dev` in another terminal. Vite proxies HTTP and WebSockets to port 8000.
 
 Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay, point `DATABASE_URL` at a
 **disposable** database. Both `pnpm test:integration` and `pnpm test:browser` rebuild quest schemas. Run them separately
@@ -154,6 +171,11 @@ To add a topic, copy a similar file, give it a unique lowercase hyphenated name 
 `include` list. The index supplies the track and act. Walkthrough steps default to session A and action `run`, so
 `{ sql: "BEGIN;" }` is enough. JSON5 allows comments, unquoted keys and trailing commas. Run `pnpm test` to validate the
 course, then restart the server or rebuild the Compose app to load changes.
+
+For programming exercises, copy [freight-brackets](content/programs/freight-brackets.json5). Each check ends with one
+boolean row. The optional `notifications` list specifies channel and payload strings in delivery order, with an empty
+list asserting silence. Keep grader checks out of the public quest response. For matching exercises, add an ID, title
+and rows of prompt, answer and explanation to [the matching set](content/sets/program-matches.json5).
 
 ## Campaign map
 
