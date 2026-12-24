@@ -126,19 +126,19 @@ grader.
 
 ## Milestone 4 — Deepen performance, concurrency and operations
 
-- [ ] Pair selective lookups with broad reports on small and skewed data. Compare estimates, actual rows, loops,
+- [x] Pair selective lookups with broad reports on small and skewed data. Compare estimates, actual rows, loops,
       buffers, temporary I/O, index size and write cost. Verify equivalent results before comparing performance. Avoid
       fixed timing thresholds or requiring a single plan shape.
-- [ ] Add a real blocked wait alongside the current `NOWAIT` exercise. Coordinate sessions with observable checkpoints.
+- [x] Add a real blocked wait alongside the current `NOWAIT` exercise. Coordinate sessions with observable checkpoints.
       Test deadlocks, queues, savepoints and serialization retries using SQLSTATE and the final business invariant.
-- [ ] Extend internals labs with predictions and measured outcomes for old snapshots, vacuum, freezing, WAL and
+- [x] Extend internals labs with predictions and measured outcomes for old snapshots, vacuum, freezing, WAL and
       checkpoints. Use the existing recovery script, then have the learner restore a different known point and verify
       the surviving records.
-- [ ] Test grants and row security under separate application roles. Cover default privileges, ownership and
+- [x] Test grants and row security under separate application roles. Cover default privileges, ownership and
       `search_path`. Include denied reads and writes.
-- [ ] Add disposable fieldwork for psql, logical dump and restore, physical backup, replication lag, failover and
+- [x] Add disposable fieldwork for psql, logical dump and restore, physical backup, replication lag, failover and
       connection pressure. Document setup, teardown and the evidence to collect.
-- [ ] Replace note-length-only assessment with structured observations where possible. Use a review rubric for
+- [x] Replace note-length-only assessment with structured observations where possible. Use a review rubric for
       explanations that require human judgment. Show which parts are automatically verified.
 
 **Exit check.** The learner can diagnose an unfamiliar slow query, reproduce a contention problem, explain the evidence
@@ -204,3 +204,7 @@ pnpm build
 3. Workshop adds stock-floor, bin-design and stock-import. See [changes](fieldwork/changes.md) for backfill and the
    three server programs. All six repository checks and eight Chromium tests passed, including the assisted retry. The
    reference programs and backfill ran in disposable clusters. Next, add measured operations fieldwork.
+4. The [operations notebook](fieldwork/operations.md) covers performance, queues, isolation, recovery and roles.
+   Replayed contention, operations, benchmark and both recovery points on PostgreSQL 17. The snapshot grader compares
+   the six submitted counts with session A. Other explanations still need human review. All six repository checks and
+   eight browser tests passed. Next, run the independent projects.

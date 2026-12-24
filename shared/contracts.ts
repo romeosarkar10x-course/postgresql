@@ -95,6 +95,7 @@ const sample = z.object({
 export const gradeSchema = z.object({ passed: z.boolean(), feedback: str });
 export const tokenSchema = z.object({ token: str, generation: str });
 export const evidenceSchema = z.object({
+    observed: z.union([str, z.number()]).nullish(),
     statement: str,
     session: sessionSchema,
     error: str.nullable(),

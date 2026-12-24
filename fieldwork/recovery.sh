@@ -47,6 +47,13 @@ grep -E 'redo starts|redo done|database system was interrupted|automatic recover
 run_sql "SELECT pg_create_restore_point('market_closed')"
 echo 'Receipt 3 arrives after closing. Predict the ledger at the named restore point.'
 run_sql "INSERT INTO receipts VALUES (3,'Copper Kettle')"
+run_sql "SELECT pg_create_restore_point('late_boat')"
+run_sql "INSERT INTO receipts VALUES (4,'Glass Gull')"
+case "${TARGET:-market_closed}" in
+    market_closed) expected='{1}' ;;
+    late_boat) expected='{1,3}' ;;
+    *) exit 2 ;;
+esac
 segment=$(run_sql 'SELECT pg_walfile_name(pg_current_wal_insert_lsn())')
 run_sql 'SELECT pg_switch_wal()'
 attempt=0
@@ -61,7 +68,7 @@ done
 pg_ctl -D "$live" -m fast -w stop > /dev/null
 cat >> "$base/postgresql.conf" << CONFIG
 restore_command = 'cp "$archive/%f" "%p"'
-recovery_target_name = 'market_closed'
+recovery_target_name = '${TARGET:-market_closed}'
 recovery_target_action = 'promote'
 CONFIG
 touch "$base/recovery.signal"
@@ -79,5 +86,5 @@ until [ "$(run_sql 'SELECT pg_is_in_recovery()')" = f ]; do
     sleep 1
 done
 psql -X -c 'TABLE receipts'
-[ "$(run_sql 'SELECT array_agg(id ORDER BY id) FROM receipts')" = '{1}' ]
-echo 'Verified both investigations. Explain why receipt 2 and receipt 3 are absent for different reasons.'
+[ "$(run_sql 'SELECT array_agg(id ORDER BY id) FROM receipts')" = "$expected" ]
+echo "Verified ${TARGET:-market_closed} with $expected. Explain which transactions survived."

@@ -38,7 +38,7 @@ finish_writer() {
     exec 3>&-
     wait "$writer" || {
         cat "$work/writer.log"
-        exit 1
+        return 1
     }
     rm "$work/input"
 }

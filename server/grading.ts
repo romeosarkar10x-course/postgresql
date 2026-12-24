@@ -26,6 +26,27 @@ export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, 
         if (index < 0) return "The casebook is missing a step in the experiment. " + step.label;
         index++;
     }
+    if (q.id === "two-counts") {
+        const start = rows.reduce(
+            (last, r, i) => (r.session === "A" && /repeatable\s+read/i.test(r.statement) ? i : last),
+            0,
+        );
+        const counts = rows
+            .slice(start)
+            .filter((r) => r.session === "A" && /count\s*\(/i.test(r.statement) && r.observed != null)
+            .map((r) => Number(r.observed));
+        const n = counts[0];
+        if (
+            n === undefined ||
+            !Number.isSafeInteger(n) ||
+            [n, n, n + 1, n + 1, n + 2, n + 2].some((expected, i) => expected !== counts[i])
+        )
+            return "Recheck the six counts in session A. Run the two experiments in order with one committed insert per experiment.";
+        const report = note.match(/RR\s+(\d+)\s+(\d+)\s+(\d+)\s+RC\s+(\d+)\s+(\d+)\s+(\d+)/i);
+        if (!report || report.slice(1).some((v, i) => Number(v) !== counts[i]))
+            return "Record the six observed counts as RR n n n RC n n n and explain the difference.";
+        note = note.replace(report[0], "");
+    }
     return note.trim().length < 20
         ? "Add a casebook explanation of at least 20 characters. Include your observation and its cause."
         : null;

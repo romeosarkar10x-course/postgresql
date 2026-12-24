@@ -8,7 +8,7 @@ const config = {
     proseWrap: "always" as const,
     overrides: [
         { files: "content/**/*.json5", options: { objectWrap: "collapse" as const } },
-        { files: "db/**/*.sql", options: { parser: "sql", language: "postgresql", expressionWidth: 120 } },
+        { files: "{db,fieldwork}/**/*.sql", options: { parser: "sql", language: "postgresql", expressionWidth: 120 } },
         { files: "tests/fixtures/**/*.sql", options: { parser: "sql", language: "sqlite", expressionWidth: 120 } },
         { files: "*.svg", options: { parser: "xml", xmlWhitespaceSensitivity: "ignore" } },
     ],

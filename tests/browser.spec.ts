@@ -93,7 +93,12 @@ for (const id of ["two-counts", "blocked-clerk", "night-watch", "recovery-watch"
             else await expect(results(page)).toBeVisible();
         }
         await button(page, "Notes").click();
-        await page.locator("#note").fill("Recorded both sessions and compared visibility after commit.");
+        await page
+            .locator("#note")
+            .fill(
+                (id === "two-counts" ? "RR 101 101 102 RC 102 103 103 " : "") +
+                    "Recorded both sessions and compared visibility after commit.",
+            );
         await sql(page, q.solution);
         await button(page, "Submit").click();
         await expect(page.getByText(/Recorded the experiment steps/)).toBeVisible();

@@ -325,7 +325,13 @@ async function exercise() {
             await s.action("explain", q.solution);
         }
         if (q.requiresPlan || q.mode === "investigation") assert(!(await s.action("submit", q.solution)).passed);
-        const result = await s.action("submit", q.solution, note);
+        if (id === "two-counts")
+            assert(!(await s.action("submit", q.solution, "RR 101 102 102 RC 102 103 103 " + note)).passed);
+        const result = await s.action(
+            "submit",
+            q.solution,
+            id === "two-counts" ? "RR 101 101 102 RC 102 103 103 " + note : note,
+        );
         assert(result.passed, id + " " + result.feedback);
         console.log("Passed", id);
         close();

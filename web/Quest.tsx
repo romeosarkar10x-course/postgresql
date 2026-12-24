@@ -81,6 +81,17 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                         <Icon name="scroll" />
                         <h3>Quest brief</h3>
                     </div>
+                    {q.mode === "investigation" && (
+                        <details className="fold">
+                            <summary>How this is assessed</summary>
+                            <p>
+                                Automatic checks cover recorded statements and any specified session, error and
+                                observation checkpoints. For self-review, compare your prediction with a measured
+                                result, explain why it changed and describe a test that could disprove your explanation.
+                                The grader cannot evaluate that reasoning.
+                            </p>
+                        </details>
+                    )}
                     <p id="scene">{q.scene}</p>
                     {!!q.leads.length && (
                         <div id="leads">

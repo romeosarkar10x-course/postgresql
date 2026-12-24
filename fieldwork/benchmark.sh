@@ -12,7 +12,31 @@ listen_addresses = ''
 unix_socket_directories = '$work'
 CONFIG
 pg_ctl -D "$cluster" -l "$work/server.log" -w start > /dev/null
-psql -Xq -v ON_ERROR_STOP=1 -f /fixtures/seed.sql -f /fixtures/scale.sql
+compare_workloads() {
+    size=$1
+    lookup="SELECT id,placed_at FROM orders WHERE merchant_id=2 AND status='paid' ORDER BY placed_at DESC,id DESC LIMIT 5"
+    report="SELECT merchant_id,sum(total) FROM orders WHERE status='paid' GROUP BY merchant_id ORDER BY merchant_id"
+    for phase in baseline indexed; do
+        if [ "$phase" = indexed ]; then
+            psql -Xq -v ON_ERROR_STOP=1 -c "CREATE INDEX candidate ON orders(merchant_id,placed_at DESC,id DESC) WHERE status='paid'"
+        fi
+        echo "$size $phase"
+        psql -XAt -v ON_ERROR_STOP=1 -c "$lookup" -c "$report" > "$work/$phase"
+        if [ "$phase" = indexed ]; then
+            cmp "$work/baseline" "$work/indexed"
+            psql -X -c "SELECT pg_relation_size('candidate') AS index_bytes"
+        fi
+        psql -X -v ON_ERROR_STOP=1 -c "EXPLAIN (ANALYZE,BUFFERS) $lookup" -c "EXPLAIN (ANALYZE,BUFFERS) $report" \
+            -c "BEGIN; EXPLAIN (ANALYZE,BUFFERS,WAL) UPDATE orders SET placed_at=placed_at+interval '1 minute' WHERE id<=50; ROLLBACK;"
+    done
+    psql -Xq -v ON_ERROR_STOP=1 -c 'DROP INDEX candidate'
+}
+echo 'Predict the effect of a partial index on a five-row lookup, an all-stall sum and 50 writes.'
+psql -Xq -v ON_ERROR_STOP=1 -f /fixtures/seed.sql
+compare_workloads small
+psql -Xq -v ON_ERROR_STOP=1 -f /fixtures/scale.sql
+compare_workloads skewed
+
 cat > "$work/lookup.sql" << 'SQL'
 SELECT id, placed_at
 FROM orders

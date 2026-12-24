@@ -85,7 +85,7 @@ export class Casebook {
             .parse(
                 this.db
                     .prepare(
-                        `SELECT statement,json_extract(snapshot,'$.session') session,json_extract(snapshot,'$.error') error,json_extract(snapshot,'$.explained') explained FROM runs WHERE quest=? ORDER BY seq`,
+                        `SELECT statement,CASE WHEN json_extract(snapshot,'$.action')='run' AND json_type(snapshot,'$.rows[0][0]') IN ('text','integer','real') THEN json_extract(snapshot,'$.rows[0][0]') END observed,json_extract(snapshot,'$.session') session,json_extract(snapshot,'$.error') error,json_extract(snapshot,'$.explained') explained FROM runs WHERE quest=? ORDER BY seq`,
                     )
                     .all(id),
             );

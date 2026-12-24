@@ -4,7 +4,7 @@
     title: "Two honest counts",
     skill: "Snapshots and MVCC",
     scene: "Isha writes one number in the ledger and leaves her transaction open. Niko records another order. Both insist their counts are exact.",
-    task: "In A begin REPEATABLE READ and count orders. In B insert a pending order by copying an existing order with a fresh id, and commit it. Count again in A before and after ending its transaction. Repeat under READ COMMITTED. Record the count sequence for each isolation level.",
+    task: "In A begin REPEATABLE READ and count orders. In B insert a pending order by copying an existing order with a fresh id, and commit it. Count again in A before and after ending its transaction. Repeat under READ COMMITTED. In Notes write RR n n n RC n n n with the six observed counts in place of n, then explain the difference. The grader checks the count sequence against the recorded results.",
     lesson: [
         "Run each statement separately. In A use BEGIN ISOLATION LEVEL REPEATABLE READ, then SELECT count(*) FROM orders. This first read establishes the snapshot.",
         "In B use BEGIN, then INSERT INTO orders (id, merchant_id, customer_id, status, placed_at, total) SELECT (SELECT max(id) + 1 FROM orders), merchant_id, customer_id, 'pending', placed_at, total FROM orders ORDER BY id LIMIT 1, then COMMIT. This fresh-ID trick is confined to the two-clerk lab.",

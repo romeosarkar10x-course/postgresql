@@ -33,6 +33,8 @@ your concluding query. The field guide, progressive hints and worked solution ar
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
   distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
   to trace how LIMIT affects the work of a scan and a sort.
+- **Operations notebook.** Follow [the measured labs](fieldwork/operations.md) for blocking, retries, privileges,
+  vacuum, backup, promotion and the second restore point.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point
   restore in an independent PostgreSQL cluster. Compare the printed receipts with your predictions.
 - **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose
