@@ -3,7 +3,7 @@ INSERT INTO
     merchants
 VALUES
     (71, 'South Ferry', 'Quay'),
-    (72, 'Sailmaker', 'Quay');
+    (72, '--Sailmaker & Co. 42!', 'Quay');
 
 INSERT INTO
     orders (id, merchant_id, customer_id, status, placed_at, total)
@@ -71,3 +71,12 @@ INSERT INTO
 VALUES
     (906, 906, 2, 8),
     (908, 908, 1, 31);
+
+-- Only the first index covers all rows with the foreign key as its leading column.
+CREATE INDEX ON payments (order_id, status);
+
+CREATE INDEX ON order_items (quantity, order_id);
+
+CREATE INDEX ON orders (merchant_id)
+WHERE
+    status = 'paid';

@@ -129,6 +129,10 @@ async function reset(id: string, scale = "small") {
 const note = "Verified the paired runs and recorded the observation for the course replay.";
 const first = "the-extra-receipts";
 const mistakes: Record<string, [string, string]> = {
+    "slug-cleanup": [",'g')) slug", ")) slug"],
+    "stage-order": ["status::order_stage", "status"],
+    "reset-counters": [" AND ms_after>=ms_before", ""],
+    "fk-index-audit": [" AND x.indpred IS NULL", ""],
     "anonymous-orders": ["count(o.id)", "count(*)"],
     "unpaid-customers": [
         "NOT EXISTS (SELECT FROM orders o WHERE o.customer_id=c.id AND",

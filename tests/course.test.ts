@@ -24,6 +24,17 @@ test("the course index includes every topic exactly once", () => {
     assert.deepEqual(paths.sort(), globSync("*/*.json5", { cwd: "content" }).sort());
 });
 
+test("reports offer executable queries with hints and ordered results", () => {
+    const quests = loadCourse();
+    assert.equal(quests.filter((q) => q.area === "Types").length, 45);
+    for (const q of quests.filter((q) => q.track === "Reports")) {
+        assert.equal(q.mode, "result", q.id);
+        assert.equal(q.ordered, true, q.id);
+        assert.equal(q.hints.length, 2, q.id);
+        assert.equal(inspect(q.solution)[0]?.kind, "SelectStmt", q.id);
+    }
+});
+
 test("course includes preserve order and identify duplicate or missing topics", (t) => {
     const root = mkdtempSync(join(tmpdir(), "course-"));
     t.after(() => rmSync(root, { recursive: true, force: true }));

@@ -175,3 +175,5 @@ ANALYZE order_items;
 ANALYZE bookings;
 
 ANALYZE workload_samples;
+
+CREATE TYPE order_stage AS ENUM('pending', 'paid', 'refunded');
