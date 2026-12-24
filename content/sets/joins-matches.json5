@@ -1,0 +1,20 @@
+[
+    {
+        id: "match-joins",
+        title: "Control row multiplicity",
+        pairs: [
+            ["Keep the left row once if any payment qualifies", "EXISTS", "A second payment contributes no extra row."],
+            ["Return all pairs including unrelated rows", "CROSS JOIN", "The size is the product of both inputs."],
+            [
+                "Subtract matching occurrences one for one",
+                "EXCEPT ALL",
+                "Each right occurrence cancels a left occurrence.",
+            ],
+            [
+                "Keep unmatched rows from either input alongside matches",
+                "FULL JOIN",
+                "Missing sides get NULL placeholders.",
+            ],
+        ],
+    },
+]

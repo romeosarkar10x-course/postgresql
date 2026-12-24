@@ -1,0 +1,26 @@
+{
+    kind: "plans",
+    title: "Build an equality-only lookup",
+    task: "manifests(id integer, token text) holds IDs 1 through 3000, each with token 'ref-' followed by its id. Create a nonunique, full hash index token_hash on token for exact equality probes. More than one row may share a token. The verifier checks eligibility with sequential scans discouraged.",
+    hints: [
+        "Hash access is suitable for equality but offers no ordering.",
+        "Choose the access method in the USING clause and index the token itself.",
+    ],
+    solution: "CREATE INDEX token_hash ON manifests USING hash(token);",
+    review: "A hash bucket narrows the search, while the equality test still verifies the actual token. The index permits repeated values.",
+    setup: "CREATE TABLE manifests(id integer,token text); INSERT INTO manifests SELECT n,'ref-'||n FROM generate_series(1,3000) n; ANALYZE manifests;",
+    checks: [
+        {
+            label: "Hash access method and token key",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='manifests'::regclass AND a.amname='hash' AND (i.indkey[0]=2 AND i.indpred IS NULL AND NOT i.indisunique) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='token_hash'::regclass;",
+        },
+        {
+            label: "Equality probe",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM manifests WHERE token='ref-2048'$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"token_hash\")' AND (true)) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "Repeated token survives indexing",
+            sql: "INSERT INTO manifests VALUES (4000,'ref-2048'); SELECT array_agg(id ORDER BY id)=ARRAY[2048,4000] FROM manifests WHERE token='ref-2048';",
+        },
+    ],
+}

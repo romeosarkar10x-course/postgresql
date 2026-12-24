@@ -1,0 +1,22 @@
+{
+    kind: "operations",
+    title: "Observe live table locks",
+    task: "Create a view writers(pid) with one row per backend holding a granted RowExclusiveLock on counter.receipt in this database. B has a pending update. The view must track changes.",
+    setup: "CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20);",
+    solution: "CREATE VIEW writers AS SELECT DISTINCT pid FROM pg_locks WHERE locktype='relation' AND relation='counter.receipt'::regclass AND mode='RowExclusiveLock' AND granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database());",
+    hints: ["Use pg_locks and resolve the relation OID.", "Filter mode, granted, database and relation."],
+    review: "Lock rows are transient. Query the view again when the transaction ends.",
+    checks: [
+        { label: "Identify B", sql: "SELECT count(*)=1 AND min(pid)=pg_backend_pid() FROM writers", peer: true },
+        { label: "Remove B after rollback", sql: "ROLLBACK; SELECT count(*)=0 FROM writers", peer: true },
+        {
+            label: "Ignore a reader but see a writer",
+            sql: "BEGIN; SELECT * FROM receipt; SELECT count(*)=0 FROM writers",
+        },
+        {
+            label: "Identify A on update",
+            sql: "UPDATE receipt SET amount=4; SELECT count(*)=1 AND min(pid)=pg_backend_pid() FROM writers",
+        },
+    ],
+    peerSetup: "BEGIN; UPDATE receipt SET amount=12 WHERE id=1;",
+}

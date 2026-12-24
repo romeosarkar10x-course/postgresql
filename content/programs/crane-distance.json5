@@ -1,0 +1,26 @@
+{
+    kind: "plans",
+    title: "Index a nearest-neighbor search",
+    task: "cranes(id integer, location point) stores (n,point(n,0)) for n from 1 through 2500. Build a full SP-GiST index crane_points on the built-in point column so ORDER BY location <-> point(42.25,0) LIMIT 3 can read in distance order without sorting. The verifier discourages sequential scans. Do not install extensions.",
+    hints: [
+        "Index both coordinates as a single point. The query orders by distance from a fixed point.",
+        "The native SP-GiST quad_point_ops class supports the distance ordering operator.",
+    ],
+    solution: "CREATE INDEX crane_points ON cranes USING spgist(location quad_point_ops);",
+    review: "An index matching the distance order can stop after a few neighbors. Sorting all distances would scale with the full fleet.",
+    setup: "CREATE TABLE cranes(id integer,location point); INSERT INTO cranes SELECT n,point(n,0) FROM generate_series(1,2500) n; ANALYZE cranes;",
+    checks: [
+        {
+            label: "Point SP-GiST",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='cranes'::regclass AND a.amname='spgist' AND (i.indpred IS NULL AND i.indkey[0]=2) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='crane_points'::regclass;",
+        },
+        {
+            label: "Distance order from the index",
+            sql: 'DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM cranes ORDER BY location <-> point(42.25,0) LIMIT 3$query$ INTO report; IF NOT (report @? \'$.**."Index Name" ? (@ == "crane_points")\' AND (NOT (report @? \'$.**."Node Type" ? (@ == "Sort")\'))) THEN RAISE EXCEPTION \'The test query needs a compatible index path\'; END IF; END $$; SELECT true;',
+        },
+        {
+            label: "Nearest three by Euclidean distance",
+            sql: "SELECT array_agg(id ORDER BY dist)=ARRAY[42,43,41] FROM (SELECT id,location <-> point(42.25,0) dist FROM cranes ORDER BY dist LIMIT 3) ranked;",
+        },
+    ],
+}

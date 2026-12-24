@@ -1,0 +1,24 @@
+[
+    {
+        id: "match-advanced",
+        title: "Choose a traversal",
+        pairs: [
+            ["Detect loops along a recursive path", "CYCLE", "A repeated key marks a cycle in this path."],
+            [
+                "Generate all dates including days without sales",
+                "generate_series",
+                "Join the date spine to sparse totals.",
+            ],
+            [
+                "Resume after a unique ordered timestamp and ID pair",
+                "Keyset pagination",
+                "Compare the pair to the last returned key.",
+            ],
+            [
+                "Require one intermediate CTE result for repeated use",
+                "MATERIALIZED",
+                "The CTE forms a separate evaluation boundary.",
+            ],
+        ],
+    },
+]

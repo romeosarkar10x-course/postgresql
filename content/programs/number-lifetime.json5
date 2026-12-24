@@ -1,0 +1,26 @@
+{
+    kind: "modeling",
+    title: "Tie a numbering sequence to its column",
+    task: "Existing empty table dispatches(ref bigint PRIMARY KEY, note text) needs a default from a new bigint sequence dispatch_number. Generate 1000 first and step by 5 without cycling. Allow explicit reference values. Make the sequence owned by dispatches.ref so dropping that column removes the sequence too. The verifier tests the dependency inside a rolled-back transaction.",
+    hints: [
+        "The column default and the sequence's lifecycle dependency are separate settings.",
+        "Use OWNED BY on the sequence and a nextval expression on the column.",
+    ],
+    solution: "CREATE SEQUENCE dispatch_number AS bigint START WITH 1000 INCREMENT BY 5 NO CYCLE\nOWNED BY dispatches.ref;\nALTER TABLE dispatches ALTER COLUMN ref SET DEFAULT nextval('dispatch_number');",
+    review: "A default consumes sequence values. OWNED BY separately tells PostgreSQL which object should take the sequence with it when dropped.",
+    setup: "CREATE TABLE dispatches(ref bigint PRIMARY KEY,note text);",
+    checks: [
+        {
+            label: "Sequence settings",
+            sql: "SELECT seqtypid='bigint'::regtype AND seqstart=1000 AND seqincrement=5 AND NOT seqcycle FROM pg_sequence WHERE seqrelid='dispatch_number'::regclass;",
+        },
+        {
+            label: "Default and manual references",
+            sql: "INSERT INTO dispatches(note) VALUES ('A'); INSERT INTO dispatches VALUES (42,'B'); INSERT INTO dispatches(note) VALUES ('C'); SELECT array_agg(ref ORDER BY note)=ARRAY[1000,42,1005]::bigint[] FROM dispatches;",
+        },
+        {
+            label: "Column owns the sequence",
+            sql: "BEGIN; ALTER TABLE dispatches DROP COLUMN ref; DO $$ BEGIN IF to_regclass('dispatch_number') IS NOT NULL THEN RAISE EXCEPTION 'Orphaned sequence'; END IF; END $$; ROLLBACK; SELECT to_regclass('dispatch_number') IS NOT NULL;",
+        },
+    ],
+}

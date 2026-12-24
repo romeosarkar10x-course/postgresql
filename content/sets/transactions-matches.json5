@@ -1,0 +1,28 @@
+[
+    {
+        id: "match-transactions",
+        title: "Recover from a failed statement",
+        pairs: [
+            [
+                "40001 after a concurrent decision",
+                "Recompute the entire transaction",
+                "A new snapshot can change the decision.",
+            ],
+            [
+                "40P01 across opposite update orders",
+                "Standardize lock order",
+                "Prevent cycles between cooperating writers.",
+            ],
+            [
+                "55P03 on an optional NOWAIT request",
+                "Skip or defer the busy resource",
+                "The lock was unavailable immediately.",
+            ],
+            [
+                "25P02 after an earlier SQL error",
+                "Roll back before ordinary statements",
+                "The transaction is still in its failed state.",
+            ],
+        ],
+    },
+]

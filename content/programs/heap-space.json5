@@ -1,0 +1,23 @@
+{
+    kind: "operations",
+    title: "Leave room for hot updates",
+    task: "Reserve 20 percent of each new receipt heap page for updates. Set amount statistics target to 250 and collect fresh statistics. Preserve both rows.",
+    setup: "CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20);",
+    solution: "ALTER TABLE receipt SET (fillfactor=80); ALTER TABLE receipt ALTER COLUMN amount SET STATISTICS 250; ANALYZE receipt;",
+    hints: ["The fill factor describes used space.", "Set the target before ANALYZE."],
+    review: "Free space helps same-page updates. HOT also depends on which indexed columns change.",
+    checks: [
+        {
+            label: "Reserve space",
+            sql: "SELECT reloptions @> ARRAY['fillfactor=80'] FROM pg_class WHERE oid='receipt'::regclass",
+        },
+        {
+            label: "Raise the target",
+            sql: "SELECT attstattarget=250 FROM pg_attribute WHERE attrelid='receipt'::regclass AND attname='amount'",
+        },
+        {
+            label: "Collect statistics",
+            sql: "SELECT EXISTS(SELECT FROM pg_stats WHERE schemaname='counter' AND tablename='receipt' AND attname='amount') AND (SELECT sum(amount)=30 FROM receipt)",
+        },
+    ],
+}

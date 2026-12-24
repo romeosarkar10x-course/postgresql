@@ -1,0 +1,21 @@
+{
+    kind: "transactions",
+    title: "Pin the dispatch count",
+    task: "Start REPEATABLE READ and read the job count to establish a snapshot. Leave it open while B adds a job.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM job;",
+    hints: ["BEGIN alone does not acquire the snapshot.", "Run the first read before handing control back."],
+    review: "The first snapshot-taking command fixes what later reads can see.",
+    checks: [
+        {
+            label: "B commits the fourth job",
+            sql: "INSERT INTO job(id) VALUES (4); SELECT count(*)=4 FROM job",
+            peer: true,
+        },
+        {
+            label: "Retain the three-job snapshot",
+            sql: "SELECT current_setting('transaction_isolation')='repeatable read' AND count(*)=3 FROM job",
+        },
+        { label: "Refresh after commit", sql: "COMMIT; SELECT count(*)=4 FROM job" },
+    ],
+}

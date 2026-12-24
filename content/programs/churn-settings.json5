@@ -1,0 +1,27 @@
+{
+    kind: "operations",
+    title: "Tune vacuum for the busy counter",
+    task: "On receipt only, set the autovacuum vacuum threshold to 50 rows, vacuum scale factor to 0.02 and analyze scale factor to 0.01. Keep autovacuum enabled.",
+    setup: "CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20);",
+    solution: "ALTER TABLE receipt SET (autovacuum_vacuum_threshold=50,autovacuum_vacuum_scale_factor=0.02,autovacuum_analyze_scale_factor=0.01);",
+    hints: ["These are per-table storage parameters.", "Use ALTER TABLE SET with three parameter assignments."],
+    review: "Small scale factors trigger work earlier on large tables. Monitor the resulting workload.",
+    checks: [
+        {
+            label: "vacuum_threshold",
+            sql: "SELECT option_value::numeric=50 FROM pg_class, LATERAL pg_options_to_table(reloptions) WHERE oid='receipt'::regclass AND option_name='autovacuum_vacuum_threshold'",
+        },
+        {
+            label: "vacuum_scale_factor",
+            sql: "SELECT option_value::numeric=0.02 FROM pg_class, LATERAL pg_options_to_table(reloptions) WHERE oid='receipt'::regclass AND option_name='autovacuum_vacuum_scale_factor'",
+        },
+        {
+            label: "analyze_scale_factor",
+            sql: "SELECT option_value::numeric=0.01 FROM pg_class, LATERAL pg_options_to_table(reloptions) WHERE oid='receipt'::regclass AND option_name='autovacuum_analyze_scale_factor'",
+        },
+        {
+            label: "Keep automatic maintenance",
+            sql: "SELECT NOT EXISTS(SELECT FROM pg_class,LATERAL pg_options_to_table(reloptions) WHERE oid='receipt'::regclass AND option_name='autovacuum_enabled' AND NOT option_value::boolean)",
+        },
+    ],
+}

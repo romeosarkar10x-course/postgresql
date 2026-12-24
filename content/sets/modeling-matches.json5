@@ -1,0 +1,20 @@
+[
+    {
+        id: "match-modeling",
+        title: "Place the invariant",
+        pairs: [
+            [
+                "One active price per product while retaining history",
+                "Partial unique index",
+                "Limit uniqueness to active rows.",
+            ],
+            [
+                "No overlapping reservations for a single room calendar",
+                "Range exclusion constraint",
+                "Reject the overlap operator between periods.",
+            ],
+            ["A positive reusable amount type across tables", "Domain", "A type-level check follows the column."],
+            ["Allow a key swap until commit", "Deferred unique constraint", "Only the final state must be unique."],
+        ],
+    },
+]

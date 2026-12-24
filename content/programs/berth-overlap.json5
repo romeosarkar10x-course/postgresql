@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Find intersecting windows",
+    task: "dock_log(id integer, span int4range) holds [10*n,10*n+8) for each id n from 1 through 2000. Create a full GiST index dock_windows directly on span. It must support the range overlap operator && and the single-point containment operator @>. Adjacent windows are legal, and the verifier will also insert an overlapping row. Checks discourage sequential scans.",
+    hints: [
+        "Preserve the range type so both operators work on the indexed value.",
+        "Choose the built-in GiST range operator class through its default for int4range.",
+    ],
+    solution: "CREATE INDEX dock_windows ON dock_log USING gist(span);",
+    review: "A search index speeds up detection of conflicting intervals. Exclusion constraints would additionally forbid certain writes, which this history needs to retain.",
+    setup: "CREATE TABLE dock_log(id integer,span int4range); INSERT INTO dock_log SELECT n,int4range(10*n,10*n+8) FROM generate_series(1,2000) n; ANALYZE dock_log;",
+    checks: [
+        {
+            label: "Full range GiST",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='dock_log'::regclass AND a.amname='gist' AND (i.indpred IS NULL AND i.indkey[0]=2) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='dock_windows'::regclass;",
+        },
+        {
+            label: "Overlap lookup",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM dock_log WHERE span && int4range(17,22)$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"dock_windows\")' AND (true)) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "Point lookup",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM dock_log WHERE span @> 12$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"dock_windows\")' AND (true)) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "Existing and added overlaps",
+            sql: "INSERT INTO dock_log VALUES (3000,int4range(12,24)); SELECT array_agg(id ORDER BY id)=ARRAY[1,2,3000] FROM dock_log WHERE span && int4range(17,22);",
+        },
+    ],
+}

@@ -24,7 +24,7 @@ const report = z.tuple([
     text,
     text,
     text,
-    z.enum(["market", "ticketing"]).optional(),
+    z.enum(["market", "ticketing", "transfer"]).optional(),
     questsSchema.element.shape.difficulty.optional(),
     z.string().optional(),
 ]);
@@ -120,9 +120,11 @@ function expand(root: string, entry: z.infer<typeof collection>): Quest[] {
                 starter,
                 hints: [a, b],
                 scene:
-                    dataset === "ticketing"
-                        ? "Report to the theatre box office."
-                        : "Prepare a report for the night market.",
+                    dataset === "transfer"
+                        ? "Query the supplied tables. Hidden tests change the data."
+                        : dataset === "ticketing"
+                          ? "Report to the theatre box office."
+                          : "Prepare a report for the night market.",
             }),
     );
 }
@@ -135,7 +137,7 @@ export function loadCourse(root = "content"): Quest[] {
         const { track, act, include } = entry;
         return include.map((id) => {
             if (track === "Programs") {
-                const { title, task, setup, solution, review, hints } = readProgram(root, id);
+                const { title, task, setup, solution, review, hints, kind, peerSetup } = readProgram(root, id);
                 return questsSchema.element.parse({
                     id,
                     track,
@@ -147,13 +149,22 @@ export function loadCourse(root = "content"): Quest[] {
                     review,
                     hints,
                     mode: "program",
-                    area: "Server programming",
+                    area: {
+                        routine: "Server programming",
+                        modeling: "Modeling",
+                        plans: "Plans",
+                        transactions: "Transactions",
+                        operations: "Operations",
+                    }[kind],
                     skill: act,
                     difficulty: "Independent",
                     starter: "",
-                    scene: "Write the complete definitions for a fresh PostgreSQL 17 database.",
+                    scene: "Submit SQL for a fresh PostgreSQL 17 database.",
                     lesson: [
-                        "The counter schema is first in the search path. The lab installs the supplied fixture before each submission. Submit routine definitions, triggers and their grants together. Each check runs in the same session.",
+                        kind === "routine"
+                            ? "The counter schema is first in the search path. The lab installs the supplied fixture before each submission. Submit routine definitions, triggers and their grants together. Each check runs in the same session."
+                            : "The lab loads the fixture in schema counter, first in the search path. Submit up to twelve statements together in session A." +
+                              (peerSetup ? " Before your script, session B runs " + peerSetup : ""),
                     ],
                 });
             }

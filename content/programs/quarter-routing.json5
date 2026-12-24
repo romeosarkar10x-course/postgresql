@@ -1,0 +1,30 @@
+{
+    kind: "modeling",
+    title: "Route boundary-day parcels",
+    task: "Create a range-partitioned table scans(day date, parcel integer, kg integer), with primary key (day, parcel). Partition directly by day. Route January 2025 to scans_jan, February 2025 to scans_feb and every other date to a default partition scans_other. Preserve uniqueness for each parcel on each day, allowing repeat scans on later days.",
+    hints: [
+        "Each range's upper bound is excluded and becomes the next range's lower bound.",
+        "A primary key on a partitioned table must include every partitioning column.",
+    ],
+    solution: "CREATE TABLE scans (\n    day date, parcel integer, kg integer,\n    PRIMARY KEY(day,parcel)\n) PARTITION BY RANGE (day);\nCREATE TABLE scans_jan PARTITION OF scans FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');\nCREATE TABLE scans_feb PARTITION OF scans FOR VALUES FROM ('2025-02-01') TO ('2025-03-01');\nCREATE TABLE scans_other PARTITION OF scans DEFAULT;",
+    review: "The default partition catches out-of-range dates, including dates before the first regular partition. Updating a partition key can physically move a row.",
+    setup: "",
+    checks: [
+        {
+            label: "Range partitions and parent key",
+            sql: "SELECT partstrat='r' AND partnatts=1 AND partdefid='scans_other'::regclass AND EXISTS (SELECT FROM pg_constraint WHERE conrelid='scans'::regclass AND contype='p' AND cardinality(conkey)=2) FROM pg_partitioned_table WHERE partrelid='scans'::regclass;",
+        },
+        {
+            label: "All lower and upper boundaries",
+            sql: "INSERT INTO scans(day,parcel,kg) VALUES ('2024-12-31',1,4),('2025-01-01',1,4),('2025-01-31',1,4),('2025-02-01',1,4),('2025-02-28',1,4),('2025-03-01',1,4); SELECT array_agg(tableoid::regclass::text ORDER BY day)=ARRAY['scans_other','scans_jan','scans_jan','scans_feb','scans_feb','scans_other'] FROM scans;",
+        },
+        {
+            label: "Reject duplicate scan",
+            sql: "DO $$ BEGIN INSERT INTO scans(day,parcel,kg) VALUES ('2025-01-01',1,5); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Partition movement",
+            sql: "UPDATE scans SET day='2025-02-04' WHERE day='2025-03-01'; SELECT count(*)=3 FROM scans_feb;",
+        },
+    ],
+}

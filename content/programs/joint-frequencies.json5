@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Correct a correlated filter estimate",
+    task: "customs(id integer, district text, service text) holds 5,000 rows. The first 1,000 have ('port','ferry') and all others have ('hill','road'). Create a multivariate statistics object customs_mix with both most-common-values and functional dependencies on district and service. Run ANALYZE so the current planner can use it. The estimate for the port and ferry pair must fall within 10 percent of its actual row count.",
+    hints: [
+        "Single-column frequencies treat two events as independent and can underestimate this pair.",
+        "CREATE STATISTICS names the information to collect. A new ANALYZE populates it.",
+    ],
+    solution: "CREATE STATISTICS customs_mix (mcv,dependencies) ON district,service FROM customs;\nANALYZE customs;",
+    review: "Multiplying two marginal frequencies predicts 200 matches. The common pair actually appears 1,000 times, and joint statistics capture that relationship.",
+    setup: "CREATE TABLE customs(id integer,district text,service text); INSERT INTO customs SELECT n,CASE WHEN n<=1000 THEN 'port' ELSE 'hill' END,CASE WHEN n<=1000 THEN 'ferry' ELSE 'road' END FROM generate_series(1,5000) n; ANALYZE customs;",
+    checks: [
+        {
+            label: "Column set and both statistic kinds",
+            sql: "SELECT stxrelid='customs'::regclass AND stxkeys::text='2 3' AND 'm'=ANY(stxkind) AND 'f'=ANY(stxkind) FROM pg_statistic_ext WHERE stxname='customs_mix' AND stxnamespace='counter'::regnamespace;",
+        },
+        {
+            label: "Statistics populated by analysis",
+            sql: "SELECT most_common_vals IS NOT NULL AND dependencies IS NOT NULL FROM pg_stats_ext WHERE statistics_schemaname='counter' AND statistics_name='customs_mix';",
+        },
+        {
+            label: "Real filter cardinality",
+            sql: "SELECT count(*)=1000 FROM customs WHERE district='port' AND service='ferry';",
+        },
+        {
+            label: "Planner recognizes the common pair",
+            sql: "DO $$ DECLARE p jsonb; BEGIN\n    EXECUTE $query$EXPLAIN (FORMAT JSON) SELECT * FROM customs WHERE district='port' AND service='ferry'$query$ INTO p;\n    IF (p->0->'Plan'->>'Plan Rows')::int NOT BETWEEN 900 AND 1100 THEN RAISE EXCEPTION 'Estimate outside target'; END IF;\nEND $$; SELECT true;",
+        },
+    ],
+}

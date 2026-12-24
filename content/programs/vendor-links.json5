@@ -1,0 +1,42 @@
+{
+    kind: "modeling",
+    title: "Normalize supplier assignments",
+    task: "Create schema purchasing and a junction table purchasing.sources(vendor_id integer, item_id integer, lead_days integer) for counter.vendors(id) with IDs 1,2 and counter.items(id) with IDs 7,8. The first two columns form a composite primary key and each references its parent. Require positive non-NULL lead_days. Removing a vendor must remove its assignments. Reject deletion of an assigned item.",
+    hints: [
+        "A vendor may supply several items and an item may have several vendors.",
+        "Put the uniqueness rule on the pair and choose a separate delete action for each relationship.",
+    ],
+    solution: "CREATE SCHEMA purchasing;\nCREATE TABLE purchasing.sources (\n    vendor_id integer REFERENCES counter.vendors ON DELETE CASCADE,\n    item_id integer REFERENCES counter.items ON DELETE RESTRICT,\n    lead_days integer NOT NULL CHECK (lead_days>0),\n    PRIMARY KEY (vendor_id,item_id)\n);",
+    review: "An assignment depends on the vendor, but removing an item still in use should fail. A column-level UNIQUE on either parent ID would prevent a valid many-to-many assignment.",
+    setup: "CREATE TABLE vendors(id integer PRIMARY KEY); INSERT INTO vendors VALUES (1),(2); CREATE TABLE items(id integer PRIMARY KEY); INSERT INTO items VALUES (7),(8);",
+    checks: [
+        {
+            label: "Composite key and valid combinations",
+            sql: "INSERT INTO purchasing.sources(vendor_id,item_id,lead_days) VALUES (1,7,2),(1,8,3),(2,7,5); SELECT count(*)=1 FROM pg_constraint WHERE conrelid='purchasing.sources'::regclass AND contype='p' AND cardinality(conkey)=2;",
+        },
+        {
+            label: "Duplicate relationship",
+            sql: "DO $$ BEGIN INSERT INTO purchasing.sources(vendor_id,item_id,lead_days) VALUES (1,7,1); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unregistered vendor",
+            sql: "DO $$ BEGIN INSERT INTO purchasing.sources(vendor_id,item_id,lead_days) VALUES (9,8,1); RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Positive lead time",
+            sql: "DO $$ BEGIN UPDATE purchasing.sources SET lead_days=0 WHERE vendor_id=1; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Required lead time",
+            sql: "DO $$ BEGIN UPDATE purchasing.sources SET lead_days=NULL WHERE vendor_id=1; RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Assigned items survive",
+            sql: "DO $$ BEGIN DELETE FROM items WHERE id=7; RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Removed vendor leaves other assignments",
+            sql: "DELETE FROM vendors WHERE id=1; SELECT count(*)=1 AND bool_and((vendor_id,item_id,lead_days)=(2,7,5)) FROM purchasing.sources;",
+        },
+    ],
+}

@@ -50,7 +50,7 @@ async function post(path: string, req: IncomingMessage) {
         return { ok: true };
     }
     if (ws.q.mode === "program") {
-        if (path !== "/api/program" || !body.sql?.trim()) throw new LabError("Submit your definitions.");
+        if (path !== "/api/program" || !body.sql?.trim()) throw new LabError("Submit your SQL script.");
         const sql = body.sql;
         const work = ws.gate.then(() => gradeProgram(id, sql));
         ws.gate = work.then(

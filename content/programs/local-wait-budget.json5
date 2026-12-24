@@ -1,0 +1,20 @@
+{
+    kind: "transactions",
+    title: "Bound the wait for a till",
+    task: "Open a transaction. Set a local 150 ms lock timeout and a local 900 ms statement timeout. The lab defaults must return on commit.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "BEGIN; SET LOCAL lock_timeout='150ms'; SET LOCAL statement_timeout='900ms';",
+    hints: ["Limit each lock wait separately from total runtime.", "Use SET LOCAL twice inside BEGIN."],
+    review: "Connection pools can reuse sessions. Transaction-local settings disappear at the boundary.",
+    checks: [
+        { label: "Limit lock waits", sql: "SELECT current_setting('lock_timeout')::interval=interval '150 ms'" },
+        {
+            label: "Limit total runtime",
+            sql: "SELECT current_setting('statement_timeout')::interval=interval '900 ms'",
+        },
+        {
+            label: "Reset both on commit",
+            sql: "COMMIT; SELECT current_setting('lock_timeout')::interval=interval '1 second' AND current_setting('statement_timeout')::interval=interval '2 seconds'",
+        },
+    ],
+}

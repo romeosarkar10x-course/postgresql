@@ -1,0 +1,23 @@
+{
+    kind: "operations",
+    title: "Restrict a public report",
+    task: "Replace the blanket PUBLIC grant on receipt with SELECT on id and zone only. Preserve the owner\u2019s ability to write.",
+    setup: "CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20); GRANT ALL ON receipt TO PUBLIC;",
+    solution: "REVOKE ALL ON receipt FROM PUBLIC; GRANT SELECT(id,zone) ON receipt TO PUBLIC;",
+    hints: ["A table grant also covers each column.", "Revoke the broad grant before granting selected columns."],
+    review: "Column grants add privileges. They cannot subtract an inherited table grant.",
+    checks: [
+        {
+            label: "Expose exactly two columns",
+            sql: "SELECT array_agg(column_name::text ORDER BY column_name)=ARRAY['id','zone'] FROM information_schema.column_privileges WHERE table_schema='counter' AND table_name='receipt' AND grantee='PUBLIC' AND privilege_type='SELECT'",
+        },
+        {
+            label: "Remove all table grants",
+            sql: "SELECT NOT EXISTS(SELECT FROM information_schema.table_privileges WHERE table_schema='counter' AND table_name='receipt' AND grantee='PUBLIC')",
+        },
+        {
+            label: "Retain owner updates",
+            sql: "UPDATE receipt SET amount=15 WHERE id=1; SELECT amount=15 FROM receipt WHERE id=1",
+        },
+    ],
+}

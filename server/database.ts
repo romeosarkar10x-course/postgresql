@@ -4,20 +4,23 @@ import pg from "pg";
 import { parse as parseArray } from "postgres-array";
 import { LabError } from "./sql.ts";
 
-type Dataset = "market" | "ticketing" | "stock";
+type Dataset = "market" | "ticketing" | "transfer" | "stock";
 export function lab(id: string, dataset: Dataset = "market") {
-    const schema = "ledger_q_" + createHash("sha256").update(id).digest("hex").slice(0, 14);
+    const schema =
+        (dataset === "transfer" ? "ledger_transfer_q_" : "ledger_q_") +
+        createHash("sha256").update(id).digest("hex").slice(0, 14);
     return { schema, dataset, ready: false };
 }
 export type Lab = ReturnType<typeof lab>;
 function fixtures(dataset: Exclude<Dataset, "stock">) {
-    const prefix = dataset === "market" ? "ledger_grade_" : "ledger_ticket_";
+    const prefix =
+        dataset === "market" ? "ledger_grade_" : dataset === "transfer" ? "ledger_transfer_" : "ledger_ticket_";
     return {
         visible: { schema: prefix + "visible", dataset, ready: false },
         hidden: { schema: prefix + "hidden", dataset, ready: false },
     };
 }
-const graders = { market: fixtures("market"), ticketing: fixtures("ticketing") };
+const graders = { market: fixtures("market"), ticketing: fixtures("ticketing"), transfer: fixtures("transfer") };
 const passwords = new Map<string, string>();
 function credentials(schema: string) {
     if (!passwords.has(schema)) passwords.set(schema, randomBytes(32).toString("hex"));

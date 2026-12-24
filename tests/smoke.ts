@@ -296,6 +296,17 @@ async function exercise() {
                     "CREATE FUNCTION unrelated() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;",
                 );
                 assert(!wrong.passed, id);
+                const mistakes: Record<string, string> = {
+                    "busy-dispatch": "UPDATE job SET taken=true WHERE id=2",
+                    "snapshot-ledger": "BEGIN ISOLATION LEVEL REPEATABLE READ",
+                    "single-settler": "BEGIN; SELECT pg_advisory_lock(710)",
+                    "restore-serial": "SELECT setval(pg_get_serial_sequence('slip','id'),91)",
+                    "east-policy": q.solution.replace("ALTER TABLE receipt FORCE ROW LEVEL SECURITY;", ""),
+                    "shift-swap": q.solution.replace("DEFERRABLE INITIALLY IMMEDIATE", ""),
+                    "ordered-receipts": q.solution.replace("tick DESC", "tick ASC"),
+                    "joint-frequencies": q.solution.split("ANALYZE")[0]!,
+                };
+                if (mistakes[id]) assert(!(await submit(mistakes[id])).passed, id);
                 if (id === "freight-brackets") {
                     for (const sql of [
                         "SELECT 1",
@@ -343,6 +354,13 @@ async function exercise() {
             }
         }
         const s = await session(id);
+        if (id === "meter-rollover") {
+            const fixed = await s.action(
+                "submit",
+                "SELECT * FROM (VALUES ('A',12,1),('B',0,0),('C',0,0)) AS fixed(device,units,rollovers) ORDER BY device",
+            );
+            assert(!fixed.passed && fixed.feedback.includes("Hidden fixture"), fixed.feedback);
+        }
         if (q.difficulty === "Debug" || (q.area === "Mixed" && q.difficulty === "Transfer" && q.starter)) {
             const attempt = await s.action("submit", q.starter);
             assert(!attempt.passed, id);

@@ -1,0 +1,20 @@
+[
+    {
+        id: "match-plans",
+        title: "Read executor evidence",
+        pairs: [
+            ["Sort Method external merge with Disk usage", "Spilled sort", "The sort used temporary storage."],
+            ["Hash Batches greater than one", "Partitioned hash work", "The build side needed multiple batches."],
+            [
+                "Rows Removed by Index Recheck",
+                "Rejected index candidates",
+                "The heap check eliminated false positives.",
+            ],
+            [
+                "Heap Fetches on an Index Only Scan",
+                "Visibility checks on heap pages",
+                "Some pages lacked all-visible coverage.",
+            ],
+        ],
+    },
+]

@@ -1,0 +1,26 @@
+{
+    kind: "modeling",
+    title: "Prepare a refreshable district summary",
+    task: "sales(district text NOT NULL, amount integer NOT NULL) contains ('Port',8),('Port',2),('Hill',6). Create a populated materialized view district_snapshot(district, receipts) summing amount per district. Add a unique index that permits REFRESH MATERIALIZED VIEW CONCURRENTLY. The verifier will insert sales and issue the refresh.",
+    hints: [
+        "A materialized view keeps the old summary until a refresh runs.",
+        "Use a full unique index on a plain output column that identifies each summary row.",
+    ],
+    solution: "CREATE MATERIALIZED VIEW district_snapshot AS\nSELECT district,sum(amount) AS receipts FROM sales GROUP BY district;\nCREATE UNIQUE INDEX snapshot_district ON district_snapshot(district);",
+    review: "Concurrent refresh needs a populated materialized view and an eligible unique index covering every row. A partial index cannot provide that guarantee.",
+    setup: "CREATE TABLE sales(district text NOT NULL,amount integer NOT NULL); INSERT INTO sales VALUES ('Port',8),('Port',2),('Hill',6);",
+    checks: [
+        {
+            label: "Populated materialized relation",
+            sql: "SELECT relkind='m' AND relispopulated AND (SELECT array_agg(district||':'||receipts ORDER BY district)=ARRAY['Hill:6','Port:10'] FROM district_snapshot) FROM pg_class WHERE oid='district_snapshot'::regclass;",
+        },
+        {
+            label: "Changes wait for refresh",
+            sql: "INSERT INTO sales VALUES ('Port',3),('West',4); SELECT count(*)=2 AND sum(receipts)=16 FROM district_snapshot;",
+        },
+        {
+            label: "Online refresh replaces totals",
+            sql: "REFRESH MATERIALIZED VIEW CONCURRENTLY district_snapshot; SELECT array_agg(district||':'||receipts ORDER BY district)=ARRAY['Hill:6','Port:13','West:4'] FROM district_snapshot;",
+        },
+    ],
+}

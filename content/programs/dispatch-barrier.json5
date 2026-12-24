@@ -1,0 +1,22 @@
+{
+    kind: "transactions",
+    title: "Pause writers during reconciliation",
+    task: "Hold the weakest explicit table lock on job that conflicts with ROW EXCLUSIVE but allows ROW SHARE. Leave the transaction open.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "BEGIN; LOCK TABLE job IN SHARE MODE;",
+    hints: ["Consult the table lock conflict matrix.", "Plain SHARE still allows row-locking reads."],
+    review: "SHARE excludes ordinary writers but permits readers taking row locks.",
+    checks: [
+        {
+            label: "Hold SHARE",
+            sql: "SELECT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid() AND relation='job'::regclass AND mode='ShareLock' AND granted)",
+        },
+        { label: "B can lock a row", sql: "SELECT NOT taken FROM job WHERE id=1 FOR SHARE NOWAIT", peer: true },
+        { label: "End the hold", sql: "ROLLBACK; SELECT true" },
+        {
+            label: "B can write again",
+            sql: "UPDATE job SET taken=true WHERE id=3; SELECT taken FROM job WHERE id=3",
+            peer: true,
+        },
+    ],
+}

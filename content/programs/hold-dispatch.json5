@@ -1,0 +1,23 @@
+{
+    kind: "transactions",
+    title: "Protect just the first ticket",
+    task: "Begin a transaction and lock job 1 against competing updates. Leave it open, unchanged, with the other jobs available.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "BEGIN; SELECT * FROM job WHERE id=1 FOR UPDATE;",
+    hints: ["Use a row lock, with an exact predicate.", "Leave COMMIT for the grader."],
+    review: "A second worker skips the locked ticket until you roll back.",
+    checks: [
+        {
+            label: "B can claim only 2 and 3",
+            sql: "SELECT array_agg(id ORDER BY id)=ARRAY[2,3] FROM (SELECT id FROM job FOR UPDATE SKIP LOCKED) s",
+            peer: true,
+        },
+        { label: "Keep all jobs pending", sql: "SELECT count(*)=3 AND NOT bool_or(taken) FROM job" },
+        { label: "Release ticket on rollback", sql: "ROLLBACK; SELECT true" },
+        {
+            label: "All tickets are free again",
+            sql: "SELECT count(*)=3 FROM (SELECT id FROM job FOR UPDATE NOWAIT) s",
+            peer: true,
+        },
+    ],
+}

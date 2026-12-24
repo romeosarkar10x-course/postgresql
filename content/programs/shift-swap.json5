@@ -1,0 +1,30 @@
+{
+    kind: "modeling",
+    title: "Swap positions within one transaction",
+    task: "Existing rota(worker integer PRIMARY KEY, position_no integer NOT NULL) holds (1,10),(2,20),(3,30). Add a UNIQUE constraint named one_position on position_no. It must reject duplicates by default but allow the caller to defer it for an atomic two-statement swap. Preserve all three rows.",
+    hints: [
+        "Decide separately whether a constraint can be deferred and when it normally runs.",
+        "Declare the unique constraint DEFERRABLE and choose its initial mode.",
+    ],
+    solution: "ALTER TABLE rota ADD CONSTRAINT one_position UNIQUE(position_no) DEFERRABLE INITIALLY IMMEDIATE;",
+    review: "Deferring the constraint permits a temporary duplicate during the swap. Returning to immediate mode checks pending violations before the transaction ends.",
+    setup: "CREATE TABLE rota(worker integer PRIMARY KEY,position_no integer NOT NULL); INSERT INTO rota VALUES (1,10),(2,20),(3,30);",
+    checks: [
+        {
+            label: "Deferrable but immediate by default",
+            sql: "SELECT contype='u' AND condeferrable AND NOT condeferred FROM pg_constraint WHERE conrelid='rota'::regclass AND conname='one_position';",
+        },
+        {
+            label: "Ordinary duplicate",
+            sql: "DO $$ BEGIN UPDATE rota SET position_no=20 WHERE worker=1; RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Valid deferred exchange",
+            sql: "BEGIN; SET CONSTRAINTS one_position DEFERRED; UPDATE rota SET position_no=20 WHERE worker=1; UPDATE rota SET position_no=10 WHERE worker=2; SET CONSTRAINTS one_position IMMEDIATE; COMMIT; SELECT array_agg(position_no ORDER BY worker)=ARRAY[20,10,30] FROM rota;",
+        },
+        {
+            label: "Unresolved conflict at recheck",
+            sql: "DO $$ BEGIN SET CONSTRAINTS one_position DEFERRED; UPDATE rota SET position_no=30 WHERE worker=1; SET CONSTRAINTS one_position IMMEDIATE; RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

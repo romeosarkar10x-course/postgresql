@@ -1,0 +1,28 @@
+[
+    {
+        id: "match-mixed",
+        title: "Find the decisive test case",
+        pairs: [
+            [
+                "A repair joins a payment total to individual order lines",
+                "Two lines and three payments",
+                "This exposes multiplication of both measures.",
+            ],
+            [
+                "A restore imports explicit identity values",
+                "Insert the next generated ID",
+                "Imported keys may have left the sequence behind.",
+            ],
+            [
+                "A report picks a winning bid by timestamp",
+                "Two equal timestamps and different IDs",
+                "A deterministic secondary key matters.",
+            ],
+            [
+                "A worker silently retries after losing the commit reply",
+                "Replay the same request key",
+                "A duplicate effect exposes missing idempotency.",
+            ],
+        ],
+    },
+]

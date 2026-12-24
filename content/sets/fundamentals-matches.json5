@@ -1,0 +1,12 @@
+[
+    {
+        id: "match-fundamentals",
+        title: "Trace missing values",
+        pairs: [
+            ["NULL = NULL", "Unknown", "Ordinary equality propagates NULL."],
+            ["NULL IS DISTINCT FROM NULL", "False", "Both operands are missing."],
+            ["NULL OR TRUE", "True", "One true input suffices."],
+            ["COALESCE(NULL, 0)", "Integer zero", "The first present value wins."],
+        ],
+    },
+]

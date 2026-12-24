@@ -1,0 +1,15 @@
+{
+    kind: "transactions",
+    title: "Elect one settlement worker",
+    task: "Take exclusive transaction advisory lock 710 in a new transaction. Leave it open. Key 711 must remain available.",
+    setup: "",
+    solution: "BEGIN; SELECT pg_advisory_xact_lock(710);",
+    hints: ["Match the bigint overload in both sessions.", "A session lock survives rollback."],
+    review: "Transaction-scoped advisory locks expire on either transaction outcome.",
+    checks: [
+        { label: "B cannot acquire 710", sql: "SELECT NOT pg_try_advisory_xact_lock(710)", peer: true },
+        { label: "B can acquire 711", sql: "SELECT pg_try_advisory_xact_lock(711)", peer: true },
+        { label: "Roll back the settlement", sql: "ROLLBACK; SELECT true" },
+        { label: "B can take 710 after rollback", sql: "SELECT pg_try_advisory_xact_lock(710)", peer: true },
+    ],
+}

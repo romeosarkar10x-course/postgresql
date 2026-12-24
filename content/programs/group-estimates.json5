@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Estimate repeated depot pairs",
+    task: "routes(carrier integer, depot integer, load_no integer) has rows (n%30,n%60,n) for n from 1 to 6000. Create extended statistics route_groups for the distinct count of (carrier,depot) and populate them with ANALYZE. Check the grouped report SELECT carrier,depot,count(*) FROM routes GROUP BY carrier,depot. Its estimated group count must be within 10 percent of the actual value.",
+    hints: [
+        "List the distinct depot values. Each one implies exactly one carrier here.",
+        "Use the ndistinct statistics kind for the pair and analyze the base table.",
+    ],
+    solution: "CREATE STATISTICS route_groups (ndistinct) ON carrier,depot FROM routes;\nANALYZE routes;",
+    review: "Multiplying the two separate distinct counts suggests 1,800 groups. Only 60 pairs occur, which affects the expected size of the aggregate result.",
+    setup: "CREATE TABLE routes(carrier integer,depot integer,load_no integer); INSERT INTO routes SELECT n%30,n%60,n FROM generate_series(1,6000) n; ANALYZE routes;",
+    checks: [
+        {
+            label: "Statistics on both grouping columns",
+            sql: "SELECT stxrelid='routes'::regclass AND stxkeys::text='1 2' AND 'd'=ANY(stxkind) FROM pg_statistic_ext WHERE stxname='route_groups' AND stxnamespace='counter'::regnamespace;",
+        },
+        {
+            label: "Collected joint distinct counts",
+            sql: "SELECT n_distinct IS NOT NULL FROM pg_stats_ext WHERE statistics_name='route_groups' AND statistics_schemaname='counter';",
+        },
+        {
+            label: "Actual group count",
+            sql: "SELECT count(*)=60 FROM (SELECT carrier,depot FROM routes GROUP BY carrier,depot) g;",
+        },
+        {
+            label: "Estimated groups track reality",
+            sql: "DO $$ DECLARE p jsonb; BEGIN\n    EXECUTE $query$EXPLAIN (FORMAT JSON) SELECT carrier,depot,count(*) FROM routes GROUP BY carrier,depot$query$ INTO p;\n    IF (p->0->'Plan'->>'Plan Rows')::int NOT BETWEEN 54 AND 66 THEN RAISE EXCEPTION 'Group estimate outside target'; END IF;\nEND $$; SELECT true;",
+        },
+    ],
+}

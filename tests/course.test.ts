@@ -265,3 +265,24 @@ test("server programming keeps choice, matching and executable practice separate
     ])
         assert.throws(() => validateProgram(sql));
 });
+
+test("every skill offers matching and the four expanded areas run SQL", () => {
+    const quests = loadCourse();
+    for (const area of new Set(quests.map((q) => q.area)))
+        assert(
+            quests.some((q) => q.area === area && q.mode === "matching"),
+            area,
+        );
+    for (const [area, min] of Object.entries({ Modeling: 12, Plans: 11, Transactions: 8, Operations: 8 })) {
+        const labs = quests.filter((q) => q.area === area && q.mode === "program");
+        assert(labs.length >= min, area);
+        for (const q of labs) {
+            const lab = readProgram("content", q.id);
+            assert.equal(lab.kind, area.toLowerCase());
+            assert.doesNotThrow(() => validateProgram(q.solution, lab.kind), q.id);
+            assert(!("checks" in q));
+            assert.throws(() => validateProgram("CREATE ROLE owner", lab.kind));
+        }
+    }
+    assert.equal(quests.filter((q) => q.dataset === "transfer" && q.area === "Mixed").length, 10);
+});

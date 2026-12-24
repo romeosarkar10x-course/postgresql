@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Index open jobs only",
+    task: "jobs(id integer, lane integer, state text) has IDs 1 through 3000, lane=id%3 and state 'open' on multiples of 20 or 'done' otherwise. Add a partial B-tree ready_lane on (lane,id) restricted to state='open'. The open queue filters one lane and orders by id. Completed rows must stay outside this index. The verifier discourages sequential scans.",
+    hints: [
+        "An index predicate determines which jobs occupy space. It is different from a third key column.",
+        "Put lane first for equality and id next for ordering, then add the fixed state predicate.",
+    ],
+    solution: "CREATE INDEX ready_lane ON jobs(lane,id) WHERE state='open';",
+    review: "The query must imply the partial predicate. A state change requires the corresponding index entry to enter or leave the eligible set.",
+    setup: "CREATE TABLE jobs(id integer,lane integer,state text); INSERT INTO jobs SELECT n,n%3,CASE WHEN n%20=0 THEN 'open' ELSE 'done' END FROM generate_series(1,3000) n; ANALYZE jobs;",
+    checks: [
+        {
+            label: "Partial B-tree with lane before ID",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='jobs'::regclass AND a.amname='btree' AND (i.indkey[0]=2 AND i.indkey[1]=1 AND i.indnkeyatts=2 AND i.indpred IS NOT NULL) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='ready_lane'::regclass;",
+        },
+        {
+            label: "Ordered open-lane path",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM jobs WHERE lane=2 AND state='open' ORDER BY id LIMIT 5$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"ready_lane\")' AND (NOT (report @? '$.**.\"Node Type\" ? (@ == \"Sort\")'))) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "Exactly the open rows indexed after analysis",
+            sql: "ANALYZE jobs; SELECT reltuples=150 FROM pg_class WHERE oid='ready_lane'::regclass;",
+        },
+        {
+            label: "Changes in both directions",
+            sql: "UPDATE jobs SET state='done' WHERE id=20; UPDATE jobs SET state='open' WHERE id=2; SELECT array_agg(id ORDER BY id)=ARRAY[2,80,140] FROM (SELECT id FROM jobs WHERE lane=2 AND state='open' ORDER BY id LIMIT 3) s;",
+        },
+    ],
+}

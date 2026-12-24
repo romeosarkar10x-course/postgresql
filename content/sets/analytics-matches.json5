@@ -1,0 +1,16 @@
+[
+    {
+        id: "match-analytics",
+        title: "Read a leaderboard",
+        pairs: [
+            ["Unique position after breaking ties by ID", "row_number", "Every row gets a separate number."],
+            ["Positions 1, 1, 3 for tied leaders", "rank", "The next position counts earlier rows."],
+            ["Positions 1, 1, 2 for tied leaders", "dense_rank", "Only distinct peer groups count."],
+            [
+                "Fraction of rows at or below this score in ascending order",
+                "cume_dist",
+                "The numerator includes the entire peer group.",
+            ],
+        ],
+    },
+]

@@ -1,0 +1,30 @@
+{
+    kind: "modeling",
+    title: "Protect new shipments during cleanup",
+    task: "shipments(id integer PRIMARY KEY, boxes integer NOT NULL) contains (1,-2),(2,4). Add a CHECK named positive_boxes requiring boxes > 0 for future writes, without touching or validating the historic rows yet. The verifier will repair the legacy row and attempt validation.",
+    hints: [
+        "A new constraint can govern future writes before a table-wide scan is possible.",
+        "Use NOT VALID on the new check. Leave validation for the cleanup step.",
+    ],
+    solution: "ALTER TABLE shipments ADD CONSTRAINT positive_boxes CHECK (boxes>0) NOT VALID;",
+    review: "NOT VALID skips the initial verification scan. Rows that are inserted or updated must still satisfy the condition.",
+    setup: "CREATE TABLE shipments(id integer PRIMARY KEY,boxes integer NOT NULL); INSERT INTO shipments VALUES (1,-2),(2,4);",
+    checks: [
+        {
+            label: "Legacy values preserved and validation pending",
+            sql: "SELECT NOT convalidated AND contype='c' AND (SELECT array_agg(boxes ORDER BY id)=ARRAY[-2,4] FROM shipments) FROM pg_constraint WHERE conrelid='shipments'::regclass AND conname='positive_boxes';",
+        },
+        {
+            label: "Reject new zero",
+            sql: "DO $$ BEGIN INSERT INTO shipments VALUES (3,0); RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject invalid edit",
+            sql: "DO $$ BEGIN UPDATE shipments SET boxes=-8 WHERE id=2; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Validate after repair",
+            sql: "UPDATE shipments SET boxes=1 WHERE id=1; ALTER TABLE shipments VALIDATE CONSTRAINT positive_boxes; SELECT convalidated FROM pg_constraint WHERE conrelid='shipments'::regclass AND conname='positive_boxes';",
+        },
+    ],
+}

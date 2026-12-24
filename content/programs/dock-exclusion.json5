@@ -1,0 +1,34 @@
+{
+    kind: "modeling",
+    title: "Prevent overlapping dock slots",
+    task: "Create dock_slots(id integer PRIMARY KEY, span tstzrange NOT NULL) for a single loading dock. Reject empty ranges with a CHECK and overlapping ranges with an exclusion constraint. Adjacent half-open slots may touch. No extensions are available.",
+    hints: [
+        "Uniqueness can reject identical ranges but does not detect partial overlap.",
+        "Use the native range overlap operator with GiST. Empty ranges require their own rule.",
+    ],
+    solution: "CREATE TABLE dock_slots (\n    id integer PRIMARY KEY,\n    span tstzrange NOT NULL CHECK (NOT isempty(span)),\n    EXCLUDE USING gist (span WITH &&)\n);",
+    review: "The exclusion constraint tests conflicts across rows, including concurrent inserts. A CHECK can independently reject a range containing no instants.",
+    setup: "",
+    checks: [
+        {
+            label: "Adjacent bookings",
+            sql: "INSERT INTO dock_slots(id,span) VALUES (1,'[2025-04-01 09:00+00,2025-04-01 10:00+00)'),(2,'[2025-04-01 10:00+00,2025-04-01 11:00+00)'); SELECT count(*)=2 FROM dock_slots;",
+        },
+        {
+            label: "Cross-boundary conflict",
+            sql: "DO $$ BEGIN INSERT INTO dock_slots(id,span) VALUES (3,'[2025-04-01 09:59+00,2025-04-01 10:01+00)'); RAISE EXCEPTION 'Expected 23P01'; EXCEPTION WHEN SQLSTATE '23P01' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Overlap on update",
+            sql: "DO $$ BEGIN UPDATE dock_slots SET span='[2025-04-01 09:00+00,2025-04-01 10:00+00]' WHERE id=1; RAISE EXCEPTION 'Expected 23P01'; EXCEPTION WHEN SQLSTATE '23P01' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Empty slot",
+            sql: "DO $$ BEGIN INSERT INTO dock_slots(id,span) VALUES (4,'empty'); RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unknown time",
+            sql: "DO $$ BEGIN INSERT INTO dock_slots(id,span) VALUES (5,NULL); RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

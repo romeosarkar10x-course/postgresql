@@ -48,8 +48,10 @@ export function ExerciseForm({ course, q, onRetry }: { course: Course; q: Quest;
             <fieldset disabled={busy}>
                 {program ? (
                     <>
-                        <legend>Programming lab</legend>
-                        <label htmlFor="routine">SQL definitions</label>
+                        <legend>{q.area} lab</legend>
+                        <label htmlFor="routine">
+                            {q.area === "Server programming" ? "SQL definitions" : "SQL script"}
+                        </label>
                         <textarea
                             id="routine"
                             className="routine"
@@ -118,7 +120,9 @@ export function ExerciseForm({ course, q, onRetry }: { course: Course; q: Quest;
                 {busy
                     ? "Checking…"
                     : program
-                      ? "Submit program"
+                      ? q.area === "Server programming"
+                          ? "Submit program"
+                          : "Submit script"
                       : q.mode === "matching"
                         ? "Check matches"
                         : "Check response"}

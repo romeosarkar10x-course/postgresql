@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Summarize an append-only log",
+    task: "arrivals(seq integer, payload text) has 12,000 rows in ascending seq order starting at 1, with 80-character payloads. Build a BRIN index arrival_ranges on seq using 8 heap pages per range and automatic summarization for new ranges. It must support a narrow BETWEEN probe with sequential scans discouraged.",
+    hints: [
+        "Physical correlation makes ranges of adjacent pages useful for skipping work.",
+        "Set pages_per_range and autosummarize through the index storage parameters.",
+    ],
+    solution: "CREATE INDEX arrival_ranges ON arrivals USING brin(seq) WITH (pages_per_range=8,autosummarize=on);",
+    review: "Eight pages per summary trades index size for finer skipping. Autosummarization requests background work, and unsummarized pages still need to be searched.",
+    setup: "CREATE TABLE arrivals(seq integer,payload text); INSERT INTO arrivals SELECT n,repeat('x',80) FROM generate_series(1,12000) n; ANALYZE arrivals;",
+    checks: [
+        {
+            label: "BRIN and page range size",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='arrivals'::regclass AND a.amname='brin' AND (i.indkey[0]=1 AND i.indpred IS NULL AND 'pages_per_range=8'=ANY(c.reloptions)) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='arrival_ranges'::regclass;",
+        },
+        {
+            label: "Background summarization",
+            sql: "SELECT EXISTS (SELECT FROM pg_options_to_table(reloptions) WHERE option_name='autosummarize' AND option_value::boolean) FROM pg_class WHERE oid='arrival_ranges'::regclass;",
+        },
+        {
+            label: "Bounded range access",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT payload FROM arrivals WHERE seq BETWEEN 5999 AND 6004$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"arrival_ranges\")' AND (true)) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "New rows are searchable before any maintenance",
+            sql: "INSERT INTO arrivals VALUES (12001,'new'); SELECT count(*)=2 AND max(seq)=12001 FROM arrivals WHERE seq BETWEEN 12000 AND 12001;",
+        },
+    ],
+}

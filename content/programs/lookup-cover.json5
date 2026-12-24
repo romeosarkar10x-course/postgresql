@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Cover the parcel desk",
+    task: "parcels(code integer, rack integer, weight integer, note text) has rows (n,n%12,n%80,'box') for n from 1 through 3000. Build a unique B-tree parcel_lookup on code only. Include rack and weight as payload in either order. Leave note out. The lookup SELECT rack,weight FROM parcels WHERE code=42 must support an index-only scan when sequential scans are discouraged. No assumption about heap fetches is needed.",
+    hints: [
+        "Separate the value whose uniqueness matters from the values that merely appear in the result.",
+        "INCLUDE stores payload without adding it to the uniqueness comparison.",
+    ],
+    solution: "CREATE UNIQUE INDEX parcel_lookup ON parcels(code) INCLUDE (rack,weight);",
+    review: "Covering all projected columns makes an index-only path possible. Heap visibility checks can still require actual table visits.",
+    setup: "CREATE TABLE parcels(code integer,rack integer,weight integer,note text); INSERT INTO parcels SELECT n,n%12,n%80,'box' FROM generate_series(1,3000) n; ANALYZE parcels;",
+    checks: [
+        {
+            label: "One key and two payloads",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='parcels'::regclass AND a.amname='btree' AND (i.indisunique AND i.indkey[0]=1 AND i.indnkeyatts=1 AND i.indnatts=3 AND i.indkey[1] IN (2,3) AND i.indkey[2] IN (2,3) AND i.indkey[1]<>i.indkey[2] AND i.indpred IS NULL) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='parcel_lookup'::regclass;",
+        },
+        {
+            label: "Covering access path",
+            sql: 'DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT rack,weight FROM parcels WHERE code=42$query$ INTO report; IF NOT (report @? \'$.**."Index Name" ? (@ == "parcel_lookup")\' AND (report @? \'$.**."Node Type" ? (@ == "Index Only Scan")\')) THEN RAISE EXCEPTION \'The test query needs a compatible index path\'; END IF; END $$; SELECT true;',
+        },
+        {
+            label: "Changed payload cannot bypass unique code",
+            sql: "DO $$ BEGIN INSERT INTO parcels VALUES (42,13,500,'other'); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Payload updates remain visible",
+            sql: "UPDATE parcels SET rack=20,weight=12 WHERE code=42; SELECT rack=20 AND weight=12 FROM parcels WHERE code=42;",
+        },
+    ],
+}

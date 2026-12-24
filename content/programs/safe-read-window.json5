@@ -1,0 +1,21 @@
+{
+    kind: "transactions",
+    title: "Request a safe reporting snapshot",
+    task: "Start a SERIALIZABLE read-only deferrable transaction for a long report. Leave it open.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "BEGIN ISOLATION LEVEL SERIALIZABLE READ ONLY DEFERRABLE;",
+    hints: [
+        "Three independent transaction characteristics matter.",
+        "DEFERRABLE lets this reader wait for a safe snapshot.",
+    ],
+    review: "A safe snapshot can avoid serialization failures for this kind of read-only report.",
+    checks: [
+        {
+            label: "Require serializable isolation",
+            sql: "SELECT current_setting('transaction_isolation')='serializable'",
+        },
+        { label: "Prevent writes", sql: "SELECT current_setting('transaction_read_only')::boolean" },
+        { label: "Allow safe snapshot wait", sql: "SELECT current_setting('transaction_deferrable')::boolean" },
+        { label: "Restore normal writes", sql: "COMMIT; SELECT NOT current_setting('transaction_read_only')::boolean" },
+    ],
+}

@@ -1,0 +1,26 @@
+{
+    kind: "plans",
+    title: "Remove the top-five sort",
+    task: "receipts(shop integer, tick integer, id integer) holds (n%10, n/20, n) for n from 1 through 4000 using integer division. Create a three-key B-tree called newest_receipts for WHERE shop=3 ORDER BY tick DESC, id ASC LIMIT 5. Require an ordered index path without a separate sort. Timestamps repeat within each shop. The verifier discourages sequential scans to test index eligibility.",
+    hints: [
+        "Fix the equality key first. Then consider how scanning backward reverses both remaining keys.",
+        "Specify opposite sort directions for the last two columns.",
+    ],
+    solution: "CREATE INDEX newest_receipts ON receipts(shop, tick DESC, id ASC);",
+    review: "Mixed directions are essential when two receipts share a tick. An ordered path can stop as soon as it has filled the requested page.",
+    setup: "CREATE TABLE receipts(shop integer,tick integer,id integer); INSERT INTO receipts SELECT n%10,n/20,n FROM generate_series(1,4000) n; ANALYZE receipts;",
+    checks: [
+        {
+            label: "Valid three-key B-tree",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='receipts'::regclass AND a.amname='btree' AND (i.indnkeyatts=3 AND i.indpred IS NULL) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='newest_receipts'::regclass;",
+        },
+        {
+            label: "No sort or incremental sort",
+            sql: 'DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM receipts WHERE shop=3 ORDER BY tick DESC,id LIMIT 5$query$ INTO report; IF NOT (report @? \'$.**."Index Name" ? (@ == "newest_receipts")\' AND (NOT (report @? \'$.**."Node Type" ? (@ == "Sort" || @ == "Incremental Sort")\'))) THEN RAISE EXCEPTION \'The test query needs a compatible index path\'; END IF; END $$; SELECT true;',
+        },
+        {
+            label: "Deterministic top five",
+            sql: "SELECT array_agg(id ORDER BY tick DESC,id)=ARRAY[3983,3993,3963,3973,3943] FROM (SELECT id,tick FROM receipts WHERE shop=3 ORDER BY tick DESC,id LIMIT 5) s;",
+        },
+    ],
+}

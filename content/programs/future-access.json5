@@ -1,0 +1,23 @@
+{
+    kind: "operations",
+    title: "Close a default privilege leak",
+    task: "Remove PUBLIC access to existing receipt and stop the schema-specific default PUBLIC read grant on future counter tables. Leave the owner in control.",
+    setup: "ALTER DEFAULT PRIVILEGES IN SCHEMA counter GRANT SELECT ON TABLES TO PUBLIC; CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20);",
+    solution: "REVOKE SELECT ON receipt FROM PUBLIC; ALTER DEFAULT PRIVILEGES IN SCHEMA counter REVOKE SELECT ON TABLES FROM PUBLIC;",
+    hints: ["Defaults affect future objects.", "Use both REVOKE and ALTER DEFAULT PRIVILEGES IN SCHEMA counter."],
+    review: "Each creating role has its own default privileges.",
+    checks: [
+        {
+            label: "Secure existing receipts",
+            sql: "SELECT NOT EXISTS(SELECT FROM information_schema.table_privileges WHERE grantee='PUBLIC' AND table_schema='counter')",
+        },
+        {
+            label: "Create and use a future table",
+            sql: "CREATE TABLE future_receipt(id int); INSERT INTO future_receipt VALUES(1); SELECT count(*)=1 FROM future_receipt",
+        },
+        {
+            label: "Check future grants",
+            sql: "SELECT NOT EXISTS(SELECT FROM information_schema.table_privileges WHERE grantee='PUBLIC' AND table_schema='counter')",
+        },
+    ],
+}

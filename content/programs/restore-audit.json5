@@ -1,0 +1,25 @@
+{
+    kind: "operations",
+    title: "Audit a partial restore",
+    task: "Insert missing rows from backup into receipt. Preserve newer live amounts and all live-only receipts. Replaying the same restore must be safe. Create a view missing(id) that always lists backup IDs absent from receipt.",
+    setup: "CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20); CREATE TABLE backup AS SELECT * FROM receipt; UPDATE receipt SET amount=99 WHERE id=1; DELETE FROM receipt WHERE id=2; INSERT INTO receipt VALUES(3,'east',30);",
+    solution: "INSERT INTO receipt SELECT * FROM backup ON CONFLICT(id) DO NOTHING; CREATE OR REPLACE VIEW missing AS SELECT id FROM backup EXCEPT SELECT id FROM receipt;",
+    hints: ["Distinguish absent rows from changed rows.", "Use a key conflict handler and a live set difference."],
+    review: "Merging into the running copy preserves later events. Resolve conflicting revisions separately.",
+    checks: [
+        {
+            label: "Keep newer data and recover the lost row",
+            sql: "SELECT array_agg(amount ORDER BY id)=ARRAY[99,20,30] AND array_agg(zone ORDER BY id)=ARRAY['east','west','east'] FROM receipt",
+        },
+        {
+            label: "Repeat the script safely",
+            rerun: true,
+            sql: "SELECT array_agg(amount ORDER BY id)=ARRAY[99,20,30] FROM receipt",
+        },
+        { label: "No missing backup IDs", sql: "SELECT count(*)=0 FROM missing" },
+        {
+            label: "Detect a new deletion",
+            sql: "DELETE FROM receipt WHERE id=1; SELECT array_agg(id)=ARRAY[1] FROM missing",
+        },
+    ],
+}

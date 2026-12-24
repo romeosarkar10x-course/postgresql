@@ -1,0 +1,34 @@
+{
+    kind: "plans",
+    title: "Enforce folded address uniqueness",
+    task: "contacts(id integer, email text) holds IDs 1 through 1000 with addresses 'member' followed by the id and '@port.test'. Create a full unique B-tree email_fold on lower(btrim(email)). Reject equivalent emails despite outer spaces or case differences. Permit multiple NULL addresses. The matching lookup must be indexable with sequential scans discouraged.",
+    hints: [
+        "Index the result of normalization rather than its source column.",
+        "Place UNIQUE on the index and leave default NULL handling intact.",
+    ],
+    solution: "CREATE UNIQUE INDEX email_fold ON contacts(lower(btrim(email)));",
+    review: "The expression supplies one normalized key for reads and conflict checks. Applying lower alone would leave leading spaces significant.",
+    setup: "CREATE TABLE contacts(id integer,email text); INSERT INTO contacts SELECT n,'member'||n||'@port.test' FROM generate_series(1,1000) n; ANALYZE contacts;",
+    checks: [
+        {
+            label: "Full unique expression index",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='contacts'::regclass AND a.amname='btree' AND (i.indisunique AND i.indexprs IS NOT NULL AND i.indpred IS NULL AND i.indnkeyatts=1) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='email_fold'::regclass;",
+        },
+        {
+            label: "Folded lookup",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM contacts WHERE lower(btrim(email))='member83@port.test'$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"email_fold\")' AND (true)) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "Reject equivalent incoming address",
+            sql: "DO $$ BEGIN INSERT INTO contacts VALUES (2000,' Member83@PORT.TEST  '); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject an update collision",
+            sql: "DO $$ BEGIN UPDATE contacts SET email='MEMBER2@port.test' WHERE id=1; RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Permit unknowns",
+            sql: "INSERT INTO contacts VALUES (2001,NULL),(2002,NULL); SELECT count(*)=2 FROM contacts WHERE email IS NULL;",
+        },
+    ],
+}

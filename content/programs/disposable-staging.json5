@@ -1,0 +1,42 @@
+{
+    kind: "modeling",
+    title: "Separate transient staging data",
+    task: "Create two tables with the same columns (id integer PRIMARY KEY, label text NOT NULL). work_tags must be temporary for this session, keeping the table but removing its rows on each commit. bulk_tags must be unlogged, retaining rows across ordinary commits. There is no fixture data.",
+    hints: [
+        "Session lifetime and commit-time cleanup are independent choices.",
+        "Choose ON COMMIT DELETE ROWS for the temporary table and UNLOGGED for the shared staging relation.",
+    ],
+    solution: "CREATE TEMPORARY TABLE work_tags(id integer PRIMARY KEY,label text NOT NULL)\nON COMMIT DELETE ROWS;\nCREATE UNLOGGED TABLE bulk_tags(id integer PRIMARY KEY,label text NOT NULL);",
+    review: "Unlogged rows persist through a normal commit but can be lost after a crash. A session's scratch table needs an explicit policy to clear its rows on commit.",
+    setup: "",
+    checks: [
+        {
+            label: "Relation persistence",
+            sql: "SELECT (SELECT relpersistence='t' AND relnamespace=pg_my_temp_schema() FROM pg_class WHERE oid='work_tags'::regclass) AND (SELECT relpersistence='u' FROM pg_class WHERE oid='counter.bulk_tags'::regclass);",
+        },
+        {
+            label: "Both tables usable before commit",
+            sql: "INSERT INTO work_tags(id,label) VALUES (1,'a'); INSERT INTO bulk_tags(id,label) SELECT id,label FROM work_tags; SELECT (SELECT count(*) FROM work_tags)=1 AND (SELECT count(*) FROM bulk_tags)=1;",
+        },
+        {
+            label: "Only temporary rows disappear",
+            sql: "SELECT NOT EXISTS (SELECT FROM work_tags) AND (SELECT count(*)=1 AND min(label)='a' FROM bulk_tags);",
+        },
+        {
+            label: "Temporary primary key",
+            sql: "DO $$ BEGIN INSERT INTO work_tags(id,label) VALUES (1,'a'),(1,'b'); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unlogged primary key",
+            sql: "DO $$ BEGIN INSERT INTO bulk_tags(id,label) VALUES (1,'b'); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Required scratch label",
+            sql: "DO $$ BEGIN INSERT INTO work_tags(id,label) VALUES (9,NULL); RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Required bulk label",
+            sql: "DO $$ BEGIN INSERT INTO bulk_tags(id,label) VALUES (9,NULL); RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

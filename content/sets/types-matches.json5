@@ -1,0 +1,16 @@
+[
+    {
+        id: "match-types",
+        title: "Choose a storage contract",
+        pairs: [
+            ["Several disjoint opening intervals on a timeline", "tstzmultirange", "One range cannot represent a gap."],
+            ["An IP host with optional prefix", "inet", "Host bits are allowed."],
+            ["Raw receipt bytes including zero octets", "bytea", "No character encoding is required."],
+            [
+                "Normalized searchable document lexemes",
+                "tsvector",
+                "Use a matching text search configuration for queries.",
+            ],
+        ],
+    },
+]

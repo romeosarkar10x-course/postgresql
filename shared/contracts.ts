@@ -16,7 +16,7 @@ export const questsSchema = z
             area: str.min(1),
             difficulty: z.enum(["Guided", "Focused", "Debug", "Independent", "Transfer"]),
             prerequisites: z.array(str).default([]),
-            dataset: z.enum(["market", "ticketing", "stock"]).default("market"),
+            dataset: z.enum(["market", "ticketing", "transfer", "stock"]).default("market"),
             scene: str,
             task: str,
             mode: z.enum(["result", "investigation", "change", "decision", "matching", "program"]),

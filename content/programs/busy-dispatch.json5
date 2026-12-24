@@ -1,0 +1,25 @@
+{
+    kind: "transactions",
+    title: "Dispatch around a busy clerk",
+    task: "B has locked job 1. In one atomic statement claim the lowest available untaken job without waiting. Commit your claim. The grader repeats the script with another job locked.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "UPDATE job SET taken=true WHERE id=(SELECT id FROM job WHERE NOT taken ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED);",
+    hints: ["Lock the candidate while selecting it.", "Use SKIP LOCKED inside the ordered subquery."],
+    review: "The worker skips the busy row. It can return to that job later.",
+    checks: [
+        { label: "Claim job 2", sql: "SELECT taken FROM job WHERE id=2" },
+        { label: "Leave other jobs waiting", sql: "SELECT count(*)=1 FROM job WHERE taken" },
+        { label: "Make the claim visible to B", sql: "SELECT taken FROM job WHERE id=2", peer: true },
+        {
+            label: "Move the competing lock",
+            peer: true,
+            sql: "ROLLBACK; BEGIN; SELECT * FROM job WHERE id=3 FOR UPDATE; SELECT true",
+        },
+        {
+            label: "Claim the oldest available job after the lock changes",
+            rerun: true,
+            sql: "SELECT array_agg(id ORDER BY id)=ARRAY[1,2] FROM job WHERE taken",
+        },
+    ],
+    peerSetup: "BEGIN; SELECT * FROM job WHERE id=1 FOR UPDATE;",
+}

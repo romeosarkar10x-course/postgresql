@@ -1,0 +1,24 @@
+{
+    kind: "operations",
+    title: "Confine the east counter",
+    task: "Enable and force row security on receipt. Even the owner may read and write only east rows. Preserve all stored data.",
+    setup: "CREATE TABLE receipt(id int PRIMARY KEY, zone text, amount int); INSERT INTO receipt VALUES (1,'east',10),(2,'west',20);",
+    solution: "ALTER TABLE receipt ENABLE ROW LEVEL SECURITY; ALTER TABLE receipt FORCE ROW LEVEL SECURITY; CREATE POLICY east ON receipt USING (zone='east') WITH CHECK (zone='east');",
+    hints: ["The table owner normally bypasses policies.", "Use FORCE and an ALL policy with a write check."],
+    review: "USING limits existing rows. WITH CHECK guards proposed row versions.",
+    checks: [
+        { label: "Read only east", sql: "SELECT array_agg(id)=ARRAY[1] FROM receipt" },
+        {
+            label: "Allow a new east receipt",
+            sql: "INSERT INTO receipt VALUES(3,'east',30); SELECT count(*)=2 FROM receipt",
+        },
+        {
+            label: "Prevent reassignment",
+            sql: "DO $$ BEGIN UPDATE receipt SET zone='west' WHERE id=1; RAISE EXCEPTION 'west update allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$; SELECT true",
+        },
+        {
+            label: "Keep the hidden receipt",
+            sql: "ALTER TABLE receipt DISABLE ROW LEVEL SECURITY; SELECT count(*)=3 AND sum(amount)=60 FROM receipt",
+        },
+    ],
+}

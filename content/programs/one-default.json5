@@ -1,0 +1,30 @@
+{
+    kind: "modeling",
+    title: "Enforce a single default tariff",
+    task: "Alter tariffs(zone text NOT NULL, service text, fee integer) containing ('north',NULL,7) and ('north','express',9). Add a UNIQUE constraint over zone and service with NULLs treated as equal. Enforce at most one default (NULL service) per zone and one row for each named service per zone. Preserve all existing data.",
+    hints: [
+        "An ordinary composite UNIQUE permits multiple rows containing a NULL key part.",
+        "PostgreSQL lets you choose how a unique constraint compares NULLs.",
+    ],
+    solution: "ALTER TABLE tariffs ADD UNIQUE NULLS NOT DISTINCT (zone, service);",
+    review: "The default tariff is one key per zone. Replacing NULL with a sentinel string could collide with a real service name.",
+    setup: "CREATE TABLE tariffs(zone text NOT NULL,service text,fee integer); INSERT INTO tariffs VALUES ('north',NULL,7),('north','express',9);",
+    checks: [
+        {
+            label: "Named and unnamed services in another zone",
+            sql: "INSERT INTO tariffs VALUES ('south',NULL,3),('south','express',4),('north','',5); SELECT count(*)=5 AND sum(fee)=28 FROM tariffs;",
+        },
+        {
+            label: "Duplicate default",
+            sql: "DO $$ BEGIN INSERT INTO tariffs VALUES ('north',NULL,20); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Duplicate named service",
+            sql: "DO $$ BEGIN UPDATE tariffs SET service='express' WHERE zone='south' AND service IS NULL; RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "One declarative unique constraint",
+            sql: "SELECT count(*)=1 FROM pg_constraint c JOIN pg_index i ON i.indexrelid=c.conindid WHERE c.conrelid='tariffs'::regclass AND c.contype='u' AND i.indnullsnotdistinct;",
+        },
+    ],
+}

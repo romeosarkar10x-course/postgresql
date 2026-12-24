@@ -1,0 +1,30 @@
+{
+    kind: "plans",
+    title: "Serve two manifest operators",
+    task: "cargo(id integer, manifest jsonb) holds IDs 1 through 1500. Rows 7 and 19 have the key 'fragile', even though its value is false on row 19. Row 7 also has nested route.zone equal to 'north'. Other rows contain only an id. Create one full GIN index manifest_search on manifest supporting both the ? key test and @> containment. Checks discourage sequential scans.",
+    hints: [
+        "Check which JSONB operator class handles the question-mark operator.",
+        "The default jsonb_ops indexes keys as well as values.",
+    ],
+    solution: "CREATE INDEX manifest_search ON cargo USING gin(manifest jsonb_ops);",
+    review: "The smaller jsonb_path_ops class can serve containment but cannot answer the top-level key existence probe with the same search strategy.",
+    setup: 'CREATE TABLE cargo(id integer,manifest jsonb);\nINSERT INTO cargo SELECT n,CASE n WHEN 7 THEN \'{"fragile":true,"route":{"zone":"north"}}\'::jsonb WHEN 19 THEN \'{"fragile":false}\'::jsonb ELSE jsonb_build_object(\'id\',n) END FROM generate_series(1,1500) n;\nANALYZE cargo;',
+    checks: [
+        {
+            label: "Whole-document GIN",
+            sql: "SELECT i.indisvalid AND i.indisready AND i.indrelid='cargo'::regclass AND a.amname='gin' AND (i.indpred IS NULL AND i.indnkeyatts=1 AND i.indkey[0]=2) FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='manifest_search'::regclass;",
+        },
+        {
+            label: "Existence access path",
+            sql: "DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM cargo WHERE manifest ? 'fragile'$query$ INTO report; IF NOT (report @? '$.**.\"Index Name\" ? (@ == \"manifest_search\")' AND (true)) THEN RAISE EXCEPTION 'The test query needs a compatible index path'; END IF; END $$; SELECT true;",
+        },
+        {
+            label: "Containment access path",
+            sql: 'DO $$ DECLARE report jsonb; BEGIN SET LOCAL enable_seqscan=off; EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM cargo WHERE manifest @> \'{"route":{"zone":"north"}}\'::jsonb$query$ INTO report; IF NOT (report @? \'$.**."Index Name" ? (@ == "manifest_search")\' AND (true)) THEN RAISE EXCEPTION \'The test query needs a compatible index path\'; END IF; END $$; SELECT true;',
+        },
+        {
+            label: "False is still present",
+            sql: "SELECT array_agg(id ORDER BY id)=ARRAY[7,19] FROM cargo WHERE manifest ? 'fragile';",
+        },
+    ],
+}

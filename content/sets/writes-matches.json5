@@ -1,0 +1,24 @@
+[
+    {
+        id: "match-writes",
+        title: "Choose a write strategy",
+        pairs: [
+            [
+                "Return the exact IDs removed in one statement",
+                "DELETE RETURNING",
+                "The statement exposes affected rows.",
+            ],
+            [
+                "Resolve a conflict against a unique arbiter during insertion",
+                "ON CONFLICT",
+                "Choose a unique index or constraint.",
+            ],
+            [
+                "Stream CSV into staging through a client connection",
+                "COPY FROM STDIN",
+                "The server needs no path to a client file.",
+            ],
+            ["Apply different actions for matched and missing source keys", "MERGE", "WHEN clauses select the action."],
+        ],
+    },
+]

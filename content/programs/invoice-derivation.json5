@@ -1,0 +1,50 @@
+{
+    kind: "modeling",
+    title: "Generate an invoice line total",
+    task: "Create lines(id bigint, qty integer, cents integer, extended bigint). The primary key id must be GENERATED ALWAYS AS IDENTITY. Require positive qty and nonnegative cents, both non-NULL. Make extended a stored generated column equal to qty times cents. Valid integer inputs may produce a total above the integer limit.",
+    hints: [
+        "A DEFAULT cannot reference another column in the same row.",
+        "Use separate identity and generated expressions. Widen an operand before multiplying.",
+    ],
+    solution: "CREATE TABLE lines (\n    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    qty integer NOT NULL CHECK (qty>0),\n    cents integer NOT NULL CHECK (cents>=0),\n    extended bigint GENERATED ALWAYS AS (qty::bigint*cents) STORED\n);",
+    review: "Stored generated values are recomputed on edits. A final bigint cast cannot recover from an earlier integer multiplication overflow.",
+    setup: "",
+    checks: [
+        {
+            label: "Identity, stored value and primary key",
+            sql: "SELECT count(*) FILTER (WHERE attname='id' AND attidentity='a' AND atttypid='bigint'::regtype)=1 AND count(*) FILTER (WHERE attname='extended' AND attgenerated='s' AND atttypid='bigint'::regtype)=1 AND EXISTS(SELECT FROM pg_constraint WHERE conrelid='lines'::regclass AND contype='p' AND conkey=ARRAY[(SELECT attnum FROM pg_attribute WHERE attrelid='lines'::regclass AND attname='id')]) FROM pg_attribute WHERE attrelid='lines'::regclass;",
+        },
+        {
+            label: "Large product and free line",
+            sql: "INSERT INTO lines(qty,cents) VALUES (50000,60000),(1,0); SELECT count(DISTINCT id)=2 AND sum(extended)=3000000000 FROM lines;",
+        },
+        {
+            label: "Update recomputes the total",
+            sql: "UPDATE lines SET cents=19 WHERE qty=1; SELECT extended=19 FROM lines WHERE qty=1;",
+        },
+        {
+            label: "Manual ID",
+            sql: "DO $$ BEGIN INSERT INTO lines(id,qty,cents) VALUES (91,1,1); RAISE EXCEPTION 'Expected 428C9'; EXCEPTION WHEN SQLSTATE '428C9' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Manual total",
+            sql: "DO $$ BEGIN UPDATE lines SET extended=2 WHERE qty=1; RAISE EXCEPTION 'Expected 428C9'; EXCEPTION WHEN SQLSTATE '428C9' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Missing quantity",
+            sql: "DO $$ BEGIN INSERT INTO lines(qty,cents) VALUES (NULL,1); RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Missing unit price",
+            sql: "DO $$ BEGIN INSERT INTO lines(qty,cents) VALUES (1,NULL); RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Zero quantity",
+            sql: "DO $$ BEGIN INSERT INTO lines(qty,cents) VALUES (0,1); RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Negative price",
+            sql: "DO $$ BEGIN INSERT INTO lines(qty,cents) VALUES (1,-1); RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

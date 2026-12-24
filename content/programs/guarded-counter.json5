@@ -1,0 +1,34 @@
+{
+    kind: "modeling",
+    title: "Expose a writable regional view",
+    task: "Create a view north_orders(id, region, amount) over sales(id integer PRIMARY KEY, region text, amount integer) containing (1,'north',8),(2,'south',9). It must show only north rows, allow inserts and updates through the view, and reject any write through the view that would put a row outside the north region. Direct writes to sales must still support other regions.",
+    hints: [
+        "Start with a simple, automatically updatable view.",
+        "A WHERE clause filters reads. Add a view check option to enforce visibility after writes.",
+    ],
+    solution: "CREATE VIEW north_orders AS\nSELECT id,region,amount FROM sales WHERE region='north'\nWITH CASCADED CHECK OPTION;",
+    review: "View checks govern changes made through the view. The underlying table remains available to other regions.",
+    setup: "CREATE TABLE sales(id integer PRIMARY KEY,region text,amount integer); INSERT INTO sales VALUES (1,'north',8),(2,'south',9);",
+    checks: [
+        {
+            label: "Read the regional subset",
+            sql: "SELECT count(*)=1 AND bool_and((id,region,amount)=(1,'north',8)) FROM north_orders;",
+        },
+        {
+            label: "Insert and update visible rows",
+            sql: "INSERT INTO north_orders(id,region,amount) VALUES (3,'north',4); UPDATE north_orders SET amount=amount+1; SELECT array_agg(amount ORDER BY id)=ARRAY[9,9,5] FROM sales;",
+        },
+        {
+            label: "Reject hidden insert",
+            sql: "DO $$ BEGIN INSERT INTO north_orders(id,region,amount) VALUES (4,'south',2); RAISE EXCEPTION 'Expected 44000'; EXCEPTION WHEN SQLSTATE '44000' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject invisible update",
+            sql: "DO $$ BEGIN UPDATE north_orders SET region=NULL WHERE id=3; RAISE EXCEPTION 'Expected 44000'; EXCEPTION WHEN SQLSTATE '44000' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Base table remains multi-region",
+            sql: "INSERT INTO sales VALUES (5,'west',6); SELECT (SELECT count(*) FROM sales)=4 AND (SELECT count(*) FROM north_orders)=2;",
+        },
+    ],
+}

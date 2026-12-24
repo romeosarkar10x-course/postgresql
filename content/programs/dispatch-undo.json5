@@ -1,0 +1,18 @@
+{
+    kind: "transactions",
+    title: "Undo only the optional claim",
+    task: "Begin a transaction. Claim 1, create savepoint optional, claim 2, then roll back to optional. Keep the savepoint and transaction open.",
+    setup: "CREATE TABLE job(id int PRIMARY KEY, taken boolean DEFAULT false); INSERT INTO job(id) VALUES (1),(2),(3);",
+    solution: "BEGIN; UPDATE job SET taken=true WHERE id=1; SAVEPOINT optional; UPDATE job SET taken=true WHERE id=2; ROLLBACK TO optional;",
+    hints: ["The first claim belongs before the savepoint.", "ROLLBACK TO keeps the named savepoint usable."],
+    review: "B cannot see the retained claim until commit. Rolling back a subtransaction releases its row locks.",
+    checks: [
+        { label: "Retain only job 1", sql: "SELECT array_agg(id)=ARRAY[1] FROM job WHERE taken" },
+        { label: "Hide pending work from B", sql: "SELECT NOT bool_or(taken) FROM job", peer: true },
+        { label: "B can lock job 2", sql: "SELECT NOT taken FROM job WHERE id=2 FOR UPDATE NOWAIT", peer: true },
+        {
+            label: "Restore optional again",
+            sql: "ROLLBACK TO optional; COMMIT; SELECT array_agg(id)=ARRAY[1] FROM job WHERE taken",
+        },
+    ],
+}

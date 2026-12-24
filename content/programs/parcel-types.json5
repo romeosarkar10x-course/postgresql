@@ -1,0 +1,38 @@
+{
+    kind: "modeling",
+    title: "Define reusable shipment types",
+    task: "Create a text domain route_code allowing exactly two uppercase ASCII letters followed by three ASCII digits. The domain itself permits NULL. Define enum journey_state ordered 'queued', 'moving', 'arrived'. Create routes(code route_code PRIMARY KEY, state journey_state NOT NULL DEFAULT 'queued'). No initial rows exist.",
+    hints: [
+        "Apply a full-string test to the domain's VALUE and place requiredness on the table.",
+        "Choose a C collation for ASCII ranges and declare enum labels in workflow order.",
+    ],
+    solution: "CREATE DOMAIN route_code AS text\nCHECK (VALUE COLLATE \"C\" ~ '^[A-Z]{2}[0-9]{3}$');\nCREATE TYPE journey_state AS ENUM ('queued','moving','arrived');\nCREATE TABLE routes(\n    code route_code PRIMARY KEY,\n    state journey_state NOT NULL DEFAULT 'queued'\n);",
+    review: "A reusable domain can validate the format while individual columns decide whether absence is allowed. Enum sort order follows the declaration.",
+    setup: "",
+    checks: [
+        {
+            label: "Domain and enum types in use",
+            sql: "SELECT NULL::route_code IS NULL AND enum_range(NULL::journey_state)::text='{queued,moving,arrived}' AND count(*) FILTER (WHERE attname='code' AND atttypid='route_code'::regtype)=1 AND count(*) FILTER (WHERE attname='state' AND atttypid='journey_state'::regtype)=1 FROM pg_attribute WHERE attrelid='routes'::regclass;",
+        },
+        {
+            label: "Default and ordered states",
+            sql: "INSERT INTO routes(code) VALUES ('AZ001'); INSERT INTO routes(code,state) VALUES ('AB002','arrived'),('CD003','moving'); SELECT array_agg(code::text ORDER BY state)=ARRAY['AZ001','CD003','AB002'] FROM routes;",
+        },
+        {
+            label: "Lowercase rejected",
+            sql: "DO $$ BEGIN PERFORM 'aB123'::route_code; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Extra suffix rejected",
+            sql: "DO $$ BEGIN PERFORM 'AB1234'::route_code; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Duplicate code",
+            sql: "DO $$ BEGIN INSERT INTO routes(code) VALUES ('AZ001'); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "State required",
+            sql: "DO $$ BEGIN INSERT INTO routes(code,state) VALUES ('XX999',NULL); RAISE EXCEPTION 'Expected 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

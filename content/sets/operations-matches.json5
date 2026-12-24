@@ -1,0 +1,16 @@
+[
+    {
+        id: "match-operations",
+        title: "Choose incident evidence",
+        pairs: [
+            ["Find the sessions preventing a lock grant", "pg_blocking_pids", "Use the waiting backend PID as input."],
+            ["Inspect a running heap vacuum", "pg_stat_progress_vacuum", "Its phase gives context for block counters."],
+            [
+                "Compare physical standby replay positions on the primary",
+                "pg_stat_replication",
+                "Compare replay LSNs for connected standbys.",
+            ],
+            ["Inspect recent archive failures", "pg_stat_archiver", "Check both failure and success history."],
+        ],
+    },
+]

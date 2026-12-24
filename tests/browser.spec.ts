@@ -231,3 +231,15 @@ test("program submission grades a fresh database and preserves notes", async ({ 
     await expect(input).toHaveValue("");
     await expect(page.getByLabel("Case notes")).toHaveValue("Try both sides of the 48 kg boundary.");
 });
+
+test("a competing transaction changes the correct claim on replay", async ({ page }) => {
+    const q = quests.find((q) => q.id === "busy-dispatch")!;
+    await page.goto("/#/" + q.id);
+    const input = page.getByLabel("SQL script");
+    await input.fill("UPDATE job SET taken=true WHERE id=2");
+    await button(page, "Submit script").click();
+    await expect(page.locator(".decision [role=status]")).toContainText("lock changes");
+    await input.fill(q.solution);
+    await button(page, "Submit script").click();
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
+});
