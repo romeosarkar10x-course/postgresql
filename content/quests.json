@@ -1634,6 +1634,7 @@
     "scene": "The ferry office is slow after a storm. The operations ledger records active sessions, a long transaction and the last archived settlement. The harbor master asks what evidence justifies reopening.",
     "task": "Observe both learner sessions in pg_stat_activity with their state, transaction age and waits. Keep a read transaction open in A while observing from B. Describe one observation and how you would verify a restored ledger against known transactions.",
     "lesson": [
+      "UIDEX opens two PostgreSQL connections per session. Run SELECT pg_backend_pid() in A and B and write down both SQL backend PIDs. Add pid to the activity query to distinguish them from the two metadata connections. The metadata connections can briefly be active during a catalog refresh.",
       "In session A run BEGIN and SELECT count(*) FROM orders. Keep A open. In B run the observation query. Idle in transaction indicates the client is between statements with a transaction open; its age and wait context help diagnosis.",
       "Use SELECT pg_blocking_pids(pid) FROM pg_stat_activity WHERE usename = current_user to distinguish an actual blocking relationship from an idle client. Commit A and inspect again.",
       "From the repository directory run the optional live field exercise: docker compose --profile fieldwork run --rm recovery. It operates on a separate disposable cluster. Compare the recovered business rows against the known committed and uncommitted receipts. A running server alone is insufficient verification."

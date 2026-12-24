@@ -4,7 +4,7 @@ At dusk, the ferry arrives with the first merchants for the lantern fair. Isha, 
 
 ## Play locally
 
-Start in the repository’s `course/` directory with Docker Engine and Docker Compose available.
+Start in the directory containing `compose.yaml` with Docker Engine and Docker Compose available.
 
 ```sh
 docker compose up -d --build
@@ -13,13 +13,25 @@ docker compose up -d --build
 Open **http://127.0.0.1:8000** and choose *Whose receipt is it?* Pick a lead, run its query, and inspect the rows. The objective gives the exact output columns. Use **Explain** to execute a SELECT and inspect its actual plan. Use **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
 - **Navigation.** All 28 quests are available from the log. Start with the campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
-- **Lab controls.** Each quest has its own tables and two independent database sessions. Run one statement at a time. Use **Lab settings** to restore the small fixture or add 60,000 skewed orders. Reset closes both sessions and replaces that quest’s tables. The casebook lives in a separate volume.
-- **Local operation.** The first launch downloads the images and frontend and Python dependencies. The learner interface and database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
+- **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier commits can survive a later failure. Run graded steps individually and submit one statement. Use **Lab settings** to restore the small fixture or add 60,000 skewed orders. Reset closes both sessions and replaces that quest’s tables. The casebook lives in a separate volume.
+- **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md) to trace how LIMIT affects the work of a scan and a sort.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point restore in an independent PostgreSQL cluster. Compare the printed receipts with your predictions.
-- **Verification.** Run `./tests/verify.sh` to check the course through its HTTP API in a temporary Compose project. The script uses its own fixtures and checks saved progress after restarting the server.
+- **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose project. The script uses its own fixtures and checks saved progress after restarting the server.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations and ten advanced studios. Result challenges check column names, values, duplicates and requested ordering. Investigations check recorded SQL experiments and require an explanation. The worked review lets you evaluate the reasoning in your notes.
+
+## Workbench and development
+
+Open **Show tables** to browse the quest schema. Clicking a table opens a Data tab. Use a SQL tab for Explain and Submit. Loading a guided step opens a new tab in the indicated session. SQL tabs are saved in this browser by quest and session. The casebook saves the active SQL, notes, completion, the latest 200 runs per quest and captured plans in SQLite.
+
+Switching between A and B keeps both PostgreSQL sessions alive. Each uses a dedicated SQL backend and a metadata connection. Use `SELECT pg_backend_pid()` to identify the SQL backend. Stop targets only the running session. Idle transactions expire after 15 minutes. After losing a connection, check which writes persisted before rerunning anything. Use `ROLLBACK` to clear a failed transaction.
+
+The Node.js 24 process serves the React build, course API and UIDEX at `/rpc`. Keep this single-learner workshop on loopback. The server provisions restricted PostgreSQL roles and checks submissions against separate read-only visible and hidden fixtures. Grading compares up to 100,000 rows, independently of grid pagination. Existing Compose database and casebook volumes are reused.
+
+For local development, use Node.js 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm build`. Set `DATABASE_URL` to a dedicated PostgreSQL 17 database with provisioning privileges and `pg_stat_statements` preloaded. Set `STATE_DIR` to the casebook directory and run `pnpm start`. For live editing, run `pnpm dev` in another terminal. Vite proxies HTTP and WebSockets to port 8000.
+
+Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay, point `DATABASE_URL` at a **disposable** database. Both `pnpm test:integration` and `pnpm test:browser` rebuild quest schemas. Run them separately after building. Install Chromium with `pnpm exec playwright install chromium` or set `CHROMIUM` to its executable path.
 
 ## Campaign map
 

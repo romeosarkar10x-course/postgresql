@@ -1,7 +1,7 @@
-__pycache__/
-*.py[cod]
-.venv/
 .impeccable/
 
 node_modules/
 dist/
+
+test-results/
+playwright-report/

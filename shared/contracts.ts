@@ -1,0 +1,120 @@
+import { z } from "zod";
+const str = z.string();
+export const sessionSchema = z.enum(["A", "B"]);
+export const scaleSchema = z.enum(["small", "large"]);
+const actionSchema = z.enum(["run", "explain", "submit"]);
+export type Session = z.infer<typeof sessionSchema>;
+export type Action = z.infer<typeof actionSchema>;
+export const questsSchema = z
+  .array(
+    z.object({
+      id: str,
+      title: str,
+      track: str,
+      act: str,
+      skill: str,
+      scene: str,
+      task: str,
+      mode: z.enum(["result", "investigation"]),
+      starter: str,
+      solution: str,
+      review: str,
+      ordered: z.boolean().default(false),
+      requiresPlan: z.boolean().default(false),
+      evidence: z.array(str).default([]),
+      evidenceLabels: z.array(str).default([]),
+      evidenceSequence: z
+        .array(
+          z.object({
+            pattern: str,
+            label: str,
+            session: sessionSchema.optional(),
+            error: str.optional(),
+          }),
+        )
+        .default([]),
+      lesson: z.array(str),
+      hints: z.array(str),
+      leads: z
+        .array(z.object({ title: str, starter: str, instruction: str }))
+        .default([]),
+      walkthrough: z
+        .array(
+          z.object({
+            session: sessionSchema.default("A"),
+            action: actionSchema,
+            sql: str,
+            scale: scaleSchema.optional(),
+            expectedError: str.optional(),
+            optionalError: str.optional(),
+          }),
+        )
+        .default([]),
+    }),
+  )
+  .min(1);
+export type Quest = z.infer<typeof questsSchema>[number];
+export const draftSchema = z.object({
+  sql: str,
+  note: str,
+  lead: str.optional(),
+});
+export type Draft = z.infer<typeof draftSchema>;
+export const progressSchema = z.record(
+  str,
+  draftSchema.extend({ completed: z.boolean() }),
+);
+const planNode = z.looseObject({
+  "Node Type": str,
+  "Relation Name": str.optional(),
+  "Plan Rows": z.number().optional(),
+  "Actual Rows": z.number().optional(),
+  "Actual Loops": z.number().optional(),
+  get Plans(): z.ZodOptional<z.ZodArray<typeof planNode>> {
+    return z.array(planNode).optional();
+  },
+});
+const plan = z.looseObject({
+  Plan: planNode,
+  "Planning Time": z.number().optional(),
+  "Execution Time": z.number().optional(),
+});
+export type Plan = z.infer<typeof plan>;
+const sample = z.object({
+  columns: z.array(str),
+  rows: z.array(z.array(z.json())),
+  elapsed_ms: z.number(),
+  plan: z
+    .union([plan, z.tuple([plan])])
+    .transform((p) => (Array.isArray(p) ? p[0] : p))
+    .optional(),
+});
+export const gradeSchema = z.object({ passed: z.boolean(), feedback: str });
+export const tokenSchema = z.object({ token: str, generation: str });
+export const evidenceSchema = z.object({
+  statement: str,
+  session: sessionSchema,
+  error: str.nullable(),
+  explained: str.nullable(),
+});
+export const snapshotSchema = sample.extend({
+  sql: str,
+  session: sessionSchema,
+  action: actionSchema,
+  explained: str.nullish(),
+  error: str.optional(),
+});
+export const historySchema = z.array(snapshotSchema.extend({ at: str }));
+export const okSchema = z.object({ ok: z.literal(true) });
+export const actionIdSchema = z.object({ actionId: z.uuid() });
+export const bodySchema = z.object({
+  id: str,
+  session: sessionSchema.default("A"),
+  scale: scaleSchema.default("small"),
+  sql: str.max(40000).optional(),
+  note: str.max(20000).optional(),
+  lead: str.max(200).optional(),
+  generation: z.uuid().optional(),
+  actionId: z.uuid().optional(),
+  action: z.enum(["submit", "explain"]).optional(),
+});

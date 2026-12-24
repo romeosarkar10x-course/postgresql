@@ -1,17 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { z } from "zod";
-import { request, historySchema, tablesSchema } from "./api";
-import type { Plan, QueryResult } from "./api";
-import { Icon } from "./Icon";
-
-export function Results({result}: {result: QueryResult | string | undefined}) {
-  if (!result || typeof result === "string") return <div className="empty"><Icon name="table"/><p>{result || "Run a query to inspect its rows here."}</p></div>;
-  if (!result.columns.length) return <p>{result.feedback}</p>;
-  return <><p className="muted">{result.rows.length} {result.rows.length === 1 ? "row" : "rows"}{result.truncated && " displayed · additional rows omitted"} · {result.elapsed_ms.toFixed(1)} ms</p>
-    <div className="table-scroll"><table><thead><tr>{result.columns.map((c,i)=><th key={i} scope="col">{c}</th>)}</tr></thead><tbody>
-      {result.rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j} className={v === null ? "sql-null" : ""}>{v === null ? "NULL" : typeof v === "object" ? JSON.stringify(v) : String(v)}</td>)}</tr>)}
-    </tbody></table></div></>;
-}
+import { request, historySchema } from "./api";
+import type { Plan } from "./api";
 function PlanRows({node,depth}: {node: Plan["Plan"], depth: number}) {
   return <><tr><td style={{paddingInlineStart:(.5+Math.min(depth,8)*.7)+"rem"}}>{node["Node Type"]} {node["Relation Name"]}</td>
     <td>{node["Plan Rows"] ?? "—"}</td><td>{node["Actual Rows"] ?? "—"}</td><td>{node["Actual Loops"] ?? "—"}</td></tr>
@@ -31,11 +21,6 @@ function useResource<T>(path: string, schema: z.ZodType<T>) {
     return ()=>{active=false;};
   },[path,schema]);
   return {data,error};
-}
-export function Schema({id}: {id:string}) {
-  const {data,error} = useResource("schema?id="+encodeURIComponent(id),tablesSchema);
-  if (!data?.length) return <p>{error || (data ? "This lab has no visible tables." : "Opening schema…")}</p>;
-  return data.map(t=><details className="schema-table" key={t.name}><summary>{t.name}</summary><ul>{t.columns.map(c=><li key={c.name}><span>{c.name}</span><span>{c.type}</span></li>)}</ul></details>);
 }
 export function History({id,plans}: {id:string,plans:boolean}) {
   const {data,error} = useResource("history?id="+encodeURIComponent(id),historySchema);

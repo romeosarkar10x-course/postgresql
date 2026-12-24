@@ -1,0 +1,63 @@
+import type { Quest } from "../shared/contracts.ts";
+import type { Casebook } from "./state.ts";
+import { gradeResult } from "./database.ts";
+import { inspect, type Statement } from "./sql.ts";
+
+export function investigation(
+  q: Quest,
+  rows: ReturnType<Casebook["evidence"]>,
+  note: string,
+) {
+  if (!q.evidence.length)
+    return "This investigation needs an evidence rubric before it can be assessed.";
+  for (const [i, pattern] of q.evidence.entries()) {
+    const match = new RegExp(pattern, "is");
+    if (!rows.some((r) => !r.error && match.test(r.statement)))
+      return (
+        `Evidence checkpoint ${i + 1} of ${q.evidence.length} is still open. ` +
+        (q.evidenceLabels[i] ??
+          `Complete experiment step ${i + 1} in the field guide.`)
+      );
+  }
+  let index = 0;
+  for (const step of q.evidenceSequence) {
+    const match = new RegExp(step.pattern, "is");
+    index = rows.findIndex(
+      (row, i) =>
+        i >= index &&
+        (!step.session || step.session === row.session) &&
+        row.error === (step.error ?? null) &&
+        match.test(row.statement),
+    );
+    if (index < 0)
+      return "The casebook is missing a step in the experiment. " + step.label;
+    index++;
+  }
+  return note.trim().length < 20
+    ? "Add a casebook explanation of at least 20 characters. Include your observation and its cause."
+    : null;
+}
+export async function grade(
+  q: Quest,
+  book: Casebook,
+  answer: Statement,
+  note: string,
+) {
+  const rows = book.evidence(q.id);
+  if (q.mode === "investigation") return investigation(q, rows, note);
+  const problem = await gradeResult(q.solution, answer.sql, q.ordered);
+  if (problem || !q.requiresPlan) return problem;
+  const planned = rows.some((r) => {
+    if (!r.explained || r.error) return false;
+    try {
+      return inspect(r.explained)[0]?.statement === answer.statement;
+    } catch {
+      return false;
+    }
+  });
+  if (!planned)
+    return "The result is correct. Capture a plan for this version of your SQL before signing it.";
+  return note.trim().length < 20
+    ? "The result and plan are ready. Record the write trade-off in your casebook."
+    : null;
+}

@@ -1,23 +1,23 @@
-FROM node:24-alpine AS frontend
-WORKDIR /ui
+FROM node:24-alpine AS build
+WORKDIR /app
 RUN npm install --global pnpm@12.21.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
-COPY tsconfig.json vite.config.mjs ./
+COPY tsconfig*.json vite.config.mjs playwright.config.ts ./
+COPY shared shared
 COPY web web
-RUN pnpm build
-
-FROM python:3.12-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    && useradd --create-home ledger \
-    && install -d -o ledger -g ledger /var/lib/ledger
-COPY server server
-COPY tests tests
+COPY server/*.ts server/
+COPY tests/*.ts tests/
+COPY tests/fixtures tests/fixtures
 COPY content content
+RUN pnpm test && pnpm build
+
+FROM node:24-alpine
+WORKDIR /app
+COPY --from=build /app/ ./
 COPY db db
-COPY --from=frontend /ui/dist dist
-USER ledger
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOST=0.0.0.0 STATE_DIR=/var/lib/ledger
-CMD ["python", "-m", "server.app"]
+RUN mkdir -p /var/lib/ledger && chown node:node /var/lib/ledger
+USER node
+ENV HOST=0.0.0.0 STATE_DIR=/var/lib/ledger
+HEALTHCHECK CMD node -e "fetch('http://127.0.0.1:8000/api/health').then(r=>process.exit(+!r.ok))"
+CMD ["node","server/app.ts"]

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { request, store, preference, okSchema, draftSchema, resultSchema } from "./api";
-import type { Draft, Quest, QueryResult, Session, Action, progressSchema } from "./api";
+import { request, store, preference, okSchema, draftSchema } from "./api";
+import type { Draft, Quest, progressSchema } from "./api";
 
 export class Course {
   private version = 0;
@@ -13,8 +13,6 @@ export class Course {
   refresh() { this.version++; this.listeners.forEach(listener => listener()); }
   readonly drafts = new Map<string,Draft>();
   readonly dirty = new Set<string>();
-  readonly busy = new Set<string>();
-  readonly results = new Map<string, QueryResult | string>();
   readonly messages = new Map<string,string>();
   private timers = new Map<string,ReturnType<typeof setTimeout>>();
   private writes = new Map<string,Promise<void>>();
@@ -42,6 +40,7 @@ export class Course {
     const pending = (this.writes.get(id) ?? Promise.resolve()).then(async () => {
       const result = await request("progress",okSchema,{id,...draft});
       if (result.isOk()) {
+        this.messages.delete(id);
         this.progress[id] = {...draft,completed:this.progress[id]?.completed ?? false};
         if (this.drafts.get(id) === draft) {
           this.dirty.delete(id);
@@ -52,26 +51,5 @@ export class Course {
     });
     this.writes.set(id,pending);
     return pending;
-  }
-  async run(q: Quest, session: Session, sql: string, action: Action) {
-    const key = q.id+":"+session;
-    if (this.busy.has(key)) return;
-    this.busy.add(key);
-    this.messages.set(key,action === "submit" ? "Checking your evidence…" : "Query running…");
-    this.refresh();
-    const draft = this.draft(q);
-    await this.save(q.id);
-    const result = await request("run",resultSchema,{id:q.id,session,sql,action,note:draft.note});
-    this.busy.delete(key);
-    if (result.isOk()) {
-      this.results.set(key,result.value);
-      this.messages.set(key,result.value.feedback);
-      if (result.value.passed) this.progress[q.id] = {...this.draft(q),completed:true};
-    } else {
-      this.results.set(key,result.error);
-      this.messages.set(key,"Statement could not complete.");
-    }
-    this.refresh();
-    return result;
   }
 }

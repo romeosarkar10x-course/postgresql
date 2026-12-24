@@ -1,3 +1,4 @@
+import "@uidex-kit/react/style.css";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Routes, Route, Navigate, Link, useParams } from "react-router-dom";

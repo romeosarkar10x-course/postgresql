@@ -1,0 +1,336 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import WebSocket from "ws";
+import { DatabaseClient } from "@uidex-kit/client";
+import { connectWebSocket } from "@uidex-kit/transport-ws/browser";
+import type { Result } from "neverthrow";
+import {
+  questsSchema,
+  type Session,
+  historySchema,
+  progressSchema,
+  tokenSchema,
+  actionIdSchema,
+  gradeSchema,
+} from "../shared/contracts.ts";
+
+const origin = "http://127.0.0.1:18000";
+const state = mkdtempSync(join(tmpdir(), "ledger-"));
+Object.assign(globalThis, {
+  WebSocket: class extends WebSocket {
+    constructor(url: URL) {
+      super(url, { origin });
+    }
+  },
+});
+function launch() {
+  const child = spawn(process.execPath, ["server/app.ts"], {
+    env: { ...process.env, PORT: "18000", STATE_DIR: state },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  return {
+    ready: Promise.race([
+      once(child.stdout, "data"),
+      once(child, "exit").then(() => {
+        throw Error("Startup failed");
+      }),
+    ]),
+    stop: async () => {
+      if (child.exitCode === null && child.signalCode === null) {
+        child.kill();
+        await once(child, "exit");
+      }
+    },
+  };
+}
+async function api(path: string, body?: object) {
+  const res = await fetch(
+    origin + "/api/" + path,
+    body
+      ? {
+          method: "POST",
+          headers: { origin, "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {},
+  );
+  const data: unknown = await res.json();
+  assert(res.ok, JSON.stringify(data));
+  return data;
+}
+function unwrap<T, E>(result: Result<T, E>): T {
+  if (result.isErr()) throw Error(JSON.stringify(result.error));
+  return result.value;
+}
+const sessions = new Map<Session, Awaited<ReturnType<typeof open>>>();
+async function open(id: string, session: Session) {
+  const { token, generation } = tokenSchema.parse(
+    await api("token", { id, session }),
+  );
+  const endpoint = origin.replace("http", "ws") + "/rpc";
+  const client = new DatabaseClient(
+    unwrap(await connectWebSocket(endpoint, token)),
+  );
+  unwrap(await client.initialize());
+  const { connectionId } = unwrap(
+    await client.request("connection.open", {
+      profile: "ledger",
+      mode: "fullSql",
+    }),
+  );
+  const base = { id, session, generation };
+  async function start(sql: string, script = false) {
+    return unwrap(
+      await client.request("query.execute", {
+        connectionId,
+        sql,
+        ...(script && { script: true as const }),
+      }),
+    );
+  }
+  async function run(sql: string, expected?: string, optional?: string) {
+    const handle = await start(sql);
+    const result = await client.request("query.fetch", {
+      connectionId,
+      ...handle,
+    });
+    if (
+      result.isErr() &&
+      result.error.sqlState &&
+      [expected, optional].includes(result.error.sqlState)
+    )
+      return [];
+    assert(!expected, "Expected " + expected);
+    const page = unwrap(result);
+    if (!page.done)
+      unwrap(await client.request("query.close", { connectionId, ...handle }));
+    return page.rows;
+  }
+  async function action(action: "explain" | "submit", sql: string, note = "") {
+    const { actionId } = actionIdSchema.parse(
+      await api("action", { ...base, action, sql, note }),
+    );
+    await run("/*ledger:" + actionId + "*/");
+    return gradeSchema.parse(await api("finish", { ...base, actionId }));
+  }
+  return { run, action, client, connectionId, start, token, endpoint, base };
+}
+async function session(id: string, label: Session = "A") {
+  if (!sessions.has(label)) sessions.set(label, await open(id, label));
+  return sessions.get(label)!;
+}
+function close() {
+  for (const s of sessions.values()) s.client.dispose();
+  sessions.clear();
+}
+async function reset(id: string, scale = "small") {
+  await api("reset", { id, scale });
+  close();
+}
+const note =
+  "Verified the paired runs and recorded the observation for the course replay.";
+const first = "the-extra-receipts";
+async function exercise() {
+  const quests = questsSchema.parse(await api("quests"));
+  assert.equal(quests.length, 28);
+  assert.equal(quests.filter((q) => q.mode === "result").length, 11);
+  assert.match(await (await fetch(origin)).text(), /The Night/);
+  assert.equal(
+    (
+      await fetch(origin + "/api/token", {
+        method: "POST",
+        headers: { origin: "http://localhost:18000" },
+      })
+    ).status,
+    403,
+  );
+  await reset(first);
+  const a = await session(first);
+  assert((await connectWebSocket(a.endpoint, a.token)).isErr());
+  const { client, connectionId } = a;
+  const catalog = () => client.request("catalog.list", { connectionId });
+  const columns = unwrap(await catalog());
+  assert(columns.some((c) => c.table === "orders"));
+  assert.equal(new Set(columns.map((c) => c.schema)).size, 1);
+  assert.deepEqual(
+    (
+      await a.run(
+        "SELECT count(*) AS joined_rows,count(DISTINCT o.id) FROM orders o JOIN payments p ON o.id=p.order_id WHERE o.status='paid'",
+      )
+    )[0]?.map((v) => (typeof v === "object" && v ? v.value : v)),
+    ["127", "100"],
+  );
+  assert(!(await a.action("submit", "SELECT 42 AS wrong")).passed);
+  await a.action("explain", "SELECT id FROM orders LIMIT 1");
+  const history = async () =>
+    historySchema.parse(await api("history?id=" + first));
+  assert((await history())[0]?.plan);
+  const forbidden = await client.request("query.execute", {
+    connectionId,
+    sql: "CREATE TABLE forbidden(i int); SET ROLE postgres",
+    script: true,
+  });
+  assert(forbidden.isErr() && !forbidden.error.sqlState);
+  assert(!unwrap(await catalog()).some((c) => c.table === "forbidden"));
+  assert(
+    (
+      await client.request("connection.open", {
+        profile: "ledger",
+        mode: "readOnly",
+      })
+    ).isErr(),
+  );
+  await a.run("SELECT * FROM ledger_grade_hidden.orders", "42501");
+  const handles = [];
+  for (let i = 0; i < 4; i++)
+    handles.push(await a.start("SELECT 1; SELECT 2", true));
+  await assert.rejects(a.start("SELECT 3"));
+  for (const h of handles)
+    unwrap(await client.request("query.close", { connectionId, ...h }));
+  assert(
+    (
+      await client.request("query.scriptResult", {
+        connectionId,
+        ...handles[0]!,
+      })
+    ).isErr(),
+  );
+  const script = await a.start("SELECT ';'; SELECT 1/0", true);
+  const error = await client.request("query.scriptResult", {
+    connectionId,
+    ...script,
+  });
+  assert(
+    error.isErr() &&
+      error.error.sqlState === "22012" &&
+      error.error.message.includes("Statement 2"),
+    JSON.stringify(error),
+  );
+  assert.equal((await history())[0]?.sql, "SELECT ';'");
+  const successful = await a.start("SELECT 11; SELECT 22;", true);
+  assert.equal(
+    unwrap(
+      await client.request("query.scriptResult", {
+        connectionId,
+        ...successful,
+      }),
+    ).length,
+    2,
+  );
+  assert.deepEqual(
+    (await history()).slice(0, 2).map((r) => r.sql),
+    ["SELECT 22", "SELECT 11"],
+  );
+  await a.run("BEGIN");
+  await a.run("SELECT 1/0", "22012");
+  await a.run("SELECT 1", "25P02");
+  await a.run("ROLLBACK");
+  await a.run("CREATE TABLE receipt_probe(i int)");
+  assert(unwrap(await catalog()).some((c) => c.table === "receipt_probe"));
+  const handle = await a.start(
+    "INSERT INTO receipt_probe SELECT generate_series(1,201) RETURNING i",
+  );
+  for (let i = 0; i < 3; i++)
+    unwrap(await client.request("query.fetch", { connectionId, ...handle }));
+  assert.equal(
+    (await history()).filter((h) =>
+      h.sql.startsWith("INSERT INTO receipt_probe"),
+    ).length,
+    1,
+  );
+  const sleep = await a.start("SELECT pg_sleep(6)");
+  const waiting = client.request("query.fetch", { connectionId, ...sleep });
+  const b = await session(first, "B");
+  assert.notDeepEqual(await b.run("SELECT pg_backend_pid()"), []);
+  unwrap(await client.request("query.cancel", { connectionId, ...sleep }));
+  assert((await waiting).isErr());
+  assert.notDeepEqual(
+    await a.run("SELECT pg_backend_pid()"),
+    await b.run("SELECT pg_backend_pid()"),
+  );
+  assert.deepEqual(
+    await a.run(
+      "SELECT count(*)::int FROM pg_stat_activity WHERE usename=current_user",
+    ),
+    [[4]],
+  );
+  const stale = tokenSchema.parse(
+    await api("token", { id: first, session: "B" }),
+  );
+  const attempt = actionIdSchema.parse(
+    await api("action", { ...a.base, action: "submit", sql: "SELECT 1" }),
+  );
+  await api("reset", { id: first, scale: "large" });
+  assert((await connectWebSocket(a.endpoint, stale.token)).isErr());
+  await assert.rejects(a.start("SELECT 1"));
+  await assert.rejects(api("finish", { ...a.base, ...attempt }));
+  close();
+  assert.deepEqual(
+    await (await session(first)).run("SELECT count(*)::int FROM orders"),
+    [[60101]],
+  );
+  await reset(first);
+  const lost = await session(first);
+  const fatal = await lost.start(
+    "SELECT pg_terminate_backend(pg_backend_pid())",
+  );
+  const outcome = await lost.client.request("query.fetch", {
+    connectionId: lost.connectionId,
+    ...fatal,
+  });
+  assert(
+    outcome.isErr() && outcome.error.kind === "outcomeUnknown",
+    JSON.stringify(outcome),
+  );
+  close();
+  assert.deepEqual(
+    await (await session(first)).run("SELECT count(*)::int FROM orders"),
+    [[101]],
+  );
+  close();
+  for (const q of quests) {
+    const { id, walkthrough } = q;
+    if (q.mode === "investigation") {
+      await reset(id, walkthrough[0]?.scale);
+      for (const [i, step] of walkthrough.entries()) {
+        if (i && step.scale) await reset(id, step.scale);
+        const s = await session(id, step.session);
+        if (step.action === "explain") await s.action("explain", step.sql);
+        else await s.run(step.sql, step.expectedError, step.optionalError);
+      }
+    }
+    const s = await session(id);
+    if (q.requiresPlan) {
+      assert(!(await s.action("submit", q.solution, note)).passed);
+      await s.action("explain", q.solution);
+    }
+    if (q.requiresPlan || q.mode === "investigation")
+      assert(!(await s.action("submit", q.solution)).passed);
+    const result = await s.action("submit", q.solution, note);
+    assert(result.passed, id + " " + result.feedback);
+    console.log("Passed", id);
+    close();
+  }
+  await api("progress", { id: first, sql: "SELECT 1", note });
+  await (await session(first)).run("CREATE TABLE restart_probe(i int)");
+}
+let server = launch();
+try {
+  await server.ready;
+  await exercise();
+  close();
+  await server.stop();
+  server = launch();
+  await server.ready;
+  const saved = progressSchema.parse(await api("progress"))[first];
+  assert(saved?.completed && saved.sql === "SELECT 1" && saved.note === note);
+  await (await session(first)).run("SELECT * FROM restart_probe");
+  console.log("Restart passed");
+} finally {
+  close();
+  await server.stop();
+}

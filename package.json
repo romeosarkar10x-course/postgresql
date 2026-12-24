@@ -5,20 +5,43 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "pnpm typecheck && vite build",
+    "typecheck": "tsc && tsc -p tsconfig.node.json",
+    "start": "node server/app.ts",
+    "test": "node --test tests/*.test.ts",
+    "test:integration": "node tests/smoke.ts",
+    "test:browser": "playwright test tests/browser.spec.ts"
   },
   "dependencies": {
+    "@uidex-kit/client": "0.2.1",
+    "@uidex-kit/driver-postgres": "0.2.1",
+    "@uidex-kit/protocol": "0.2.1",
+    "@uidex-kit/react": "0.2.0",
+    "@uidex-kit/server": "0.2.1",
+    "@uidex-kit/transport-ws": "0.2.0",
     "neverthrow": "^8",
+    "pg": "8.23.1",
+    "pgsql-parser": "18.4.11",
+    "postgres-array": "^3.0.4",
     "react": "^19",
     "react-dom": "^19",
     "react-icons": "^5.7.0",
     "react-router-dom": "^7",
+    "ws": "8.23.4",
     "zod": "^4"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24.19.5",
+    "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/ws": "8.18.2",
+    "prettier": "3.10.3",
     "typescript": "^5.9",
     "vite": "^7"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

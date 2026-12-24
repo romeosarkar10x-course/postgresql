@@ -1,6 +1,6 @@
 .git
-**/__pycache__
 *.md
-
 node_modules/
 dist/
+test-results/
+playwright-report/

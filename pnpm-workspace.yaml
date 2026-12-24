@@ -1,2 +1,10 @@
 allowBuilds:
   esbuild: true
+minimumReleaseAgeExclude:
+  - '@uidex-kit/client@0.2.1'
+  - '@uidex-kit/driver-postgres@0.2.1'
+  - '@uidex-kit/postgres-common@0.2.1'
+  - '@uidex-kit/protocol@0.2.1'
+  - '@uidex-kit/react@0.2.0'
+  - '@uidex-kit/server@0.2.1'
+  - '@uidex-kit/transport-ws@0.2.0'
