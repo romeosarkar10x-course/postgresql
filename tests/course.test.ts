@@ -24,9 +24,32 @@ test("the course index includes every topic exactly once", () => {
     assert.deepEqual(paths.sort(), globSync("*/*.json5", { cwd: "content" }).sort());
 });
 
+test("each practice area meets its exercise budget", () => {
+    const targets = {
+        Fundamentals: 40,
+        Joins: 40,
+        Analytics: 45,
+        Advanced: 30,
+        Types: 45,
+        Modeling: 30,
+        Writes: 30,
+        "Server programming": 30,
+        Plans: 35,
+        Transactions: 25,
+        Operations: 30,
+        Mixed: 30,
+    };
+    const quests = loadCourse();
+    for (const [area, minimum] of Object.entries(targets))
+        assert(quests.filter((q) => q.area === area).length >= minimum, area);
+    const mixed = quests.filter((q) => q.area === "Mixed" && q.difficulty === "Transfer");
+    assert(mixed.filter((q) => q.starter).length >= 6);
+    assert(mixed.some((q) => q.dataset === "ticketing" && !q.starter));
+    assert(mixed.some((q) => q.dataset === "market" && !q.starter));
+});
+
 test("reports offer executable queries with hints and ordered results", () => {
     const quests = loadCourse();
-    assert.equal(quests.filter((q) => q.area === "Types").length, 45);
     for (const q of quests.filter((q) => q.track === "Reports")) {
         assert.equal(q.mode, "result", q.id);
         assert.equal(q.ordered, true, q.id);

@@ -160,4 +160,20 @@
         act: "On-call decisions",
         guide: "Identify the evidence that narrows down the cause. Preserve access and data during the repair, then name a measurement that would confirm recovery.",
     },
+    {
+        track: "Decisions",
+        area: "Server programming",
+        set: "programming",
+        format: "decision",
+        act: "Till routines",
+        guide: "Trace the statements in order. Distinguish local variables, table changes and effects visible after commit. For hands-on practice, implement the till routines in fieldwork/changes.md.",
+    },
+    {
+        track: "Reports",
+        area: "Mixed",
+        set: "mixed",
+        format: "result",
+        act: "Independent transfer",
+        guide: "Identify the row each result represents and test the boundary cases. For unfamiliar data, define the supplied rows with VALUES in a CTE. Repair tasks start with a query that returns a plausible but incorrect report.",
+    },
 ]
