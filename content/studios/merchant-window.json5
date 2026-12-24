@@ -18,6 +18,16 @@
     solution: "SELECT schemaname, tablename, policyname, cmd, qual FROM pg_policies WHERE schemaname = current_schema() AND tablename = 'tenant_ledger';",
     review: "An application WHERE clause is easy to omit. A database policy can apply consistently across eligible queries, provided the executing role is subject to it.",
     mode: "investigation",
+    conclusion: {
+        question: "Why does FORCE ROW LEVEL SECURITY matter when testing with the ordinary owner of tenant_ledger?",
+        choices: [
+            "It grants SELECT on the table to all merchant roles.",
+            "It makes superusers obey the same policy.",
+            "It subjects the table owner to the row policies during ordinary queries.",
+        ],
+        answer: 2,
+        hint: "Compare the normal owner exemption with the effect of FORCE, keeping the same non-superuser role.",
+    },
     evidence: [
         "enable\\s+row\\s+level\\s+security",
         "force\\s+row\\s+level\\s+security",

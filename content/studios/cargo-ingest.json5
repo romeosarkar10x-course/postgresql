@@ -18,6 +18,12 @@
     solution: "SELECT id, revision, units FROM cargo_state ORDER BY id;",
     review: "The final row should read 1, 2, 21. A replay can still acquire locks and incur work even when the condition skips an update.",
     mode: "investigation",
+    conclusion: {
+        question: "After the guided batch, replay, newer revision and stale revision, what is stored for cargo ID 1?",
+        choices: ["Revision 1 with 7 units.", "Revision 2 with 21 units.", "Revision 2 with 7 units."],
+        answer: 1,
+        hint: "Evaluate the conflict WHERE condition for each incoming revision. Both assigned columns change together.",
+    },
     evidence: ["create\\s+table\\s+cargo_state", "on\\s+conflict.*do\\s+update.*where", "from\\s+cargo_state"],
     walkthrough: [
         {

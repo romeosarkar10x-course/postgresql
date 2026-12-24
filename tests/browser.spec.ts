@@ -89,10 +89,18 @@ for (const id of ["two-counts", "blocked-clerk", "night-watch", "recovery-watch"
             await expect(editor(page)).toContainText(step.sql.slice(0, 20));
             await button(page, "Run statement").click();
             await expect(button(page, "Run statement")).toBeEnabled();
-            if (step.expectedError) await expect(page.getByText("SQLSTATE " + step.expectedError)).toBeVisible();
+            if (step.expectedError)
+                await expect(page.getByText("SQLSTATE " + step.expectedError, { exact: true })).toBeVisible();
             else await expect(results(page)).toBeVisible();
         }
         await button(page, "Notes").click();
+        if (q.conclusion) {
+            const answer = q.conclusion.choices[q.conclusion.answer]!;
+            await page.getByRole("radio", { name: answer }).check();
+            await button(page, "SQL").click();
+            await button(page, "Notes").click();
+            await expect(page.getByRole("radio", { name: answer })).toBeChecked();
+        }
         await page
             .locator("#note")
             .fill(

@@ -18,6 +18,16 @@
     solution: "SELECT id FROM orders ORDER BY id LIMIT 1 FOR UPDATE;",
     review: "Reducing time between acquiring the row and committing shortens the contention window. A retry still needs to recheck the business invariant.",
     mode: "investigation",
+    conclusion: {
+        question: "What happened when B tried FOR UPDATE NOWAIT while A owned the row lock?",
+        choices: [
+            "B waited until A committed, then acquired the lock.",
+            "B read an older row version and locked it instead.",
+            "B immediately received SQLSTATE 55P03 and had to recover its transaction.",
+        ],
+        answer: 2,
+        hint: "Check the SQLSTATE in B's run history and the transaction command that followed it.",
+    },
     evidence: ["^\\s*begin", "for\\s+update", "^\\s*(commit|end)"],
     walkthrough: [
         { sql: "BEGIN;" },

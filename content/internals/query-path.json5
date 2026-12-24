@@ -17,6 +17,16 @@
     solution: "SELECT id FROM orders WHERE status = 'paid' AND merchant_id = 1;",
     review: "A regular view can package a result contract while allowing its query to be planned alongside the caller's predicates. Barriers such as aggregation can change which predicates move.",
     mode: "investigation",
+    conclusion: {
+        question: "What supplies the rows for a lookup through the ordinary paid_manifest view?",
+        choices: [
+            "The underlying orders table, accessed through the rewritten query.",
+            "A private heap created for the view at definition time.",
+            "A cached copy of the last successful lookup.",
+        ],
+        answer: 0,
+        hint: "Inspect the relation named in the scan node and compare it with the direct query.",
+    },
     evidence: [
         "create\\s+(or\\s+replace\\s+)?view\\s+paid_manifest",
         "explain.*paid_manifest",

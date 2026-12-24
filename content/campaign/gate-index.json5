@@ -15,6 +15,16 @@
     solution: "SELECT id, placed_at FROM orders\nWHERE merchant_id = 1 AND status = 'paid'\nORDER BY placed_at DESC, id DESC LIMIT 5;",
     review: "A kept index should have a workload benefit, a storage budget and a measured write cost. Record the plan PostgreSQL actually chose.",
     mode: "investigation",
+    conclusion: {
+        question: "Why can gate_paid serve this top-five lookup without sorting the matching rows separately?",
+        choices: [
+            "Any partial index sorts by the newest timestamp.",
+            "LIMIT 5 orders the results before scanning.",
+            "The merchant is fixed and the remaining keys match the requested timestamp and ID order.",
+        ],
+        answer: 2,
+        hint: "Read the index keys from left to right. Cross out the key fixed by equality and compare the rest with ORDER BY.",
+    },
     evidence: ["explain.*orders", "create\\s+index.*on\\s+orders", "pg_relation_size"],
     walkthrough: [
         {

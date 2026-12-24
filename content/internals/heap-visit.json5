@@ -18,6 +18,16 @@
     solution: "SELECT id FROM orders WHERE id BETWEEN 1 AND 5;",
     review: "Index coverage determines whether an index-only plan is possible. The visibility map influences how much heap work that plan performs.",
     mode: "investigation",
+    conclusion: {
+        question: "Why might a covering index still need a heap visit just after an UPDATE?",
+        choices: [
+            "The index automatically drops the updated column.",
+            "The affected page may have lost its all-visible status.",
+            "A heap fetch is required for every row in every index-only scan.",
+        ],
+        answer: 1,
+        hint: "Consider what the visibility map can certify about a page immediately after a row changes.",
+    },
     evidence: ["vacuum.*orders", "explain.*where\\s+id", "update\\s+orders"],
     walkthrough: [
         { sql: "VACUUM (ANALYZE) orders;", scale: "large" },

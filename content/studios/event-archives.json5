@@ -18,6 +18,12 @@
     solution: "SELECT sum(quantity) AS february_quantity FROM cargo_events WHERE occurred >= DATE '2025-02-01' AND occurred < DATE '2025-03-01';",
     review: "The expected quantity is five. Pruning and indexing solve different problems and can be used together.",
     mode: "investigation",
+    conclusion: {
+        question: "Which partition can contain an event dated exactly 2025-02-01?",
+        choices: ["Only cargo_jan.", "Only cargo_feb.", "Both monthly partitions."],
+        answer: 1,
+        hint: "Compare the upper boundary of January with the lower boundary of February. Check which end is exclusive.",
+    },
     evidence: [
         "partition\\s+by\\s+range",
         "partition\\s+of",

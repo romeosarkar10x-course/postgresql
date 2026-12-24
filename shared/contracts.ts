@@ -29,6 +29,17 @@ export const questsSchema = z
             review: str,
             ordered: z.boolean().default(false),
             requiresPlan: z.boolean().default(false),
+            conclusion: z
+                .object({
+                    question: str.min(1),
+                    choices: z
+                        .array(str.min(1).max(300))
+                        .length(3)
+                        .refine((items) => new Set(items).size === 3),
+                    answer: z.number().int().min(0).max(2),
+                    hint: str.min(1),
+                })
+                .optional(),
             evidence: z.array(str).default([]),
             evidenceLabels: z.array(str).default([]),
             evidenceSequence: z
@@ -64,6 +75,7 @@ export const draftSchema = z.object({
     sql: str,
     note: str,
     lead: str.optional(),
+    conclusion: str.optional(),
     assisted: z.boolean().optional(),
 });
 export type Draft = z.infer<typeof draftSchema>;
@@ -123,6 +135,7 @@ export const bodySchema = z.object({
     note: str.max(20000).optional(),
     assisted: z.boolean().optional(),
     lead: str.max(200).optional(),
+    conclusion: str.max(300).optional(),
     generation: z.uuid().optional(),
     actionId: z.uuid().optional(),
     action: z.enum(["submit", "explain"]).optional(),

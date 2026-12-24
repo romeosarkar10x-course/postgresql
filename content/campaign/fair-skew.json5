@@ -18,6 +18,16 @@
     solution: "SELECT n_distinct, most_common_vals::text AS common_ids, most_common_freqs FROM pg_stats WHERE schemaname = current_schema() AND tablename = 'orders' AND attname = 'merchant_id';",
     review: "A frequent-value list helps the planner specialize equality estimates. If two filters interact, test a multicolumn statistics object in the planner studio.",
     mode: "investigation",
+    conclusion: {
+        question: "Why could two lookups using the same merchant_id column merit different scans?",
+        choices: [
+            "The merchant ID data type changes with its value.",
+            "One value matches a much larger fraction of the table than the other.",
+            "Only the first lookup can use the table's indexes.",
+        ],
+        answer: 1,
+        hint: "Compare the busiest stall's row count with the quiet stall's count and the most common values in pg_stats.",
+    },
     evidence: ["group\\s+by\\s+(?:\\w+\\.)?merchant_id", "explain.*merchant_id\\s*=", "pg_stats"],
     walkthrough: [
         {

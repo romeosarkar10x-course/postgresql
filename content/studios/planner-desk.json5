@@ -18,6 +18,12 @@
     solution: "SELECT merchant_id, count(*) FROM orders GROUP BY merchant_id ORDER BY count(*) DESC;",
     review: "One winner on one value cannot justify a connection-wide change. Compare planning time and accumulated execution time at realistic call frequencies.",
     mode: "investigation",
+    conclusion: {
+        question: "Which plan can use the actual merchant ID during planning for a particular execution?",
+        choices: ["The custom plan.", "Only the generic plan.", "Neither plan can consider a parameter's value."],
+        answer: 0,
+        hint: "Look for a merchant literal versus a parameter marker in the filter for each forced plan mode.",
+    },
     evidence: [
         "prepare\\s+stall_lookup",
         "force_custom_plan",

@@ -17,6 +17,12 @@
     solution: "SELECT o.id, coalesce(sum(p.amount) FILTER (WHERE p.status = 'captured'), 0) AS captured\nFROM orders AS o\nLEFT JOIN payments AS p ON p.order_id = o.id\nGROUP BY o.id;",
     review: "A selective filter can reduce join input early. Compare row flows and repeated work before blaming a specific join algorithm; the same plan shape can be appropriate on both small fixtures.",
     mode: "investigation",
+    conclusion: {
+        question: "A scan shows actual rows=12 and loops=5. Approximately how many rows did it emit across all executions?",
+        choices: ["60 rows", "12 rows", "5 rows"],
+        answer: 0,
+        hint: "The reported actual row count is an average per execution. Combine it with the number of loops.",
+    },
     evidence: ["explain.*merchant_id\\s*=\\s*1", "explain(?!.*merchant_id\\s*=).*join\\s+payments"],
     walkthrough: [
         {

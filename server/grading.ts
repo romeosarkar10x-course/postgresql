@@ -3,7 +3,7 @@ import type { Casebook } from "./state.ts";
 import { gradeResult } from "./database.ts";
 import { inspect, type Statement } from "./sql.ts";
 
-export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, note: string) {
+export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, note: string, conclusion?: string) {
     if (!q.evidence.length) return "This investigation needs an evidence rubric before it can be assessed.";
     for (const [i, pattern] of q.evidence.entries()) {
         const match = new RegExp(pattern, "is");
@@ -46,14 +46,20 @@ export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, 
         if (!report || report.slice(1).some((v, i) => Number(v) !== counts[i]))
             return "Record the six observed counts as RR n n n RC n n n and explain the difference.";
         note = note.replace(report[0], "");
+    } else {
+        const prompt = q.conclusion;
+        if (!prompt) return "This investigation is missing its conclusion question.";
+        if (!conclusion || !prompt.choices.includes(conclusion))
+            return "Open Notes and choose a conclusion for the experiment.";
+        if (conclusion !== prompt.choices[prompt.answer]) return "Revisit your conclusion in Notes. " + prompt.hint;
     }
     return note.trim().length < 20
         ? "Add a casebook explanation of at least 20 characters. Include your observation and its cause."
         : null;
 }
-export async function grade(q: Quest, book: Casebook, answer: Statement, note: string) {
+export async function grade(q: Quest, book: Casebook, answer: Statement, note: string, conclusion?: string) {
     const rows = book.evidence(q.id);
-    if (q.mode === "investigation") return investigation(q, rows, note);
+    if (q.mode === "investigation") return investigation(q, rows, note, conclusion);
     const problem = await gradeResult(q.solution, answer.sql, q.ordered, q.dataset);
     if (problem || !q.requiresPlan) return problem;
     const planned = rows.some((r) => {

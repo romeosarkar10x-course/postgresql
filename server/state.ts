@@ -14,6 +14,7 @@ export class Casebook {
                     id TEXT PRIMARY KEY, sql TEXT DEFAULT '', note TEXT DEFAULT '',
                     lead TEXT DEFAULT '', completed INTEGER DEFAULT 0
                 );
+                CREATE TABLE IF NOT EXISTS conclusions(id TEXT PRIMARY KEY, conclusion TEXT NOT NULL);
                 CREATE TABLE IF NOT EXISTS assistance(id TEXT PRIMARY KEY, current INTEGER, solved INTEGER);
                 CREATE TABLE IF NOT EXISTS runs(
                     seq INTEGER PRIMARY KEY, quest TEXT NOT NULL,
@@ -24,6 +25,12 @@ export class Casebook {
             `);
     }
     save(id: string, fields: Partial<z.infer<typeof bodySchema>>, completed = false) {
+        if (fields.conclusion !== undefined)
+            this.db
+                .prepare(
+                    "INSERT INTO conclusions(id,conclusion) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET conclusion=excluded.conclusion",
+                )
+                .run(id, fields.conclusion);
         if (fields.assisted !== undefined)
             this.db
                 .prepare(
@@ -50,13 +57,14 @@ export class Casebook {
     progress() {
         return Object.fromEntries(
             this.db
-                .prepare("SELECT * FROM progress LEFT JOIN assistance USING(id)")
+                .prepare("SELECT * FROM progress LEFT JOIN assistance USING(id) LEFT JOIN conclusions USING(id)")
                 .all()
-                .map(({ current, solved, ...r }) => [
+                .map(({ current, solved, conclusion, ...r }) => [
                     r.id,
                     {
                         ...r,
                         completed: !!r.completed,
+                        ...(conclusion !== null && { conclusion }),
                         ...(current !== null && { assisted: !!current }),
                         ...(solved !== null && { assistedSolve: !!solved }),
                     },

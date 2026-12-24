@@ -18,6 +18,16 @@
     solution: "SELECT n, md5(n::text) AS sort_key FROM generate_series(1, 24000) AS g(n) ORDER BY sort_key, n;",
     review: "Memory competes across the workload. A local setting and a measured reduction in temporary work make stronger evidence than raising a global setting after one slow query.",
     mode: "investigation",
+    conclusion: {
+        question: "What plan evidence would directly show that a sort used disk?",
+        choices: [
+            "A large estimated output row count.",
+            "A sequential scan feeding the sort.",
+            "An external merge sort reporting disk usage.",
+        ],
+        answer: 2,
+        hint: "Compare the actual Sort Method and its storage details with the estimates and the input scan.",
+    },
     evidence: ["set\\s+local\\s+work_mem.*64", "set\\s+local\\s+work_mem.*16", "explain.*generate_series"],
     walkthrough: [
         { sql: "BEGIN;" },

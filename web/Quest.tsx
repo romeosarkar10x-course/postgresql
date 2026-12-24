@@ -89,9 +89,10 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             <summary>How this is assessed</summary>
                             <p>
                                 Automatic checks cover recorded statements and any specified session, error and
-                                observation checkpoints. For self-review, compare your prediction with a measured
-                                result, explain why it changed and describe a test that could disprove your explanation.
-                                The grader cannot evaluate that reasoning.
+                                observation checkpoints. Complete the question in Notes and explain the outcome. For
+                                self-review, compare your prediction with a measured result, explain why it changed and
+                                describe a test that could disprove your explanation. The grader cannot evaluate that
+                                reasoning.
                             </p>
                         </details>
                     )}
@@ -123,6 +124,11 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                         <p>Submit the entire SQL tab against a fresh stockroom. Run all changes only your own lab.</p>
                     )}
                     <p id="task">{q.task}</p>
+                    {q.conclusion && (
+                        <button className="small" onClick={() => setPane("Notes")}>
+                            {draft.conclusion ? "Review conclusion in Notes" : "Answer the question in Notes"}
+                        </button>
+                    )}
                     {q.setup && (
                         <details className="fold">
                             <summary>Starting schema and data</summary>
@@ -193,6 +199,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             >
                                 <summary>Worked solution</summary>
                                 <pre>{q.solution}</pre>
+                                {q.conclusion && <p>{q.conclusion.choices[q.conclusion.answer]}</p>}
                                 <p id="review">{q.review}</p>
                             </details>
                             {!standalone && (
@@ -200,7 +207,11 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                                     className="small"
                                     onClick={() => {
                                         setHints(0);
-                                        course.edit(q, { assisted: false, sql: "" });
+                                        course.edit(q, {
+                                            assisted: false,
+                                            sql: "",
+                                            ...(q.conclusion && { conclusion: "" }),
+                                        });
                                         setStep({ session, sql: "" });
                                         setPane("SQL");
                                         document
@@ -270,13 +281,32 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             )}
                             {pane === "Notes" && (
                                 <>
+                                    {q.conclusion && (
+                                        <div className="decision">
+                                            <fieldset>
+                                                <legend>{q.conclusion.question}</legend>
+                                                {q.conclusion.choices.map((choice) => (
+                                                    <label key={choice}>
+                                                        <input
+                                                            type="radio"
+                                                            name="conclusion"
+                                                            value={choice}
+                                                            checked={draft.conclusion === choice}
+                                                            onChange={() => course.edit(q, { conclusion: choice })}
+                                                        />
+                                                        {choice}
+                                                    </label>
+                                                ))}
+                                            </fieldset>
+                                        </div>
+                                    )}
                                     <label htmlFor="note">Case notes</label>
                                     <p className="muted">
                                         Record your prediction, what you measured, and what changed.
                                     </p>
                                     <textarea
                                         id="note"
-                                        autoFocus
+                                        autoFocus={!q.conclusion}
                                         rows={5}
                                         placeholder="My prediction…"
                                         value={draft.note}

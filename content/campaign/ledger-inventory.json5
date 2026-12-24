@@ -17,6 +17,16 @@
     solution: "SELECT (SELECT count(*) FROM orders) AS exact_rows,\n       n_live_tup AS estimated_rows,\n       pg_relation_size(relid) AS heap_bytes,\n       pg_total_relation_size(relid) AS total_bytes\nFROM pg_stat_user_tables\nWHERE schemaname = current_schema() AND relname = 'orders';",
     review: "Record the scale and cache state before comparing two runs. An exact count on one table answers a different question from the sum of estimates across all tables.",
     mode: "investigation",
+    conclusion: {
+        question: "Why might the total relation size exceed the main heap size?",
+        choices: [
+            "Every dead row is stored twice in the total.",
+            "Attached indexes and auxiliary storage contribute to the total.",
+            "The total includes every table in the current schema.",
+        ],
+        answer: 1,
+        hint: "Compare the storage counted by pg_relation_size with the forks and related objects counted by pg_total_relation_size.",
+    },
     evidence: ["count\\s*\\(", "pg_stat_user_tables", "pg_total_relation_size"],
     walkthrough: [
         { sql: "SELECT count(*) AS exact_rows FROM orders;" },

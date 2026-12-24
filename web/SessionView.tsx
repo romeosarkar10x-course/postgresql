@@ -70,7 +70,7 @@ function Actions({
     async function run(action: "explain" | "submit") {
         const base = { id: q.id, session, generation: live.generation };
         const key = q.id + ":" + session;
-        const note = course.draft(q).note;
+        const { note, conclusion } = course.draft(q);
         function applyGrade(result: { passed: boolean; feedback: string }) {
             course.messages.set(key, result.feedback);
             if (result.passed)
@@ -97,6 +97,7 @@ function Actions({
                 sql: draft,
                 action,
                 note,
+                conclusion,
             });
             if (prepared.isErr()) throw Error(prepared.error);
             if (!mounted.current || explorer.store.getState().activeTab !== activeTab) return;

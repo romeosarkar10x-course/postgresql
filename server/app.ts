@@ -134,7 +134,8 @@ async function post(path: string, req: IncomingMessage) {
         if (!problem) book.save(id, {}, true);
         return { passed: !problem, feedback: problem ?? "Signed off. The isolated database passed the change checks." };
     }
-    if (path === "/api/action" && body.action && body.sql) return p.start(body.action, body.sql, body.note ?? "");
+    if (path === "/api/action" && body.action && body.sql)
+        return p.start(body.action, body.sql, body.note ?? "", body.conclusion);
     if (path === "/api/finish" && body.actionId) return p.finish(body.actionId);
     throw new LabError("Invalid action.");
 }

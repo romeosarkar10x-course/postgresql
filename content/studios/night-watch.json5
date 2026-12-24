@@ -18,6 +18,16 @@
     solution: "SELECT count(*) AS keepers_on_watch FROM watch WHERE on_duty;",
     review: "Snapshot stability alone allows two decisions that together break a cross-row rule. Serializable execution rejects an unsafe combination; the client must reevaluate its decision.",
     mode: "investigation",
+    conclusion: {
+        question: "After a serialization failure, how should the departing keeper retry?",
+        choices: [
+            "Start a fresh transaction and recheck who remains on duty before deciding.",
+            "Repeat only the last UPDATE using the earlier count.",
+            "Commit the failed transaction and treat the departure as successful.",
+        ],
+        answer: 0,
+        hint: "Decide whether the earlier count is still a safe basis for leaving after another keeper has committed.",
+    },
     evidence: ["create\\s+table\\s+watch", "repeatable\\s+read", "serializable", "update\\s+watch", "from\\s+watch"],
     walkthrough: [
         { sql: "CREATE TABLE watch (id integer PRIMARY KEY, on_duty boolean NOT NULL);" },

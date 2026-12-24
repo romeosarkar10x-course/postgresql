@@ -11,7 +11,7 @@ import { Casebook } from "../server/state.ts";
 import { inspect } from "../server/sql.ts";
 import { value } from "../server/database.ts";
 import { investigation } from "../server/grading.ts";
-import { historySchema } from "../shared/contracts.ts";
+import { historySchema, progressSchema } from "../shared/contracts.ts";
 
 test("the course index includes every topic exactly once", () => {
     const index: { track: string; set?: string; include?: string[] }[] = JSON5.parse(
@@ -153,14 +153,22 @@ test("missing, reordered and failed observations cannot satisfy investigation ch
         explained: null,
     }));
     const note = "A holds the row lock until commit.";
-    assert.equal(investigation(q, rows, note), null);
-    assert(investigation(q, [], note));
-    assert(investigation(q, [...rows].reverse(), note));
+    const prompt = q.conclusion!;
+    const answer = prompt.choices[prompt.answer]!;
+    assert.match(investigation(q, rows, note)!, /choose a conclusion/);
+    assert.match(investigation(q, rows, note, "not an option")!, /choose a conclusion/);
+    for (const choice of prompt.choices.filter((choice) => choice !== answer))
+        assert.equal(investigation(q, rows, note, choice), "Revisit your conclusion in Notes. " + prompt.hint);
+    assert.match(investigation(q, rows, "short", answer)!, /20 characters/);
+    assert.equal(investigation(q, rows, note, answer), null);
+    assert(investigation(q, [], note, answer));
+    assert(investigation(q, [...rows].reverse(), note, answer));
     assert(
         investigation(
             q,
             rows.map((r) => ({ ...r, error: null })),
             note,
+            answer,
         ),
     );
     assert(
@@ -168,8 +176,42 @@ test("missing, reordered and failed observations cannot satisfy investigation ch
             q,
             rows.map((r) => ({ ...r, session: "A" })),
             note,
+            answer,
         ),
     );
+});
+
+test("all investigations assess a conclusion or measured snapshot counts", () => {
+    for (const q of loadCourse().filter((quest) => quest.mode === "investigation")) {
+        if (q.id === "two-counts") assert.equal(q.conclusion, undefined);
+        else assert(q.conclusion?.choices[q.conclusion.answer], q.id);
+    }
+});
+
+test("conclusions survive autosaves and reopening an existing casebook", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "conclusion-"));
+    const id = "blocked-clerk";
+    const book = new Casebook(dir);
+    book.save(id, { note: "Keep this note", sql: "SELECT 1", lead: "Keep this lead" }, true);
+    book.save(id, { conclusion: "Selected response" });
+    book.save(id, { sql: "SELECT 2" });
+    book.db.close();
+    const reopened = new Casebook(dir);
+    t.after(() => {
+        reopened.db.close();
+        rmSync(dir, { recursive: true, force: true });
+    });
+    const saved = progressSchema.parse(reopened.progress())[id]!;
+    assert.deepEqual(saved, {
+        sql: "SELECT 2",
+        note: "Keep this note",
+        lead: "Keep this lead",
+        completed: true,
+        conclusion: "Selected response",
+    });
+    reopened.save(id, { conclusion: "" });
+    assert.equal(reopened.progress()[id]?.conclusion, "");
+    assert.equal(reopened.progress()[id]?.completed, true);
 });
 
 test("practice paths point to playable prerequisites and independent drills start blank", () => {

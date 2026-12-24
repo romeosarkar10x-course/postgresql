@@ -19,6 +19,16 @@
     solution: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;",
     review: "WAL can advance even though rolling back restores the visible amount. A WAL position alone cannot certify that a named receipt committed.",
     mode: "investigation",
+    conclusion: {
+        question: "The WAL position advanced but the order returned to its original total. What can you conclude?",
+        choices: [
+            "ROLLBACK must have erased all generated WAL.",
+            "The order committed because the WAL position advanced.",
+            "WAL was generated, but the rolled-back change did not become a committed order total.",
+        ],
+        answer: 2,
+        hint: "The WAL position is instance-wide. Compare it with the order value visible after the transaction ended.",
+    },
     evidence: ["pg_current_wal_insert_lsn", "update\\s+orders", "^\\s*rollback"],
     walkthrough: [
         { sql: "SELECT id, total, pg_current_wal_insert_lsn() AS wal_position FROM orders WHERE id = 1;" },

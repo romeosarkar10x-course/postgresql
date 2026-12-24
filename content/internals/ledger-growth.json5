@@ -18,6 +18,16 @@
     solution: "SELECT relname, n_tup_upd, n_tup_hot_upd, pg_relation_size(relid) AS heap_bytes\nFROM pg_stat_user_tables\nWHERE schemaname = current_schema() AND relname IN ('hot_copy','indexed_copy')\nORDER BY relname;",
     review: "Two identical counts can hide different numbers of old row versions and index entries. Fewer HOT updates on the indexed copy is evidence of extra index maintenance.",
     mode: "investigation",
+    conclusion: {
+        question: "Which change can prevent a HOT update even with free space on the original heap page?",
+        choices: [
+            "Changing total when a B-tree index stores total.",
+            "Leaving an indexed total unchanged while updating only an unindexed column.",
+            "Lowering fillfactor to reserve room for new tuple versions.",
+        ],
+        answer: 0,
+        hint: "Ask whether the old index entries can still serve the new tuple version after the change.",
+    },
     evidence: [
         "create\\s+table\\s+hot_copy",
         "create\\s+index.*indexed_copy",

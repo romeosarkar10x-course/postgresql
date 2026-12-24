@@ -107,9 +107,9 @@ async function open(id: string, session: Session) {
         if (!page.done) unwrap(await client.request("query.close", { connectionId, ...handle }));
         return page.rows;
     }
-    async function action(action: "explain" | "submit", sql: string, note = "") {
+    async function action(action: "explain" | "submit", sql: string, note = "", conclusion?: string) {
         if (action === "submit" && changes.has(id)) return gradeSchema.parse(await api("change", { ...base, sql }));
-        const { actionId } = actionIdSchema.parse(await api("action", { ...base, action, sql, note }));
+        const { actionId } = actionIdSchema.parse(await api("action", { ...base, action, sql, note, conclusion }));
         await run("/*ledger:" + actionId + "*/");
         return gradeSchema.parse(await api("finish", { ...base, actionId }));
     }
@@ -424,12 +424,21 @@ async function exercise() {
             await s.action("explain", q.solution);
         }
         if (q.requiresPlan || q.mode === "investigation") assert(!(await s.action("submit", q.solution)).passed);
+        if (q.conclusion) {
+            const wrong = q.conclusion.choices[(q.conclusion.answer + 1) % 3]!;
+            assert.match((await s.action("submit", q.solution, note)).feedback, /choose a conclusion/);
+            assert.equal(
+                (await s.action("submit", q.solution, note, wrong)).feedback,
+                "Revisit your conclusion in Notes. " + q.conclusion.hint,
+            );
+        }
         if (id === "two-counts")
             assert(!(await s.action("submit", q.solution, "RR 101 102 102 RC 102 103 103 " + note)).passed);
         const result = await s.action(
             "submit",
             q.solution,
             id === "two-counts" ? "RR 101 101 102 RC 102 103 103 " + note : note,
+            q.conclusion?.choices[q.conclusion.answer],
         );
         assert(result.passed, id + " " + result.feedback);
         console.log("Passed", id);

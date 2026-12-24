@@ -13,6 +13,7 @@ type Intent = {
     id: string;
     answer: Statement;
     note: string;
+    conclusion: string | undefined;
     action: "explain" | "submit";
     confirmed: boolean;
     expires: number;
@@ -197,7 +198,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
         generation,
         profile,
         close,
-        start(action: Intent["action"], sql: string, note: string) {
+        start(action: Intent["action"], sql: string, note: string, conclusion?: string) {
             if (!connection || closed) throw new LabError("Reconnect to the lab.");
             if (action === "submit" && q.mode === "change") throw new LabError("Use the isolated change grader.");
             const answer = inspect(sql)[0]!;
@@ -207,6 +208,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
                 id: randomUUID(),
                 answer,
                 note,
+                conclusion,
                 action,
                 confirmed: false,
                 expires: Date.now() + 30000,
@@ -216,10 +218,10 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
         async finish(id: string) {
             if (closed || !intent?.confirmed || id !== intent.id)
                 throw new LabError("Action was not confirmed. Inspect the result before retrying.");
-            const { answer, note, action } = intent;
+            const { answer, note, action, conclusion } = intent;
             intent = undefined;
             if (action === "explain") return { passed: false, feedback: "Plan saved." };
-            const problem = await grade(q, book, answer, note);
+            const problem = await grade(q, book, answer, note, conclusion);
             if (closed) throw new LabError("Session changed during grading.");
             if (!problem) book.save(q.id, {}, true);
             return {
