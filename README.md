@@ -17,14 +17,15 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
 your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
-- **Navigation.** All 61 quests (41 result challenges, 17 investigations and 3 change assessments) are available from
-  the log. Start with the campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts,
-  notes, completion and run history. You can export a copy from the browser.
+- **Navigation.** The quest log lists 410 exercises across 12 skills. Filter by assessment, skill, difficulty or
+  progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
+  studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
   Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier
-  commits can survive a later failure. Run guided steps individually. Workshop accepts a script. Other quests accept one
-  statement. Use **Lab settings** to restore the small fixture or add 60,000 rows for the selected dataset. Reset closes
-  both sessions and replaces that quest’s tables. The casebook lives in a separate volume.
+  commits can survive a later failure. Run guided steps individually. Workshop accepts a script. Reports accept one
+  statement. Decisions use a choice and optional notes. Use **Lab settings** to restore the small fixture or add 60,000
+  rows for the selected dataset. Reset closes both sessions and replaces that quest’s tables. The casebook lives in a
+  separate volume.
 - **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
   database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
@@ -43,9 +44,9 @@ your concluding query. The field guide, progressive hints and worked solution ar
   project. The script uses its own fixtures and checks saved progress after restarting the server.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
-and ten advanced studios alongside Practice, Drills and Workshop. Result challenges check column names, values,
-duplicates and requested ordering. Investigations check recorded SQL experiments and require an explanation. The worked
-review lets you evaluate the reasoning in your notes.
+and ten advanced studios alongside Practice, Drills, Workshop, Reports and Decisions. Result challenges check column
+names, values, duplicates and requested ordering. Investigations check recorded SQL experiments and require an
+explanation. The worked review lets you evaluate the reasoning in your notes.
 
 ### Practice and independent retests
 
@@ -53,6 +54,16 @@ Practice adds ten market audits. Drills adds four sets of five reports. Filter t
 progress. Read the worked example in a focused drill's field guide, repair the debugging starter, then try the
 independent desk and return later for the theatre retest. Suggested prerequisites never lock the editor. Ticketing uses
 venues, events and tickets. Rebuilding a large theatre lab adds 60,000 tickets to that quest alone.
+
+In **Reports**, write SQL from a blank tab or repair a supplied query. The grader runs your query against the visible
+and hidden fixtures. For example, search for `fk-index-audit` to find foreign keys without a suitable index. Then try
+`receipt-seek` in **Decisions** to choose the index order for a limited lookup. Each decision gives feedback on the
+selected answer. Use the case notes to explain your choice and compare your reasoning with the review.
+
+**Server programming** cases ask you to reason about code and its effects. To write and run your own function, procedure
+and trigger, use the [three server programming commissions](fieldwork/changes.md#three-server-programming-commissions).
+The shared editor restricts those statements. For a later retest, filter by **Mixed** and choose a report without a
+starter.
 
 Revealing a hint or opening a worked solution marks the attempt assisted. **Assisted solves** shows quests whose latest
 successful attempt used that help. **Retry from blank** opens an empty SQL tab and keeps notes, prior tabs and
