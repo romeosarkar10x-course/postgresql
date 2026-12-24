@@ -6,14 +6,14 @@ work=$(mktemp -d)
 export PGHOST="$work" PGDATABASE=postgres PGUSER=postgres
 cluster="$work/cluster"
 trap 'pg_ctl -D "$cluster" -m immediate -w stop >/dev/null 2>&1 || true' EXIT
-initdb -D "$cluster" -A trust --no-locale >/dev/null
-cat >> "$cluster/postgresql.conf" <<CONFIG
+initdb -D "$cluster" -A trust --no-locale > /dev/null
+cat >> "$cluster/postgresql.conf" << CONFIG
 listen_addresses = ''
 unix_socket_directories = '$work'
 CONFIG
-pg_ctl -D "$cluster" -l "$work/server.log" -w start >/dev/null
+pg_ctl -D "$cluster" -l "$work/server.log" -w start > /dev/null
 psql -Xq -v ON_ERROR_STOP=1 -f /fixtures/seed.sql -f /fixtures/scale.sql
-cat > "$work/lookup.sql" <<'SQL'
+cat > "$work/lookup.sql" << 'SQL'
 SELECT id, placed_at
 FROM orders
 WHERE merchant_id = :merchant AND status = 'paid'
@@ -30,7 +30,7 @@ measure() {
     merchant=$2
     prefix="$work/lookup-$phase-$merchant"
     pgbench -n -c 1 -j 1 -t 110 -M prepared -f "$work/lookup.sql" \
-        -D "merchant=$merchant" -l --log-prefix="$prefix" >/dev/null
+        -D "merchant=$merchant" -l --log-prefix="$prefix" > /dev/null
     # pgbench logs a transaction's elapsed time in microseconds in column three.
     awk 'NF < 3 || $3 !~ /^[0-9]+$/ { exit 1 }
          NR > 10 { print $3 }

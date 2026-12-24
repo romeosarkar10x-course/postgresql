@@ -20,4 +20,4 @@ RUN mkdir -p /var/lib/ledger && chown node:node /var/lib/ledger
 USER node
 ENV HOST=0.0.0.0 STATE_DIR=/var/lib/ledger
 HEALTHCHECK CMD node -e "fetch('http://127.0.0.1:8000/api/health').then(r=>process.exit(+!r.ok))"
-CMD ["node","server/app.ts"]
+CMD ["node", "server/app.ts"]

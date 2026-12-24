@@ -1,7 +1,16 @@
 import type { Config } from "prettier";
 
-export default {
-  overrides: [
-    { files: ["*.yaml", "*.yml"], options: { tabWidth: 4, useTabs: false } },
-  ],
-} satisfies Config;
+const config = {
+    plugins: ["prettier-plugin-sh", "prettier-plugin-sql", "@prettier/plugin-xml"],
+    tabWidth: 4,
+    useTabs: false,
+    printWidth: 120,
+    proseWrap: "always" as const,
+    overrides: [
+        { files: "db/**/*.sql", options: { parser: "sql", language: "postgresql", expressionWidth: 120 } },
+        { files: "tests/fixtures/**/*.sql", options: { parser: "sql", language: "sqlite", expressionWidth: 120 } },
+        { files: "*.svg", options: { parser: "xml", xmlWhitespaceSensitivity: "ignore" } },
+    ],
+};
+
+export default config satisfies Config;

@@ -1,146 +1,115 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { questsSchema } from "../shared/contracts.ts";
-const quests = questsSchema.parse(
-  JSON.parse(readFileSync("content/quests.json", "utf8")),
-);
+const quests = questsSchema.parse(JSON.parse(readFileSync("content/quests.json", "utf8")));
 const editor = (p: Page) => p.locator(".cm-content:visible");
-const button = (p: Page, name: string) =>
-  p.getByRole("button", { name, exact: true });
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 const results = (p: Page) => p.locator('[data-component="Results"]:visible');
 async function sql(page: Page, text: string) {
-  const input = editor(page);
-  await input.click();
-  await input.press("Control+a");
-  await page.keyboard.insertText(text);
+    const input = editor(page);
+    await input.click();
+    await input.press("Control+a");
+    await page.keyboard.insertText(text);
 }
 async function reset(page: Page, scale = "small") {
-  await button(page, "Lab settings").click();
-  await page.locator("#scale").selectOption(scale);
-  await button(page, "Rebuild lab").click();
-  await expect(page.getByText("Lab rebuilt", { exact: false })).toBeVisible({
-    timeout: 30000,
-  });
-  await expect(button(page, "Run all")).toBeEnabled();
+    await button(page, "Lab settings").click();
+    await page.locator("#scale").selectOption(scale);
+    await button(page, "Rebuild lab").click();
+    await expect(page.getByText("Lab rebuilt", { exact: false })).toBeVisible({
+        timeout: 30000,
+    });
+    await expect(button(page, "Run all")).toBeEnabled();
 }
 test("workbench, scripts, pagination, plans and casebook", async ({ page }) => {
-  await page.goto("/#/" + quests[0]!.id);
-  await expect(editor(page)).toContainText("payment_id");
-  await editor(page).press("Control+Enter");
-  await expect(results(page)).toContainText("payment_id");
-  await sql(page, "SELECT 123 AS first_value; SELECT 456 AS second_value;");
-  await button(page, "Run all").click();
-  await expect(results(page)).toContainText("123");
-  await sql(page, "SELECT 11; SELECT 1/0;");
-  await button(page, "Run all").click();
-  await expect(results(page)).toContainText("Statement 2");
-  await sql(page, "SELECT 987 AS chosen; SELECT 1/0");
-  await editor(page).press("Home");
-  await editor(page).press("Control+Shift+ArrowRight");
-  await editor(page).press("Control+Shift+ArrowRight");
-  await button(page, "Run selection").click();
-  await expect(results(page)).toContainText("987");
-  await sql(page, "SELECT pg_sleep(7)");
-  await editor(page).press("Control+Enter");
-  await expect(button(page, "Stop")).toBeVisible();
-  await page.getByLabel("Database session").selectOption("B");
-  await expect(button(page, "Run statement")).toBeEnabled();
-  await page.getByLabel("Database session").selectOption("A");
-  await button(page, "Stop").click();
-  await expect(results(page)).toContainText("Stopped");
-  await sql(page, "UPDATE orders SET total=total RETURNING id");
-  await editor(page).press("Control+Enter");
-  await button(page, "Next page").click();
-  await expect(button(page, "Previous page")).toBeEnabled();
-  await sql(page, quests[0]!.solution);
-  await button(page, "Explain").click();
-  await expect(page.getByText("Latest plan")).toBeVisible();
-  await button(page, "Submit").click();
-  await expect(page.getByText(/Signed off/)).toBeVisible();
-  await button(page, "Runs").click();
-  await expect(page.locator("#pane-runs details").first()).toBeVisible();
-  await page.reload();
-  await expect(editor(page)).toContainText(quests[0]!.solution.slice(0, 12));
-  await button(page, "Casebook").click();
-  const file = page.waitForEvent("download");
-  await button(page, "Export casebook").click();
-  const exported = readFileSync(await (await file).path(), "utf8");
-  expect(
-    exported.match(/UPDATE orders SET total=total RETURNING id/g),
-  ).toHaveLength(1);
-  await page.getByRole("dialog").getByText("Close").click();
-  for (const scale of ["large", "small"]) {
-    await reset(page, scale);
-    await sql(page, "SELECT count(*)::int FROM orders");
+    await page.goto("/#/" + quests[0]!.id);
+    await expect(editor(page)).toContainText("payment_id");
     await editor(page).press("Control+Enter");
-    await expect(results(page)).toContainText(
-      scale === "large" ? "60101" : "101",
-    );
-  }
-  await page.setViewportSize({ width: 390, height: 800 });
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(390);
+    await expect(results(page)).toContainText("payment_id");
+    await sql(page, "SELECT 123 AS first_value; SELECT 456 AS second_value;");
+    await button(page, "Run all").click();
+    await expect(results(page)).toContainText("123");
+    await sql(page, "SELECT 11; SELECT 1/0;");
+    await button(page, "Run all").click();
+    await expect(results(page)).toContainText("Statement 2");
+    await sql(page, "SELECT 987 AS chosen; SELECT 1/0");
+    await editor(page).press("Home");
+    await editor(page).press("Control+Shift+ArrowRight");
+    await editor(page).press("Control+Shift+ArrowRight");
+    await button(page, "Run selection").click();
+    await expect(results(page)).toContainText("987");
+    await sql(page, "SELECT pg_sleep(7)");
+    await editor(page).press("Control+Enter");
+    await expect(button(page, "Stop")).toBeVisible();
+    await page.getByLabel("Database session").selectOption("B");
+    await expect(button(page, "Run statement")).toBeEnabled();
+    await page.getByLabel("Database session").selectOption("A");
+    await button(page, "Stop").click();
+    await expect(results(page)).toContainText("Stopped");
+    await sql(page, "UPDATE orders SET total=total RETURNING id");
+    await editor(page).press("Control+Enter");
+    await button(page, "Next page").click();
+    await expect(button(page, "Previous page")).toBeEnabled();
+    await sql(page, quests[0]!.solution);
+    await button(page, "Explain").click();
+    await expect(page.getByText("Latest plan")).toBeVisible();
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Signed off/)).toBeVisible();
+    await button(page, "Runs").click();
+    await expect(page.locator("#pane-runs details").first()).toBeVisible();
+    await page.reload();
+    await expect(editor(page)).toContainText(quests[0]!.solution.slice(0, 12));
+    await button(page, "Casebook").click();
+    const file = page.waitForEvent("download");
+    await button(page, "Export casebook").click();
+    const exported = readFileSync(await (await file).path(), "utf8");
+    expect(exported.match(/UPDATE orders SET total=total RETURNING id/g)).toHaveLength(1);
+    await page.getByRole("dialog").getByText("Close").click();
+    for (const scale of ["large", "small"]) {
+        await reset(page, scale);
+        await sql(page, "SELECT count(*)::int FROM orders");
+        await editor(page).press("Control+Enter");
+        await expect(results(page)).toContainText(scale === "large" ? "60101" : "101");
+    }
+    await page.setViewportSize({ width: 390, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-for (const id of [
-  "two-counts",
-  "blocked-clerk",
-  "night-watch",
-  "recovery-watch",
-]) {
-  test(
-    id + " retains both sessions throughout the walkthrough",
-    async ({ page }) => {
-      const q = quests.find((q) => q.id === id)!;
-      await page.goto("/#/" + id);
-      await expect(button(page, "Run all")).toBeEnabled();
-      await reset(page);
-      await page.getByText("Guided lab steps").click();
-      for (const [i, step] of q.walkthrough.entries()) {
-        await button(page, "Load step in editor").nth(i).click();
-        await expect(page.getByLabel("Database session")).toHaveValue(
-          step.session,
-        );
-        await expect(editor(page)).toContainText(step.sql.slice(0, 20));
-        await button(page, "Run statement").click();
-        await expect(button(page, "Run statement")).toBeEnabled();
-        if (step.expectedError)
-          await expect(
-            page.getByText("SQLSTATE " + step.expectedError),
-          ).toBeVisible();
-        else await expect(results(page)).toBeVisible();
-      }
-      await button(page, "Notes").click();
-      await page
-        .locator("#note")
-        .fill("Recorded both sessions and compared visibility after commit.");
-      await sql(page, q.solution);
-      await button(page, "Submit").click();
-      await expect(
-        page.getByText(/Recorded the experiment steps/),
-      ).toBeVisible();
-    },
-  );
+for (const id of ["two-counts", "blocked-clerk", "night-watch", "recovery-watch"]) {
+    test(id + " retains both sessions throughout the walkthrough", async ({ page }) => {
+        const q = quests.find((q) => q.id === id)!;
+        await page.goto("/#/" + id);
+        await expect(button(page, "Run all")).toBeEnabled();
+        await reset(page);
+        await page.getByText("Guided lab steps").click();
+        for (const [i, step] of q.walkthrough.entries()) {
+            await button(page, "Load step in editor").nth(i).click();
+            await expect(page.getByLabel("Database session")).toHaveValue(step.session);
+            await expect(editor(page)).toContainText(step.sql.slice(0, 20));
+            await button(page, "Run statement").click();
+            await expect(button(page, "Run statement")).toBeEnabled();
+            if (step.expectedError) await expect(page.getByText("SQLSTATE " + step.expectedError)).toBeVisible();
+            else await expect(results(page)).toBeVisible();
+        }
+        await button(page, "Notes").click();
+        await page.locator("#note").fill("Recorded both sessions and compared visibility after commit.");
+        await sql(page, q.solution);
+        await button(page, "Submit").click();
+        await expect(page.getByText(/Recorded the experiment steps/)).toBeVisible();
+    });
 }
 
-test("explorer settings stay scoped and Data tabs cannot be submitted", async ({
-  page,
-}) => {
-  await page.goto("/#/the-extra-receipts");
-  const shell = page.locator(".brief");
-  const color = await shell.evaluate((el) => getComputedStyle(el).color);
-  await button(page, "Editor settings").click();
-  await page.getByRole("combobox", { name: "Theme" }).click();
-  await page.getByRole("option", { name: "Dark" }).click();
-  await page.getByRole("dialog").getByText("Close").click();
-  await expect(page.locator('[data-component="Root"]:visible')).toHaveAttribute(
-    "data-uidex-theme",
-    "dark",
-  );
-  expect(await shell.evaluate((el) => getComputedStyle(el).color)).toBe(color);
-  await button(page, "Show tables").click();
-  await button(page, "orders").click();
-  await expect(button(page, "Submit")).toBeDisabled();
-  await expect(results(page)).toContainText("merchant_id");
+test("explorer settings stay scoped and Data tabs cannot be submitted", async ({ page }) => {
+    await page.goto("/#/the-extra-receipts");
+    const shell = page.locator(".brief");
+    const color = await shell.evaluate((el) => getComputedStyle(el).color);
+    await button(page, "Editor settings").click();
+    await page.getByRole("combobox", { name: "Theme" }).click();
+    await page.getByRole("option", { name: "Dark" }).click();
+    await page.getByRole("dialog").getByText("Close").click();
+    await expect(page.locator('[data-component="Root"]:visible')).toHaveAttribute("data-uidex-theme", "dark");
+    expect(await shell.evaluate((el) => getComputedStyle(el).color)).toBe(color);
+    await button(page, "Show tables").click();
+    await button(page, "orders").click();
+    await expect(button(page, "Submit")).toBeDisabled();
+    await expect(results(page)).toContainText("merchant_id");
 });

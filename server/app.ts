@@ -10,162 +10,139 @@ import { setup, prepare, lab } from "./database.ts";
 import { Casebook } from "./state.ts";
 import { peer } from "./peer.ts";
 
-const quests = questsSchema.parse(
-  JSON.parse(readFileSync("content/quests.json", "utf8")),
-);
+const quests = questsSchema.parse(JSON.parse(readFileSync("content/quests.json", "utf8")));
 const book = new Casebook(process.env.STATE_DIR ?? "/tmp/ledger-state");
 type Peer = ReturnType<typeof peer>;
 const labs = new Map(
-  quests.map((q) => [
-    q.id,
-    {
-      q,
-      lab: lab(q.id),
-      slots: new Map<Session, Peer>(),
-      gate: Promise.resolve(),
-    },
-  ]),
+    quests.map((q) => [
+        q.id,
+        {
+            q,
+            lab: lab(q.id),
+            slots: new Map<Session, Peer>(),
+            gate: Promise.resolve(),
+        },
+    ]),
 );
 const tokens = new Map<string, Peer>();
 await setup();
 const localHost = /^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
 function allowed(req: IncomingMessage) {
-  const { host, origin } = req.headers;
-  return !!host && localHost.test(host) && origin === "http://" + host;
+    const { host, origin } = req.headers;
+    return !!host && localHost.test(host) && origin === "http://" + host;
 }
 async function post(path: string, req: IncomingMessage) {
-  const chunks: Buffer[] = [];
-  let length = 0;
-  for await (const chunk of req) {
-    length += chunk.length;
-    if (length > 300000) throw new LabError("Body too large.");
-    chunks.push(chunk);
-  }
-  const body = bodySchema.parse(JSON.parse(Buffer.concat(chunks).toString()));
-  const { id, session, scale, generation } = body;
-  const ws = labs.get(id);
-  if (!ws) throw new LabError("Choose a quest.");
-  if (path === "/api/progress") {
-    book.save(id, body);
-    return { ok: true };
-  }
-  if (path === "/api/reset" || path === "/api/token") {
-    const work = ws.gate.then(async () => {
-      const reset = path === "/api/reset";
-      const old = reset ? [...ws.slots.values()] : [ws.slots.get(session)];
-      for (const [token, p] of tokens)
-        if (old.includes(p)) tokens.delete(token);
-      if (reset) ws.slots.clear();
-      else ws.slots.delete(session);
-      await Promise.all(old.map((p) => p?.close()));
-      await prepare(ws.lab, reset ? scale : undefined);
-      if (reset) return { ok: true, scale };
-      const p = peer(ws.q, session, ws.lab, book);
-      ws.slots.set(session, p);
-      const token = randomUUID();
-      tokens.set(token, p);
-      setTimeout(() => tokens.delete(token), 15000).unref();
-      return { token, generation: p.generation };
-    });
-    ws.gate = work.then(
-      () => {},
-      () => {},
-    );
-    return work;
-  }
-  const p = ws.slots.get(session);
-  if (!p || p.generation !== generation)
-    throw new LabError("Session expired. Reconnect to the lab.");
-  if (path === "/api/action" && body.action && body.sql)
-    return p.start(body.action, body.sql, body.note ?? "");
-  if (path === "/api/finish" && body.actionId) return p.finish(body.actionId);
-  throw new LabError("Invalid action.");
+    const chunks: Buffer[] = [];
+    let length = 0;
+    for await (const chunk of req) {
+        length += chunk.length;
+        if (length > 300000) throw new LabError("Body too large.");
+        chunks.push(chunk);
+    }
+    const body = bodySchema.parse(JSON.parse(Buffer.concat(chunks).toString()));
+    const { id, session, scale, generation } = body;
+    const ws = labs.get(id);
+    if (!ws) throw new LabError("Choose a quest.");
+    if (path === "/api/progress") {
+        book.save(id, body);
+        return { ok: true };
+    }
+    if (path === "/api/reset" || path === "/api/token") {
+        const work = ws.gate.then(async () => {
+            const reset = path === "/api/reset";
+            const old = reset ? [...ws.slots.values()] : [ws.slots.get(session)];
+            for (const [token, p] of tokens) if (old.includes(p)) tokens.delete(token);
+            if (reset) ws.slots.clear();
+            else ws.slots.delete(session);
+            await Promise.all(old.map((p) => p?.close()));
+            await prepare(ws.lab, reset ? scale : undefined);
+            if (reset) return { ok: true, scale };
+            const p = peer(ws.q, session, ws.lab, book);
+            ws.slots.set(session, p);
+            const token = randomUUID();
+            tokens.set(token, p);
+            setTimeout(() => tokens.delete(token), 15000).unref();
+            return { token, generation: p.generation };
+        });
+        ws.gate = work.then(
+            () => {},
+            () => {},
+        );
+        return work;
+    }
+    const p = ws.slots.get(session);
+    if (!p || p.generation !== generation) throw new LabError("Session expired. Reconnect to the lab.");
+    if (path === "/api/action" && body.action && body.sql) return p.start(body.action, body.sql, body.note ?? "");
+    if (path === "/api/finish" && body.actionId) return p.finish(body.actionId);
+    throw new LabError("Invalid action.");
 }
 const mime: Record<string, string> = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".svg": "image/svg+xml",
+    ".webp": "image/webp",
+    ".woff2": "font/woff2",
 };
 const server = createServer(async (req, res) => {
-  function send(status: number, data: unknown) {
-    res
-      .writeHead(status, {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-      })
-      .end(JSON.stringify(data));
-  }
-  try {
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const path = url.pathname;
-    if (
-      !localHost.test(req.headers.host ?? "") ||
-      ((req.method !== "GET" || req.headers.origin) && !allowed(req))
-    )
-      return send(403, { error: "Use the same local origin." });
-    if (req.method === "POST") {
-      if (req.headers["content-type"]?.split(";")[0] !== "application/json")
-        return send(415, { error: "Send JSON." });
-      if (Number(req.headers["content-length"]) > 300000)
-        return send(413, { error: "Request too large." });
-      return send(200, await post(path, req));
+    function send(status: number, data: unknown) {
+        res.writeHead(status, {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+        }).end(JSON.stringify(data));
     }
-    if (path === "/api/health") return send(200, { ok: true });
-    if (path === "/api/quests") return send(200, quests);
-    if (path === "/api/progress") return send(200, book.progress());
-    const id = url.searchParams.get("id") ?? quests[0]!.id;
-    if (path === "/api/history" && labs.has(id))
-      return send(200, book.history(id));
-    const file = path === "/" ? "/index.html" : path;
-    const type = mime[extname(file)];
-    if (type && /^\/(assets\/)?[\w.-]+$/.test(file)) {
-      const data = await readFile("dist" + file).catch(() => null);
-      if (data) {
-        res.writeHead(200, { "Content-Type": type }).end(data);
-        return;
-      }
+    try {
+        const url = new URL(req.url ?? "/", "http://localhost");
+        const path = url.pathname;
+        if (!localHost.test(req.headers.host ?? "") || ((req.method !== "GET" || req.headers.origin) && !allowed(req)))
+            return send(403, { error: "Use the same local origin." });
+        if (req.method === "POST") {
+            if (req.headers["content-type"]?.split(";")[0] !== "application/json")
+                return send(415, { error: "Send JSON." });
+            if (Number(req.headers["content-length"]) > 300000) return send(413, { error: "Request too large." });
+            return send(200, await post(path, req));
+        }
+        if (path === "/api/health") return send(200, { ok: true });
+        if (path === "/api/quests") return send(200, quests);
+        if (path === "/api/progress") return send(200, book.progress());
+        const id = url.searchParams.get("id") ?? quests[0]!.id;
+        if (path === "/api/history" && labs.has(id)) return send(200, book.history(id));
+        const file = path === "/" ? "/index.html" : path;
+        const type = mime[extname(file)];
+        if (type && /^\/(assets\/)?[\w.-]+$/.test(file)) {
+            const data = await readFile("dist" + file).catch(() => null);
+            if (data) {
+                res.writeHead(200, { "Content-Type": type }).end(data);
+                return;
+            }
+        }
+        send(404, { error: "Unknown resource." });
+    } catch (e) {
+        if (e instanceof LabError) return send(400, { error: e.message });
+        if (e instanceof SyntaxError || (e instanceof Error && e.name === "ZodError"))
+            return send(400, { error: "Invalid request." });
+        console.error("Workshop request failed", e instanceof Error ? e.name : "unknown");
+        send(500, {
+            error: "Could not complete the lab operation. Check the SQL and database connection.",
+        });
     }
-    send(404, { error: "Unknown resource." });
-  } catch (e) {
-    if (e instanceof LabError) return send(400, { error: e.message });
-    if (
-      e instanceof SyntaxError ||
-      (e instanceof Error && e.name === "ZodError")
-    )
-      return send(400, { error: "Invalid request." });
-    console.error(
-      "Workshop request failed",
-      e instanceof Error ? e.name : "unknown",
-    );
-    send(500, {
-      error:
-        "Could not complete the lab operation. Check the SQL and database connection.",
-    });
-  }
 });
 const detach = attachWebSocket(server, allowed, (token) => {
-  const p = tokens.get(token);
-  tokens.delete(token);
-  if (p) return new Map([["ledger", p.profile]]);
+    const p = tokens.get(token);
+    tokens.delete(token);
+    if (p) return new Map([["ledger", p.profile]]);
 });
-server.listen(
-  Number(process.env.PORT ?? 8000),
-  process.env.HOST ?? "127.0.0.1",
-  () => console.log("Workshop ready"),
-);
+server.listen(Number(process.env.PORT ?? 8000), process.env.HOST ?? "127.0.0.1", () => console.log("Workshop ready"));
 async function shutdown() {
-  detach();
-  server.close();
-  await Promise.all(
-    [...labs.values()].map(async (ws) => {
-      await ws.gate;
-      await Promise.all([...ws.slots.values()].map((p) => p.close()));
-    }),
-  );
-  book.db.close();
+    detach();
+    server.close();
+    await Promise.all(
+        [...labs.values()].map(async (ws) => {
+            await ws.gate;
+            await Promise.all([...ws.slots.values()].map((p) => p.close()));
+        }),
+    );
+    book.db.close();
 }
 process.once("SIGTERM", shutdown);
 process.once("SIGINT", shutdown);

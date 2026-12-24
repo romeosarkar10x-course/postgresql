@@ -7,8 +7,7 @@ services:
             POSTGRES_USER: course_admin
             POSTGRES_PASSWORD: local-course-only
             TZ: UTC
-        command:
-            ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+        command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
         volumes:
             - ledger_db:/var/lib/postgresql/data
         healthcheck:

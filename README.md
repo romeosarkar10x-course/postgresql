@@ -1,6 +1,8 @@
 # The Night Market Ledger · A PostgreSQL campaign
 
-At dusk, the ferry arrives with the first merchants for the lantern fair. Isha, the market treasurer, puts a ledger on your desk. “A hundred paid orders. A hundred and twenty-seven lines on my payout sheet. Which number do I sign?” She gives you the brass key to the records office. This is your first shift as its keeper.
+At dusk, the ferry arrives with the first merchants for the lantern fair. Isha, the market treasurer, puts a ledger on
+your desk. “A hundred paid orders. A hundred and twenty-seven lines on my payout sheet. Which number do I sign?” She
+gives you the brass key to the records office. This is your first shift as its keeper.
 
 ## Play locally
 
@@ -10,30 +12,64 @@ Start in the directory containing `compose.yaml` with Docker Engine and Docker C
 docker compose up -d --build
 ```
 
-Open **http://127.0.0.1:8000** and choose _Whose receipt is it?_ Pick a lead, run its query, and inspect the rows. The objective gives the exact output columns. Use **Explain** to execute a SELECT and inspect its actual plan. Use **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit your concluding query. The field guide, progressive hints and worked solution are available at any point.
+Open **http://127.0.0.1:8000** and choose _Whose receipt is it?_ Pick a lead, run its query, and inspect the rows. The
+objective gives the exact output columns. Use **Explain** to execute a SELECT and inspect its actual plan. Use
+**Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
+your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
-- **Navigation.** All 28 quests are available from the log. Start with the campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
-- **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier commits can survive a later failure. Run graded steps individually and submit one statement. Use **Lab settings** to restore the small fixture or add 60,000 skewed orders. Reset closes both sessions and replaces that quest’s tables. The casebook lives in a separate volume.
-- **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
-- **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md) to trace how LIMIT affects the work of a scan and a sort.
-- **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point restore in an independent PostgreSQL cluster. Compare the printed receipts with your predictions.
-- **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose project. The script uses its own fixtures and checks saved progress after restarting the server.
+- **Navigation.** All 28 quests are available from the log. Start with the campaign, open Internals alongside module 5,
+  or jump to a studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the
+  browser.
+- **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
+  Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier
+  commits can survive a later failure. Run graded steps individually and submit one statement. Use **Lab settings** to
+  restore the small fixture or add 60,000 skewed orders. Reset closes both sessions and replaces that quest’s tables.
+  The casebook lives in a separate volume.
+- **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
+  database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
+  preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
+- **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
+  distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
+  to trace how LIMIT affects the work of a scan and a sort.
+- **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point
+  restore in an independent PostgreSQL cluster. Compare the printed receipts with your predictions.
+- **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose
+  project. The script uses its own fixtures and checks saved progress after restarting the server.
 
-The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations and ten advanced studios. Result challenges check column names, values, duplicates and requested ordering. Investigations check recorded SQL experiments and require an explanation. The worked review lets you evaluate the reasoning in your notes.
+The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
+and ten advanced studios. Result challenges check column names, values, duplicates and requested ordering.
+Investigations check recorded SQL experiments and require an explanation. The worked review lets you evaluate the
+reasoning in your notes.
 
 ## Workbench and development
 
-Open **Show tables** to browse the quest schema. Clicking a table opens a Data tab. Use a SQL tab for Explain and Submit. Loading a guided step opens a new tab in the indicated session. SQL tabs are saved in this browser by quest and session. The casebook saves the active SQL, notes, completion, the latest 200 runs per quest and captured plans in SQLite.
+Open **Show tables** to browse the quest schema. Clicking a table opens a Data tab. Use a SQL tab for Explain and
+Submit. Loading a guided step opens a new tab in the indicated session. SQL tabs are saved in this browser by quest and
+session. The casebook saves the active SQL, notes, completion, the latest 200 runs per quest and captured plans in
+SQLite.
 
-Switching between A and B keeps both PostgreSQL sessions alive. Each uses a dedicated SQL backend and a metadata connection. Use `SELECT pg_backend_pid()` to identify the SQL backend. Stop targets only the running session. Idle transactions expire after 15 minutes. After losing a connection, check which writes persisted before rerunning anything. Use `ROLLBACK` to clear a failed transaction.
+Switching between A and B keeps both PostgreSQL sessions alive. Each uses a dedicated SQL backend and a metadata
+connection. Use `SELECT pg_backend_pid()` to identify the SQL backend. Stop targets only the running session. Idle
+transactions expire after 15 minutes. After losing a connection, check which writes persisted before rerunning anything.
+Use `ROLLBACK` to clear a failed transaction.
 
-The Node.js 24 process serves the React build, course API and UIDEX at `/rpc`. Keep this single-learner workshop on loopback. The server provisions restricted PostgreSQL roles and checks submissions against separate read-only visible and hidden fixtures. Grading compares up to 100,000 rows, independently of grid pagination. Existing Compose database and casebook volumes are reused.
+The Node.js 24 process serves the React build, course API and UIDEX at `/rpc`. Keep this single-learner workshop on
+loopback. The server provisions restricted PostgreSQL roles and checks submissions against separate read-only visible
+and hidden fixtures. Grading compares up to 100,000 rows, independently of grid pagination. Existing Compose database
+and casebook volumes are reused.
 
-Run `pnpm lint` for ESLint and `pnpm format:check` for Prettier. Apply fixes with `pnpm lint:fix` and `pnpm format`. YAML uses four spaces per level. Run the formatter after dependency updates to restore indentation in the generated lockfile.
+Run `pnpm lint` for ESLint and `pnpm format:check` for Prettier. Apply fixes with `pnpm lint:fix` and `pnpm format`. All
+formats use four spaces per level and a 120-column print width. Run the formatter after dependency updates to restore
+indentation in the generated lockfile.
 
-For local development, use Node.js 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`, `pnpm test` and `pnpm build`. Set `DATABASE_URL` to a dedicated PostgreSQL 17 database with provisioning privileges and `pg_stat_statements` preloaded. Set `STATE_DIR` to the casebook directory and run `pnpm start`. For live editing, run `pnpm dev` in another terminal. Vite proxies HTTP and WebSockets to port 8000.
+For local development, use Node.js 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`,
+`pnpm test` and `pnpm build`. Set `DATABASE_URL` to a dedicated PostgreSQL 17 database with provisioning privileges and
+`pg_stat_statements` preloaded. Set `STATE_DIR` to the casebook directory and run `pnpm start`. For live editing, run
+`pnpm dev` in another terminal. Vite proxies HTTP and WebSockets to port 8000.
 
-Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay, point `DATABASE_URL` at a **disposable** database. Both `pnpm test:integration` and `pnpm test:browser` rebuild quest schemas. Run them separately after building. Install Chromium with `pnpm exec playwright install chromium` or set `CHROMIUM` to its executable path.
+Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay, point `DATABASE_URL` at a
+**disposable** database. Both `pnpm test:integration` and `pnpm test:browser` rebuild quest schemas. Run them separately
+after building. Install Chromium with `pnpm exec playwright install chromium` or set `CHROMIUM` to its executable path.
 
 ## Campaign map
 
@@ -44,17 +80,28 @@ Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay,
 | III · The lantern fair     | 9–11    | One popular stall takes most of the orders. Yesterday’s fast lookup slows down and two clerks are waiting on the same payment. Use the plans, session activity and your earlier measurements to piece together what happened.                |
 | IV · The second port       | 12      | A neighboring port adopts your ledger. Its trading patterns differ. Lead the investigation independently and hand the next keeper a tested fix and instructions for reversing it.                                                            |
 
-After the campaign, the advanced studios become optional commissions. Take a cartographer’s commission to study hierarchical trade routes with recursive SQL, or help a warehouse keeper decide how to partition years of cargo events. The quest log lists the SQL skill, prerequisites and completion evidence alongside each title so you can go straight to what you want to learn.
+After the campaign, the advanced studios become optional commissions. Take a cartographer’s commission to study
+hierarchical trade routes with recursive SQL, or help a warehouse keeper decide how to partition years of cargo events.
+The quest log lists the SQL skill, prerequisites and completion evidence alongside each title so you can go straight to
+what you want to learn.
 
 ## What you will be able to do
 
-Given a feature request such as “show each customer’s most recent paid order,” define exactly which rows belong in the result, write SQL a teammate can review, measure its behavior on representative data, and defend a change with evidence. The final assessment gives you an unfamiliar workload so you can test whether those skills transfer.
+Given a feature request such as “show each customer’s most recent paid order,” define exactly which rows belong in the
+result, write SQL a teammate can review, measure its behavior on representative data, and defend a change with evidence.
+The final assessment gives you an unfamiliar workload so you can test whether those skills transfer.
 
-The course is self-paced. Each core module has a challenge you can attempt first. A pass records your progress and keeps the worked examples available for review. The focus is query engineering, with database internals and operations taught where they explain query behavior.
+The course is self-paced. Each core module has a challenge you can attempt first. A pass records your progress and keeps
+the worked examples available for review. The focus is query engineering, with database internals and operations taught
+where they explain query behavior.
 
 ## Learning roadmap
 
-This route assumes intermediate SQL experience from MariaDB and school coursework. Use familiar SELECT, JOIN and GROUP BY exercises as a placement check. If you can explain the grain and pass the edge cases, move directly to the PostgreSQL bridge. There, rewrite a familiar report with FILTER, compare DISTINCT ON with row_number() for latest-per-group selection, and inspect how PostgreSQL sorts NULLs. Each tuning module pairs a selective API request with a broad analytical report on the same schema.
+This route assumes intermediate SQL experience from MariaDB and school coursework. Use familiar SELECT, JOIN and GROUP
+BY exercises as a placement check. If you can explain the grain and pass the edge cases, move directly to the PostgreSQL
+bridge. There, rewrite a familiar report with FILTER, compare DISTINCT ON with row_number() for latest-per-group
+selection, and inspect how PostgreSQL sorts NULLs. Each tuning module pairs a selective API request with a broad
+analytical report on the same schema.
 
 | Module | Focus                                                                              | Practical checkpoint                                                                                                                                                                                                 |
 | ------ | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -73,7 +120,10 @@ This route assumes intermediate SQL experience from MariaDB and school coursewor
 
 ## Inside PostgreSQL · Beneath the records office
 
-Start this path alongside module 5. Isha counts 100 orders, keeps her transaction open, and asks Niko to record one more sale. He commits it and counts 101. Can she count again and still get 100? Predict each answer, then replay the exchange in two sessions under READ COMMITTED and REPEATABLE READ. In the latter, establish Isha’s snapshot with her first count. This quest connects an ordinary SQL question to a physical one. Which row versions can PostgreSQL count for this reader?
+Start this path alongside module 5. Isha counts 100 orders, keeps her transaction open, and asks Niko to record one more
+sale. He commits it and counts 101. Can she count again and still get 100? Predict each answer, then replay the exchange
+in two sessions under READ COMMITTED and REPEATABLE READ. In the latter, establish Isha’s snapshot with her first count.
+This quest connects an ordinary SQL question to a physical one. Which row versions can PostgreSQL count for this reader?
 
 | Enter after           | Question at the port                                      | Experiment and completion evidence                                                                                                                                                                                                                                                                          |
 | --------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -84,17 +134,29 @@ Start this path alongside module 5. Isha counts 100 orders, keeps her transactio
 | Writes, module 10     | Why does a ledger with a stable order count keep growing? | Update the same batch on two table copies with space reserved on each page. Give only one copy a B-tree index on the changed column. Compare HOT update counters and relation sizes, then hold and release an old snapshot during vacuum. Explain which space becomes reusable.                             |
 | Operations, module 11 | What survives when the records office loses power?        | In a disposable cluster with synchronous commit enabled, commit one receipt and leave a second transaction open. Simulate an abrupt server stop, restart, check the visible receipts and inspect recovery logs. Sketch the roles of write-ahead logging (WAL), checkpoints and replay.                      |
 
-Read the relevant engine chapter after making a prediction, then revise your explanation against the observed evidence. [Query processing](https://www.postgresql.org/docs/current/query-path.html) · [Page layout](https://www.postgresql.org/docs/current/storage-page-layout.html) · [Heap-only tuples](https://www.postgresql.org/docs/current/storage-hot.html) · [Write-ahead logging](https://www.postgresql.org/docs/current/wal-intro.html)
+Read the relevant engine chapter after making a prediction, then revise your explanation against the observed evidence.
+[Query processing](https://www.postgresql.org/docs/current/query-path.html) ·
+[Page layout](https://www.postgresql.org/docs/current/storage-page-layout.html) ·
+[Heap-only tuples](https://www.postgresql.org/docs/current/storage-hot.html) ·
+[Write-ahead logging](https://www.postgresql.org/docs/current/wal-intro.html)
 
 ### Where this can take you
 
-- **Query and performance engineering.** Take the planner and application studios. Finish by predicting the crossover between an index lookup and a sequential scan, then finding it experimentally on the port’s data. This is the shortest route back to writing better SQL.
-- **Database reliability and operations.** Take the transaction and operational studios. Finish by restoring a disposable port database to a chosen point in time and reconciling its ledger against known commits.
-- **Database engine development.** If you want to see how PostgreSQL implements these decisions, use a debug build matching the lab version. Trace a sequential scan through the C executor, observe how LIMIT stops it from requesting more tuples, and add a diagnostic counter in your local build. Deliver a source walkthrough and a regression check. Familiarity with C and a debugger is the entry point for this optional branch.
+- **Query and performance engineering.** Take the planner and application studios. Finish by predicting the crossover
+  between an index lookup and a sequential scan, then finding it experimentally on the port’s data. This is the shortest
+  route back to writing better SQL.
+- **Database reliability and operations.** Take the transaction and operational studios. Finish by restoring a
+  disposable port database to a chosen point in time and reconciling its ledger against known commits.
+- **Database engine development.** If you want to see how PostgreSQL implements these decisions, use a debug build
+  matching the lab version. Trace a sequential scan through the C executor, observe how LIMIT stops it from requesting
+  more tuples, and add a diagnostic counter in your local build. Deliver a source walkthrough and a regression check.
+  Familiarity with C and a debugger is the entry point for this optional branch.
 
 ## Advanced studios
 
-After the core, choose a studio by the question you want to answer. Each opens with a challenge and ends with a fresh dataset or parameter distribution. Work through all of them for breadth, or jump directly to a gap identified by your capstone.
+After the core, choose a studio by the question you want to answer. Each opens with a challenge and ends with a fresh
+dataset or parameter distribution. Work through all of them for breadth, or jump directly to a gap identified by your
+capstone.
 
 | Studio                                 | Investigation                                                                                                                                     | Evidence to produce                                                                                                    |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -109,29 +171,42 @@ After the core, choose a studio by the question you want to answer. Each opens w
 | Reusable SQL and permission boundaries | Design views, materialized views, functions, triggers, roles and row-level security for a multi-tenant report.                                    | Tests for tenant isolation and freshness plus plans under the actual application role.                                 |
 | Operational depth                      | Investigate replica lag, long transactions, connection saturation and stale statistics. Rehearse a backup and restore of the lab.                 | An incident report that separates database wait time from query work and verifies restored data with a known workload. |
 
-Apply each studio to a second domain such as ticketing or telemetry. The final portfolio should include a query review, an API tuning investigation, an analytical report and a concurrency incident with enough evidence for a teammate to reproduce each conclusion.
+Apply each studio to a second domain such as ticketing or telemetry. The final portfolio should include a query review,
+an API tuning investigation, an analytical report and a concurrency incident with enough evidence for a teammate to
+reproduce each conclusion.
 
 ## Opening quest · Whose receipt is it?
 
-Choose your first lead. **Visit the quay** and Niko shows you a single order paid in two installments. Start with its ID and trace it across the join. **Stay in the records office** and Isha hands you the reporting query. Start by counting the rows before and after each join, then find an example that explains the change. Both leads open the same SQL editor and dataset. You can follow the other lead whenever you like.
+Choose your first lead. **Visit the quay** and Niko shows you a single order paid in two installments. Start with its ID
+and trace it across the join. **Stay in the records office** and Isha hands you the reporting query. Start by counting
+the rows before and after each join, then find an example that explains the change. Both leads open the same SQL editor
+and dataset. You can follow the other lead whenever you like.
 
-Before signing the sheet, Isha will ask which orders it includes and how much each is owed. The fixture also includes an unpaid order and two orders with the same total.
+Before signing the sheet, Isha will ask which orders it includes and how much each is owed. The fixture also includes an
+unpaid order and two orders with the same total.
 
-1. Predict how many rows a join from paid orders to their payments can produce. Write down the intended grain of the report.
+1. Predict how many rows a join from paid orders to their payments can produce. Write down the intended grain of the
+   report.
 2. Run this against the proposed shop schema. A payment row and an order are different units of measurement.
 
-   ```sql
-   SELECT
-       count(*) AS joined_rows,
-       count(DISTINCT o.id) AS represented_orders
-   FROM orders AS o
-   JOIN payments AS p ON p.order_id = o.id
-   WHERE o.status = 'paid';
-   ```
+    ```sql
+    SELECT
+        count(*) AS joined_rows,
+        count(DISTINCT o.id) AS represented_orders
+    FROM
+        orders AS o
+        JOIN payments AS p ON p.order_id = o.id
+    WHERE
+        o.status = 'paid';
+    ```
 
-3. Count paid orders directly. Find IDs that appear more than once after the join and check for paid orders with no matching payment. Equal totals alone cannot establish that the same orders are present.
-4. Return one row per paid order and its total captured payment amount, including zero when there are no captures. The grader checks IDs and amounts on a second dataset. A blanket DISTINCT or a sum of distinct amounts can hide a defect.
-5. In module 6, revisit the same SQL on a larger fixture. Predict the largest intermediate result, inspect actual rows and loops, and compare a rewrite that aggregates payments before joining. Record whether the extra aggregation helps for one merchant and for all merchants.
+3. Count paid orders directly. Find IDs that appear more than once after the join and check for paid orders with no
+   matching payment. Equal totals alone cannot establish that the same orders are present.
+4. Return one row per paid order and its total captured payment amount, including zero when there are no captures. The
+   grader checks IDs and amounts on a second dataset. A blanket DISTINCT or a sum of distinct amounts can hide a defect.
+5. In module 6, revisit the same SQL on a larger fixture. Predict the largest intermediate result, inspect actual rows
+   and loops, and compare a rewrite that aggregates payments before joining. Record whether the extra aggregation helps
+   for one merchant and for all merchants.
 
 ## What to measure
 
@@ -143,17 +218,35 @@ Before signing the sheet, Isha will ask which orders it includes and how much ea
 | Did users see an improvement? | Repeated client timings plus planning and execution times from the server                                                                          | Hold seed, parameters, concurrency and cache conditions steady. Compare median and tail latency over enough runs, recording the sample size. Planner cost has its own units.                            |
 | Is the change worth keeping?  | Interval deltas from pg_stat_statements, relation and index sizes, and a repeatable write workload                                                 | Compare calls and total execution time alongside latency, storage and write cost. A faster read can have a measurable price elsewhere.                                                                  |
 
-EXPLAIN ANALYZE executes the statement. The app runs write exercises on disposable fixtures. A shared-buffer read may still be served by the operating system cache. The plan viewer should preserve this distinction. [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
+EXPLAIN ANALYZE executes the statement. The app runs write exercises on disposable fixtures. A shared-buffer read may
+still be served by the operating system cache. The plan viewer should preserve this distinction.
+[Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)
 
-The statistics labs distinguish current activity from cumulative counters and record the sampling interval and resets when comparing snapshots. The lab database preloads pg_stat_statements and enables its extension. [Monitoring statistics](https://www.postgresql.org/docs/current/monitoring-stats.html) · [pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html)
+The statistics labs distinguish current activity from cumulative counters and record the sampling interval and resets
+when comparing snapshots. The lab database preloads pg_stat_statements and enables its extension.
+[Monitoring statistics](https://www.postgresql.org/docs/current/monitoring-stats.html) ·
+[pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html)
 
 ## Interactive course design
 
-**Learner experience.** The first shift doubles as placement. Each quest opens with a short scene and a choice of lead, with the schema and editor one click away. Predict an outcome, run SQL, inspect results and submit evidence. A character can point to a specific discrepancy in your result, then offer a hint on request. When the result passes, explain one choice and file the SQL in your casebook. A later quest loads that work alongside a reference solution so you can revisit your decisions. Save the current lead, attempts, plans and resolution locally. Scenes can be skipped or replayed, and a direct challenge pass earns the same progression.
+**Learner experience.** The first shift doubles as placement. Each quest opens with a short scene and a choice of lead,
+with the schema and editor one click away. Predict an outcome, run SQL, inspect results and submit evidence. A character
+can point to a specific discrepancy in your result, then offer a hint on request. When the result passes, explain one
+choice and file the SQL in your casebook. A later quest loads that work alongside a reference solution so you can
+revisit your decisions. Save the current lead, attempts, plans and resolution locally. Scenes can be skipped or
+replayed, and a direct challenge pass earns the same progression.
 
-**Practice environment.** The workshop is a single-user local browser app with a small API and a real PostgreSQL instance through Docker Compose. Use a pinned PostgreSQL major version chosen for the learner’s target. Keep progress separate from the resettable exercise database. Use deterministic seeds, a tiny hand-checkable fixture, a larger skewed fixture for plans, and independent sessions for concurrency labs. Give the runner lesson-scoped privileges, cancellation, timeouts and a result display limit. The grader compares complete results independently of the display limit.
+**Practice environment.** The workshop is a single-user local browser app with a small API and a real PostgreSQL
+instance through Docker Compose. Use a pinned PostgreSQL major version chosen for the learner’s target. Keep progress
+separate from the resettable exercise database. Use deterministic seeds, a tiny hand-checkable fixture, a larger skewed
+fixture for plans, and independent sessions for concurrency labs. Give the runner lesson-scoped privileges,
+cancellation, timeouts and a result display limit. The grader compares complete results independently of the display
+limit.
 
-**Assessment.** Correctness is a prerequisite for performance credit. Check duplicates, ties, NULLs, empty groups and boundary values with hidden fixtures. Review readability using a short rubric covering grain, naming and clarity. For tuning, evaluate the learner’s diagnosis, repeated measurements and trade-off explanation. Different machines and data distributions can legitimately select different plans.
+**Assessment.** Correctness is a prerequisite for performance credit. Check duplicates, ties, NULLs, empty groups and
+boundary values with hidden fixtures. Review readability using a short rubric covering grain, naming and clarity. For
+tuning, evaluate the learner’s diagnosis, repeated measurements and trade-off explanation. Different machines and data
+distributions can legitimately select different plans.
 
 ## Roadmap milestones
 
@@ -165,10 +258,13 @@ The statistics labs distinguish current activity from cumulative counters and re
 | 4. Operational labs and capstone | Run two independent sessions, inspect blocking, compare workload snapshots, and export a final investigation with SQL and evidence.                                                                                              |
 | 5. Internals investigations      | Replay the two-reader timeline step by step, inspect heap fetches and maintenance counters, and run crash recovery on an isolated disposable cluster. Record predictions and observations in the casebook.                       |
 
-Advanced studios use the same editor and casebook. Their field guides introduce related topics and offer further experiments after the graded exercise.
+Advanced studios use the same editor and casebook. Their field guides introduce related topics and offer further
+experiments after the graded exercise.
 
 The same learning loop runs across the campaign, internals investigations and advanced studios.
 
 ## Frontend development
 
-Use Node.js 24 or newer and pnpm 12.21.0. Run `pnpm install --frozen-lockfile` and `pnpm dev` for the Vite development server. It forwards API requests to the course service on port 8000. Run `pnpm build` to type-check the React frontend and compile it into `dist/`. The Compose image performs this build automatically.
+Use Node.js 24 or newer and pnpm 12.21.0. Run `pnpm install --frozen-lockfile` and `pnpm dev` for the Vite development
+server. It forwards API requests to the course service on port 8000. Run `pnpm build` to type-check the React frontend
+and compile it into `dist/`. The Compose image performs this build automatically.

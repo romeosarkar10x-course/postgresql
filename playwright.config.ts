@@ -4,21 +4,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 const baseURL = "http://127.0.0.1:18001";
 export default defineConfig({
-  testMatch: "**/browser.spec.ts",
-  workers: 1,
-  timeout: 90000,
-  use: {
-    baseURL,
-    launchOptions: process.env.CHROMIUM
-      ? { executablePath: process.env.CHROMIUM }
-      : {},
-  },
-  webServer: {
-    command: "node server/app.ts",
-    env: {
-      PORT: "18001",
-      STATE_DIR: mkdtempSync(join(tmpdir(), "ledger-browser-")),
+    testMatch: "**/browser.spec.ts",
+    workers: 1,
+    timeout: 90000,
+    use: {
+        baseURL,
+        launchOptions: process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {},
     },
-    url: baseURL + "/api/health",
-  },
+    webServer: {
+        command: "node server/app.ts",
+        env: {
+            PORT: "18001",
+            STATE_DIR: mkdtempSync(join(tmpdir(), "ledger-browser-")),
+        },
+        url: baseURL + "/api/health",
+    },
 });

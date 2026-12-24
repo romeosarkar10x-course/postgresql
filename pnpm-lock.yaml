@@ -274,6 +274,9 @@ importers:
             "@playwright/test":
                 specifier: 1.66.1
                 version: 1.66.1
+            "@prettier/plugin-xml":
+                specifier: 3.4.2
+                version: 3.4.2(prettier@3.10.3)
             "@types/node":
                 specifier: ^24.19.5
                 version: 24.19.5
@@ -301,6 +304,12 @@ importers:
             prettier:
                 specifier: 3.10.3
                 version: 3.10.3
+            prettier-plugin-sh:
+                specifier: 0.20.2
+                version: 0.20.2(prettier@3.10.3)
+            prettier-plugin-sql:
+                specifier: 0.20.0
+                version: 0.20.0(prettier@3.10.3)
             typescript:
                 specifier: ^5.9
                 version: 5.9.3
@@ -921,6 +930,14 @@ packages:
         engines: { node: ">=20" }
         hasBin: true
 
+    "@prettier/plugin-xml@3.4.2":
+        resolution:
+            {
+                integrity: sha512-/UyNlHfkuLXG6Ed85KB0WBF283xn2yavR+UtRibBRUcvEJId2DSLdGXwJ/cDa1X++SWDPzq3+GSFniHjkNy7yg==,
+            }
+        peerDependencies:
+            prettier: ^3.0.0
+
     "@replit/codemirror-vim-core@0.1.0":
         resolution:
             {
@@ -938,6 +955,46 @@ packages:
             "@codemirror/search": 6.x.x
             "@codemirror/state": 6.x.x
             "@codemirror/view": 6.x.x
+
+    "@reteps/dockerfmt-darwin-arm64@0.5.4":
+        resolution:
+            {
+                integrity: sha512-urMqV+dQyvVI8/WrXwClX9e1PEyS35wFdwJjpZYmL09AkV4Io5U1oam8UBKK7jZk0+YsdF88ay6e86Kn6DIyQg==,
+            }
+        cpu: [arm64]
+        os: [darwin]
+
+    "@reteps/dockerfmt-darwin-x64@0.5.4":
+        resolution:
+            {
+                integrity: sha512-fJORy6DFxbgDiMqxpLTPZlb5KUY0Vq0iR4NGnyKnuYZ9LdZUS508DK2kt/AJ87/jIKNV1qRG0JXG1Tc6xdvWjw==,
+            }
+        cpu: [x64]
+        os: [darwin]
+
+    "@reteps/dockerfmt-linux-arm64@0.5.4":
+        resolution:
+            {
+                integrity: sha512-6pVakO06eXtDuvxy1Dnjs/gQyUoGGycle8PRSt5IFRwLi/AVaOQwfkfmW0WP8VH9wNUeti6BfJ3ksTn2G+XMxg==,
+            }
+        cpu: [arm64]
+        os: [linux]
+
+    "@reteps/dockerfmt-linux-x64@0.5.4":
+        resolution:
+            {
+                integrity: sha512-OD6SIlUV1D4TgJoTui3FMBAZsGbTSPYsiT0BKhD6jMUcJb3GpFTa7dY9rL8rP9FUqfL7OTHVUGUOL4Rh64Olog==,
+            }
+        cpu: [x64]
+        os: [linux]
+
+    "@reteps/dockerfmt@0.5.4":
+        resolution:
+            {
+                integrity: sha512-HEGgXVVOb+JtGUSSzXl/XPKFIZjMDTUoHarCjaQdkY+cb5M9K/O3b5xm+x0IPIk3SfHurbc0bSgcFsQlzjitxA==,
+            }
+        engines: { node: ^v12.20.0 || ^14.13.0 || >=16.0.0 }
+        hasBin: true
 
     "@rollup/rollup-android-arm-eabi@4.70.0":
         resolution:
@@ -1178,6 +1235,12 @@ packages:
                 integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==,
             }
 
+    "@types/pegjs@0.10.6":
+        resolution:
+            {
+                integrity: sha512-eLYXDbZWXh2uxf+w8sXS8d6KSoXTswfps6fvCUuVAGN8eRpfe7h9eSRydxiSJvo9Bf+GzifsDOr9TMQlmJdmkw==,
+            }
+
     "@types/pg@8.23.1":
         resolution:
             {
@@ -1345,6 +1408,12 @@ packages:
                 integrity: sha512-vexdvbD80cVcUGbeXZu/Ka9Osm6wjDJevRI9XEo0i8ZSDKO//A8Thv5iBK2MshOn4BX1XurVM7+WoCiFpw3vew==,
             }
 
+    "@xml-tools/parser@1.0.12":
+        resolution:
+            {
+                integrity: sha512-YNIPbmr/7ClPpWyk0MLImLBLyVLgW+BeOkbd4UDp8w0tCcgU8lmA4karXBF9EQwaQzDTzaBbJtmSA0G2NKKlPA==,
+            }
+
     acorn-jsx@5.3.2:
         resolution:
             {
@@ -1395,6 +1464,13 @@ packages:
         engines: { node: ">=6.0.0" }
         hasBin: true
 
+    big-integer@1.6.52:
+        resolution:
+            {
+                integrity: sha512-QxD8cf2eVqJOOz63z6JIN9BzvVs/dlySa5HGSBH5xtR8dPteIRQnBxxKqkNTiT6jbDTF6jAfrd4oMcND9RGbQg==,
+            }
+        engines: { node: ">=0.6" }
+
     brace-expansion@5.1.6:
         resolution:
             {
@@ -1420,6 +1496,12 @@ packages:
         resolution:
             {
                 integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==,
+            }
+
+    chevrotain@7.1.1:
+        resolution:
+            {
+                integrity: sha512-wy3mC1x4ye+O+QkEinVJkPf5u2vsrDIYW9G7ZuwFl6v/Yu0LwUuT2POsb+NUWApebyxfkQq6+yDfRExbnI5rcw==,
             }
 
     commander@2.20.3:
@@ -1788,6 +1870,13 @@ packages:
         engines: { node: ">=6" }
         hasBin: true
 
+    jsox@1.2.132:
+        resolution:
+            {
+                integrity: sha512-xAM4tsImwwz+dgtOoHejT6I83c+NpGPCswHx4gqczKBBVW9ccexgGfAlKm5ShrSNhs2D0tjh9RPcnK9XTwzFdQ==,
+            }
+        hasBin: true
+
     keyv@5.6.0:
         resolution:
             {
@@ -1881,6 +1970,13 @@ packages:
                 integrity: sha512-y/7KPRPlbPTIQqq+nXYiP3FPcnKP/9jGrMDENgjy72T2S6XhtnSjry0wbQhi7h/CR5BuR5Q4gN7zURnq9BEWIA==,
             }
         engines: { node: ">=18" }
+
+    node-sql-parser@5.4.0:
+        resolution:
+            {
+                integrity: sha512-jVe6Z61gPcPjCElPZ6j8llB3wnqGcuQzefim1ERsqIakxnEy5JlzV7XKdO1KmacRG5TKwPc4vJTgSRQ0LfkbFw==,
+            }
+        engines: { node: ">=8" }
 
     optionator@0.9.4:
         resolution:
@@ -2073,6 +2169,24 @@ packages:
             }
         engines: { node: ">= 0.8.0" }
 
+    prettier-plugin-sh@0.20.2:
+        resolution:
+            {
+                integrity: sha512-4QVyY7Vav0f5i6AVa80SFwUJXaWsAv9t0yUZIivwI0ucxTei6Jwhso/khWqaKDj4QGdwjP2py1nxQrDUeZ0jyQ==,
+            }
+        engines: { node: ">=16.0.0" }
+        peerDependencies:
+            prettier: ^3.6.0
+
+    prettier-plugin-sql@0.20.0:
+        resolution:
+            {
+                integrity: sha512-7GRuduJIbWd10bFfYdFuymZdcVF37ZCukiuVi2a4c5ccqjAxHQtKbK7zSKyqGrFjCOBLQVVz4BStKWV7YvxAFA==,
+            }
+        engines: { node: ^14.18.0 || >=16.0.0 }
+        peerDependencies:
+            prettier: ^3.0.3
+
     prettier@3.10.3:
         resolution:
             {
@@ -2157,6 +2271,12 @@ packages:
             }
         engines: { node: ">=0.10.0" }
 
+    regexp-to-ast@0.5.0:
+        resolution:
+            {
+                integrity: sha512-tlbJqcMHnPKI9zSrystikWKwHkBqu2a/Sgw01h3zFjvYrMxEDYHzzoMZnUrbIfpTFEsoRnnviOXNCzFiSc54Qw==,
+            }
+
     ret@0.1.15:
         resolution:
             {
@@ -2198,6 +2318,13 @@ packages:
             {
                 integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==,
             }
+
+    sh-syntax@0.7.0:
+        resolution:
+            {
+                integrity: sha512-sgMyAxpHiGgAaNg+gD3ad41vha24CzIjjghD4mdiON1lUafZPLJNYknyjcXmU4geilPstd69zCKkpccY0YvajA==,
+            }
+        engines: { node: ">=16.0.0" }
 
     shebang-command@2.0.0:
         resolution:
@@ -2269,6 +2396,12 @@ packages:
         engines: { node: ">=18.12" }
         peerDependencies:
             typescript: ">=4.8.4"
+
+    tslib@2.9.1:
+        resolution:
+            {
+                integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==,
+            }
 
     type-check@0.4.0:
         resolution:
@@ -2799,6 +2932,11 @@ snapshots:
         dependencies:
             playwright: 1.66.1
 
+    "@prettier/plugin-xml@3.4.2(prettier@3.10.3)":
+        dependencies:
+            "@xml-tools/parser": 1.0.12
+            prettier: 3.10.3
+
     "@replit/codemirror-vim-core@0.1.0": {}
 
     "@replit/codemirror-vim@6.4.0(@codemirror/commands@6.11.2)(@codemirror/language@6.13.1)(@codemirror/search@6.7.3)(@codemirror/state@6.7.6)(@codemirror/view@6.44.3)":
@@ -2809,6 +2947,25 @@ snapshots:
             "@codemirror/state": 6.7.6
             "@codemirror/view": 6.44.3
             "@replit/codemirror-vim-core": 0.1.0
+
+    "@reteps/dockerfmt-darwin-arm64@0.5.4":
+        optional: true
+
+    "@reteps/dockerfmt-darwin-x64@0.5.4":
+        optional: true
+
+    "@reteps/dockerfmt-linux-arm64@0.5.4":
+        optional: true
+
+    "@reteps/dockerfmt-linux-x64@0.5.4":
+        optional: true
+
+    "@reteps/dockerfmt@0.5.4":
+        optionalDependencies:
+            "@reteps/dockerfmt-darwin-arm64": 0.5.4
+            "@reteps/dockerfmt-darwin-x64": 0.5.4
+            "@reteps/dockerfmt-linux-arm64": 0.5.4
+            "@reteps/dockerfmt-linux-x64": 0.5.4
 
     "@rollup/rollup-android-arm-eabi@4.70.0":
         optional: true
@@ -2895,6 +3052,8 @@ snapshots:
     "@types/node@24.19.5":
         dependencies:
             undici-types: 7.24.6
+
+    "@types/pegjs@0.10.6": {}
 
     "@types/pg@8.23.1":
         dependencies:
@@ -3082,6 +3241,10 @@ snapshots:
             - bufferutil
             - utf-8-validate
 
+    "@xml-tools/parser@1.0.12":
+        dependencies:
+            chevrotain: 7.1.1
+
     acorn-jsx@5.3.2(acorn@8.19.2):
         dependencies:
             acorn: 8.19.2
@@ -3102,6 +3265,8 @@ snapshots:
     balanced-match@4.0.4: {}
 
     baseline-browser-mapping@2.11.46: {}
+
+    big-integer@1.6.52: {}
 
     brace-expansion@5.1.6:
         dependencies:
@@ -3124,6 +3289,10 @@ snapshots:
             qified: 0.13.4
 
     caniuse-lite@1.0.30001835: {}
+
+    chevrotain@7.1.1:
+        dependencies:
+            regexp-to-ast: 0.5.0
 
     commander@2.20.3: {}
 
@@ -3337,6 +3506,8 @@ snapshots:
 
     json5@2.2.3: {}
 
+    jsox@1.2.132: {}
+
     keyv@5.6.0:
         dependencies:
             "@keyv/serialize": 1.1.1
@@ -3387,6 +3558,11 @@ snapshots:
             "@rollup/rollup-linux-x64-gnu": 4.70.0
 
     node-releases@2.0.70: {}
+
+    node-sql-parser@5.4.0:
+        dependencies:
+            "@types/pegjs": 0.10.6
+            big-integer: 1.6.52
 
     optionator@0.9.4:
         dependencies:
@@ -3489,6 +3665,20 @@ snapshots:
 
     prelude-ls@1.2.1: {}
 
+    prettier-plugin-sh@0.20.2(prettier@3.10.3):
+        dependencies:
+            "@reteps/dockerfmt": 0.5.4
+            prettier: 3.10.3
+            sh-syntax: 0.7.0
+
+    prettier-plugin-sql@0.20.0(prettier@3.10.3):
+        dependencies:
+            jsox: 1.2.132
+            node-sql-parser: 5.4.0
+            prettier: 3.10.3
+            sql-formatter: 15.10.1
+            tslib: 2.9.1
+
     prettier@3.10.3: {}
 
     punycode@2.3.1: {}
@@ -3532,6 +3722,8 @@ snapshots:
 
     react@19.3.1: {}
 
+    regexp-to-ast@0.5.0: {}
+
     ret@0.1.15: {}
 
     rollup@4.70.0:
@@ -3574,6 +3766,8 @@ snapshots:
 
     set-cookie-parser@2.7.3: {}
 
+    sh-syntax@0.7.0: {}
+
     shebang-command@2.0.0:
         dependencies:
             shebang-regex: 3.0.0
@@ -3608,6 +3802,8 @@ snapshots:
     ts-api-utils@2.5.0(typescript@5.9.3):
         dependencies:
             typescript: 5.9.3
+
+    tslib@2.9.1: {}
 
     type-check@0.4.0:
         dependencies:
