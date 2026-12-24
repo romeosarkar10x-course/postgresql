@@ -29,3 +29,18 @@ migration, contention, roles and failover. Keep new rehearsals on disposable inf
 
 For each rehearsal, save the failure scenario, commands, expected invariant, observed evidence and cleanup steps. Repeat
 on changed data without the walkthrough before marking it complete.
+
+## Practice before the rehearsals
+
+Filter **Operations** by **result** and search for these IDs. Each report grades SQL against visible and hidden incident
+data. Record the live evidence above separately before marking a rehearsal complete.
+
+| Rehearsal    | Report ID             | Decision                                           |
+| ------------ | --------------------- | -------------------------------------------------- |
+| Backups      | `recovery-objectives` | Which drills exceeded the loss or downtime budget? |
+| Corruption   | `wal-continuity`      | Where does the readable archive stop?              |
+| Migrations   | `rollout-parity`      | Which rows block cutover?                          |
+| Connections  | `connection-reserve`  | How many connections can each replica use?         |
+| Monitoring   | `alert-duration`      | How long did each incident last?                   |
+| Availability | `promotion-ledger`    | Which requests have missing or duplicate effects?  |
+| Upgrades     | `upgrade-canary`      | Which checks block promotion?                      |

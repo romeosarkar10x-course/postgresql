@@ -7,7 +7,7 @@ PostgreSQL database independently. The learner already knows some MariaDB and wa
 market story, real database, two sessions, casebook and offline UI. Exclude extension-specific coursework. The existing
 lab uses `pg_stat_statements` for instrumentation. No new lesson should require installing an extension.
 
-**Current status.** All five milestones have shipped. The course has 448 exercises across 12 areas, including the
+**Current status.** All five milestones have shipped. The course has 505 exercises across 12 areas, including the
 original 410-exercise budget. The six projects and separate fieldwork are additional. See the delivery log for
 assessment types and remaining gaps. The counts below are proposed planning targets. A topic earns coverage when a
 learner solves a problem and gets meaningful feedback.
@@ -285,3 +285,31 @@ replay and 12 Chromium tests passed. The browser suite covers partial matches, w
 persistence. The program suite now includes 136 checks across 30 assignments. Negative tests cover a missing routine,
 rounding, volatility, grants, rollback-related state, trigger summaries, notification channels and statement timeout.
 The replay also checks that disposable logins and databases are gone.
+
+## Practice beyond server programming
+
+The course now has 505 exercises. The 57 additions comprise 39 executable labs, 11 matching sets and seven operations
+reports. Ten existing Mixed reports and 16 investigations gained stronger grading without changing their IDs or adding
+to the count.
+
+| Assessment         | Exercises |
+| ------------------ | --------: |
+| SQL results        |       252 |
+| Decisions          |       117 |
+| Changes            |        31 |
+| Investigations     |        17 |
+| Executable scripts |        69 |
+| Matching sets      |        19 |
+
+The 39 new scripts have 164 checks across Modeling (12 scripts), Plans (11), Transactions (8) and Operations (8). Checks
+include constraint violations, catalog properties, JSON plans, concurrent transactions and replay after data changes.
+Some index labs discourage sequential scans to test whether the index supports a path. Measure performance separately on
+a representative workload.
+
+All twelve skills include matching. The [transfer dataset](db/transfer) supplies visible and hidden rows for the ten
+previously fixed reports and seven [production evidence reports](content/sets/incident-reports.json5). Each
+investigation requires both recorded evidence and a conclusion or measured counts. Free-text explanations still need
+review. The infrastructure work in [TODO.md](TODO.md) remains separate.
+
+Verification passed with 14 unit tests, 13 Chromium tests, lint, formatting, the production build and an isolated
+PostgreSQL 17 Compose replay of all 505 exercises. The replay includes wrong submissions and restart persistence.

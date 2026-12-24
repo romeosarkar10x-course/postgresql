@@ -14,10 +14,11 @@ docker compose up -d --build
 
 Open **http://127.0.0.1:8000** and choose _Whose receipt is it?_ Pick a lead, run its query, and inspect the rows. The
 objective gives the exact output columns. Use **Explain** to execute a SELECT and inspect its actual plan. Use
-**Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
-your concluding query. The field guide, progressive hints and worked solution are available at any point.
+**Submit** for feedback. In an investigation, run each experiment, record your observations and answer the question in
+**Notes**, then submit your concluding query. The field guide, progressive hints and worked solution are available at
+any point.
 
-- **Navigation.** The quest log lists 448 exercises across 12 skills. Filter by assessment, skill, difficulty or
+- **Navigation.** The quest log lists 505 exercises across 12 skills. Filter by assessment, skill, difficulty or
   progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
   studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** SQL workbench quests have their own tables and two independent database sessions. Use **Run
@@ -44,9 +45,10 @@ your concluding query. The field guide, progressive hints and worked solution ar
   project. The script uses its own fixtures and checks saved progress after restarting the server.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
-and ten advanced studios alongside Practice, Drills, Workshop, Reports and Decisions. Result challenges check column
-names, values, duplicates and requested ordering. Investigations check recorded SQL experiments and require an
-explanation. The worked review lets you evaluate the reasoning in your notes.
+and ten advanced studios alongside Practice, Drills, Workshop, Reports, Decisions, Matching and Programs. Result
+challenges check column names, values, duplicates and requested ordering. Investigations check recorded SQL experiments
+and a conclusion. In `two-counts`, record the six observed counts instead. Free-text explanations still need human
+review. The worked review lets you evaluate the reasoning in your notes.
 
 ### Practice and independent retests
 
@@ -59,6 +61,24 @@ In **Reports**, write SQL from a blank tab or repair a supplied query. The grade
 and hidden fixtures. For example, search for `fk-index-audit` to find foreign keys without a suitable index. Then try
 `receipt-seek` in **Decisions** to choose the index order for a limited lookup. Each decision gives feedback on the
 selected answer. Use the case notes to explain your choice and compare your reasoning with the review.
+
+### Hands-on database labs
+
+Every skill has a **matching** exercise. In **program**, choose a skill below, inspect the starting schema and submit a
+complete SQL script. Each submission uses a disposable PostgreSQL 17 database. Session B runs automatically when a task
+needs a second connection.
+
+| Skill        | Scripts | Try first          | What the grader checks                                                               |
+| ------------ | ------: | ------------------ | ------------------------------------------------------------------------------------ |
+| Modeling     |      12 | `shift-swap`       | A duplicate must fail by default and a deferred swap must succeed.                   |
+| Plans        |      11 | `ordered-receipts` | Inspect the actual index definition and test whether it supports a sort-free lookup. |
+| Transactions |       8 | `busy-dispatch`    | A competing clerk locks a different job on the second run.                           |
+| Operations   |       8 | `restore-serial`   | Resume generated IDs after two separate imports.                                     |
+
+Under **Reports**, the ten unfamiliar Mixed scenarios now use real tables. A saved solution that reconstructs the old
+visible rows with VALUES can fail on hidden data. Keep the query logic and read from the supplied tables. The seven
+Operations reports in **Production evidence** use synthetic incident records. See [TODO.md](TODO.md) for the
+corresponding infrastructure rehearsals.
 
 ### Server programming
 
