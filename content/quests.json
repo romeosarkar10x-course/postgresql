@@ -358,11 +358,7 @@
     "review": "Reducing time between acquiring the row and committing shortens the contention window. A retry still needs to recheck the business invariant.",
     "mode": "investigation",
     "ordered": false,
-    "evidence": [
-      "^\\s*begin",
-      "for\\s+update",
-      "^\\s*(commit|end)"
-    ],
+    "evidence": ["^\\s*begin", "for\\s+update", "^\\s*(commit|end)"],
     "walkthrough": [
       {
         "session": "A",
@@ -739,11 +735,7 @@
     "review": "Index coverage determines whether an index-only plan is possible. The visibility map influences how much heap work that plan performs.",
     "mode": "investigation",
     "ordered": false,
-    "evidence": [
-      "vacuum.*orders",
-      "explain.*where\\s+id",
-      "update\\s+orders"
-    ],
+    "evidence": ["vacuum.*orders", "explain.*where\\s+id", "update\\s+orders"],
     "walkthrough": [
       {
         "session": "A",
