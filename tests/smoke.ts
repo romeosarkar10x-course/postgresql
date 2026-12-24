@@ -129,6 +129,8 @@ async function reset(id: string, scale = "small") {
 const note = "Verified the paired runs and recorded the observation for the course replay.";
 const first = "the-extra-receipts";
 const mistakes: Record<string, [string, string]> = {
+    "storage-policy": ["a.attstorage<>t.typstorage", "false"],
+    "tag-containment": ["min(x.pos) FILTER (WHERE x.tag='access')", "CASE WHEN bool_or(x.tag='access') THEN 1 END"],
     "slug-cleanup": [",'g')) slug", ")) slug"],
     "stage-order": ["status::order_stage", "status"],
     "reset-counters": [" AND ms_after>=ms_before", ""],
@@ -300,7 +302,11 @@ async function exercise() {
             }
         }
         const s = await session(id);
-        if (q.difficulty === "Debug") assert(!(await s.action("submit", q.starter)).passed, id);
+        if (q.difficulty === "Debug" || (q.area === "Mixed" && q.difficulty === "Transfer" && q.starter)) {
+            const attempt = await s.action("submit", q.starter);
+            assert(!attempt.passed, id);
+            if (id === "tag-conversion") assert.match(attempt.feedback, /Hidden fixture/);
+        }
         if (q.mode === "change" && q.area === "Writes") {
             assert(!(await s.action("submit", "UPDATE stock SET units=units")).passed, id);
             if (id === "restock-transfer") {

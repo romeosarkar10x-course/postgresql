@@ -80,3 +80,9 @@ CREATE INDEX ON order_items (quantity, order_id);
 CREATE INDEX ON orders (merchant_id)
 WHERE
     status = 'paid';
+
+-- A column policy can diverge from its type default without rewriting existing rows.
+ALTER TABLE orders
+ALTER COLUMN details
+SET
+    STORAGE EXTERNAL;

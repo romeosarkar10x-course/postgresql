@@ -64,11 +64,11 @@
     ],
     [
         "storage-policy",
-        "Read storage policy",
-        "For each user column of orders return column_name and the one-letter attstorage code as storage_code text, in definition order.",
-        "SELECT attname::text column_name,attstorage::text storage_code FROM pg_attribute WHERE attrelid='orders'::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum",
-        "Use the attribute catalog rather than a sample row.",
-        "Cast the internal char type to text.",
+        "Audit column storage overrides",
+        "For each user column of orders return column_name, storage_code (one-letter attstorage as text) and customized (boolean indicating a difference from the declared type’s default storage policy). Sort in definition order.",
+        "SELECT a.attname::text column_name,a.attstorage::text storage_code,a.attstorage<>t.typstorage customized FROM pg_attribute a JOIN pg_type t ON t.oid=a.atttypid WHERE a.attrelid='orders'::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum",
+        "Compare each column with its own declared type.",
+        "Join atttypid to pg_type.oid and compare attstorage with typstorage.",
         "Storage policy describes available strategies. The actual representation depends on the row and value size.",
     ],
     [
