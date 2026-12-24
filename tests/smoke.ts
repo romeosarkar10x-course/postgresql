@@ -278,6 +278,14 @@ async function exercise() {
     close();
     for (const q of quests) {
         const { id, walkthrough } = q;
+        if (q.mode === "decision") {
+            for (const sql of [...Object.keys(q.corrections!), q.solution]) {
+                const result = gradeSchema.parse(await api("decision", { id, sql }));
+                assert.equal(result.passed, sql === q.solution, id);
+                assert(result.feedback.length > 10, id);
+            }
+            continue;
+        }
         if (q.mode === "investigation") {
             await reset(id, walkthrough[0]?.scale);
             for (const [i, step] of walkthrough.entries()) {
@@ -289,6 +297,30 @@ async function exercise() {
         }
         const s = await session(id);
         if (q.difficulty === "Debug") assert(!(await s.action("submit", q.starter)).passed, id);
+        if (q.mode === "change" && q.area === "Writes") {
+            assert(!(await s.action("submit", "UPDATE stock SET units=units")).passed, id);
+            if (id === "restock-transfer") {
+                const bad = await s.action(
+                    "submit",
+                    "UPDATE stock SET units=units+CASE id WHEN 2 THEN -3 ELSE 3 END WHERE id IN (2,3)",
+                );
+                assert.match(bad.feedback, /Hidden fixture/);
+            }
+            if (id === "debt-receipts")
+                assert.match(
+                    (await s.action("submit", "UPDATE stock SET units=-units WHERE units<0")).feedback,
+                    /RETURNING/,
+                );
+            if (id === "replay-credit")
+                assert(
+                    !(
+                        await s.action(
+                            "submit",
+                            "INSERT INTO staging VALUES (2,0,4) ON CONFLICT DO NOTHING; UPDATE stock SET units=units+4 WHERE id=2",
+                        )
+                    ).passed,
+                );
+        }
         if (id === "stock-floor") {
             for (const bad of [
                 "SELECT 0",

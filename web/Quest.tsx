@@ -1,3 +1,4 @@
+import { Decision } from "./Decision";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./Icon";
@@ -68,7 +69,8 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                 <span id="quest-state">{done && "Completed"}</span>
             </div>
             <p className="skill">
-                {q.skill} · {q.difficulty} · {q.dataset} · {q.mode}
+                {q.skill} · {q.difficulty} · {q.mode !== "decision" && q.dataset + " · "}
+                {q.mode}
             </p>
             {q.prerequisites.map((id) => (
                 <Link key={id} to={"/" + id}>
@@ -154,133 +156,148 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             </ol>
                         </details>
                     )}
-                    <details className="fold">
-                        <summary>Hints</summary>
-                        <ol>
-                            {q.hints.slice(0, hints).map((t) => (
-                                <li key={t}>{t}</li>
-                            ))}
-                        </ol>
-                        {hints < q.hints.length && (
+                    {q.mode !== "decision" && (
+                        <>
+                            {" "}
+                            <details className="fold">
+                                <summary>Hints</summary>
+                                <ol>
+                                    {q.hints.slice(0, hints).map((t) => (
+                                        <li key={t}>{t}</li>
+                                    ))}
+                                </ol>
+                                {hints < q.hints.length && (
+                                    <button
+                                        className="small"
+                                        onClick={() => {
+                                            course.edit(q, { assisted: true });
+                                            setHints(hints + 1);
+                                        }}
+                                    >
+                                        {hints ? "Reveal next hint" : "Reveal a hint"}
+                                    </button>
+                                )}
+                            </details>
+                            <details
+                                className="fold"
+                                onToggle={(e) => {
+                                    if (e.currentTarget.open) course.edit(q, { assisted: true });
+                                }}
+                            >
+                                <summary>Worked solution</summary>
+                                <pre>{q.solution}</pre>
+                                <p id="review">{q.review}</p>
+                            </details>
                             <button
                                 className="small"
                                 onClick={() => {
-                                    course.edit(q, { assisted: true });
-                                    setHints(hints + 1);
+                                    setHints(0);
+                                    course.edit(q, { assisted: false, sql: "" });
+                                    setStep({ session, sql: "" });
+                                    setPane("SQL");
+                                    document
+                                        .querySelectorAll<HTMLDetailsElement>(".brief details")
+                                        .forEach((el) => (el.open = false));
                                 }}
                             >
-                                {hints ? "Reveal next hint" : "Reveal a hint"}
+                                Retry from blank
                             </button>
-                        )}
-                    </details>
-                    <details
-                        className="fold"
-                        onToggle={(e) => {
-                            if (e.currentTarget.open) course.edit(q, { assisted: true });
-                        }}
-                    >
-                        <summary>Worked solution</summary>
-                        <pre>{q.solution}</pre>
-                        <p id="review">{q.review}</p>
-                    </details>
-                    <button
-                        className="small"
-                        onClick={() => {
-                            setHints(0);
-                            course.edit(q, { assisted: false, sql: "" });
-                            setStep({ session, sql: "" });
-                            setPane("SQL");
-                            document
-                                .querySelectorAll<HTMLDetailsElement>(".brief details")
-                                .forEach((el) => (el.open = false));
-                        }}
-                    >
-                        Retry from blank
-                    </button>
+                        </>
+                    )}
                 </article>
-                <section className="workbench" aria-label="SQL workbench">
-                    <div className="panel-heading bench-heading">
-                        <Icon name="terminal" />
-                        <h3>SQL workbench</h3>
-                        <label className="session-label">
-                            <span className="sr">Database session</span>
-                            <select
-                                value={session}
-                                onChange={(e) => changeSession(sessionSchema.parse(e.target.value))}
-                            >
-                                {sessionSchema.options.map((s) => (
-                                    <option key={s} value={s}>
-                                        Session {s}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                    </div>
-                    {sessionSchema.options.map((label) => (
-                        <div key={label + revision} hidden={label !== session}>
-                            <SessionView
-                                course={course}
-                                q={q}
-                                session={label}
-                                active={label === session}
-                                step={step?.session === label ? step : undefined}
-                                onRun={() => setHistoryVersion((v) => v + 1)}
-                                onPlan={() => {
-                                    if (activeSession.current === label) setPane("Plans");
-                                }}
-                            />
+                {q.mode === "decision" ? (
+                    <Decision course={course} q={q} />
+                ) : (
+                    <section className="workbench" aria-label="SQL workbench">
+                        <div className="panel-heading bench-heading">
+                            <Icon name="terminal" />
+                            <h3>SQL workbench</h3>
+                            <label className="session-label">
+                                <span className="sr">Database session</span>
+                                <select
+                                    value={session}
+                                    onChange={(e) => changeSession(sessionSchema.parse(e.target.value))}
+                                >
+                                    {sessionSchema.options.map((s) => (
+                                        <option key={s} value={s}>
+                                            Session {s}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
                         </div>
-                    ))}
-                    <div className="run-status" role="status">
-                        {course.messages.get(q.id) || course.messages.get(key)}
-                    </div>
-                    <div className="tabs" aria-label="Workbench panels">
-                        {panes.map((p) => (
-                            <button key={p} aria-pressed={pane === p} onClick={() => setPane(p)}>
-                                {p}
-                            </button>
-                        ))}
-                    </div>
-                    <div hidden={pane === "SQL"} className="pane" id={"pane-" + pane.toLowerCase()}>
-                        {(pane === "Plans" || pane === "Runs") && (
-                            <History key={pane + revision + "-" + historyVersion} id={q.id} plans={pane === "Plans"} />
-                        )}
-                        {pane === "Notes" && (
-                            <>
-                                <label htmlFor="note">Case notes</label>
-                                <p className="muted">Record your prediction, what you measured, and what changed.</p>
-                                <textarea
-                                    id="note"
-                                    autoFocus
-                                    rows={5}
-                                    placeholder="My prediction…"
-                                    value={draft.note}
-                                    onChange={(e) => course.edit(q, { note: e.target.value })}
+                        {sessionSchema.options.map((label) => (
+                            <div key={label + revision} hidden={label !== session}>
+                                <SessionView
+                                    course={course}
+                                    q={q}
+                                    session={label}
+                                    active={label === session}
+                                    step={step?.session === label ? step : undefined}
+                                    onRun={() => setHistoryVersion((v) => v + 1)}
+                                    onPlan={() => {
+                                        if (activeSession.current === label) setPane("Plans");
+                                    }}
                                 />
-                            </>
-                        )}
-                    </div>
-                    <div className="bench-foot">
-                        <button className="text-button" onClick={() => settings.current?.showModal()}>
-                            <Icon name="reset" />
-                            Lab settings
-                        </button>
-                        <button
-                            className="text-button"
-                            onClick={() => {
-                                course.edit(q, {});
-                                void course.save(q.id);
-                            }}
-                        >
-                            <Icon name="save" />
-                            {course.dirty.has(q.id)
-                                ? "Save changes"
-                                : course.progress[q.id]
-                                  ? "Draft saved"
-                                  : "Save draft"}
-                        </button>
-                    </div>
-                </section>
+                            </div>
+                        ))}
+                        <div className="run-status" role="status">
+                            {course.messages.get(q.id) || course.messages.get(key)}
+                        </div>
+                        <div className="tabs" aria-label="Workbench panels">
+                            {panes.map((p) => (
+                                <button key={p} aria-pressed={pane === p} onClick={() => setPane(p)}>
+                                    {p}
+                                </button>
+                            ))}
+                        </div>
+                        <div hidden={pane === "SQL"} className="pane" id={"pane-" + pane.toLowerCase()}>
+                            {(pane === "Plans" || pane === "Runs") && (
+                                <History
+                                    key={pane + revision + "-" + historyVersion}
+                                    id={q.id}
+                                    plans={pane === "Plans"}
+                                />
+                            )}
+                            {pane === "Notes" && (
+                                <>
+                                    <label htmlFor="note">Case notes</label>
+                                    <p className="muted">
+                                        Record your prediction, what you measured, and what changed.
+                                    </p>
+                                    <textarea
+                                        id="note"
+                                        autoFocus
+                                        rows={5}
+                                        placeholder="My prediction…"
+                                        value={draft.note}
+                                        onChange={(e) => course.edit(q, { note: e.target.value })}
+                                    />
+                                </>
+                            )}
+                        </div>
+                        <div className="bench-foot">
+                            <button className="text-button" onClick={() => settings.current?.showModal()}>
+                                <Icon name="reset" />
+                                Lab settings
+                            </button>
+                            <button
+                                className="text-button"
+                                onClick={() => {
+                                    course.edit(q, {});
+                                    void course.save(q.id);
+                                }}
+                            >
+                                <Icon name="save" />
+                                {course.dirty.has(q.id)
+                                    ? "Save changes"
+                                    : course.progress[q.id]
+                                      ? "Draft saved"
+                                      : "Save draft"}
+                            </button>
+                        </div>
+                    </section>
+                )}
             </div>
             {done && next && (
                 <Link className="small next" to={"/" + next.id}>

@@ -48,6 +48,14 @@ async function post(path: string, req: IncomingMessage) {
         book.save(id, body);
         return { ok: true };
     }
+    if (ws.q.mode === "decision") {
+        const answer = body.sql;
+        if (path !== "/api/decision" || !answer || !ws.q.choices?.includes(answer))
+            throw new LabError("Choose one of the listed responses.");
+        const passed = answer === ws.q.solution;
+        book.save(id, body, passed);
+        return { passed, feedback: passed ? "Correct. " + ws.q.review : ws.q.corrections![answer] };
+    }
     if (path === "/api/reset" || path === "/api/token") {
         const work = ws.gate.then(async () => {
             const reset = path === "/api/reset";
@@ -75,7 +83,7 @@ async function post(path: string, req: IncomingMessage) {
     if (!p || p.generation !== generation) throw new LabError("Session expired. Reconnect to the lab.");
     if (path === "/api/change" && ws.q.mode === "change" && body.sql) {
         const started = performance.now();
-        const problem = await gradeChange(id, body.sql);
+        const problem = await gradeChange(ws.q, body.sql);
         if (ws.slots.get(session) !== p) throw new LabError("Session changed during grading.");
         book.record(id, body.sql, {
             session,

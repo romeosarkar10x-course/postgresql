@@ -166,3 +166,23 @@ test("production skills connect terminal drills to quests", async ({ page }) => 
     await page.getByRole("link", { name: "Migrations under load" }).click();
     await expect(page.locator("#quest-title")).toHaveText("Below zero");
 });
+test("find a schema decision, review a mistake and retain notes on retry", async ({ page }) => {
+    const q = quests.find((q) => q.id === "optional-code")!;
+    await page.goto("/#/" + opening.id);
+    await page.getByText(/Filter quests/).click();
+    await page.getByLabel("Search quests").fill("optional-code");
+    await page.getByRole("link", { name: q.title }).click();
+    const wrong = Object.keys(q.corrections!)[0]!;
+    await page.getByRole("radio", { name: wrong, exact: true }).check();
+    await button(page, "Check response").click();
+    await expect(page.locator(".decision").getByRole("status")).toContainText(q.corrections![wrong]!);
+    await page.getByLabel("Case notes (self-review)").fill("Check two nulls for the same stall.");
+    await page.getByRole("radio", { name: q.solution, exact: true }).check();
+    await button(page, "Check response").click();
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
+    await page.reload();
+    await expect(page.getByRole("radio", { name: q.solution, exact: true })).toBeChecked();
+    await button(page, "Retry from blank").click();
+    await expect(page.locator("input:checked")).toHaveCount(0);
+    await expect(page.getByLabel("Case notes (self-review)")).toHaveValue("Check two nulls for the same stall.");
+});

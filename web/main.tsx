@@ -90,11 +90,19 @@ function Casebook({ course, journal }: { course: Course; journal: React.RefObjec
 }
 function Workshop({ course, q }: { course: Course; q: Quest }) {
     useSyncExternalStore(course.subscribe, course.snapshot);
+    const [search, setSearch] = useState("");
+    const term = search.trim().toLowerCase();
+    const [mode, setMode] = useState("");
     const [area, setArea] = useState("");
     const [level, setLevel] = useState("");
     const [status, setStatus] = useState("");
     const filtered = course.quests.filter(
         (item) =>
+            (!term ||
+                [item.title, item.id, item.task, item.skill, item.act].some((field) =>
+                    field.toLowerCase().includes(term),
+                )) &&
+            (!mode || item.mode === mode) &&
             (!area || item.area === area) &&
             (!level || item.difficulty === level) &&
             (!status ||
@@ -182,7 +190,17 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                     <progress id="course-progress" max={course.quests.length} value={count} />
                     <details className="filters">
                         <summary>Filter quests ({filtered.length})</summary>
+                        <label>
+                            Search quests
+                            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+                        </label>
                         {[
+                            {
+                                name: "Assessment",
+                                value: mode,
+                                set: setMode,
+                                options: new Set(course.quests.map((x) => x.mode)),
+                            },
                             {
                                 name: "Skill",
                                 value: area,
@@ -245,13 +263,14 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                         <p>See the production skills path in README.md for predictions and acceptance checks.</p>
                     </details>
                     <nav id="quest-list" aria-label="Course quests">
+                        {!filtered.length && <p>No matches. Try a shorter search or clear a filter.</p>}
                         {Array.from(new Set(filtered.map((item) => item.track))).map((track) => {
                             const list = filtered.filter((item) => item.track === track);
                             return (
                                 <details
                                     className="track"
                                     key={track}
-                                    open={track === q.track || !!(area || level || status)}
+                                    open={track === q.track || !!(area || level || status || term || mode)}
                                 >
                                     <summary>
                                         <Icon

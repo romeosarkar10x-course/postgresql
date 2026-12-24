@@ -1,3 +1,4 @@
+import type { Quest } from "../shared/contracts.ts";
 import pg from "pg";
 import { inspect } from "./sql.ts";
 import { sandbox } from "./database.ts";
@@ -94,7 +95,62 @@ async function check(c: pg.Client, id: string) {
     return null;
 }
 
-export async function gradeChange(id: string, sql: string) {
+// Compare a submission and the reference from identical starting rows. DML cannot
+// change the schema, and each replay rolls back before the next fixture is loaded.
+async function gradeWrite(q: Quest, parts: ReturnType<typeof inspect>) {
+    if (parts.some((p) => !["InsertStmt", "UpdateStmt", "DeleteStmt", "MergeStmt"].includes(p.kind)))
+        return "Submit only data changes. Keep the stockroom schema intact.";
+    return sandbox(async (c) => {
+        async function run(script: ReturnType<typeof inspect>) {
+            await c.query("SAVEPOINT inventory");
+            const receipts: string[] = [];
+            for (const part of script) {
+                const result = await c.query({ text: part.sql, rowMode: "array" });
+                if (result.fields.length)
+                    receipts.push(
+                        JSON.stringify([
+                            result.fields.map((f) => f.name),
+                            result.rows.map((row) => JSON.stringify(row)).sort(),
+                        ]),
+                    );
+            }
+            const stock = (await c.query("SELECT * FROM stock ORDER BY id")).rows;
+            const staging = (await c.query("SELECT * FROM staging ORDER BY id,revision")).rows;
+            await c.query("ROLLBACK TO inventory; RELEASE inventory");
+            return { stock, staging, receipts };
+        }
+        for (const fixture of ["Visible", "Hidden"]) {
+            if (fixture === "Hidden")
+                await c.query(`UPDATE stock SET units=2 WHERE id=2;
+                INSERT INTO stock VALUES(4,-9),(6,4),(7,22),(8,0),(13,8);
+                INSERT INTO staging VALUES(4,1,2),(4,2,0),(6,3,9),(6,5,3),(9,2,-4),(9,4,6),(10,1,0),(13,1,8),(11,1,-3),(11,2,3),(12,1,0),(12,2,2),(12,3,-2)`);
+            const expected = await run(inspect(q.solution, true));
+            const actual = await run(q.id === "replay-credit" ? [...parts, ...parts] : parts);
+            for (const key of ["stock", "staging", "receipts"] as const) {
+                if (key === "receipts" && !expected.receipts.length) continue;
+                if (JSON.stringify(expected[key]) !== JSON.stringify(actual[key])) {
+                    if (key === "receipts")
+                        return fixture + " fixture • Check the RETURNING column names, values and affected rows.";
+                    const rows = expected[key];
+                    const index = rows.findIndex((row, i) => JSON.stringify(actual[key][i]) !== JSON.stringify(row));
+                    return (
+                        fixture +
+                        " fixture • Check " +
+                        key +
+                        " in key order. " +
+                        (index < 0
+                            ? "Unexpected extra rows."
+                            : "First expected difference at " + JSON.stringify(rows[index]) + ".")
+                    );
+                }
+            }
+        }
+        return null;
+    });
+}
+
+export async function gradeChange(q: Quest, sql: string) {
+    const { id } = q;
     try {
         const parts = inspect(sql, true);
         if (
@@ -107,6 +163,7 @@ export async function gradeChange(id: string, sql: string) {
             )
         )
             return "Submit up to ten table or data changes. SELECT output cannot demonstrate a migration.";
+        if (q.area === "Writes" && id !== "stock-import") return await gradeWrite(q, parts);
         return await sandbox(async (c) => {
             await c.query("INSERT INTO stock VALUES(4,-9)");
             for (let i = 0; i < (id === "stock-import" ? 2 : 1); i++) {

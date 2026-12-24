@@ -1,3 +1,4 @@
+import JSON5 from "json5";
 import { loadCourse } from "../server/course.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,7 +13,14 @@ import { investigation } from "../server/grading.ts";
 import { historySchema } from "../shared/contracts.ts";
 
 test("the course index includes every topic exactly once", () => {
-    const paths = loadCourse().map(({ track, id }) => join(track.toLowerCase(), id + ".json5"));
+    const index: { track: string; set?: string; include?: string[] }[] = JSON5.parse(
+        readFileSync("content/course.json5", "utf8"),
+    );
+    const paths = index.flatMap(({ track, set, include }) =>
+        set ? ["sets/" + set + ".json5"] : include!.map((id) => join(track.toLowerCase(), id + ".json5")),
+    );
+    const quests = loadCourse();
+    assert.equal(new Set(quests.map((q) => q.id)).size, quests.length);
     assert.deepEqual(paths.sort(), globSync("*/*.json5", { cwd: "content" }).sort());
 });
 
