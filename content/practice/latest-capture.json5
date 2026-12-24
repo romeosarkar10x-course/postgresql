@@ -1,0 +1,16 @@
+{
+    title: "The last good seal",
+    skill: "DISTINCT ON",
+    scene: "A retry can fail after a successful charge.",
+    task: "For every order with a capture, return order_id, payment_id and amount from its highest-ID captured payment. Sort by order_id ascending.",
+    starter: "SELECT * FROM payments WHERE order_id<=5 ORDER BY order_id,id",
+    solution: "SELECT DISTINCT ON (order_id) order_id,id AS payment_id,amount FROM payments WHERE status='captured' ORDER BY order_id,id DESC",
+    lesson: ["DISTINCT ON keeps the first row in each ordered group."],
+    hints: [
+        "Discard unsuccessful events before choosing a winner.",
+        "Try DISTINCT ON (order_id) with ORDER BY order_id, id DESC.",
+    ],
+    review: "Independent maxima can combine two payments. Start ORDER BY with the grouping key and then sort IDs descending.",
+    mode: "result",
+    ordered: true,
+}

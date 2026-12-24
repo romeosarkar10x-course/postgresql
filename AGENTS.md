@@ -8,5 +8,5 @@
 git -c user.name=Codex -c user.email=codex@openai.com -c commit.gpgSign=false commit -m "Describe the change"
 ```
 
-- Verify both identities and the unsigned status with `git log -1 --format='%an <%ae> | %cn <%ce> | %G?'`.
-  The signature status should be `N`.
+- Verify both identities and the unsigned status with `git log -1 --format='%an <%ae> | %cn <%ce> | %G?'`. The signature
+  status should be `N`.

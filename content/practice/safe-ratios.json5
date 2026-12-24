@@ -1,0 +1,16 @@
+{
+    title: "Stall conversion",
+    skill: "Numeric division",
+    scene: "The council wants to compare stalls without penalizing an unopened shop.",
+    task: "For each merchant return merchant_id and paid_share, the fraction of all orders that are paid, rounded to 3 decimal places. Return NULL for no orders. Sort by merchant_id ascending.",
+    starter: "SELECT status,count(*) FROM orders GROUP BY status",
+    solution: "SELECT m.id AS merchant_id,round(count(o.id) FILTER (WHERE status='paid')::numeric/nullif(count(o.id),0),3) AS paid_share FROM merchants m LEFT JOIN orders o ON m.id=o.merchant_id GROUP BY m.id ORDER BY m.id",
+    lesson: ["PostgreSQL divides integers by truncating toward zero."],
+    hints: [
+        "Start from merchants and count real order IDs twice, filtering only the numerator.",
+        "Divide a numeric count by NULLIF(count(o.id), 0).",
+    ],
+    review: "Casting after integer division loses the fraction. Cast one operand first and use NULLIF on the denominator.",
+    mode: "result",
+    ordered: true,
+}

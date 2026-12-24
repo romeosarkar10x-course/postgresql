@@ -45,3 +45,29 @@ INSERT INTO
 VALUES
     (81, 'B', '2025-02-01 14:59+00', '2025-02-01 18:00+00'),
     (82, 'B', '2025-02-01 18:00+00', '2025-02-01 20:00+00');
+
+INSERT INTO
+    customers
+VALUES
+    (71, 'New arrival');
+
+INSERT INTO
+    orders (id, merchant_id, customer_id, status, placed_at, total)
+VALUES
+    (905, 1, 71, 'pending', '2025-02-28 23:59:59.999999+00', 12),
+    (906, 1, 2, 'paid', '2025-03-01 00:00+00', 17),
+    (907, 1, 2, 'paid', '2025-03-01 00:00+00', 21),
+    (908, 2, 1, 'paid', '2025-02-01 00:00+00', 31);
+
+INSERT INTO
+    payments
+VALUES
+    (905, 906, 'captured', 12),
+    (906, 906, 'captured', 5),
+    (907, 906, 'failed', 10);
+
+INSERT INTO
+    order_items
+VALUES
+    (906, 906, 2, 8),
+    (908, 908, 1, 31);

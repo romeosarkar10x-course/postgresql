@@ -1,0 +1,16 @@
+{
+    title: "Quiet days",
+    skill: "Calendar series",
+    scene: "Blank days on the wall calendar could mean zero sales or missing paperwork.",
+    task: "Return day (date) and paid_count for each UTC date from February 23 through March 1, 2025 inclusive. Include zeros and sort by day ascending.",
+    starter: "SELECT placed_at,status FROM orders ORDER BY placed_at DESC LIMIT 8",
+    solution: "SELECT date '2025-02-23'+n AS day,count(o.id) AS paid_count FROM generate_series(0,6) n LEFT JOIN orders o ON (o.placed_at AT TIME ZONE 'UTC')::date=date '2025-02-23'+n AND status='paid' GROUP BY n ORDER BY n",
+    lesson: ["A fact table cannot emit groups for absent dates."],
+    hints: [
+        "Generate seven integer offsets and add them to the first date.",
+        "LEFT JOIN orders to generate_series(0,6) and count orders.id.",
+    ],
+    review: "COUNT(*) over a left join reports one on quiet days. Count the matched order key and keep paid in ON.",
+    mode: "result",
+    ordered: true,
+}

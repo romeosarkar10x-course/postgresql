@@ -2,6 +2,7 @@ import { loadCourse } from "../server/course.ts";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const quests = loadCourse();
+const opening = quests.find((q) => q.id === "the-extra-receipts")!;
 const editor = (p: Page) => p.locator(".cm-content:visible");
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
 const results = (p: Page) => p.locator('[data-component="Results"]:visible');
@@ -21,8 +22,9 @@ async function reset(page: Page, scale = "small") {
     await expect(button(page, "Run all")).toBeEnabled();
 }
 test("workbench, scripts, pagination, plans and casebook", async ({ page }) => {
-    await page.goto("/#/" + quests[0]!.id);
+    await page.goto("/#/" + opening.id);
     await expect(editor(page)).toContainText("payment_id");
+    await expect(button(page, "Run statement")).toBeEnabled();
     await editor(page).press("Control+Enter");
     await expect(results(page)).toContainText("payment_id");
     await sql(page, "SELECT 123 AS first_value; SELECT 456 AS second_value;");
@@ -49,7 +51,7 @@ test("workbench, scripts, pagination, plans and casebook", async ({ page }) => {
     await editor(page).press("Control+Enter");
     await button(page, "Next page").click();
     await expect(button(page, "Previous page")).toBeEnabled();
-    await sql(page, quests[0]!.solution);
+    await sql(page, opening.solution);
     await button(page, "Explain").click();
     await expect(page.getByText("Latest plan")).toBeVisible();
     await button(page, "Submit").click();
@@ -57,7 +59,7 @@ test("workbench, scripts, pagination, plans and casebook", async ({ page }) => {
     await button(page, "Runs").click();
     await expect(page.locator("#pane-runs details").first()).toBeVisible();
     await page.reload();
-    await expect(editor(page)).toContainText(quests[0]!.solution.slice(0, 12));
+    await expect(editor(page)).toContainText(opening.solution.slice(0, 12));
     await button(page, "Casebook").click();
     const file = page.waitForEvent("download");
     await button(page, "Export casebook").click();
@@ -112,4 +114,23 @@ test("explorer settings stay scoped and Data tabs cannot be submitted", async ({
     await button(page, "orders").click();
     await expect(button(page, "Submit")).toBeDisabled();
     await expect(results(page)).toContainText("merchant_id");
+});
+
+test("Practice navigation, hints and saved work", async ({ page }) => {
+    await page.goto("/#/" + opening.id);
+    await page.locator("summary").filter({ hasText: "Practice" }).click();
+    const q = quests.find((q) => q.id === "anonymous-orders")!;
+    await page.getByRole("link", { name: q.title }).click();
+    await page.getByText("Hints", { exact: true }).click();
+    await button(page, "Reveal a hint").click();
+    await expect(page.getByText(q.hints[0]!, { exact: true })).toBeVisible();
+    await sql(page, "SELECT 44 AS wrong");
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Expected columns/)).toBeVisible();
+    await sql(page, q.solution);
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Signed off/)).toBeVisible();
+    await page.reload();
+    await expect(editor(page)).toContainText("identified");
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
 });

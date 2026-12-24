@@ -33,4 +33,14 @@
             "recovery-watch",
         ],
     },
+    {
+        track: "Practice",
+        act: "I · Closing the stalls",
+        include: ["anonymous-orders", "unpaid-customers", "capture-gaps", "safe-ratios", "march-boundary"],
+    },
+    {
+        track: "Practice",
+        act: "II · Auditing the books",
+        include: ["latest-capture", "repeat-buyers", "daily-gaps", "running-balance", "reconcile-lines"],
+    },
 ]

@@ -1,0 +1,16 @@
+{
+    title: "The short manifest",
+    skill: "Reconciliation",
+    scene: "The warehouse wants to inspect discrepancies before dispatch.",
+    task: "For paid orders where booked total differs from the sum of quantity times unit_price return order_id, booked, line_total. Missing lines sum to zero. Sort by order_id ascending.",
+    starter: "SELECT * FROM order_items ORDER BY order_id,id LIMIT 12",
+    solution: "SELECT o.id AS order_id,o.total AS booked,coalesce(sum(quantity*unit_price),0) AS line_total FROM orders o LEFT JOIN order_items i ON i.order_id=o.id WHERE status='paid' GROUP BY o.id HAVING o.total<>coalesce(sum(quantity*unit_price),0) ORDER BY o.id",
+    lesson: ["SUM ignores nulls and returns NULL for an empty input."],
+    hints: [
+        "Keep every paid order and compare the group sum in HAVING.",
+        "Use COALESCE(sum(quantity * unit_price), 0) in both SELECT and HAVING.",
+    ],
+    review: "DISTINCT removes legitimate equal lines. Sum all extended prices and replace the missing sum with zero.",
+    mode: "result",
+    ordered: true,
+}

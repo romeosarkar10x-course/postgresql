@@ -1,3 +1,4 @@
+import { loadCourse } from "../server/course.ts";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -121,10 +122,36 @@ async function reset(id: string, scale = "small") {
 }
 const note = "Verified the paired runs and recorded the observation for the course replay.";
 const first = "the-extra-receipts";
+const mistakes: Record<string, [string, string]> = {
+    "anonymous-orders": ["count(o.id)", "count(*)"],
+    "unpaid-customers": [
+        "NOT EXISTS (SELECT FROM orders o WHERE o.customer_id=c.id AND",
+        "c.id NOT IN (SELECT customer_id FROM orders o WHERE",
+    ],
+    "capture-gaps": [" AND p.status='captured'", ""],
+    "safe-ratios": ["::numeric", ""],
+    "march-boundary": ["placed_at <", "placed_at <="],
+    "latest-capture": ["WHERE status='captured'", "WHERE status IN ('captured','failed')"],
+    "repeat-buyers": ["DISTINCT merchant_id", "merchant_id"],
+    "daily-gaps": ["count(o.id)", "count(*)"],
+    "running-balance": ["placed_at,id ROWS UNBOUNDED PRECEDING", "placed_at"],
+    "reconcile-lines": ["LEFT JOIN", "JOIN"],
+};
 async function exercise() {
     const quests = questsSchema.parse(await api("quests"));
-    assert.equal(quests.length, 28);
-    assert.equal(quests.filter((q) => q.mode === "result").length, 11);
+    assert.deepEqual(quests, loadCourse());
+    assert.equal(quests[0]?.id, first);
+    for (const id of [
+        ...Object.keys(mistakes),
+        ..."the-extra-receipts the-empty-stall payout-sheet first-three next-ferry workload-watch second-port temporal-contracts cohort-book catalogue-search batch-manifests".split(
+            " ",
+        ),
+    ])
+        assert.equal(quests.find((q) => q.id === id)?.mode, "result", id);
+    for (const id of "ledger-inventory plan-trail gate-index fair-skew blocked-clerk two-counts query-path heap-visit sort-spill ledger-growth last-commit event-archives planner-desk cargo-ingest night-watch merchant-window recovery-watch".split(
+        " ",
+    ))
+        assert.equal(quests.find((q) => q.id === id)?.mode, "investigation", id);
     assert.match(await (await fetch(origin)).text(), /The Night/);
     assert.equal(
         (
@@ -255,6 +282,22 @@ async function exercise() {
             }
         }
         const s = await session(id);
+        const mistake = mistakes[id];
+        if (mistake) {
+            const bad = await s.action("submit", q.solution.replace(...mistake));
+            assert(!bad.passed, id);
+            if (id === "march-boundary") {
+                assert.match(bad.feedback, /Hidden fixture/);
+                assert(
+                    (
+                        await s.action(
+                            "submit",
+                            "SELECT id AS order_id FROM orders WHERE date_trunc('month',placed_at AT TIME ZONE 'UTC')=date '2025-02-01' ORDER BY 1",
+                        )
+                    ).passed,
+                );
+            }
+        }
         if (q.requiresPlan) {
             assert(!(await s.action("submit", q.solution, note)).passed);
             await s.action("explain", q.solution);
@@ -276,6 +319,7 @@ try {
     await server.stop();
     server = launch();
     await server.ready;
+    assert(progressSchema.parse(await api("progress"))["anonymous-orders"]?.completed);
     const saved = progressSchema.parse(await api("progress"))[first];
     assert(saved?.completed && saved.sql === "SELECT 1" && saved.note === note);
     await (await session(first)).run("SELECT * FROM restart_probe");

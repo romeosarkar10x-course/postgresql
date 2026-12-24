@@ -1,0 +1,16 @@
+{
+    title: "Unused loyalty cards",
+    skill: "NULL-safe anti-joins",
+    scene: "The clerk wants to send a first-purchase invitation.",
+    task: "Return each registered customer with no paid orders as customer_id, name in ascending customer_id order. Anonymous purchases belong to nobody.",
+    starter: "SELECT DISTINCT customer_id FROM orders ORDER BY customer_id NULLS FIRST",
+    solution: "SELECT c.id AS customer_id,c.name FROM customers c WHERE NOT EXISTS (SELECT FROM orders o WHERE o.customer_id=c.id AND o.status='paid') ORDER BY c.id",
+    lesson: ["A comparison with NULL yields unknown. WHERE keeps only true."],
+    hints: [
+        "Ask whether a paid order exists for this specific customer.",
+        "Use WHERE NOT EXISTS with a match on both customer ID and paid status.",
+    ],
+    review: "NOT IN can reject every unmatched customer when the list includes NULL. Negate a correlated EXISTS instead.",
+    mode: "result",
+    ordered: true,
+}

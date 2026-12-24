@@ -1,0 +1,13 @@
+{
+    title: "The February cut",
+    skill: "Time boundaries",
+    scene: "Two months share a midnight handover.",
+    task: "Return order_id for all February 2025 orders by UTC placement time, regardless of status. Sort ascending by order_id.",
+    starter: "SELECT id,placed_at FROM orders ORDER BY placed_at DESC,id LIMIT 5",
+    solution: "SELECT id AS order_id FROM orders WHERE placed_at >= '2025-02-01 00:00+00' AND placed_at < '2025-03-01 00:00+00' ORDER BY id",
+    lesson: ["Adjacent reporting periods should cover each instant once."],
+    hints: ["Use two explicit UTC midnights.", "Use >= for February 1 and < for March 1."],
+    review: "BETWEEN includes both endpoints. Use a strict upper bound to leave midnight for March.",
+    mode: "result",
+    ordered: true,
+}

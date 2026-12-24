@@ -1,0 +1,16 @@
+{
+    title: "Missing settlements",
+    skill: "Anti-joins",
+    scene: "The cashier cannot close the drawer until every booked sale is accounted for.",
+    task: "List each paid order without any captured payment as order_id, ascending. Include orders with no payment events.",
+    starter: "SELECT status,count(*) FROM payments GROUP BY status",
+    solution: "SELECT id AS order_id FROM orders o WHERE status='paid' AND NOT EXISTS (SELECT FROM payments p WHERE p.order_id=o.id AND p.status='captured') ORDER BY id",
+    lesson: ["An event log records attempts as well as successes."],
+    hints: [
+        "Begin with paid orders and look for disqualifying events.",
+        "Correlate payments.order_id with orders.id and test status = 'captured'.",
+    ],
+    review: "Checking for any payment overlooks pending and failed attempts. Restrict the inner search to captured events.",
+    mode: "result",
+    ordered: true,
+}

@@ -17,9 +17,9 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
 your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
-- **Navigation.** All 28 quests are available from the log. Start with the campaign, open Internals alongside module 5,
-  or jump to a studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the
-  browser.
+- **Navigation.** All 38 quests (21 result challenges and 17 investigations) are available from the log. Start with the
+  campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts, notes, completion and run
+  history. You can export a copy from the browser.
 - **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
   Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier
   commits can survive a later failure. Run graded steps individually and submit one statement. Use **Lab settings** to

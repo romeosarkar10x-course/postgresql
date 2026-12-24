@@ -1,0 +1,16 @@
+{
+    title: "A running tally",
+    skill: "Window frames",
+    scene: "Lantern House wants the balance after each receipt, even during a rush.",
+    task: "For merchant 1’s paid orders return order_id and running_total (sum of booked totals through this order). Sort by placed_at then id, both ascending, adding tied orders separately.",
+    starter: "SELECT id,placed_at,total FROM orders WHERE merchant_id=1 ORDER BY placed_at,id",
+    solution: "SELECT id AS order_id,sum(total) OVER (ORDER BY placed_at,id ROWS UNBOUNDED PRECEDING) AS running_total FROM orders WHERE merchant_id=1 AND status='paid' ORDER BY placed_at,id",
+    lesson: ["A window calculates across rows without collapsing them."],
+    hints: [
+        "Use the same total ordering inside and outside the window.",
+        "Use ORDER BY placed_at, id ROWS UNBOUNDED PRECEDING.",
+    ],
+    review: "Ordering only by time lets peers share a default frame. Break ties by ID and advance one row at a time.",
+    mode: "result",
+    ordered: true,
+}

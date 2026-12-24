@@ -50,17 +50,17 @@ Use the existing result grader and market tables. Add a Practice track with two 
 | `running-balance`  | Compute a merchant’s running paid total in timestamp and ID order.                                                       | Tied timestamps sharing a cumulative total                         |
 | `reconcile-lines`  | Find paid orders where the sum of quantity times unit price differs from the booked total. Define missing lines as zero. | Dropped orders or equal line values collapsed by `DISTINCT`        |
 
-- [ ] Define exact output names, row meaning, sorting, rounding and NULL behavior. Give each task a starter for
+- [x] Define exact output names, row meaning, sorting, rounding and NULL behavior. Give each task a starter for
       inspecting data, two progressive hints, a worked answer and an explanation of a likely wrong answer.
-- [ ] Check [seed.sql](db/seed.sql) and [hidden.sql](db/hidden.sql) for each counterexample. Add deterministic cases
+- [x] Check [seed.sql](db/seed.sql) and [hidden.sql](db/hidden.sql) for each counterexample. Add deterministic cases
       where needed. For example, ensure the test set contains a customer with no paid orders and a payment whose highest
       ID is a failure. Recheck the original quests after changing shared data.
-- [ ] Replace the fixed 28 and 11 assertions in [smoke.ts](tests/smoke.ts) with checks against the loaded index and
+- [x] Replace the fixed 28 and 11 assertions in [smoke.ts](tests/smoke.ts) with checks against the loaded index and
       expected IDs and modes. Keep independent regression checks for the original quests. Remove reliance on the first
       array position in [browser.spec.ts](tests/browser.spec.ts) by selecting the opening quest by ID.
-- [ ] Exercise every new solution and one plausible wrong answer per task against PostgreSQL. Include a wrong answer
+- [x] Exercise every new solution and one plausible wrong answer per task against PostgreSQL. Include a wrong answer
       that passes visible data and fails hidden data. Verify an equivalent alternative passes.
-- [ ] Check the Practice track label, navigation, draft persistence, hints, submission feedback and completion after a
+- [x] Check the Practice track label, navigation, draft persistence, hints, submission feedback and completion after a
       restart. Update learner-facing counts in [COURSE.md](COURSE.md) and [README.md](README.md).
 
 **Exit check.** With only these additions, the app has 38 quests, including 21 result challenges. All original quests
@@ -190,3 +190,9 @@ pnpm build
       separately.
 - [ ] Check the learner-facing documentation against the actual graded tasks. Mark optional reading and future work
       clearly. Report delivered IDs, remaining gaps, commands run and any checks that could not run in the next handoff.
+
+## Delivery log
+
+1. All ten proposed Practice IDs shipped in the two acts above. The original 28 plus ten passed on PostgreSQL 17.
+   Verified the frozen install, unit tests, lint, formatting, build, Compose replay and seven Chromium tests using Node
+   24 and pnpm 12.21.0. Browser runs use the installed Chromium via CHROMIUM. Next, add skill paths and ticketing.

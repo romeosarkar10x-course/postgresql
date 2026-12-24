@@ -1,0 +1,16 @@
+{
+    title: "Names on receipts",
+    skill: "Outer joins and FILTER",
+    scene: "The registry needs to know how many buyers declined to give a name.",
+    task: "For every merchant return merchant_id, identified and anonymous, counting paid orders with and without a customer_id respectively. Show zeros for empty stalls. Sort by merchant_id ascending.",
+    starter: "SELECT id,merchant_id,customer_id,status FROM orders ORDER BY id LIMIT 25",
+    solution: "SELECT m.id AS merchant_id,count(o.customer_id) AS identified,count(o.id) FILTER (WHERE o.customer_id IS NULL) AS anonymous FROM merchants m LEFT JOIN orders o ON o.merchant_id=m.id AND o.status='paid' GROUP BY m.id ORDER BY m.id",
+    lesson: ["A left join supplies one padded row when the right side is empty."],
+    hints: [
+        "Keep the status filter in ON so empty stalls survive.",
+        "Try count(o.id) FILTER (WHERE o.customer_id IS NULL).",
+    ],
+    review: "COUNT(*) includes the padded row. Count the non-null order key inside the anonymous filter.",
+    mode: "result",
+    ordered: true,
+}
