@@ -13,3 +13,7 @@ statement or selection, inspect results and compare plans. Switch between sessio
 while observing it from the other session. Run guided experiments one step at a time, record your findings in Notes,
 then submit one statement. For the full syllabus, benchmarking and recovery exercises, and verification commands, see
 the [course guide](README.md).
+
+For backups, point-in-time recovery, migrations under load, replication and failover, follow the
+[production skills path](README.md#production-skills-path). Start with `./fieldwork/run.sh rescue` to recover a deleted
+receipt while keeping newer writes.

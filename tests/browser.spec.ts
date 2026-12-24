@@ -159,3 +159,10 @@ test("isolated migration submits the entire tab", async ({ page }) => {
     await button(page, "Submit").click();
     await expect(page.getByText(/Signed off/)).toBeVisible();
 });
+test("production skills connect terminal drills to quests", async ({ page }) => {
+    await page.goto("/#/the-extra-receipts");
+    await page.getByText("Production skills", { exact: true }).click();
+    await expect(page.locator(".production")).toContainText("./fieldwork/run.sh rescue");
+    await page.getByRole("link", { name: "Migrations under load" }).click();
+    await expect(page.locator("#quest-title")).toHaveText("Below zero");
+});

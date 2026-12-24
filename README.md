@@ -22,9 +22,9 @@ your concluding query. The field guide, progressive hints and worked solution ar
   notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
   Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier
-  commits can survive a later failure. Run graded steps individually and submit one statement. Use **Lab settings** to
-  restore the small fixture or add 60,000 skewed orders. Reset closes both sessions and replaces that quest’s tables.
-  The casebook lives in a separate volume.
+  commits can survive a later failure. Run guided steps individually. Workshop accepts a script. Other quests accept one
+  statement. Use **Lab settings** to restore the small fixture or add 60,000 rows for the selected dataset. Reset closes
+  both sessions and replaces that quest’s tables. The casebook lives in a separate volume.
 - **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
   database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
@@ -43,9 +43,9 @@ your concluding query. The field guide, progressive hints and worked solution ar
   project. The script uses its own fixtures and checks saved progress after restarting the server.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
-and ten advanced studios alongside Practice and Drills. Result challenges check column names, values, duplicates and
-requested ordering. Investigations check recorded SQL experiments and require an explanation. The worked review lets you
-evaluate the reasoning in your notes.
+and ten advanced studios alongside Practice, Drills and Workshop. Result challenges check column names, values,
+duplicates and requested ordering. Investigations check recorded SQL experiments and require an explanation. The worked
+review lets you evaluate the reasoning in your notes.
 
 ### Practice and independent retests
 
@@ -62,6 +62,45 @@ The roadmap is a reading guide. For example, the alternative DISTINCT ON query i
 last good seal grades the chosen payment. Index design alternatives in reviews, MariaDB comparisons and source tracing
 remain self-study unless an objective asks for evidence. When moving from MariaDB, try 3 / 2 and compare descending NULL
 placement before attempting Admission split and Priority mail.
+
+## Production skills path
+
+Start with one incident. The closing backup contains receipts 1, 2 and 3 worth 40, 70 and 10 coins. A clerk deletes
+receipt 2 and commits. Later, receipt 1 is corrected to 45 and receipt 4 arrives for 15. What should the balance be
+after repair? Which changes would be lost by replacing the live database with the closing backup?
+
+Run `./fieldwork/run.sh rescue` from the repository root with Docker available. Read [the commands](fieldwork/rescue.sh)
+and predict the result before each step. The script creates a custom-format logical backup, restores it into a separate
+inspection database, stages only the missing row and checks every value before committing. Look for one insertion on the
+first pass, zero on retry and four final rows totaling 140. Try a conflicting value for receipt 2 in a copy. Explain why
+silently overwriting it would be dangerous.
+
+Continue in this order. The app provides two SQL sessions and the casebook. Terminal exercises run in fresh PostgreSQL
+17 containers and leave the course database alone.
+
+| Skill                                         | Where to practise                                                                                            | Evidence to keep                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Recover after a crash or an accidental commit | The last durable receipt, then [both recovery points](fieldwork/operations.md#an-independent-recovery-point) | Distinguish missing uncommitted data from committed data excluded by the recovery target. Record survivor IDs.               |
+| Ship a compatible schema change               | Below zero, Replay the delivery, [backfill](fieldwork/changes.md), then `./fieldwork/run.sh rollout`         | Predict the lock timeout, check the original reader during rollout and prove old and new values agree.                       |
+| Diagnose latency                              | The clerk who must wait, Two keepers on watch, then [contention and benchmarking](fieldwork/operations.md)   | Separate lock wait time from query work. Capture blocker IDs, retry outcome, plan estimates, buffers and write cost.         |
+| Operate and secure a service                  | The port after the storm, then `./fieldwork/run.sh operations`                                               | Verify role denials, connection exhaustion, vacuum behavior, dump restoration, physical backup, lag, catch-up and promotion. |
+| Make a decision without a walkthrough         | [Production incident and multi-tenant projects](fieldwork/projects/README.md)                                | Deliver a tested change, incident report, rollback evidence and independent retest.                                          |
+
+In [the rollout](fieldwork/rollout.sh), a reader blocks the first DDL attempt. Identify SQLSTATE 55P03 before retrying.
+A temporary compatibility trigger keeps kilograms synchronized with grams during four batches. Check the concurrent
+update and insert, validate the new constraint and inspect the concurrent index build. Rehearse reversal while grams are
+still available. For an independent change, halve the batch size and decide how to detect remaining work when locks
+cause a batch to skip rows. Explain when it would be safe to remove the old column.
+
+**Recovery limits.** A committed delete survives normal crash recovery. The point-in-time exercises use an earlier
+physical base backup and archived write-ahead log (WAL) through the chosen target. A replica can replay a bad change.
+Without a suitable retained copy or history, the missing data may be unrecoverable. Before each drill set a recovery
+point objective (acceptable data loss) and recovery time objective (acceptable downtime). Time the restore through
+business verification and compare both results with your objectives.
+
+**Further practice outside these labs.** Use a staging environment to test scheduled off-site backups, encryption and
+key restoration, archive gaps, alert delivery, connection pooling, major-version upgrades and provider-specific failover
+procedures. Local drills cannot establish production recovery times or certify a deployment.
 
 ## Workbench and development
 

@@ -216,3 +216,8 @@ The five milestones now have working assessments. The budget of 410 is a propose
 quests including the campaign checkpoint, plus separate fieldwork and six projects. Do not count walkthrough steps or
 project retries as new exercises. Next expansion priorities are more independent type, indexing and migration cases and
 additional structured observation checks.
+
+The [production skills path](README.md#production-skills-path) adds rescue and rollout. Verified recovery of only the
+deleted row, idempotent replay, lock timeout, concurrent writes, validation and rollback. The final run passed frozen
+install, unit tests, lint, formatting, build, Compose integration and nine Chromium tests. No live course volumes were
+used for verification.

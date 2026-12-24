@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
     programs) set -- programs/check -v "$(realpath "$2"):/answer.sql:ro" ;;
-    operations | contention | backfill) set -- "$1" ;;
+    operations | contention | backfill | rescue | rollout) set -- "$1" ;;
     *) exit 2 ;;
 esac
 script=$1

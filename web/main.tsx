@@ -213,6 +213,37 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                             </label>
                         ))}
                     </details>
+                    <details className="production">
+                        <summary>Production skills</summary>
+                        <p>
+                            Open a quest, then run its drill in a terminal from the course directory. Docker creates a
+                            disposable cluster.
+                        </p>
+                        {[
+                            ["recovery-watch", "Backups and deleted rows", "./fieldwork/run.sh rescue"],
+                            [
+                                "last-commit",
+                                "Point-in-time recovery",
+                                "docker compose --profile fieldwork run --rm recovery",
+                            ],
+                            ["stock-floor", "Migrations under load", "./fieldwork/run.sh rollout"],
+                            ["blocked-clerk", "Blocking and retries", "./fieldwork/run.sh contention"],
+                            [
+                                "gate-index",
+                                "Query performance",
+                                "docker compose --profile fieldwork run --rm benchmark",
+                            ],
+                            ["merchant-window", "Roles and failover", "./fieldwork/run.sh operations"],
+                        ].map(([id, label, command]) => (
+                            <p key={id}>
+                                <Link onClick={() => setRail(false)} to={"/" + id}>
+                                    {label}
+                                </Link>
+                                <code>{command}</code>
+                            </p>
+                        ))}
+                        <p>See the production skills path in README.md for predictions and acceptance checks.</p>
+                    </details>
                     <nav id="quest-list" aria-label="Course quests">
                         {Array.from(new Set(filtered.map((item) => item.track))).map((track) => {
                             const list = filtered.filter((item) => item.track === track);

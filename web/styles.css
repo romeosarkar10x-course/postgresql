@@ -924,3 +924,17 @@ dialog::backdrop {
     color: #193430;
     background: white;
 }
+.production {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+}
+.production a {
+    color: #fff3ce;
+}
+.production code {
+    display: block;
+    overflow-wrap: anywhere;
+    user-select: all;
+    margin-top: 0.25rem;
+    font-size: 0.82rem;
+}
