@@ -1,4 +1,6 @@
 {
+    area: "Operations",
+    difficulty: "Guided",
     title: "A page in the vault",
     skill: "Heap pages and visibility maps",
     scene: "Niko asks for an order ID. The index already holds it. Why might the keeper still open the heap page?",

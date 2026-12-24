@@ -1,0 +1,21 @@
+{
+    title: "Receipt labels",
+    skill: "Fundamentals",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "Return id and buyer (customer ID as text or guest for NULL) for all orders by ascending id.",
+    starter: "SELECT id,customer_id FROM orders LIMIT 10",
+    solution: "SELECT id,coalesce(customer_id::text,'guest') AS buyer FROM orders ORDER BY id",
+    area: "Fundamentals",
+    lesson: [
+        "SELECT 3 / 2, 3::numeric / 2 returns 1 and 1.5. PostgreSQL chooses the division operator from its inputs.",
+    ],
+    hints: [
+        "Choose a single output type before substituting the label.",
+        "COALESCE resolves a common type. Convert the ID first.",
+    ],
+    review: "COALESCE resolves a common type. Convert the ID first.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Focused",
+    dataset: "market",
+}

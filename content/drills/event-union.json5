@@ -1,0 +1,19 @@
+{
+    prerequisites: ["neighbors"],
+    title: "All movements",
+    skill: "Joins",
+    scene: "The market records office needs a reproducible report. Repair the clerk’s query.",
+    task: "Return order_id once per payment and once per item, preserving all occurrences. Sort ascending.",
+    starter: "SELECT order_id FROM payments UNION SELECT order_id FROM order_items ORDER BY order_id",
+    solution: "SELECT order_id FROM payments UNION ALL SELECT order_id FROM order_items ORDER BY order_id",
+    area: "Joins",
+    lesson: [
+        "SELECT m.id,o.id FROM merchants m LEFT JOIN orders o ON m.id=o.merchant_id keeps every merchant and repeats the key per order.",
+    ],
+    hints: ["Two events can project the same key.", "UNION deduplicates the combined result unless ALL is specified."],
+    review: "UNION deduplicates the combined result unless ALL is specified.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Debug",
+    dataset: "market",
+}

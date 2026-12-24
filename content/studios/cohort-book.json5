@@ -1,4 +1,6 @@
 {
+    area: "Analytics",
+    difficulty: "Guided",
     title: "Returning crews",
     skill: "Cohort retention and denominators",
     scene: "The guild wants to know whether customers come back the month after their first paid order. A member with five orders in February still counts as one returning customer.",

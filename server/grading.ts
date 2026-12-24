@@ -33,7 +33,7 @@ export function investigation(q: Quest, rows: ReturnType<Casebook["evidence"]>, 
 export async function grade(q: Quest, book: Casebook, answer: Statement, note: string) {
     const rows = book.evidence(q.id);
     if (q.mode === "investigation") return investigation(q, rows, note);
-    const problem = await gradeResult(q.solution, answer.sql, q.ordered);
+    const problem = await gradeResult(q.solution, answer.sql, q.ordered, q.dataset);
     if (problem || !q.requiresPlan) return problem;
     const planned = rows.some((r) => {
         if (!r.explained || r.error) return false;

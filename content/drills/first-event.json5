@@ -1,0 +1,22 @@
+{
+    prerequisites: ["next-page"],
+    title: "First attempt",
+    skill: "Advanced",
+    scene: "The market records office needs a reproducible report. Repair the clerk’s query.",
+    task: "Return order_id and status of the lowest-ID payment for each order with payments, ascending order_id.",
+    starter: "SELECT DISTINCT order_id,status FROM payments ORDER BY order_id",
+    solution: "SELECT DISTINCT ON(order_id) order_id,status FROM payments ORDER BY order_id,id",
+    area: "Advanced",
+    lesson: [
+        "SELECT m.id,x.id FROM merchants m CROSS JOIN LATERAL (SELECT id FROM orders WHERE merchant_id=m.id ORDER BY id LIMIT 1) x returns one earliest ID per active stall.",
+    ],
+    hints: [
+        "Status is not a grouping key.",
+        "DISTINCT ON chooses one complete row according to the remaining sort keys.",
+    ],
+    review: "DISTINCT ON chooses one complete row according to the remaining sort keys.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Debug",
+    dataset: "market",
+}

@@ -1,0 +1,22 @@
+{
+    prerequisites: ["ferry-list"],
+    title: "Touching berths",
+    skill: "Types",
+    scene: "The market records office needs a reproducible report. Repair the clerk’s query.",
+    task: "Return overlapping booking pairs on the same berth as lo, hi (IDs smaller first) sorted by lo then hi. End times are exclusive.",
+    starter: "SELECT a.id lo,b.id hi FROM bookings a JOIN bookings b ON a.id<b.id AND a.berth=b.berth AND a.starts_at<=b.ends_at AND b.starts_at<=a.ends_at ORDER BY lo,hi",
+    solution: "SELECT a.id lo,b.id hi FROM bookings a JOIN bookings b ON a.id<b.id AND a.berth=b.berth AND tstzrange(a.starts_at,a.ends_at) && tstzrange(b.starts_at,b.ends_at) ORDER BY lo,hi",
+    area: "Types",
+    lesson: [
+        "SELECT details->>'delivery' FROM orders extracts text. With -> the result stays JSONB, including JSON string quotes.",
+    ],
+    hints: [
+        "Adjacent intervals may share an endpoint.",
+        "Use half-open ranges or strict inequalities in both directions.",
+    ],
+    review: "Use half-open ranges or strict inequalities in both directions.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Debug",
+    dataset: "market",
+}

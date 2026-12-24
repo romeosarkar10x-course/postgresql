@@ -1,0 +1,18 @@
+{
+    title: "Ferry tags",
+    skill: "Types",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "Return id of each order with JSON delivery equal to the string ferry, in ascending order.",
+    starter: "SELECT details FROM orders LIMIT 6",
+    solution: "SELECT id FROM orders WHERE details->>'delivery'='ferry' ORDER BY id",
+    area: "Types",
+    lesson: [
+        "SELECT details->>'delivery' FROM orders extracts text. With -> the result stays JSONB, including JSON string quotes.",
+    ],
+    hints: ["Extract a scalar before comparing text.", "The text extractor ->> returns NULL for absent keys."],
+    review: "The text extractor ->> returns NULL for absent keys.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Focused",
+    dataset: "market",
+}

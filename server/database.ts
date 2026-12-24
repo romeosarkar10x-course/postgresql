@@ -4,13 +4,20 @@ import pg from "pg";
 import { parse as parseArray } from "postgres-array";
 import { LabError } from "./sql.ts";
 
-export function lab(id: string) {
+type Dataset = "market" | "ticketing";
+export function lab(id: string, dataset: Dataset = "market") {
     const schema = "ledger_q_" + createHash("sha256").update(id).digest("hex").slice(0, 14);
-    return { schema, ready: false };
+    return { schema, dataset, ready: false };
 }
 export type Lab = ReturnType<typeof lab>;
-const visible = { schema: "ledger_grade_visible", ready: false };
-const hidden = { schema: "ledger_grade_hidden", ready: false };
+function fixtures(dataset: Dataset) {
+    const prefix = dataset === "market" ? "ledger_grade_" : "ledger_ticket_";
+    return {
+        visible: { schema: prefix + "visible", dataset, ready: false },
+        hidden: { schema: prefix + "hidden", dataset, ready: false },
+    };
+}
+const graders = { market: fixtures("market"), ticketing: fixtures("ticketing") };
 const passwords = new Map<string, string>();
 function credentials(schema: string) {
     if (!passwords.has(schema)) passwords.set(schema, randomBytes(32).toString("hex"));
@@ -54,8 +61,10 @@ export async function setup() {
  REVOKE CREATE ON SCHEMA public FROM PUBLIC;
  CREATE EXTENSION IF NOT EXISTS pg_stat_statements WITH SCHEMA public`);
     });
-    await prepare(visible, "small", true);
-    await prepare(hidden, "hidden", true);
+    for (const { visible, hidden } of Object.values(graders)) {
+        await prepare(visible, "small", true);
+        await prepare(hidden, "hidden", true);
+    }
 }
 export async function prepare(ws: Lab, reset?: "small" | "large" | "hidden", readonly = false) {
     if (ws.ready && !reset) return;
@@ -74,7 +83,10 @@ export async function prepare(ws: Lab, reset?: "small" | "large" | "hidden", rea
             );
         await c.query(`SET LOCAL search_path TO ${schema},public`);
         for (const file of ["seed", reset === "large" ? "scale" : reset === "hidden" ? "hidden" : null]) {
-            if (file) await c.query(readFileSync("db/" + file + ".sql", "utf8"));
+            if (file)
+                await c.query(
+                    readFileSync((ws.dataset === "market" ? "db/" : "db/ticketing/") + file + ".sql", "utf8"),
+                );
         }
         if (readonly) await c.query(`GRANT SELECT ON ALL TABLES IN SCHEMA ${schema} TO ${user}`);
     });
@@ -145,7 +157,8 @@ async function assess(ws: Lab, solution: string, sql: string) {
         await c.end();
     }
 }
-export async function gradeResult(solution: string, sql: string, ordered: boolean) {
+export async function gradeResult(solution: string, sql: string, ordered: boolean, dataset: Dataset = "market") {
+    const { visible, hidden } = graders[dataset];
     for (const [name, ws] of [
         ["Visible", visible],
         ["Hidden", hidden],

@@ -1,4 +1,6 @@
 {
+    area: "Modeling",
+    difficulty: "Guided",
     title: "How large is the ledger?",
     skill: "Exact counts, estimates and relation size",
     scene: "The harbor master asks for the size of the ledger before buying more storage. Isha gives a row count. Niko gives a number of bytes. Both need labels.",

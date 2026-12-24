@@ -910,3 +910,17 @@ dialog::backdrop {
 .bench-heading {
     flex-wrap: wrap;
 }
+.filters {
+    margin: 1rem 0;
+}
+.filters label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
+}
+.filters select {
+    max-width: 65%;
+    color: #193430;
+    background: white;
+}

@@ -1,4 +1,6 @@
 {
+    area: "Mixed",
+    difficulty: "Independent",
     title: "The second port",
     skill: "Independent reconciliation",
     scene: "A second port has copied Isha's report. A clerk joined orders directly to payments, summed order totals, and billed a merchant twice. The harbor council asks you to rebuild the dashboard and defend its cost.",

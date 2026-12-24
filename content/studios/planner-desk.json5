@@ -1,4 +1,6 @@
 {
+    area: "Plans",
+    difficulty: "Guided",
     title: "The planner's desk",
     skill: "Custom and generic plans",
     scene: "The registry prepares one lookup for every stall. Most executions visit a tiny merchant, while one stall holds almost the entire fair.",

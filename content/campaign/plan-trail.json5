@@ -1,4 +1,6 @@
 {
+    area: "Plans",
+    difficulty: "Guided",
     title: "Footprints in the plan",
     skill: "Actual rows, loops and buffers",
     scene: "Isha can sign the payout sheet, but the queue stretches to the quay. Find where PostgreSQL spends its effort building the same sheet for one merchant.",

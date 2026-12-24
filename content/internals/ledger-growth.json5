@@ -1,4 +1,6 @@
 {
+    area: "Operations",
+    difficulty: "Guided",
     title: "The ledger that grew",
     skill: "Row versions and HOT updates",
     scene: "The number of orders stays steady while the ledger grows. Isha asks which clerk has been adding pages.",

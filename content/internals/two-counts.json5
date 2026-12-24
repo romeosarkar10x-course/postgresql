@@ -1,4 +1,6 @@
 {
+    area: "Transactions",
+    difficulty: "Guided",
     title: "Two honest counts",
     skill: "Snapshots and MVCC",
     scene: "Isha writes one number in the ledger and leaves her transaction open. Niko records another order. Both insist their counts are exact.",

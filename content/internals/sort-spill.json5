@@ -1,4 +1,6 @@
 {
+    area: "Plans",
+    difficulty: "Guided",
     title: "The overflowing sort room",
     skill: "Executor memory and temporary I/O",
     scene: "The manifests must be sorted overnight. A clerk has only a small desk, and the unused sheets spill into the hall.",

@@ -67,7 +67,14 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                 <h2 id="quest-title">{q.title}</h2>
                 <span id="quest-state">{done && "Completed"}</span>
             </div>
-            <p className="skill">{q.skill}</p>
+            <p className="skill">
+                {q.skill} · {q.difficulty} · {q.dataset} · {q.mode}
+            </p>
+            {q.prerequisites.map((id) => (
+                <Link key={id} to={"/" + id}>
+                    Suggested first · {course.quests.find((x) => x.id === id)?.title}
+                </Link>
+            ))}
             <div className="desk">
                 <article className="brief">
                     <div className="panel-heading">
@@ -141,16 +148,41 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             ))}
                         </ol>
                         {hints < q.hints.length && (
-                            <button className="small" onClick={() => setHints(hints + 1)}>
+                            <button
+                                className="small"
+                                onClick={() => {
+                                    course.edit(q, { assisted: true });
+                                    setHints(hints + 1);
+                                }}
+                            >
                                 {hints ? "Reveal next hint" : "Reveal a hint"}
                             </button>
                         )}
                     </details>
-                    <details className="fold">
+                    <details
+                        className="fold"
+                        onToggle={(e) => {
+                            if (e.currentTarget.open) course.edit(q, { assisted: true });
+                        }}
+                    >
                         <summary>Worked solution</summary>
                         <pre>{q.solution}</pre>
                         <p id="review">{q.review}</p>
                     </details>
+                    <button
+                        className="small"
+                        onClick={() => {
+                            setHints(0);
+                            course.edit(q, { assisted: false, sql: "" });
+                            setStep({ session, sql: "" });
+                            setPane("SQL");
+                            document
+                                .querySelectorAll<HTMLDetailsElement>(".brief details")
+                                .forEach((el) => (el.open = false));
+                        }}
+                    >
+                        Retry from blank
+                    </button>
                 </article>
                 <section className="workbench" aria-label="SQL workbench">
                     <div className="panel-heading bench-heading">

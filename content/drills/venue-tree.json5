@@ -1,0 +1,22 @@
+{
+    prerequisites: ["top-two"],
+    title: "The venue tree",
+    skill: "Advanced",
+    scene: "The theatre box office needs a reproducible report. Check the boundary cases.",
+    task: "Starting at every venue with NULL parent_id return all reachable venues as id, depth (root zero), ascending id. Ignore disconnected cycles.",
+    starter: "",
+    solution: "WITH RECURSIVE v AS (SELECT id,0 depth FROM venues WHERE parent_id IS NULL UNION ALL SELECT c.id,p.depth+1 FROM venues c JOIN v p ON c.parent_id=p.id) SELECT * FROM v ORDER BY id",
+    area: "Advanced",
+    lesson: [
+        "SELECT m.id,x.id FROM merchants m CROSS JOIN LATERAL (SELECT id FROM orders WHERE merchant_id=m.id ORDER BY id LIMIT 1) x returns one earliest ID per active stall.",
+    ],
+    hints: [
+        "Only root rows seed the traversal.",
+        "Join the next child to the current parent in a recursive CTE. Starting at every venue could loop.",
+    ],
+    review: "Join the next child to the current parent in a recursive CTE. Starting at every venue could loop.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Transfer",
+    dataset: "ticketing",
+}

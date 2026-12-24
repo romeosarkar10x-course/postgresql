@@ -1,4 +1,6 @@
 {
+    area: "Advanced",
+    difficulty: "Guided",
     title: "The next ferry page",
     skill: "Keyset pagination",
     scene: "A clerk wrote down the timestamp and ID from the last ticket on page one. The next page must continue exactly where that ticket ended, even if many tickets have the same timestamp.",

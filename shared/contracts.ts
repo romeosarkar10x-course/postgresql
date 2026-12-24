@@ -13,6 +13,10 @@ export const questsSchema = z
             track: str,
             act: str,
             skill: str,
+            area: str.min(1),
+            difficulty: z.enum(["Guided", "Focused", "Debug", "Independent", "Transfer"]),
+            prerequisites: z.array(str).default([]),
+            dataset: z.enum(["market", "ticketing"]).default("market"),
             scene: str,
             task: str,
             mode: z.enum(["result", "investigation"]),
@@ -56,9 +60,13 @@ export const draftSchema = z.object({
     sql: str,
     note: str,
     lead: str.optional(),
+    assisted: z.boolean().optional(),
 });
 export type Draft = z.infer<typeof draftSchema>;
-export const progressSchema = z.record(str, draftSchema.extend({ completed: z.boolean() }));
+export const progressSchema = z.record(
+    str,
+    draftSchema.extend({ completed: z.boolean(), assistedSolve: z.boolean().optional() }),
+);
 const planNode = z.looseObject({
     "Node Type": str,
     "Relation Name": str.optional(),
@@ -108,6 +116,7 @@ export const bodySchema = z.object({
     scale: scaleSchema.default("small"),
     sql: str.max(40000).optional(),
     note: str.max(20000).optional(),
+    assisted: z.boolean().optional(),
     lead: str.max(200).optional(),
     generation: z.uuid().optional(),
     actionId: z.uuid().optional(),

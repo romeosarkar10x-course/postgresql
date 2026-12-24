@@ -1,4 +1,6 @@
 {
+    area: "Analytics",
+    difficulty: "Focused",
     title: "A running tally",
     skill: "Window frames",
     scene: "Lantern House wants the balance after each receipt, even during a rush.",

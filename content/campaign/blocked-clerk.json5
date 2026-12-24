@@ -1,4 +1,6 @@
 {
+    area: "Transactions",
+    difficulty: "Guided",
     title: "The clerk who must wait",
     skill: "Transactions and blocking",
     scene: "Two clerks try to reserve the same receipt. Niko can see a working database and an idle clerk, but cannot yet tell which transaction owns the lock.",

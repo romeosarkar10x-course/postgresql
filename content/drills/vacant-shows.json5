@@ -1,0 +1,19 @@
+{
+    prerequisites: ["both-events"],
+    title: "No audience",
+    skill: "Joins",
+    scene: "The theatre box office needs a reproducible report. Check the boundary cases.",
+    task: "Return event id as id for events without a sold ticket, ascending. Include events with only holds.",
+    starter: "",
+    solution: "SELECT id FROM events EXCEPT SELECT event_id FROM tickets WHERE state='sold' ORDER BY id",
+    area: "Joins",
+    lesson: [
+        "SELECT m.id,o.id FROM merchants m LEFT JOIN orders o ON m.id=o.merchant_id keeps every merchant and repeats the key per order.",
+    ],
+    hints: ["Construct the disqualifying event set.", "Subtract sold event keys from all event keys with EXCEPT."],
+    review: "Subtract sold event keys from all event keys with EXCEPT.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Transfer",
+    dataset: "ticketing",
+}

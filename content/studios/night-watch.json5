@@ -1,4 +1,6 @@
 {
+    area: "Transactions",
+    difficulty: "Guided",
     title: "Two keepers on watch",
     skill: "Write skew and serializable retries",
     scene: "Two keepers share a rule. At least one must be on watch. Each sees the other on duty and tries to leave at the same time.",

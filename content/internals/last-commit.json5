@@ -1,4 +1,6 @@
 {
+    area: "Operations",
+    difficulty: "Guided",
     title: "The last durable receipt",
     skill: "Write-ahead logging and recovery",
     scene: "A lamp goes out while a settlement is being recorded. A clerk asks whether seeing changed pages in memory is enough to promise the customer a durable receipt.",

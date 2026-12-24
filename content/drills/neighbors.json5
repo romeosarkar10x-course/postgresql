@@ -1,0 +1,18 @@
+{
+    title: "District neighbors",
+    skill: "Joins",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "Return each pair of merchants sharing a district once as a, b (smaller then larger ID), ordered by a then b ascending.",
+    starter: "TABLE merchants",
+    solution: "SELECT x.id a,y.id b FROM merchants x JOIN merchants y ON x.district=y.district AND x.id<y.id ORDER BY a,b",
+    area: "Joins",
+    lesson: [
+        "SELECT m.id,o.id FROM merchants m LEFT JOIN orders o ON m.id=o.merchant_id keeps every merchant and repeats the key per order.",
+    ],
+    hints: ["Give one table two roles.", "An inequality removes self matches and mirrored pairs together."],
+    review: "An inequality removes self matches and mirrored pairs together.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Focused",
+    dataset: "market",
+}

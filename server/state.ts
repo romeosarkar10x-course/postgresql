@@ -14,6 +14,7 @@ export class Casebook {
                     id TEXT PRIMARY KEY, sql TEXT DEFAULT '', note TEXT DEFAULT '',
                     lead TEXT DEFAULT '', completed INTEGER DEFAULT 0
                 );
+                CREATE TABLE IF NOT EXISTS assistance(id TEXT PRIMARY KEY, current INTEGER, solved INTEGER);
                 CREATE TABLE IF NOT EXISTS runs(
                     seq INTEGER PRIMARY KEY, quest TEXT NOT NULL,
                     at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -23,6 +24,13 @@ export class Casebook {
             `);
     }
     save(id: string, fields: Partial<z.infer<typeof bodySchema>>, completed = false) {
+        if (fields.assisted !== undefined)
+            this.db
+                .prepare(
+                    "INSERT INTO assistance(id,current) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET current=excluded.current",
+                )
+                .run(id, +fields.assisted);
+        if (completed) this.db.prepare("UPDATE assistance SET solved=current WHERE id=?").run(id);
         this.db
             .prepare(
                 `INSERT INTO progress(id,sql,note,lead,completed) VALUES (?,coalesce(?,''),coalesce(?,''),coalesce(?,''),?)
@@ -42,9 +50,17 @@ export class Casebook {
     progress() {
         return Object.fromEntries(
             this.db
-                .prepare("SELECT * FROM progress")
+                .prepare("SELECT * FROM progress LEFT JOIN assistance USING(id)")
                 .all()
-                .map((r) => [r.id, { ...r, completed: !!r.completed }]),
+                .map(({ current, solved, ...r }) => [
+                    r.id,
+                    {
+                        ...r,
+                        completed: !!r.completed,
+                        ...(current !== null && { assisted: !!current }),
+                        ...(solved !== null && { assistedSolve: !!solved }),
+                    },
+                ]),
         );
     }
     record(id: string, statement: string, snapshot: z.infer<typeof snapshotSchema>) {

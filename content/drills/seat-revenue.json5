@@ -1,0 +1,22 @@
+{
+    prerequisites: ["price-steps"],
+    title: "Box office rollup",
+    skill: "Analytics",
+    scene: "The theatre box office needs a reproducible report. Check the boundary cases.",
+    task: "Return event_id, revenue for each event with sales plus a final grand total with NULL event_id. Sum sold prices only. Sort event IDs ascending, NULL last.",
+    starter: "",
+    solution: "SELECT event_id,sum(price) revenue FROM tickets WHERE state='sold' GROUP BY ROLLUP(event_id) ORDER BY event_id NULLS LAST",
+    area: "Analytics",
+    lesson: [
+        "SELECT merchant_id,count(*) FROM orders GROUP BY merchant_id collapses each group. Adding OVER () to an aggregate instead leaves input rows intact.",
+    ],
+    hints: [
+        "Two grouping levels share the same input.",
+        "ROLLUP on one key adds an empty grouping set for the grand total.",
+    ],
+    review: "ROLLUP on one key adds an empty grouping set for the grand total.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Transfer",
+    dataset: "ticketing",
+}

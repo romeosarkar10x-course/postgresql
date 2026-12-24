@@ -1,0 +1,22 @@
+{
+    prerequisites: ["null-audit"],
+    title: "Priority mail",
+    skill: "Fundamentals",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "Return the first 10 paid orders as id, customer_id in descending customer_id order with anonymous last and ties by ascending id.",
+    starter: "",
+    solution: "SELECT id,customer_id FROM orders WHERE status='paid' ORDER BY customer_id DESC NULLS LAST,id LIMIT 10",
+    area: "Fundamentals",
+    lesson: [
+        "SELECT 3 / 2, 3::numeric / 2 returns 1 and 1.5. PostgreSQL chooses the division operator from its inputs.",
+    ],
+    hints: [
+        "Check PostgreSQL defaults for a descending key.",
+        "DESC places NULL first by default. State NULLS LAST explicitly.",
+    ],
+    review: "DESC places NULL first by default. State NULLS LAST explicitly.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Independent",
+    dataset: "market",
+}

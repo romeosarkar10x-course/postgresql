@@ -1,0 +1,19 @@
+{
+    prerequisites: ["guest-label"],
+    title: "The missing guests",
+    skill: "Fundamentals",
+    scene: "The market records office needs a reproducible report. Repair the clerk’s query.",
+    task: "Return order id as id for buyers other than customer 1, including anonymous orders, ascending.",
+    starter: "SELECT id FROM orders WHERE customer_id<>1 ORDER BY id",
+    solution: "SELECT id FROM orders WHERE customer_id IS DISTINCT FROM 1 ORDER BY id",
+    area: "Fundamentals",
+    lesson: [
+        "SELECT 3 / 2, 3::numeric / 2 returns 1 and 1.5. PostgreSQL chooses the division operator from its inputs.",
+    ],
+    hints: ["An absent ID must pass this comparison.", "Use IS DISTINCT FROM for a two-valued inequality."],
+    review: "Use IS DISTINCT FROM for a two-valued inequality.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Debug",
+    dataset: "market",
+}

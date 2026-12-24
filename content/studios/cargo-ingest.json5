@@ -1,4 +1,6 @@
 {
+    area: "Writes",
+    difficulty: "Guided",
     title: "The repeated cargo file",
     skill: "Idempotent ingestion and write costs",
     scene: "Two copies of the same cargo manifest arrive. A clerk needs to replay a partly ingested batch while keeping the newest revision per cargo ID.",

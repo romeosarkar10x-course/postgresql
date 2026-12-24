@@ -1,4 +1,6 @@
 {
+    area: "Analytics",
+    difficulty: "Guided",
     title: "Three seals per customer",
     skill: "Window functions and tie-breaking",
     scene: "Customers can reclaim three receipts at the gate. Niko has promised to lay out the three most recent paid orders for each customer, even when boats arrive at exactly the same time.",

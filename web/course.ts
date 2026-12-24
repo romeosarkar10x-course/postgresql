@@ -55,6 +55,7 @@ export class Course {
             if (result.isOk()) {
                 this.messages.delete(id);
                 this.progress[id] = {
+                    ...this.progress[id],
                     ...draft,
                     completed: this.progress[id]?.completed ?? false,
                 };

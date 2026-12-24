@@ -1,4 +1,6 @@
 {
+    area: "Types",
+    difficulty: "Guided",
     title: "Letters from the ferry",
     skill: "JSONB containment and GIN",
     scene: "Orders arrive with a delivery instruction inside a JSON document. The dispatcher wants to know how many paid orders will travel by ferry for each active ferry merchant.",

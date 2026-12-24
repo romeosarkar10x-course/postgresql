@@ -1,4 +1,6 @@
 {
+    area: "Advanced",
+    difficulty: "Focused",
     title: "The last good seal",
     skill: "DISTINCT ON",
     scene: "A retry can fail after a successful charge.",

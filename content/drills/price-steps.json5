@@ -1,0 +1,19 @@
+{
+    prerequisites: ["paid-median"],
+    title: "Changes in value",
+    skill: "Analytics",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "For every order return id and delta (total minus previous total within that merchant in ascending id order, NULL for first). Sort by id ascending.",
+    starter: "",
+    solution: "SELECT id,total-lag(total) OVER(PARTITION BY merchant_id ORDER BY id) delta FROM orders ORDER BY id",
+    area: "Analytics",
+    lesson: [
+        "SELECT merchant_id,count(*) FROM orders GROUP BY merchant_id collapses each group. Adding OVER () to an aggregate instead leaves input rows intact.",
+    ],
+    hints: ["Keep order rows intact while looking behind.", "LAG needs a merchant partition and its own ordering."],
+    review: "LAG needs a merchant partition and its own ordering.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Independent",
+    dataset: "market",
+}

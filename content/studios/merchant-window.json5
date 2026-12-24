@@ -1,4 +1,6 @@
 {
+    area: "Operations",
+    difficulty: "Guided",
     title: "A window for one merchant",
     skill: "Reusable views and row-level access",
     scene: "Isha wants a reusable report for one stall. A buyer who changes a filter must never gain access to a competing merchant's records.",

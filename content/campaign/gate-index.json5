@@ -1,4 +1,6 @@
 {
+    area: "Plans",
+    difficulty: "Guided",
     title: "A faster gate lookup",
     skill: "Multicolumn B-tree design",
     scene: "A dispatcher needs the latest five paid orders at one stall. Every extra index must earn its keep because the same ledger receives deliveries all evening.",

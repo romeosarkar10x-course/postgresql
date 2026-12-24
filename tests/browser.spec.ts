@@ -133,4 +133,14 @@ test("Practice navigation, hints and saved work", async ({ page }) => {
     await page.reload();
     await expect(editor(page)).toContainText("identified");
     await expect(page.locator("#quest-state")).toHaveText("Completed");
+    await button(page, "Notes").click();
+    await page.locator("#note").fill("Keep this observation");
+    await page.getByText(/Filter quests/).click();
+    await page.getByRole("combobox", { name: "Progress", exact: true }).selectOption("Assisted solves");
+    await expect(page.locator("#quest-list")).toContainText("Names on receipts");
+    await button(page, "Retry from blank").click();
+    await expect(editor(page).locator(".cm-placeholder")).toBeVisible();
+    await expect(button(page, "Submit")).toBeDisabled();
+    await button(page, "Notes").click();
+    await expect(page.locator("#note")).toHaveValue("Keep this observation");
 });

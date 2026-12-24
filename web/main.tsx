@@ -90,6 +90,18 @@ function Casebook({ course, journal }: { course: Course; journal: React.RefObjec
 }
 function Workshop({ course, q }: { course: Course; q: Quest }) {
     useSyncExternalStore(course.subscribe, course.snapshot);
+    const [area, setArea] = useState("");
+    const [level, setLevel] = useState("");
+    const [status, setStatus] = useState("");
+    const filtered = course.quests.filter(
+        (item) =>
+            (!area || item.area === area) &&
+            (!level || item.difficulty === level) &&
+            (!status ||
+                (status === "Unfinished"
+                    ? !course.progress[item.id]?.completed
+                    : course.progress[item.id]?.assistedSolve)),
+    );
     const [rail, setRail] = useState(false);
     const browse = useRef<HTMLButtonElement>(null);
     const close = useRef<HTMLButtonElement>(null);
@@ -168,11 +180,48 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                         </span>
                     </div>
                     <progress id="course-progress" max={course.quests.length} value={count} />
+                    <details className="filters">
+                        <summary>Filter quests ({filtered.length})</summary>
+                        {[
+                            {
+                                name: "Skill",
+                                value: area,
+                                set: setArea,
+                                options: new Set(course.quests.map((x) => x.area)),
+                            },
+                            {
+                                name: "Difficulty",
+                                value: level,
+                                set: setLevel,
+                                options: new Set(course.quests.map((x) => x.difficulty)),
+                            },
+                            {
+                                name: "Progress",
+                                value: status,
+                                set: setStatus,
+                                options: ["Unfinished", "Assisted solves"],
+                            },
+                        ].map(({ name, value, set, options }) => (
+                            <label key={name}>
+                                {name}
+                                <select value={value} onChange={(e) => set(e.target.value)}>
+                                    <option value="">All</option>
+                                    {Array.from(options).map((option) => (
+                                        <option key={option}>{option}</option>
+                                    ))}
+                                </select>
+                            </label>
+                        ))}
+                    </details>
                     <nav id="quest-list" aria-label="Course quests">
-                        {Array.from(new Set(course.quests.map((item) => item.track))).map((track) => {
-                            const list = course.quests.filter((item) => item.track === track);
+                        {Array.from(new Set(filtered.map((item) => item.track))).map((track) => {
+                            const list = filtered.filter((item) => item.track === track);
                             return (
-                                <details className="track" key={track} open={track === q.track}>
+                                <details
+                                    className="track"
+                                    key={track}
+                                    open={track === q.track || !!(area || level || status)}
+                                >
                                     <summary>
                                         <Icon
                                             name={

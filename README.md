@@ -17,7 +17,7 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
 your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
-- **Navigation.** All 38 quests (21 result challenges and 17 investigations) are available from the log. Start with the
+- **Navigation.** All 58 quests (41 result challenges and 17 investigations) are available from the log. Start with the
   campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts, notes, completion and run
   history. You can export a copy from the browser.
 - **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
@@ -37,9 +37,25 @@ your concluding query. The field guide, progressive hints and worked solution ar
   project. The script uses its own fixtures and checks saved progress after restarting the server.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
-and ten advanced studios. Result challenges check column names, values, duplicates and requested ordering.
-Investigations check recorded SQL experiments and require an explanation. The worked review lets you evaluate the
-reasoning in your notes.
+and ten advanced studios alongside Practice and Drills. Result challenges check column names, values, duplicates and
+requested ordering. Investigations check recorded SQL experiments and require an explanation. The worked review lets you
+evaluate the reasoning in your notes.
+
+### Practice and independent retests
+
+Practice adds ten market audits. Drills adds four sets of five reports. Filter the quest log by skill, difficulty or
+progress. Read the worked example in a focused drill's field guide, repair the debugging starter, then try the
+independent desk and return later for the theatre retest. Suggested prerequisites never lock the editor. Ticketing uses
+venues, events and tickets. Rebuilding a large theatre lab adds 60,000 tickets to that quest alone.
+
+Revealing a hint or opening a worked solution marks the attempt assisted. **Assisted solves** shows quests whose latest
+successful attempt used that help. **Retry from blank** opens an empty SQL tab and keeps notes, prior tabs and
+completion. Assistance is a study aid based on what you open, not proctoring.
+
+The roadmap is a reading guide. For example, the alternative DISTINCT ON query in Three seals is optional, while The
+last good seal grades the chosen payment. Index design alternatives in reviews, MariaDB comparisons and source tracing
+remain self-study unless an objective asks for evidence. When moving from MariaDB, try 3 / 2 and compare descending NULL
+placement before attempting Admission split and Priority mail.
 
 ## Workbench and development
 

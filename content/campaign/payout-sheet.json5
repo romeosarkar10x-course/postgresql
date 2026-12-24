@@ -1,4 +1,6 @@
 {
+    area: "Analytics",
+    difficulty: "Guided",
     title: "The split payment",
     skill: "Pre-aggregation and missing matches",
     scene: "Two customers owe the same amount. One paid in installments and another has a capture pending. Isha needs a signed line for each paid order.",

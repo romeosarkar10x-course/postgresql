@@ -1,0 +1,19 @@
+{
+    prerequisites: ["priority-list"],
+    title: "Admission split",
+    skill: "Fundamentals",
+    scene: "The theatre box office needs a reproducible report. Check the boundary cases.",
+    task: "For sold tickets return id and share (price divided by event capacity rounded to two decimal places, NULL for zero capacity), ascending id.",
+    starter: "",
+    solution: "SELECT t.id,round(t.price::numeric/nullif(e.capacity,0),2) share FROM tickets t JOIN events e ON e.id=t.event_id WHERE t.state='sold' ORDER BY t.id",
+    area: "Fundamentals",
+    lesson: [
+        "SELECT 3 / 2, 3::numeric / 2 returns 1 and 1.5. PostgreSQL chooses the division operator from its inputs.",
+    ],
+    hints: ["Both stored values are integers.", "Cast before division and protect zero capacity with NULLIF."],
+    review: "Cast before division and protect zero capacity with NULLIF.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Transfer",
+    dataset: "ticketing",
+}

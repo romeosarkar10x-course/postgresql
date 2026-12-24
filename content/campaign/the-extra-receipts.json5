@@ -1,4 +1,6 @@
 {
+    area: "Joins",
+    difficulty: "Guided",
     title: "Whose receipt is it?",
     skill: "Row counts and join grain",
     scene: "Isha drops a bundle of receipts on the records desk. “A hundred paid orders. A hundred and twenty-seven lines on my sheet. Which number do I sign?” Niko remembers a customer paying in two installments.",

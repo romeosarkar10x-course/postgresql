@@ -1,0 +1,18 @@
+{
+    title: "Dispatch lists",
+    skill: "Analytics",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "For each merchant with paid orders return merchant_id and ids (integer array of paid IDs in ascending order). Sort by merchant_id ascending.",
+    starter: "SELECT id,merchant_id,status FROM orders LIMIT 10",
+    solution: "SELECT merchant_id,array_agg(id ORDER BY id) ids FROM orders WHERE status='paid' GROUP BY merchant_id ORDER BY merchant_id",
+    area: "Analytics",
+    lesson: [
+        "SELECT merchant_id,count(*) FROM orders GROUP BY merchant_id collapses each group. Adding OVER () to an aggregate instead leaves input rows intact.",
+    ],
+    hints: ["Each list has its own order.", "An outer sort orders groups. Put the item sort inside array_agg."],
+    review: "An outer sort orders groups. Put the item sort inside array_agg.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Focused",
+    dataset: "market",
+}

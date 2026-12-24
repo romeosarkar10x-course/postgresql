@@ -1,4 +1,6 @@
 {
+    area: "Joins",
+    difficulty: "Guided",
     title: "The empty stall",
     skill: "Readable SQL and outer joins",
     scene: "A merchant opens a fresh stall and finds her statement missing. Isha wants every registered merchant on the morning sheet, including those still waiting for their first paid sale.",

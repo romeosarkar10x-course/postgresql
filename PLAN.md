@@ -90,16 +90,16 @@ second solution to the same prompt do not earn extra counts.
 
 ## Milestone 2 — Build repetition and independent assessment
 
-- [ ] Map existing and new exercises to the table above. Track the primary skill, difficulty, prerequisites and
+- [x] Map existing and new exercises to the table above. Track the primary skill, difficulty, prerequisites and
       assessment type. Identify skills that appear only in hints or reviews.
-- [ ] For each major skill, progress from a worked example to focused practice, debugging a wrong answer, an unaided
+- [x] For each major skill, progress from a worked example to focused practice, debugging a wrong answer, an unaided
       problem and a later mixed problem on a different dataset. Let experienced learners start with the unaided problem.
-- [ ] Add practice filters for skill, difficulty and unfinished work before the quest log becomes hard to navigate. Keep
+- [x] Add practice filters for skill, difficulty and unfinished work before the quest log becomes hard to navigate. Keep
       IDs stable when rearranging chapters. Let learners review assisted solves separately and retry from a blank editor
       without deleting their notes.
-- [ ] Introduce a second dataset for ticketing. Select the dataset consistently for the learner lab, visible grader,
+- [x] Introduce a second dataset for ticketing. Select the dataset consistently for the learner lab, visible grader,
       hidden grader, reset and scale operations. Keep the market dataset as the default for old quests.
-- [ ] Expand the first five areas of the practice budget. Include exercises where a familiar MariaDB assumption causes a
+- [x] Expand the first five areas of the practice budget. Include exercises where a familiar MariaDB assumption causes a
       wrong PostgreSQL result. Require deterministic results wherever ordering matters.
 
 **Exit check.** A learner can study a skill, return to it later and solve an unfamiliar variant without a query
@@ -196,3 +196,8 @@ pnpm build
 1. All ten proposed Practice IDs shipped in the two acts above. The original 28 plus ten passed on PostgreSQL 17.
    Verified the frozen install, unit tests, lint, formatting, build, Compose replay and seven Chromium tests using Node
    24 and pnpm 12.21.0. Browser runs use the installed Chromium via CHROMIUM. Next, add skill paths and ticketing.
+2. Drills delivered guest-label, neighbors, ordered-bag, next-page, ferry-list, null-audit, event-union, paid-median,
+   first-event, berth-clash, priority-list, both-events, price-steps, top-two, local-days, ticket-fees, vacant-shows,
+   seat-revenue, venue-tree and guest-tags. Each of the first five areas now has a practice sequence. The larger
+   practice budget remains aspirational. Frozen install, unit, lint, formatting, build and Compose checks passed,
+   including rejection of all five debugging starters. Next, assess isolated database changes.

@@ -18,7 +18,7 @@ const labs = new Map(
         q.id,
         {
             q,
-            lab: lab(q.id),
+            lab: lab(q.id, q.dataset),
             slots: new Map<Session, Peer>(),
             gate: Promise.resolve(),
         },

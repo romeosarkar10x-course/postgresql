@@ -1,0 +1,21 @@
+{
+    title: "Continue the ledger",
+    skill: "Advanced",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "Return id,total of the next five orders strictly after (total,id) = (38,3) in ascending total then id order.",
+    starter: "SELECT id,total FROM orders ORDER BY total,id LIMIT 10",
+    solution: "SELECT id,total FROM orders WHERE (total,id)>(38,3) ORDER BY total,id LIMIT 5",
+    area: "Advanced",
+    lesson: [
+        "SELECT m.id,x.id FROM merchants m CROSS JOIN LATERAL (SELECT id FROM orders WHERE merchant_id=m.id ORDER BY id LIMIT 1) x returns one earliest ID per active stall.",
+    ],
+    hints: [
+        "Compare the complete cursor key.",
+        "A pair comparison advances within equal totals before moving to larger totals.",
+    ],
+    review: "A pair comparison advances within equal totals before moving to larger totals.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Focused",
+    dataset: "market",
+}

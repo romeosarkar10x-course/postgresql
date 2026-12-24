@@ -1,4 +1,6 @@
 {
+    area: "Fundamentals",
+    difficulty: "Focused",
     title: "Stall conversion",
     skill: "Numeric division",
     scene: "The council wants to compare stalls without penalizing an unopened shop.",

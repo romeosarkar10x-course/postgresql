@@ -1,4 +1,6 @@
 {
+    area: "Joins",
+    difficulty: "Focused",
     title: "Missing settlements",
     skill: "Anti-joins",
     scene: "The cashier cannot close the drawer until every booked sale is accounted for.",

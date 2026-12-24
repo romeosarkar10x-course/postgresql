@@ -1,0 +1,19 @@
+{
+    prerequisites: ["event-union"],
+    title: "Two stamps",
+    skill: "Joins",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "Return order_id once for orders with both refunded and captured events, ascending.",
+    starter: "",
+    solution: "SELECT order_id FROM payments WHERE status='refunded' INTERSECT SELECT order_id FROM payments WHERE status='captured' ORDER BY order_id",
+    area: "Joins",
+    lesson: [
+        "SELECT m.id,o.id FROM merchants m LEFT JOIN orders o ON m.id=o.merchant_id keeps every merchant and repeats the key per order.",
+    ],
+    hints: ["Each event contributes to one set.", "INTERSECT finds shared keys. One event cannot have both statuses."],
+    review: "INTERSECT finds shared keys. One event cannot have both statuses.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Independent",
+    dataset: "market",
+}

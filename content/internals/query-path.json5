@@ -1,4 +1,6 @@
 {
+    area: "Plans",
+    difficulty: "Guided",
     title: "The translated manifest",
     skill: "Parser, rewriter, planner and executor",
     scene: "The keeper inherits a view called paid_manifest. The table names have vanished from the clerk's SQL, yet the execution plan still names the base ledger.",

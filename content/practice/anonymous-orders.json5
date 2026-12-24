@@ -1,4 +1,6 @@
 {
+    area: "Joins",
+    difficulty: "Focused",
     title: "Names on receipts",
     skill: "Outer joins and FILTER",
     scene: "The registry needs to know how many buyers declined to give a name.",

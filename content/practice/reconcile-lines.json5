@@ -1,4 +1,6 @@
 {
+    area: "Analytics",
+    difficulty: "Focused",
     title: "The short manifest",
     skill: "Reconciliation",
     scene: "The warehouse wants to inspect discrepancies before dispatch.",

@@ -1,4 +1,6 @@
 {
+    area: "Plans",
+    difficulty: "Guided",
     title: "One stall takes the fair",
     skill: "Selectivity and statistics",
     scene: "Queues form outside a single lantern stall. A plan that seemed reasonable for the quiet end of the quay now underestimates the work.",

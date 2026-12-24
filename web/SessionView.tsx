@@ -75,6 +75,7 @@ function Actions({
         course.messages.delete(key);
         course.refresh();
         try {
+            await course.save(q.id);
             const prepared = await request("action", actionIdSchema, {
                 ...base,
                 sql: draft,
@@ -93,7 +94,12 @@ function Actions({
             if (!mounted.current) return;
             if (result.isErr()) throw Error(result.error);
             course.messages.set(key, result.value.feedback);
-            if (result.value.passed) course.progress[q.id] = { ...course.draft(q), completed: true };
+            if (result.value.passed)
+                course.progress[q.id] = {
+                    ...course.draft(q),
+                    completed: true,
+                    assistedSolve: course.draft(q).assisted,
+                };
             if (action === "explain") onPlan();
         } catch (e) {
             if (mounted.current && e instanceof Error) course.messages.set(key, e.message);

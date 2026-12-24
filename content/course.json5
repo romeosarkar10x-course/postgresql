@@ -43,4 +43,24 @@
         act: "II · Auditing the books",
         include: ["latest-capture", "repeat-buyers", "daily-gaps", "running-balance", "reconcile-lines"],
     },
+    {
+        track: "Drills",
+        act: "I · Short reports",
+        include: ["guest-label", "neighbors", "ordered-bag", "next-page", "ferry-list"],
+    },
+    {
+        track: "Drills",
+        act: "II · Repair the reports",
+        include: ["null-audit", "event-union", "paid-median", "first-event", "berth-clash"],
+    },
+    {
+        track: "Drills",
+        act: "III · Independent desk",
+        include: ["priority-list", "both-events", "price-steps", "top-two", "local-days"],
+    },
+    {
+        track: "Drills",
+        act: "IV · Theatre retests",
+        include: ["ticket-fees", "vacant-shows", "seat-revenue", "venue-tree", "guest-tags"],
+    },
 ]

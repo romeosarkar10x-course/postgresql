@@ -1,4 +1,6 @@
 {
+    area: "Joins",
+    difficulty: "Focused",
     title: "Unused loyalty cards",
     skill: "NULL-safe anti-joins",
     scene: "The clerk wants to send a first-purchase invitation.",

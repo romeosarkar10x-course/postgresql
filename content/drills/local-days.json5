@@ -1,0 +1,22 @@
+{
+    prerequisites: ["berth-clash"],
+    title: "Night shift",
+    skill: "Types",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "For each order return id and day (date in America/New_York at placement), sorted by id ascending.",
+    starter: "",
+    solution: "SELECT id,(placed_at AT TIME ZONE 'America/New_York')::date AS day FROM orders ORDER BY id",
+    area: "Types",
+    lesson: [
+        "SELECT details->>'delivery' FROM orders extracts text. With -> the result stays JSONB, including JSON string quotes.",
+    ],
+    hints: [
+        "Convert the instant to a wall clock first.",
+        "Casting directly to date uses the session zone. Name the destination zone before casting.",
+    ],
+    review: "Casting directly to date uses the session zone. Name the destination zone before casting.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Independent",
+    dataset: "market",
+}

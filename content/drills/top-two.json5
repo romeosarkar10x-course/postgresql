@@ -1,0 +1,22 @@
+{
+    prerequisites: ["first-event"],
+    title: "Two display slots",
+    skill: "Advanced",
+    scene: "The market records office needs a reproducible report. Check the boundary cases.",
+    task: "For each merchant show its two highest-priced orders or all if fewer. Include a NULL order for empty merchants. Return merchant_id, order_id sorted by merchant ID, total descending and order ID ascending, using that same tie-breaker for selection.",
+    starter: "",
+    solution: "SELECT m.id merchant_id,x.id order_id FROM merchants m LEFT JOIN LATERAL (SELECT id,total FROM orders WHERE merchant_id=m.id ORDER BY total DESC,id LIMIT 2) x ON true ORDER BY m.id,x.total DESC,x.id",
+    area: "Advanced",
+    lesson: [
+        "SELECT m.id,x.id FROM merchants m CROSS JOIN LATERAL (SELECT id FROM orders WHERE merchant_id=m.id ORDER BY id LIMIT 1) x returns one earliest ID per active stall.",
+    ],
+    hints: [
+        "The limit must restart for each merchant.",
+        "LEFT JOIN LATERAL preserves a merchant even when its limited subquery is empty.",
+    ],
+    review: "LEFT JOIN LATERAL preserves a merchant even when its limited subquery is empty.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Independent",
+    dataset: "market",
+}

@@ -1,4 +1,6 @@
 {
+    area: "Types",
+    difficulty: "Guided",
     title: "One trip to the registry",
     skill: "Batching and LATERAL",
     scene: "Niko makes one registry trip per merchant to fetch the latest paid order. The port asks for a single manifest, including merchants who have yet to sell anything.",

@@ -1,0 +1,22 @@
+{
+    prerequisites: ["local-days"],
+    title: "Accessible seating",
+    skill: "Types",
+    scene: "The theatre box office needs a reproducible report. Check the boundary cases.",
+    task: "Return sold ticket IDs as id ascending where the JSONB tags array contains the string access, excluding missing tags.",
+    starter: "",
+    solution: "SELECT id FROM tickets WHERE state='sold' AND metadata->'tags' ? 'access' ORDER BY id",
+    area: "Types",
+    lesson: [
+        "SELECT details->>'delivery' FROM orders extracts text. With -> the result stays JSONB, including JSON string quotes.",
+    ],
+    hints: [
+        "Look inside metadata before testing membership.",
+        "Use the JSONB existence operator on the array. A substring can match backstage-access.",
+    ],
+    review: "Use the JSONB existence operator on the array. A substring can match backstage-access.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Transfer",
+    dataset: "ticketing",
+}

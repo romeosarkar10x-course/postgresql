@@ -1,4 +1,6 @@
 {
+    area: "Modeling",
+    difficulty: "Guided",
     title: "Warehouses by the month",
     skill: "Partition bounds and pruning",
     scene: "The tide office files cargo events in two monthly warehouses. A February request should open only the warehouse that could contain its rows.",

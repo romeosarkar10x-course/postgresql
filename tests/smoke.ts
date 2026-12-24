@@ -282,6 +282,7 @@ async function exercise() {
             }
         }
         const s = await session(id);
+        if (q.difficulty === "Debug") assert(!(await s.action("submit", q.starter)).passed, id);
         const mistake = mistakes[id];
         if (mistake) {
             const bad = await s.action("submit", q.solution.replace(...mistake));
@@ -308,6 +309,11 @@ async function exercise() {
         console.log("Passed", id);
         close();
     }
+    await reset("ticket-fees", "large");
+    assert.deepEqual(await (await session("ticket-fees")).run("SELECT count(*)::int FROM tickets"), [[60003]]);
+    await reset("ticket-fees");
+    assert.deepEqual(await (await session("ticket-fees")).run("SELECT count(*)::int FROM tickets"), [[3]]);
+    close();
     await api("progress", { id: first, sql: "SELECT 1", note });
     await (await session(first)).run("CREATE TABLE restart_probe(i int)");
 }

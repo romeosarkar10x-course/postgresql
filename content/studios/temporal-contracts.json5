@@ -1,4 +1,6 @@
 {
+    area: "Types",
+    difficulty: "Guided",
     title: "A berth at midnight",
     skill: "Temporal data and half-open ranges",
     scene: "The harbormaster sells adjacent berth reservations. Two captains can exchange a berth at noon, but their bookings must never occupy the same instant.",

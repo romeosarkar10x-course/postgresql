@@ -1,4 +1,6 @@
 {
+    area: "Operations",
+    difficulty: "Guided",
     title: "The port after the storm",
     skill: "Monitoring and recovery verification",
     scene: "The ferry office is slow after a storm. The operations ledger records active sessions, a long transaction and the last archived settlement. The harbor master asks what evidence justifies reopening.",

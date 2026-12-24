@@ -1,0 +1,22 @@
+{
+    prerequisites: ["ordered-bag"],
+    title: "Typical sale",
+    skill: "Analytics",
+    scene: "The market records office needs a reproducible report. Repair the clerk’s query.",
+    task: "For merchants with sales return merchant_id, median (lower middle booked paid total for even counts), ascending merchant_id.",
+    starter: "SELECT merchant_id,avg(total) median FROM orders WHERE status='paid' GROUP BY merchant_id ORDER BY merchant_id",
+    solution: "SELECT merchant_id,percentile_disc(0.5) WITHIN GROUP(ORDER BY total) median FROM orders WHERE status='paid' GROUP BY merchant_id ORDER BY merchant_id",
+    area: "Analytics",
+    lesson: [
+        "SELECT merchant_id,count(*) FROM orders GROUP BY merchant_id collapses each group. Adding OVER () to an aggregate instead leaves input rows intact.",
+    ],
+    hints: [
+        "The median must be an observed value.",
+        "Use a discrete percentile for the first value reaching half the distribution.",
+    ],
+    review: "Use a discrete percentile for the first value reaching half the distribution.",
+    mode: "result",
+    ordered: true,
+    difficulty: "Debug",
+    dataset: "market",
+}
