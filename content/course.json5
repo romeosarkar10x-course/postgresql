@@ -104,4 +104,20 @@
         act: "Competing sessions",
         guide: "Draw one timeline per session. Mark the snapshot, the lock acquisition and the transaction boundary. Check which business invariant survives the proposed interleaving.",
     },
+    {
+        track: "Reports",
+        area: "Analytics",
+        set: "analytics",
+        format: "result",
+        act: "Analysis desk",
+        guide: "State the grain of the input and output. Separate aggregation from window calculations and decide whether peers belong in the same frame.",
+    },
+    {
+        track: "Reports",
+        area: "Advanced",
+        set: "advanced",
+        format: "result",
+        act: "Query construction",
+        guide: "Test the first and last row of a page or group. For recursion, identify the seed, expansion and stop condition before running the query.",
+    },
 ]
