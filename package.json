@@ -17,6 +17,8 @@
         "format:check": "prettier --check ."
     },
     "dependencies": {
+        "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@fontsource/space-mono": "^5.3.1",
         "@uidex-kit/client": "0.2.1",
         "@uidex-kit/driver-postgres": "0.2.1",
         "@uidex-kit/protocol": "0.2.1",

@@ -219,6 +219,12 @@ settings:
 importers:
     .:
         dependencies:
+            "@fontsource-variable/space-grotesk":
+                specifier: ^5.3.1
+                version: 5.3.1
+            "@fontsource/space-mono":
+                specifier: ^5.3.1
+                version: 5.3.1
             "@uidex-kit/client":
                 specifier: 0.2.1
                 version: 0.2.1
@@ -801,6 +807,18 @@ packages:
                 integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==,
             }
         engines: { node: ^20.19.0 || ^22.13.0 || >=24 }
+
+    "@fontsource-variable/space-grotesk@5.3.1":
+        resolution:
+            {
+                integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==,
+            }
+
+    "@fontsource/space-mono@5.3.1":
+        resolution:
+            {
+                integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==,
+            }
 
     "@humanfs/core@0.19.2":
         resolution:
@@ -2869,6 +2887,10 @@ snapshots:
         dependencies:
             "@eslint/core": 1.2.1
             levn: 0.4.1
+
+    "@fontsource-variable/space-grotesk@5.3.1": {}
+
+    "@fontsource/space-mono@5.3.1": {}
 
     "@humanfs/core@0.19.2":
         dependencies:
