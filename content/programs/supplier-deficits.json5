@@ -1,0 +1,33 @@
+{
+    title: "Return a replenishment list",
+    task: "Implement a SQL function restock_list(min_gap integer) RETURNS TABLE(supplier text, shortage bigint). shelves(vendor text, target integer, on_hand integer) contains ('A',10,6), ('A',3,9), ('A',5,3), ('B',8,2), ('C',3,2), ('D',4,4). Sum positive deficits per vendor without using surpluses to offset them. Return only positive shortages at least min_gap, largest first then supplier ascending. A NULL threshold returns no rows.",
+    hints: [
+        "Compute each shelf's shortfall before grouping by vendor.",
+        "Filter aggregated totals with HAVING. sum(integer) returns bigint.",
+    ],
+    solution: "CREATE FUNCTION restock_list(min_gap integer)\nRETURNS TABLE(supplier text, shortage bigint) LANGUAGE sql AS $$\n    SELECT vendor, sum(greatest(target-on_hand,0)) AS gap\n    FROM shelves GROUP BY vendor\n    HAVING sum(greatest(target-on_hand,0)) >= min_gap\n       AND sum(greatest(target-on_hand,0)) > 0\n    ORDER BY gap DESC, vendor\n$$;",
+    review: "Applying the floor after grouping hides real shortages behind unrelated surplus stock. The ordered result also needs a tie breaker.",
+    setup: "CREATE TABLE shelves(vendor text,target integer,on_hand integer); INSERT INTO shelves VALUES ('A',10,6),('A',3,9),('A',5,3),('B',8,2),('C',3,2),('D',4,4);",
+    checks: [
+        {
+            label: "Ties and inclusive minimum",
+            sql: "SELECT array_agg(supplier||':'||shortage ORDER BY ordinality)=ARRAY['A:6','B:6'] FROM restock_list(6) WITH ORDINALITY;",
+        },
+        {
+            label: "No surplus or zero rows",
+            sql: "SELECT array_agg(supplier ORDER BY ordinality)=ARRAY['A','B','C'] FROM restock_list(0) WITH ORDINALITY;",
+        },
+        {
+            label: "Unknown and unreachable thresholds",
+            sql: "SELECT NOT EXISTS (SELECT FROM restock_list(NULL)) AND NOT EXISTS (SELECT FROM restock_list(7));",
+        },
+        {
+            label: "A changed shelf changes the lead",
+            sql: "INSERT INTO shelves VALUES ('C',12,2); SELECT array_agg(supplier||':'||shortage ORDER BY ordinality)=ARRAY['C:11','A:6','B:6'] FROM restock_list(6) WITH ORDINALITY;",
+        },
+        {
+            label: "SQL table function with bigint totals",
+            sql: "SELECT proretset AND prolang=(SELECT oid FROM pg_language WHERE lanname='sql') AND proallargtypes[3]='bigint'::regtype FROM pg_proc WHERE oid='restock_list(integer)'::regprocedure;",
+        },
+    ],
+}

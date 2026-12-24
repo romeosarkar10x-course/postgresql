@@ -1,4 +1,4 @@
-import { Decision } from "./Decision";
+import { ExerciseForm } from "./ExerciseForm";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./Icon";
@@ -29,6 +29,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
             void course.save(q.id);
         };
     }, [course, q]);
+    const standalone = ["program", "matching", "decision"].includes(q.mode);
     const draft = course.draft(q);
     const key = q.id + ":" + session;
 
@@ -69,7 +70,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                 <span id="quest-state">{done && "Completed"}</span>
             </div>
             <p className="skill">
-                {q.skill} · {q.difficulty} · {q.mode !== "decision" && q.dataset + " · "}
+                {q.skill} · {q.difficulty} · {!standalone && q.dataset + " · "}
                 {q.mode}
             </p>
             {q.prerequisites.map((id) => (
@@ -122,6 +123,12 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                         <p>Submit the entire SQL tab against a fresh stockroom. Run all changes only your own lab.</p>
                     )}
                     <p id="task">{q.task}</p>
+                    {q.setup && (
+                        <details className="fold">
+                            <summary>Starting schema and data</summary>
+                            <pre>{q.setup}</pre>
+                        </details>
+                    )}
                     <details className="fold">
                         <summary>Field guide</summary>
                         <div id="lesson">
@@ -156,7 +163,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             </ol>
                         </details>
                     )}
-                    {q.mode !== "decision" && (
+                    {(!standalone || q.mode === "program") && (
                         <>
                             {" "}
                             <details className="fold">
@@ -188,25 +195,27 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                                 <pre>{q.solution}</pre>
                                 <p id="review">{q.review}</p>
                             </details>
-                            <button
-                                className="small"
-                                onClick={() => {
-                                    setHints(0);
-                                    course.edit(q, { assisted: false, sql: "" });
-                                    setStep({ session, sql: "" });
-                                    setPane("SQL");
-                                    document
-                                        .querySelectorAll<HTMLDetailsElement>(".brief details")
-                                        .forEach((el) => (el.open = false));
-                                }}
-                            >
-                                Retry from blank
-                            </button>
+                            {!standalone && (
+                                <button
+                                    className="small"
+                                    onClick={() => {
+                                        setHints(0);
+                                        course.edit(q, { assisted: false, sql: "" });
+                                        setStep({ session, sql: "" });
+                                        setPane("SQL");
+                                        document
+                                            .querySelectorAll<HTMLDetailsElement>(".brief details")
+                                            .forEach((el) => (el.open = false));
+                                    }}
+                                >
+                                    Retry from blank
+                                </button>
+                            )}
                         </>
                     )}
                 </article>
-                {q.mode === "decision" ? (
-                    <Decision course={course} q={q} />
+                {standalone ? (
+                    <ExerciseForm course={course} q={q} onRetry={() => setHints(0)} />
                 ) : (
                     <section className="workbench" aria-label="SQL workbench">
                         <div className="panel-heading bench-heading">

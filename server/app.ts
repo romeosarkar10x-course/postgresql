@@ -1,3 +1,4 @@
+import { gradeProgram } from "./programs.ts";
 import { gradeChange } from "./changes.ts";
 import { loadCourse } from "./course.ts";
 import { createServer, type IncomingMessage } from "node:http";
@@ -47,6 +48,43 @@ async function post(path: string, req: IncomingMessage) {
     if (path === "/api/progress") {
         book.save(id, body);
         return { ok: true };
+    }
+    if (ws.q.mode === "program") {
+        if (path !== "/api/program" || !body.sql?.trim()) throw new LabError("Submit your definitions.");
+        const sql = body.sql;
+        const work = ws.gate.then(() => gradeProgram(id, sql));
+        ws.gate = work.then(
+            () => {},
+            () => {},
+        );
+        const problem = await work;
+        book.save(id, body, !problem);
+        return { passed: !problem, feedback: problem ?? "All checks passed. " + ws.q.review };
+    }
+    if (ws.q.mode === "matching") {
+        const choices = ws.q.choices!;
+        let answers: unknown;
+        try {
+            answers = JSON.parse(body.sql ?? "");
+        } catch {
+            throw new LabError("Complete the matching exercise.");
+        }
+        if (
+            path !== "/api/matching" ||
+            !Array.isArray(answers) ||
+            answers.length !== choices.length ||
+            new Set(answers).size !== choices.length ||
+            answers.some((a) => !choices.includes(a))
+        )
+            throw new LabError("Use each option exactly once.");
+        const expected: string[] = JSON.parse(ws.q.solution);
+        const wrong = ws.q.prompts!.filter((_, i) => answers[i] !== expected[i]);
+        const passed = !wrong.length;
+        book.save(id, body, passed);
+        return {
+            passed,
+            feedback: passed ? "All pairs correct.\n" + ws.q.review : "Revisit these pairs: " + wrong.join(" · "),
+        };
     }
     if (ws.q.mode === "decision") {
         const answer = body.sql;

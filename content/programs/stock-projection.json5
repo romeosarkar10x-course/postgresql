@@ -1,0 +1,29 @@
+{
+    title: "Maintain a category total",
+    task: "Install AFTER row triggers for INSERT, UPDATE and DELETE on parcels(id integer PRIMARY KEY, category text NOT NULL, kg integer NOT NULL), initially empty. totals(category text PRIMARY KEY, kg bigint NOT NULL) contains ('cold',0),('dry',0). All incoming categories already exist in totals. Maintain the running weight per category, including moves between categories, without dropping zero totals. Choose your own function and trigger names.",
+    hints: [
+        "An UPDATE can be decomposed into removing the previous contribution and adding the new one.",
+        "Use TG_OP to access OLD only for updates and deletes and NEW only for inserts and updates.",
+    ],
+    solution: "CREATE FUNCTION adjust_total() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    IF TG_OP IN ('UPDATE','DELETE') THEN\n        UPDATE totals SET kg=kg-OLD.kg WHERE category=OLD.category;\n    END IF;\n    IF TG_OP IN ('INSERT','UPDATE') THEN\n        UPDATE totals SET kg=kg+NEW.kg WHERE category=NEW.category;\n    END IF;\n    RETURN NULL;\nEND\n$$;\nCREATE TRIGGER maintain_totals AFTER INSERT OR UPDATE OR DELETE ON parcels\nFOR EACH ROW EXECUTE FUNCTION adjust_total();",
+    review: "A category move changes two totals, even when the parcel weight is unchanged. Applying both contributions also handles a weight change in place.",
+    setup: "CREATE TABLE parcels(id integer PRIMARY KEY,category text NOT NULL,kg integer NOT NULL); CREATE TABLE totals(category text PRIMARY KEY,kg bigint NOT NULL); INSERT INTO totals VALUES ('cold',0),('dry',0);",
+    checks: [
+        {
+            label: "Multi-row insert",
+            sql: "INSERT INTO parcels VALUES (1,'cold',3),(2,'cold',4),(3,'dry',8); SELECT array_agg(kg ORDER BY category)=ARRAY[7,8]::bigint[] FROM totals;",
+        },
+        {
+            label: "Category and weight change together",
+            sql: "UPDATE parcels SET category='dry',kg=5 WHERE id=1; SELECT array_agg(kg ORDER BY category)=ARRAY[4,13]::bigint[] FROM totals;",
+        },
+        {
+            label: "Reweigh in place",
+            sql: "UPDATE parcels SET kg=kg+1 WHERE category='dry'; SELECT array_agg(kg ORDER BY category)=ARRAY[4,15]::bigint[] FROM totals;",
+        },
+        {
+            label: "Delete all rows but retain both totals",
+            sql: "DELETE FROM parcels; SELECT array_agg(kg ORDER BY category)=ARRAY[0,0]::bigint[] FROM totals;",
+        },
+    ],
+}

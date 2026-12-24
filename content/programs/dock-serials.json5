@@ -1,0 +1,24 @@
+{
+    title: "Allocate a departure serial",
+    task: "Create a VOLATILE STRICT function departure_code(dock text) returning text. The noncycling sequence departure_seq starts at 41 and increments by one. Each non-NULL call returns uppercase dock, a hyphen, and one fresh unpadded sequence number. A NULL dock returns NULL without taking a number. Share this sequence across all docks, including repeated calls for the same dock.",
+    hints: [
+        "Use nextval once in the expression that constructs the result.",
+        "STRICT can skip the body for a missing dock. Sequence advancement makes the routine volatile.",
+    ],
+    solution: "CREATE FUNCTION departure_code(dock text) RETURNS text\nLANGUAGE sql VOLATILE STRICT AS $$\n    SELECT upper(dock) || '-' || nextval('counter.departure_seq')\n$$;",
+    review: "Sequence operations change shared state. Repeated calls with the same dock still need different values, and skipped NULL calls should leave no gap.",
+    setup: "CREATE SEQUENCE departure_seq START WITH 41 INCREMENT BY 1 NO CYCLE;",
+    checks: [
+        { label: "First allocation", sql: "SELECT departure_code('quay')='QUAY-41';" },
+        {
+            label: "A NULL dock consumes nothing",
+            sql: "SELECT departure_code(NULL) IS NULL AND currval('departure_seq')=41;",
+        },
+        { label: "A repeated dock advances", sql: "SELECT departure_code('quay')='QUAY-42';" },
+        { label: "Other docks share the sequence", sql: "SELECT departure_code('West')='WEST-43';" },
+        {
+            label: "Sequence and declared contract",
+            sql: "SELECT currval('departure_seq')=43 AND provolatile='v' AND proisstrict AND prorettype='text'::regtype FROM pg_proc WHERE oid='departure_code(text)'::regprocedure;",
+        },
+    ],
+}

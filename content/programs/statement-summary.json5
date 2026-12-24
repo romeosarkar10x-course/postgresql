@@ -1,0 +1,29 @@
+{
+    title: "Summarize a price revision",
+    task: "Install one AFTER UPDATE statement trigger on fares(id integer PRIMARY KEY, price integer NOT NULL) with (1,10),(2,12),(3,15). Use OLD TABLE and NEW TABLE transition relations. IDs never change. Insert exactly one row into empty revisions(changed integer, net_delta bigint) for every UPDATE statement, even with zero matches. Count actual price changes and sum new minus old, using (0,0) for no changes.",
+    hints: [
+        "Pair corresponding rows by id before computing differences.",
+        "Reference both transition tables in the trigger declaration. A whole-input aggregate without GROUP BY also emits a row on empty input.",
+    ],
+    solution: "CREATE FUNCTION summarize_fares() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO revisions\n    SELECT count(*),coalesce(sum(n.price-o.price),0)\n    FROM before_fares o JOIN after_fares n USING (id)\n    WHERE n.price IS DISTINCT FROM o.price;\n    RETURN NULL;\nEND\n$$;\nCREATE TRIGGER summary AFTER UPDATE ON fares\nREFERENCING OLD TABLE AS before_fares NEW TABLE AS after_fares\nFOR EACH STATEMENT EXECUTE FUNCTION summarize_fares();",
+    review: "Statement triggers run once regardless of row count. A transition table can be empty, so the total needs an explicit zero fallback.",
+    setup: "CREATE TABLE fares(id integer PRIMARY KEY,price integer NOT NULL); INSERT INTO fares VALUES (1,10),(2,12),(3,15); CREATE TABLE revisions(changed integer,net_delta bigint);",
+    checks: [
+        {
+            label: "One transition-table statement trigger",
+            sql: "SELECT count(*)=1 AND bool_and(tgoldtable IS NOT NULL AND tgnewtable IS NOT NULL AND tgtype=16) FROM pg_trigger WHERE tgrelid='fares'::regclass AND NOT tgisinternal;",
+        },
+        {
+            label: "One summary for several changes",
+            sql: "UPDATE fares SET price=CASE id WHEN 1 THEN 15 WHEN 2 THEN 10 ELSE price END; SELECT count(*)=1 AND bool_and((changed,net_delta)=(2,3)) FROM revisions;",
+        },
+        {
+            label: "Empty and unchanged statements",
+            sql: "UPDATE fares SET price=price WHERE false; UPDATE fares SET price=price; SELECT count(*)=3 AND count(*) FILTER (WHERE (changed,net_delta)=(0,0))=2 FROM revisions;",
+        },
+        {
+            label: "A negative net adjustment",
+            sql: "UPDATE fares SET price=price-2 WHERE id=3; SELECT count(*)=4 AND count(*) FILTER (WHERE (changed,net_delta)=(1,-2))=1 FROM revisions;",
+        },
+    ],
+}

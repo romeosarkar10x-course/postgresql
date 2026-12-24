@@ -1,0 +1,123 @@
+[
+    {
+        id: "match-routine-kind",
+        title: "Choose the right routine",
+        pairs: [
+            ["Compute one fee inside a SELECT", "Scalar function", "It yields one value per invocation."],
+            [
+                "Expose a list of shortages in FROM",
+                "Set-returning function",
+                "The caller can join its rows to other tables.",
+            ],
+            ["Run an operation with CALL", "Procedure", "CALL invokes procedures directly."],
+            [
+                "Intercept every inserted row automatically",
+                "Row trigger",
+                "The event invokes a trigger function for each affected row.",
+            ],
+        ],
+    },
+    {
+        id: "match-contracts",
+        title: "Read the function contract",
+        pairs: [
+            ["Skip the function body for NULL input", "STRICT", "A scalar result becomes NULL automatically."],
+            [
+                "Promise the same output forever for the same inputs",
+                "IMMUTABLE",
+                "The planner may precompute constant calls.",
+            ],
+            ["Read a lookup table consistently within a statement", "STABLE", "A later statement may see a new rate."],
+            ["Advance a sequence on each call", "VOLATILE", "Calls can have side effects and different results."],
+        ],
+    },
+    {
+        id: "match-control-flow",
+        title: "Trace the control flow",
+        pairs: [
+            ["Skip the rest of the current loop iteration", "CONTINUE", "Execution advances to the next iteration."],
+            ["Leave the innermost loop immediately", "EXIT", "Execution resumes after the loop."],
+            ["Append one result and keep running", "RETURN NEXT", "The function accumulates another row."],
+            ["Append an entire query result", "RETURN QUERY", "Every row of the query joins the result set."],
+        ],
+    },
+    {
+        id: "match-error-state",
+        title: "Route the failed transaction",
+        pairs: [
+            ["A second invoice uses an existing primary key", "23505", "A unique constraint rejected a duplicate."],
+            ["A foreign key points to a missing customer", "23503", "The referenced row must exist."],
+            ["An explicit balance check rejects a debit", "23514", "A check constraint evaluated to false."],
+            [
+                "Serializable execution cannot preserve a valid order",
+                "40001",
+                "Retry the whole transaction with a fresh snapshot.",
+            ],
+            [
+                "PostgreSQL selects a deadlock victim",
+                "40P01",
+                "Review lock order and retry the aborted transaction when safe.",
+            ],
+        ],
+    },
+    {
+        id: "match-dynamic",
+        title: "Build a dynamic lookup",
+        pairs: [
+            [
+                "Quote a caller-selected column in format()",
+                "%I",
+                "This quotes a single identifier. Validate which columns are allowed separately.",
+            ],
+            ["Bind a price to $1 in EXECUTE", "USING", "The typed value travels separately from the SQL text."],
+            [
+                "Require exactly one result row in PL/pgSQL",
+                "INTO STRICT",
+                "Zero rows and multiple rows raise distinct errors.",
+            ],
+            [
+                "Read the affected row count after a command",
+                "GET DIAGNOSTICS",
+                "Assign ROW_COUNT to a variable immediately after the command.",
+            ],
+        ],
+    },
+    {
+        id: "match-trigger",
+        title: "Choose a trigger’s view of the data",
+        pairs: [
+            ["Modify the incoming value before storage", "BEFORE ROW", "Return the edited NEW record to continue."],
+            ["Read the row removed by a DELETE trigger", "OLD", "DELETE has no incoming NEW row."],
+            [
+                "Summarize all updated rows after one statement",
+                "AFTER STATEMENT with transition tables",
+                "Use the old and new relations for a set-based comparison.",
+            ],
+            [
+                "Implement writes through a complex view",
+                "INSTEAD OF ROW",
+                "The trigger performs the underlying table change.",
+            ],
+        ],
+    },
+    {
+        id: "match-cursor",
+        title: "Operate a named cursor",
+        pairs: [
+            ["Establish the query and portal", "OPEN", "Opening binds the query parameters."],
+            ["Copy a row into local variables", "FETCH", "FOUND tells you whether a row was obtained."],
+            ["Change position without returning data", "MOVE", "A scrollable cursor can support backward motion."],
+            ["Release the portal before the transaction ends", "CLOSE", "A later fetch needs a new open cursor."],
+        ],
+    },
+    {
+        id: "match-events",
+        title: "Follow the notification lifecycle",
+        pairs: [
+            ["Subscribe this session to a channel", "LISTEN", "Commit registration before relying on notifications."],
+            ["Send a fixed literal payload using a SQL command", "NOTIFY", "Delivery follows a successful commit."],
+            ["Compute the payload from a function argument", "pg_notify()", "The function accepts text expressions."],
+            ["End a session’s channel subscription", "UNLISTEN", "The change takes effect on commit."],
+        ],
+    },
+]

@@ -15,12 +15,28 @@ services:
             interval: 3s
             timeout: 3s
             retries: 20
+    programs:
+        image: postgres:17
+        environment:
+            POSTGRES_PASSWORD: local-program-lab
+        tmpfs:
+            - /var/lib/postgresql/data:size=512m
+        mem_limit: 768m
+        cpus: 1
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres"]
+            interval: 3s
+            timeout: 3s
+            retries: 20
     app:
         build: .
         depends_on:
+            programs:
+                condition: service_healthy
             db:
                 condition: service_healthy
         environment:
+            PROGRAM_DATABASE_URL: postgresql://postgres:local-program-lab@programs/postgres
             DATABASE_URL: postgresql://course_admin:local-course-only@db/night_market
             PORT: "8000"
         ports:

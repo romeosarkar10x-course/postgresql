@@ -176,4 +176,47 @@
         act: "Independent transfer",
         guide: "Identify the row each result represents and test the boundary cases. For unfamiliar data, define the supplied rows with VALUES in a CTE. Repair tasks start with a query that returns a plausible but incorrect report.",
     },
+    {
+        track: "Matching",
+        area: "Server programming",
+        set: "program-matches",
+        format: "matching",
+        act: "Pair the concepts",
+        guide: "Choose one distinct response for each situation. If two options look plausible, explain when each takes effect.",
+    },
+    {
+        track: "Programs",
+        act: "SQL functions",
+        include: ["freight-brackets", "badge-priority", "rate-calendar", "supplier-deficits"],
+    },
+    {
+        track: "Programs",
+        act: "PL/pgSQL control flow",
+        include: [
+            "unique-crate",
+            "batch-checkpoint",
+            "dispatch-transitions",
+            "label-stream",
+            "decode-weights",
+            "claim-token",
+            "reserve-sweep",
+        ],
+    },
+    {
+        track: "Programs",
+        act: "Dynamic SQL and privileges",
+        include: ["archive-locator", "column-rotation", "private-margin", "dock-serials"],
+    },
+    {
+        track: "Programs",
+        act: "Procedures and rollback",
+        include: ["transfer-boundary", "seat-reservation", "replay-delivery", "invoice-batch", "quarantine-manifest"],
+    },
+    {
+        track: "Programs",
+        act: "Triggers and transition tables",
+        include: ["normalize-crates", "nullable-audit", "delete-archive", "stock-projection", "statement-summary"],
+    },
+    { track: "Programs", act: "Cursors", include: ["filtered-portal", "cursor-repricing"] },
+    { track: "Programs", act: "Notifications", include: ["harbor-alert", "crossing-bell", "regional-refresh"] },
 ]

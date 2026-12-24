@@ -1,0 +1,27 @@
+{
+    title: "Recover only a repeated claim",
+    task: "Write a PL/pgSQL function register_pass(p_id integer, p_code text) returning boolean. passes(id integer PRIMARY KEY, code text UNIQUE NOT NULL) contains (1,'blue'). Insert a new pass and return true. If the code is already registered under a different, unused incoming ID, return false with no changes. Propagate other errors such as reused IDs and NULL codes. No check supplies two conflicting keys together.",
+    hints: [
+        "Distinguish the two unique constraints before treating a collision as harmless.",
+        "Use a targeted ON CONFLICT (code) DO NOTHING and return FOUND, or inspect the constraint in an exception handler.",
+    ],
+    solution: "CREATE FUNCTION register_pass(p_id integer, p_code text)\nRETURNS boolean LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO passes(id,code) VALUES (p_id,p_code)\n    ON CONFLICT (code) DO NOTHING;\n    RETURN FOUND;\nEND\n$$;",
+    review: "Handling all unique violations alike would hide a reused ID. Restrict conflict handling to the business key whose retries are permitted.",
+    setup: "CREATE TABLE passes(id integer PRIMARY KEY,code text UNIQUE NOT NULL); INSERT INTO passes VALUES (1,'blue');",
+    checks: [
+        { label: "Fresh code", sql: "SELECT register_pass(2,'red') IS TRUE;" },
+        { label: "Duplicate code", sql: "SELECT register_pass(3,'red') IS FALSE;" },
+        {
+            label: "Reused ID must surface",
+            sql: "DO $$ BEGIN PERFORM register_pass(1,'green'); RAISE EXCEPTION 'Expected SQLSTATE 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Required code",
+            sql: "DO $$ BEGIN PERFORM register_pass(4,NULL); RAISE EXCEPTION 'Expected SQLSTATE 23502'; EXCEPTION WHEN SQLSTATE '23502' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "No extra rows or overwritten codes",
+            sql: "SELECT array_agg(id||':'||code ORDER BY id)=ARRAY['1:blue','2:red'] FROM passes;",
+        },
+    ],
+}

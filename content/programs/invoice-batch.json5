@@ -1,0 +1,33 @@
+{
+    title: "Close invoices in bounded batches",
+    task: "Create a procedure close_batch(batch_size integer, INOUT processed integer). invoices(id integer PRIMARY KEY, due_day integer, closed boolean) holds (1,6,false), (2,2,false), (3,1,true), (4,2,false), (5,4,false). Close at most batch_size open invoices in ascending due_day then id order. Replace processed with the number actually closed, ignoring its incoming value. A zero limit does nothing. Reject NULL or negative limits with 22023.",
+    hints: [
+        "Select the ordered candidate IDs before modifying the rows.",
+        "Use GET DIAGNOSTICS to overwrite the INOUT argument. A PL/pgSQL caller can receive it into a local variable.",
+    ],
+    solution: "CREATE PROCEDURE close_batch(batch_size integer, INOUT processed integer)\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF batch_size IS NULL OR batch_size < 0 THEN\n        RAISE EXCEPTION 'Invalid batch size' USING ERRCODE='22023';\n    END IF;\n    WITH chosen AS (\n        SELECT id FROM invoices WHERE NOT closed\n        ORDER BY due_day,id LIMIT batch_size FOR UPDATE\n    )\n    UPDATE invoices i SET closed=true FROM chosen c WHERE i.id=c.id;\n    GET DIAGNOSTICS processed = ROW_COUNT;\nEND\n$$;",
+    review: "The selected IDs determine which rows close. An INOUT parameter carries the result back to the caller even when no rows qualified.",
+    setup: "CREATE TABLE invoices(id integer PRIMARY KEY,due_day integer,closed boolean); INSERT INTO invoices VALUES (1,6,false),(2,2,false),(3,1,true),(4,2,false),(5,4,false);",
+    checks: [
+        {
+            label: "Oldest open invoice and stable tie break",
+            sql: "DO $$ DECLARE n integer:=77; BEGIN CALL close_batch(1,n); IF n IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'Expected one closure'; END IF; END $$; SELECT array_agg(id ORDER BY id)=ARRAY[2,3] FROM invoices WHERE closed;",
+        },
+        {
+            label: "Zero-sized batch",
+            sql: "DO $$ DECLARE n integer:=9; BEGIN CALL close_batch(0,n); IF n IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'Expected no work'; END IF; END $$; SELECT count(*)=2 FROM invoices WHERE closed;",
+        },
+        {
+            label: "Negative limit",
+            sql: "DO $$ DECLARE n integer; BEGIN CALL close_batch(-1,n); RAISE EXCEPTION 'Expected 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Missing limit",
+            sql: "DO $$ DECLARE n integer; BEGIN CALL close_batch(NULL,n); RAISE EXCEPTION 'Expected 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Final partial batch",
+            sql: "DO $$ DECLARE n integer; BEGIN CALL close_batch(10,n); IF n IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'Expected remaining three'; END IF; END $$; SELECT count(*)=5 AND bool_and(closed) FROM invoices;",
+        },
+    ],
+}

@@ -1,0 +1,29 @@
+{
+    title: "Resolve the effective ferry rate",
+    task: "Implement a STABLE SQL function passage_rate(zone_code text, travel_day date) returning numeric. The table fares(zone text, starts date, amount numeric) is keyed by (zone, starts). North costs 8 from 2025-01-01 and 11.50 from 2025-04-01. South costs 5 from 2025-02-01. Return the latest applicable amount on or before the date, or NULL when none applies. Later table edits must be visible to later statements.",
+    hints: [
+        "Filter by zone and eligibility before choosing a version.",
+        "Order eligible dates newest first. A scalar SQL function can return NULL from an empty final query.",
+    ],
+    solution: "CREATE FUNCTION passage_rate(zone_code text, travel_day date)\nRETURNS numeric LANGUAGE sql STABLE AS $$\n    SELECT amount FROM fares\n    WHERE zone = zone_code AND starts <= travel_day\n    ORDER BY starts DESC LIMIT 1\n$$;",
+    review: "The snapshot may change between statements. A rate tied to mutable tariff rows cannot promise the same answer forever.",
+    setup: "CREATE TABLE fares(zone text,starts date,amount numeric,PRIMARY KEY(zone,starts)); INSERT INTO fares VALUES ('North','2025-01-01',8),('North','2025-04-01',11.5),('South','2025-02-01',5);",
+    checks: [
+        {
+            label: "Both sides of the effective date",
+            sql: "SELECT passage_rate('North','2025-03-31')=8 AND passage_rate('North','2025-04-01')=11.5 AND passage_rate('South','2025-04-01')=5;",
+        },
+        {
+            label: "No applicable tariff",
+            sql: "SELECT passage_rate('North','2024-12-31') IS NULL AND passage_rate('East','2025-06-01') IS NULL AND passage_rate('North',NULL) IS NULL;",
+        },
+        {
+            label: "New and revised tariffs",
+            sql: "INSERT INTO fares VALUES ('North','2025-05-01',13); UPDATE fares SET amount=6 WHERE zone='South'; SELECT passage_rate('North','2025-06-01')=13 AND passage_rate('South','2025-06-01')=6;",
+        },
+        {
+            label: "Stable numeric SQL lookup",
+            sql: "SELECT provolatile='s' AND prorettype='numeric'::regtype AND prolang=(SELECT oid FROM pg_language WHERE lanname='sql') FROM pg_proc WHERE oid='passage_rate(text,date)'::regprocedure;",
+        },
+    ],
+}

@@ -1,0 +1,29 @@
+{
+    title: "Print a stall badge",
+    task: "Create an IMMUTABLE SQL function badge_text(alias_text text, legal_name text, stall_no integer) returning text. Trim outer spaces and use the first nonempty value from alias_text and legal_name. Otherwise return 'Stall ' followed by stall_no, or 'Unassigned' if that too is NULL. The fixture badges(n, nickname, owner_name) has (7,' Fern ','Lee'), (8,'  ',' Kai ') and (9,NULL,NULL).",
+    hints: [
+        "An empty string can be made NULL after trimming.",
+        "Apply coalesce to the candidates in priority order. A NULL stall number should make the whole numbered label NULL.",
+    ],
+    solution: "CREATE FUNCTION badge_text(alias_text text, legal_name text, stall_no integer)\nRETURNS text LANGUAGE sql IMMUTABLE AS $$\n    SELECT coalesce(nullif(btrim(alias_text), ''), nullif(btrim(legal_name), ''),\n                    'Stall ' || stall_no, 'Unassigned')\n$$;",
+    review: "STRICT would skip the body whenever any argument is NULL. A fallback function needs to inspect partial inputs.",
+    setup: "CREATE TABLE badges(n integer,nickname text,owner_name text); INSERT INTO badges VALUES (7,' Fern ','Lee'),(8,'  ',' Kai '),(9,NULL,NULL);",
+    checks: [
+        {
+            label: "Nickname, owner and numbered fallbacks",
+            sql: "SELECT array_agg(badge_text(nickname,owner_name,n) ORDER BY n)=ARRAY['Fern','Kai','Stall 9'] FROM badges;",
+        },
+        {
+            label: "All inputs absent",
+            sql: "SELECT badge_text(NULL,NULL,NULL)='Unassigned' AND badge_text('','  ',NULL)='Unassigned';",
+        },
+        {
+            label: "Interior spaces survive",
+            sql: "SELECT badge_text(NULL,' A  B ',1)='A  B' AND badge_text(' X ',NULL,NULL)='X';",
+        },
+        {
+            label: "SQL scalar with a valid NULL policy",
+            sql: "SELECT provolatile='i' AND NOT proisstrict AND prolang=(SELECT oid FROM pg_language WHERE lanname='sql') AND prorettype='text'::regtype FROM pg_proc WHERE oid='badge_text(text,text,integer)'::regprocedure;",
+        },
+    ],
+}

@@ -1,0 +1,33 @@
+{
+    title: "Notify on a low-stock crossing",
+    task: "Install an AFTER UPDATE row trigger on supplies(id integer PRIMARY KEY, remaining integer NOT NULL, floor_qty integer NOT NULL). Rows start at (1,7,3),(2,2,4). The session listens on supply_low. Notify that channel with the decimal id as payload only when a row goes from at or above its old floor to below its new floor. Either remaining or floor_qty can change. Recovery and repeated low readings are silent.",
+    hints: [
+        "Classify the old and new row separately, using each row's own threshold.",
+        "Put the two comparisons in WHEN and send NEW.id::text through pg_notify.",
+    ],
+    solution: "CREATE FUNCTION sound_bell() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    PERFORM pg_notify('supply_low',NEW.id::text);\n    RETURN NULL;\nEND\n$$;\nCREATE TRIGGER low_bell AFTER UPDATE ON supplies FOR EACH ROW\nWHEN (OLD.remaining>=OLD.floor_qty AND NEW.remaining<NEW.floor_qty)\nEXECUTE FUNCTION sound_bell();",
+    review: "The signal represents a transition. A test of the new balance alone also fires for every update made during a shortage.",
+    setup: "CREATE TABLE supplies(id integer PRIMARY KEY,remaining integer NOT NULL,floor_qty integer NOT NULL); INSERT INTO supplies VALUES (1,7,3),(2,2,4); LISTEN supply_low;",
+    checks: [
+        {
+            label: "Reaching the floor stays silent",
+            sql: "UPDATE supplies SET remaining=3 WHERE id=1; SELECT remaining=3 FROM supplies WHERE id=1;",
+            notifications: [],
+        },
+        {
+            label: "Cross the floor",
+            sql: "UPDATE supplies SET remaining=2 WHERE id=1; SELECT remaining=2 FROM supplies WHERE id=1;",
+            notifications: ["supply_low:1"],
+        },
+        {
+            label: "Already low and recovery are silent",
+            sql: "UPDATE supplies SET remaining=1 WHERE id=1; UPDATE supplies SET remaining=4 WHERE id=2; SELECT array_agg(remaining ORDER BY id)=ARRAY[1,4] FROM supplies;",
+            notifications: [],
+        },
+        {
+            label: "A higher threshold can trigger a crossing",
+            sql: "UPDATE supplies SET floor_qty=5 WHERE id=2; SELECT floor_qty=5 FROM supplies WHERE id=2;",
+            notifications: ["supply_low:2"],
+        },
+    ],
+}

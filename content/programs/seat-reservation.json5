@@ -1,0 +1,37 @@
+{
+    title: "Reserve a block of seats",
+    task: "Write a procedure claim_seats(p_show integer, wanted integer). shows(id integer PRIMARY KEY, free integer) holds (1,8), (2,0). Reject NULL or nonpositive wanted with 22023. Subtract exactly wanted from the chosen show if enough seats remain. Raise P0002 for an unknown show and 23514 for insufficient seats. Keep the availability test and deduction safe against another writer. Leave transaction control to the caller.",
+    hints: [
+        "Use a conditional UPDATE so a second writer must satisfy the balance test on the row it changes.",
+        "After a zero-row update, test whether the show exists to distinguish sold out from missing.",
+    ],
+    solution: "CREATE PROCEDURE claim_seats(p_show integer, wanted integer)\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF wanted IS NULL OR wanted<=0 THEN\n        RAISE EXCEPTION 'Invalid quantity' USING ERRCODE='22023';\n    END IF;\n    UPDATE shows SET free=free-wanted WHERE id=p_show AND free>=wanted;\n    IF NOT FOUND THEN\n        IF EXISTS (SELECT FROM shows WHERE id=p_show) THEN\n            RAISE EXCEPTION 'Insufficient seats' USING ERRCODE='23514';\n        END IF;\n        RAISE NO_DATA_FOUND;\n    END IF;\nEND\n$$;",
+    review: "An unlocked read followed by an unconditional decrement can oversell a show. A single conditional write rechecks eligibility after waiting on a concurrent row update.",
+    setup: "CREATE TABLE shows(id integer PRIMARY KEY,free integer NOT NULL); INSERT INTO shows VALUES (1,8),(2,0);",
+    checks: [
+        {
+            label: "Reserve three seats",
+            sql: "CALL claim_seats(1,3); SELECT array_agg(free ORDER BY id)=ARRAY[5,0] FROM shows;",
+        },
+        {
+            label: "Oversell is refused",
+            sql: "DO $$ BEGIN CALL claim_seats(1,6); RAISE EXCEPTION 'Expected SQLSTATE 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Missing show",
+            sql: "DO $$ BEGIN CALL claim_seats(9,1); RAISE EXCEPTION 'Expected SQLSTATE P0002'; EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Invalid quantity",
+            sql: "DO $$ BEGIN CALL claim_seats(1,0); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "NULL quantity",
+            sql: "DO $$ BEGIN CALL claim_seats(1,NULL); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Exact remaining capacity",
+            sql: "CALL claim_seats(1,5); SELECT count(*)=2 AND bool_and(free=0) FROM shows;",
+        },
+    ],
+}

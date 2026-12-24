@@ -1,0 +1,26 @@
+{
+    title: "Expand a packing run",
+    task: "Create a PL/pgSQL function print_run(p_batch integer) RETURNS TABLE(item text, copy_no integer). labels(batch, seq, code, copies) holds (1,1,'A',2), (1,2,'X',0), (1,3,'A',1), (2,1,'Z',3). Process matching rows by seq. Emit one row per copy numbered from one within its label row, including repeated codes. A missing batch returns an empty set.",
+    hints: [
+        "Loop over the ordered input rows and restart the copy number for each row.",
+        "Assign the output variables and use a bare RETURN NEXT for each generated copy.",
+    ],
+    solution: "CREATE FUNCTION print_run(p_batch integer)\nRETURNS TABLE(item text, copy_no integer) LANGUAGE plpgsql AS $$\nDECLARE\n    label_row labels%ROWTYPE;\nBEGIN\n    FOR label_row IN SELECT * FROM labels WHERE batch=p_batch ORDER BY seq LOOP\n        item := label_row.code;\n        FOR n IN 1..label_row.copies LOOP\n            copy_no := n;\n            RETURN NEXT;\n        END LOOP;\n    END LOOP;\nEND\n$$;",
+    review: "A repeated item may start a new sequence. Grouping by code before expansion would lose that distinction.",
+    setup: "CREATE TABLE labels(batch integer,seq integer,code text,copies integer,PRIMARY KEY(batch,seq)); INSERT INTO labels VALUES (1,1,'A',2),(1,2,'X',0),(1,3,'A',1),(2,1,'Z',3);",
+    checks: [
+        {
+            label: "Repeated item and zero copies",
+            sql: "SELECT array_agg(item||copy_no ORDER BY ordinality)=ARRAY['A1','A2','A1'] FROM print_run(1) WITH ORDINALITY;",
+        },
+        {
+            label: "Separate batch",
+            sql: "SELECT array_agg(item||copy_no ORDER BY ordinality)=ARRAY['Z1','Z2','Z3'] FROM print_run(2) WITH ORDINALITY;",
+        },
+        { label: "Unknown batch", sql: "SELECT NOT EXISTS (SELECT FROM print_run(99));" },
+        {
+            label: "Ordering follows sequence rather than insertion",
+            sql: "INSERT INTO labels VALUES (2,0,'B',1); SELECT array_agg(item||copy_no ORDER BY ordinality)=ARRAY['B1','Z1','Z2','Z3'] FROM print_run(2) WITH ORDINALITY;",
+        },
+    ],
+}

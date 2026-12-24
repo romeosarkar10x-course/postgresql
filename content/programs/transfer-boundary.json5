@@ -1,0 +1,33 @@
+{
+    title: "Keep a relocation reversible",
+    task: "Create a procedure relocate(p_crate integer, target_room text). crates(id integer PRIMARY KEY, room text NOT NULL) starts with (1,'A'),(2,'B'). Empty moves(crate_id integer, origin text, destination text) records each actual relocation once. Read and lock the crate before changing it. For an unchanged room do nothing. Raise P0002 for an unknown crate. The caller must be able to undo the room and log changes together. Do not commit inside the procedure.",
+    hints: [
+        "Capture the current room before overwriting it.",
+        "SELECT INTO STRICT with FOR UPDATE can both protect the original value and enforce presence.",
+    ],
+    solution: "CREATE PROCEDURE relocate(p_crate integer, target_room text)\nLANGUAGE plpgsql AS $$\nDECLARE\n    prior text;\nBEGIN\n    SELECT room INTO STRICT prior FROM crates WHERE id=p_crate FOR UPDATE;\n    IF prior=target_room THEN RETURN; END IF;\n    UPDATE crates SET room=target_room WHERE id=p_crate;\n    INSERT INTO moves VALUES (p_crate,prior,target_room);\nEND\n$$;",
+    review: "Locking the selected row keeps the logged origin consistent with the change. The caller's rollback must remove the corresponding log entry too.",
+    setup: "CREATE TABLE crates(id integer PRIMARY KEY,room text NOT NULL); INSERT INTO crates VALUES (1,'A'),(2,'B'); CREATE TABLE moves(crate_id integer,origin text,destination text);",
+    checks: [
+        {
+            label: "Rollback restores both tables",
+            sql: "BEGIN; CALL relocate(1,'C'); ROLLBACK; SELECT (SELECT room='A' FROM crates WHERE id=1) AND NOT EXISTS(SELECT FROM moves);",
+        },
+        {
+            label: "One move and one no-op",
+            sql: "CALL relocate(2,'D'); CALL relocate(2,'D'); SELECT array_agg(room ORDER BY id)=ARRAY['A','D'] FROM crates;",
+        },
+        {
+            label: "Log carries both locations",
+            sql: "SELECT count(*)=1 AND bool_and((crate_id,origin,destination)=(2,'B','D')) FROM moves;",
+        },
+        {
+            label: "Missing crate",
+            sql: "DO $$ BEGIN CALL relocate(8,'E'); RAISE EXCEPTION 'Expected SQLSTATE P0002'; EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Next move begins at the current room",
+            sql: "CALL relocate(2,'A'); SELECT count(*)=2 AND count(*) FILTER (WHERE (crate_id,origin,destination)=(2,'D','A'))=1 FROM moves;",
+        },
+    ],
+}

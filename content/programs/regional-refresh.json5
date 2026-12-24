@@ -1,0 +1,41 @@
+{
+    title: "Coalesce dashboard refreshes",
+    task: "Create two procedures. watch_dashboard(enabled boolean) must subscribe the current session to dashboard_refresh when true and unsubscribe from just that channel when false. In flag_region(p_region text), record and publish each request. Append one row for every call to the empty refresh_requests(region text NOT NULL) table. Publish the exact region as payload on channel dashboard_refresh. Within one transaction, listeners should receive each distinct region only once, in first-seen order. A request in a later transaction must signal again. Preserve every request in the table even when signals coalesce.",
+    hints: [
+        "Use LISTEN or UNLISTEN for the session. The change takes effect at commit.",
+        "Insert once per call and use PERFORM pg_notify with a constant channel and the unmodified region as payload. Transaction boundaries handle duplicate signals.",
+    ],
+    solution: "CREATE PROCEDURE watch_dashboard(enabled boolean) LANGUAGE plpgsql AS $$\nBEGIN\n    IF enabled THEN LISTEN dashboard_refresh; ELSE UNLISTEN dashboard_refresh; END IF;\nEND\n$$;\nCREATE PROCEDURE flag_region(p_region text) LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO refresh_requests VALUES (p_region);\n    PERFORM pg_notify('dashboard_refresh',p_region);\nEND\n$$;",
+    review: "Identical notifications in one transaction can be folded. Keep individual requests in a durable table when the exact multiplicity matters.",
+    setup: "CREATE TABLE refresh_requests(region text NOT NULL); LISTEN unrelated_channel;",
+    checks: [
+        {
+            label: "Subscribe when the transaction commits",
+            sql: "BEGIN; CALL watch_dashboard(true); COMMIT; SELECT count(*)=1 FROM pg_listening_channels() AS c WHERE c='dashboard_refresh';",
+        },
+        {
+            label: "One signal for two requests",
+            sql: "BEGIN; CALL flag_region('East'); CALL flag_region('East'); COMMIT; SELECT count(*)=2 FROM refresh_requests WHERE region='East';",
+            notifications: ["dashboard_refresh:East"],
+        },
+        {
+            label: "Distinct regions retain their first-seen order",
+            sql: "BEGIN; CALL flag_region('West'); CALL flag_region('East'); CALL flag_region('West'); COMMIT; SELECT count(*)=5 AND count(*) FILTER (WHERE region='West')=2 FROM refresh_requests;",
+            notifications: ["dashboard_refresh:West", "dashboard_refresh:East"],
+        },
+        {
+            label: "Later transaction can repeat a region",
+            sql: "CALL flag_region('West'); SELECT count(*)=3 FROM refresh_requests WHERE region='West';",
+            notifications: ["dashboard_refresh:West"],
+        },
+        {
+            label: "Aborted requests are silent",
+            sql: "BEGIN; CALL flag_region('North'); ROLLBACK; SELECT count(*)=6 FROM refresh_requests;",
+            notifications: [],
+        },
+        {
+            label: "Unsubscribe without disrupting other subscriptions",
+            sql: "BEGIN; CALL watch_dashboard(false); COMMIT; SELECT array_agg(c)=ARRAY['unrelated_channel'] FROM pg_listening_channels() AS c;",
+        },
+    ],
+}

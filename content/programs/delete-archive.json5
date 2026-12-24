@@ -1,0 +1,29 @@
+{
+    title: "Archive retired tags",
+    task: "Install an AFTER DELETE row trigger on tags(id integer PRIMARY KEY, caption text) holding (1,'mint'),(2,'tea'),(3,NULL). For every deleted row append the original id, caption and the uppercase trigger operation name to empty retired(tag_id integer, prior_caption text, action text). Include NULL captions. Ignore other operations. A rollback must undo the archive entry.",
+    hints: [
+        "DELETE supplies a previous row and no new row.",
+        "Read OLD for the record and TG_OP for the operation name.",
+    ],
+    solution: "CREATE FUNCTION archive_tag() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO retired VALUES (OLD.id,OLD.caption,TG_OP);\n    RETURN NULL;\nEND\n$$;\nCREATE TRIGGER archive AFTER DELETE ON tags FOR EACH ROW EXECUTE FUNCTION archive_tag();",
+    review: "The trigger writes in the same transaction as the deletion. The archived caption must reflect the last value before removal.",
+    setup: "CREATE TABLE tags(id integer PRIMARY KEY,caption text); INSERT INTO tags VALUES (1,'mint'),(2,'tea'),(3,NULL); CREATE TABLE retired(tag_id integer,prior_caption text,action text);",
+    checks: [
+        {
+            label: "Ignore revisions and additions",
+            sql: "UPDATE tags SET caption='green' WHERE id=1; INSERT INTO tags VALUES (4,'rose'); SELECT NOT EXISTS (SELECT FROM retired);",
+        },
+        {
+            label: "Multiple deleted rows including a missing caption",
+            sql: "DELETE FROM tags WHERE id IN (1,3); SELECT array_agg(tag_id ORDER BY tag_id)=ARRAY[1,3] AND array_agg(prior_caption ORDER BY tag_id)=ARRAY['green',NULL] AND count(*) FILTER (WHERE action='DELETE')=2 FROM retired;",
+        },
+        {
+            label: "Rollback restores the original and log",
+            sql: "BEGIN; DELETE FROM tags WHERE id=2; ROLLBACK; SELECT (SELECT count(*) FROM retired)=2 AND (SELECT count(*) FROM tags WHERE id=2)=1;",
+        },
+        {
+            label: "No match creates no archive entry",
+            sql: "DELETE FROM tags WHERE id=9; SELECT count(*)=2 FROM retired;",
+        },
+    ],
+}

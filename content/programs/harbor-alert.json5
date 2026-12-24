@@ -1,0 +1,28 @@
+{
+    title: "Publish a committed arrival",
+    task: "Create a procedure announce_boat(p_id integer, p_pier text). Insert into the initially empty boats(id integer PRIMARY KEY, pier text NOT NULL), then publish a notification on boat_arrived with payload '<id>@<pier>' using the supplied values. The session already ran LISTEN boat_arrived. Let the caller commit or roll back. A rollback must leave neither a boat nor a notification.",
+    hints: [
+        "Use pg_notify to construct a payload from procedure inputs.",
+        "Call pg_notify with PERFORM in the same transaction as the insert. PostgreSQL delivers the signal on commit.",
+    ],
+    solution: "CREATE PROCEDURE announce_boat(p_id integer, p_pier text)\nLANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO boats VALUES (p_id,p_pier);\n    PERFORM pg_notify('boat_arrived',p_id::text || '@' || p_pier);\nEND\n$$;",
+    review: "Notifications are transactional. A listener can respond to a committed message by querying the durable row, while an aborted insert produces no message.",
+    setup: "CREATE TABLE boats(id integer PRIMARY KEY,pier text NOT NULL); LISTEN boat_arrived;",
+    checks: [
+        {
+            label: "One committed arrival",
+            sql: "CALL announce_boat(7,'East Pier'); SELECT pier='East Pier' FROM boats WHERE id=7;",
+            notifications: ["boat_arrived:7@East Pier"],
+        },
+        {
+            label: "No message after rollback",
+            sql: "BEGIN; CALL announce_boat(8,'West'); ROLLBACK; SELECT NOT EXISTS (SELECT FROM boats WHERE id=8);",
+            notifications: [],
+        },
+        {
+            label: "Two distinct payloads in order",
+            sql: "BEGIN; CALL announce_boat(8,'West'); CALL announce_boat(9,'Dock 2'); COMMIT; SELECT array_agg(id ORDER BY id)=ARRAY[7,8,9] FROM boats;",
+            notifications: ["boat_arrived:8@West", "boat_arrived:9@Dock 2"],
+        },
+    ],
+}

@@ -1,0 +1,29 @@
+{
+    title: "Read a named price book",
+    task: 'Write a PL/pgSQL function book_price(book_name text, sku_code text) returning numeric. Read the named table in schema counter using its exact identifier and match sku as data. Tables counter."East Book" and counter."West-Book" each have sku text PRIMARY KEY and price numeric. SKU \'tea\' costs 4.50 and 6 respectively. East also has SKU O\'Brien costing 9. Return NULL for a missing SKU. A missing table must propagate 42P01. Other books with the same columns may appear.',
+    hints: [
+        "Table names are identifiers, while the SKU is a data value.",
+        "Use format with %I to build the relation reference, then EXECUTE INTO with USING for the code.",
+    ],
+    solution: "CREATE FUNCTION book_price(book_name text, sku_code text)\nRETURNS numeric LANGUAGE plpgsql AS $$\nDECLARE\n    found_price numeric;\nBEGIN\n    EXECUTE format('SELECT price FROM counter.%I WHERE sku = $1',book_name)\n        INTO found_price USING sku_code;\n    RETURN found_price;\nEND\n$$;",
+    review: "Correct identifier quoting preserves spaces, punctuation and case. Binding the SKU as a value also handles apostrophes without building a literal by hand.",
+    setup: "CREATE TABLE \"East Book\"(sku text PRIMARY KEY,price numeric);\nCREATE TABLE \"West-Book\"(sku text PRIMARY KEY,price numeric);\nINSERT INTO \"East Book\" VALUES ('tea',4.50),('O''Brien',9);\nINSERT INTO \"West-Book\" VALUES ('tea',6);",
+    checks: [
+        {
+            label: "Two books with different prices",
+            sql: "SELECT book_price('East Book','tea')=4.5 AND book_price('West-Book','tea')=6;",
+        },
+        {
+            label: "Quoted and missing SKUs",
+            sql: "SELECT book_price('East Book','O''Brien')=9 AND book_price('West-Book','mint') IS NULL;",
+        },
+        {
+            label: "New book with a double quote in its name",
+            sql: 'CREATE TABLE "Book ""C"(sku text PRIMARY KEY, price numeric); INSERT INTO "Book ""C" VALUES (\'tea\',19); SELECT book_price(\'Book "C\',\'tea\')=19;',
+        },
+        {
+            label: "Missing relation",
+            sql: "DO $$ BEGIN PERFORM book_price('Unknown','tea'); RAISE EXCEPTION 'Expected SQLSTATE 42P01'; EXCEPTION WHEN SQLSTATE '42P01' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

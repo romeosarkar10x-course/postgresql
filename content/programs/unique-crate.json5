@@ -1,0 +1,29 @@
+{
+    title: "Require exactly one crate",
+    task: "Write a PL/pgSQL function crate_weight(p_label text) returning integer. crates(label text, kg integer) contains ('amber',6), ('jade',3), ('jade',8), ('opal',NULL). For exactly one match return its kg even if NULL. Raise P0002 for no rows and P0003 for multiple rows. A NULL label matches nothing.",
+    hints: [
+        "Count matching rows independently of whether their weight is known.",
+        "PL/pgSQL SELECT INTO STRICT enforces exact cardinality without a second query.",
+    ],
+    solution: "CREATE FUNCTION crate_weight(p_label text) RETURNS integer\nLANGUAGE plpgsql AS $$\nDECLARE\n    result crates.kg%TYPE;\nBEGIN\n    SELECT c.kg INTO STRICT result FROM crates c WHERE c.label = p_label;\n    RETURN result;\nEND\n$$;",
+    review: "Checking a scalar for NULL cannot distinguish an absent crate from a matching crate that has yet to be weighed.",
+    setup: "CREATE TABLE crates(label text,kg integer); INSERT INTO crates VALUES ('amber',6),('jade',3),('jade',8),('opal',NULL);",
+    checks: [
+        {
+            label: "Known and unweighed crates",
+            sql: "SELECT crate_weight('amber')=6 AND crate_weight('opal') IS NULL;",
+        },
+        {
+            label: "Missing crate",
+            sql: "DO $$ BEGIN PERFORM crate_weight('ash'); RAISE EXCEPTION 'Expected SQLSTATE P0002'; EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Ambiguous label",
+            sql: "DO $$ BEGIN PERFORM crate_weight('jade'); RAISE EXCEPTION 'Expected SQLSTATE P0003'; EXCEPTION WHEN SQLSTATE 'P0003' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "NULL search label",
+            sql: "DO $$ BEGIN PERFORM crate_weight(NULL); RAISE EXCEPTION 'Expected SQLSTATE P0002'; EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

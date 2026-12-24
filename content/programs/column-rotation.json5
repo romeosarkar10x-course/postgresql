@@ -1,0 +1,32 @@
+{
+    title: "Adjust a selected forecast",
+    task: 'Implement a PL/pgSQL function amend_forecast(field_name text, delta integer) returning bigint. outlook(id, morning, evening, "Late Shift") has integer rows (1,5,4,NULL), (2,3,NULL,8), (3,2,6,7). Add delta to every non-NULL value in the selected forecast column. Only morning, evening and Late Shift are valid field names. Raise 22023 for any other name or NULL name or delta. Return the number of rows matched, including for a zero adjustment.',
+    hints: [
+        "Validate the column against the allowed list before constructing SQL.",
+        "Use %1$I to quote the same identifier throughout an UPDATE and bind delta as $1. Read ROW_COUNT after EXECUTE.",
+    ],
+    solution: "CREATE FUNCTION amend_forecast(field_name text, delta integer)\nRETURNS bigint LANGUAGE plpgsql AS $$\nDECLARE\n    changed bigint;\nBEGIN\n    IF field_name IS NULL OR field_name NOT IN ('morning','evening','Late Shift') OR delta IS NULL THEN\n        RAISE EXCEPTION 'Invalid forecast adjustment' USING ERRCODE='22023';\n    END IF;\n    EXECUTE format('UPDATE outlook SET %1$I=%1$I+$1 WHERE %1$I IS NOT NULL',field_name)\n        USING delta;\n    GET DIAGNOSTICS changed = ROW_COUNT;\n    RETURN changed;\nEND\n$$;",
+    review: "Quoting identifiers does not decide which columns may be edited. An explicit allowlist keeps the primary key out of the update.",
+    setup: 'CREATE TABLE outlook(id integer PRIMARY KEY,morning integer,evening integer,"Late Shift" integer); INSERT INTO outlook VALUES (1,5,4,NULL),(2,3,NULL,8),(3,2,6,7);',
+    checks: [
+        { label: "Quoted column and NULLs", sql: "SELECT amend_forecast('Late Shift',-2)=2;" },
+        { label: "Morning adjustment", sql: "SELECT amend_forecast('morning',3)=3;" },
+        { label: "Count even when delta is zero", sql: "SELECT amend_forecast('evening',0)=2;" },
+        {
+            label: "Protect identifiers",
+            sql: "DO $$ BEGIN PERFORM amend_forecast('id',1); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject missing selector",
+            sql: "DO $$ BEGIN PERFORM amend_forecast(NULL,1); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject missing quantity",
+            sql: "DO $$ BEGIN PERFORM amend_forecast('morning',NULL); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Only selected values changed",
+            sql: 'SELECT array_agg(morning ORDER BY id)=ARRAY[8,6,5] AND array_agg(evening ORDER BY id)=ARRAY[4,NULL,6] AND array_agg("Late Shift" ORDER BY id)=ARRAY[NULL,6,5] FROM outlook;',
+        },
+    ],
+}

@@ -1,0 +1,30 @@
+{
+    title: "Enforce a parcel state machine",
+    task: "Implement a PL/pgSQL function parcel_step(current_state text, action_name text) returning text. Accept only packed + send → shipped, shipped + receive → delivered, shipped + recall → packed, and packed + discard → void. Raise SQLSTATE 22023 for every other pair, including NULLs. The fixture requests(seq, action) has (1,'send'), (2,'recall'), (3,'send'), (4,'receive').",
+    hints: [
+        "Base each decision on both inputs. Terminal states have no outgoing actions.",
+        "A searched CASE with an ELSE that raises an exception covers unknown and NULL inputs.",
+    ],
+    solution: "CREATE FUNCTION parcel_step(current_state text, action_name text)\nRETURNS text LANGUAGE plpgsql AS $$\nBEGIN\n    CASE\n        WHEN current_state='packed' AND action_name='send' THEN RETURN 'shipped';\n        WHEN current_state='shipped' AND action_name='receive' THEN RETURN 'delivered';\n        WHEN current_state='shipped' AND action_name='recall' THEN RETURN 'packed';\n        WHEN current_state='packed' AND action_name='discard' THEN RETURN 'void';\n        ELSE RAISE EXCEPTION 'Invalid transition' USING ERRCODE='22023';\n    END CASE;\nEND\n$$;",
+    review: "An explicit rejection branch prevents an accidental NULL result from being mistaken for a valid next state.",
+    setup: "CREATE TABLE requests(seq integer,action text); INSERT INTO requests VALUES (1,'send'),(2,'recall'),(3,'send'),(4,'receive');",
+    checks: [
+        {
+            label: "Full dispatch and recall sequence",
+            sql: "WITH RECURSIVE steps(n,s) AS (VALUES (0,'packed'::text) UNION ALL SELECT seq,parcel_step(s,action) FROM steps JOIN requests ON seq=n+1) SELECT array_agg(s ORDER BY n)=ARRAY['packed','shipped','packed','shipped','delivered'] FROM steps;",
+        },
+        { label: "Discard from packing", sql: "SELECT parcel_step('packed','discard')='void';" },
+        {
+            label: "Terminal state",
+            sql: "DO $$ BEGIN PERFORM parcel_step('delivered','recall'); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Invalid source state",
+            sql: "DO $$ BEGIN PERFORM parcel_step('packed','receive'); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unknown input",
+            sql: "DO $$ BEGIN PERFORM parcel_step(NULL,'send'); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

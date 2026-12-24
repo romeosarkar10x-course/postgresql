@@ -1,0 +1,29 @@
+{
+    title: "Restrict a margin lookup",
+    task: "Implement a STABLE SECURITY INVOKER function margin_for(p_id integer) returning numeric. costs(id integer PRIMARY KEY, sale numeric, cost numeric) contains (1,12,7.50), (2,8,11). Return sale minus cost, preserving negative values and returning NULL for missing IDs. Revoke EXECUTE from PUBLIC for this integer overload only. Leave the preinstalled margin_for(text) returning its argument with PUBLIC execution unchanged.",
+    hints: [
+        "Specify the argument type in the privilege statement.",
+        "Use the default invoker security model and explicitly revoke EXECUTE ON FUNCTION margin_for(integer) FROM PUBLIC.",
+    ],
+    solution: "CREATE FUNCTION margin_for(p_id integer) RETURNS numeric\nLANGUAGE sql STABLE SECURITY INVOKER AS $$\n    SELECT sale-cost FROM costs WHERE id=p_id\n$$;\nREVOKE EXECUTE ON FUNCTION margin_for(integer) FROM PUBLIC;",
+    review: "Overloads have independent grants. A role calling a SECURITY INVOKER function must also have the necessary underlying table privileges.",
+    setup: "CREATE TABLE costs(id integer PRIMARY KEY,sale numeric,cost numeric);\nINSERT INTO costs VALUES (1,12,7.50),(2,8,11);\nCREATE FUNCTION margin_for(text) RETURNS text LANGUAGE sql AS $$ SELECT $1 $$;\nGRANT EXECUTE ON FUNCTION margin_for(text) TO PUBLIC;",
+    checks: [
+        {
+            label: "Positive, negative and missing margins",
+            sql: "SELECT margin_for(1)=4.50 AND margin_for(2)=-3 AND margin_for(99) IS NULL;",
+        },
+        {
+            label: "Invoker lookup and stable volatility",
+            sql: "SELECT NOT prosecdef AND provolatile='s' AND prorettype='numeric'::regtype FROM pg_proc WHERE oid='margin_for(integer)'::regprocedure;",
+        },
+        {
+            label: "No implicit or explicit PUBLIC execution",
+            sql: "SELECT NOT EXISTS (SELECT FROM aclexplode(coalesce(proacl,acldefault('f',proowner))) WHERE grantee=0 AND privilege_type='EXECUTE') FROM pg_proc WHERE oid='margin_for(integer)'::regprocedure;",
+        },
+        {
+            label: "Original text overload still available",
+            sql: "SELECT margin_for('test'::text)='test' AND EXISTS (SELECT FROM aclexplode(coalesce(proacl,acldefault('f',proowner))) WHERE grantee=0 AND privilege_type='EXECUTE') FROM pg_proc WHERE oid='margin_for(text)'::regprocedure;",
+        },
+    ],
+}

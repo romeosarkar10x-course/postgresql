@@ -186,3 +186,40 @@ test("find a schema decision, review a mistake and retain notes on retry", async
     await expect(page.locator("input:checked")).toHaveCount(0);
     await expect(page.getByLabel("Case notes (self-review)")).toHaveValue("Check two nulls for the same stall.");
 });
+
+test("matching saves partial pairs, explains mistakes and supports a blank retry", async ({ page }) => {
+    const q = quests.find((q) => q.id === "match-contracts")!;
+    await page.goto("/#/" + q.id);
+    const choices = page.locator(".pair select");
+    const answers: string[] = JSON.parse(q.solution);
+    await choices.first().selectOption(answers[1]!);
+    await expect(button(page, "Check matches")).toBeDisabled();
+    await page.reload();
+    await expect(choices.first()).toHaveValue(answers[1]!);
+    for (let i = 1; i < answers.length; i++) await choices.nth(i).selectOption(answers[(i + 1) % answers.length]!);
+    await button(page, "Check matches").click();
+    await expect(page.locator(".decision [role=status]")).toContainText("Revisit");
+    for (const [i, answer] of answers.entries()) await choices.nth(i).selectOption(answer);
+    await button(page, "Check matches").click();
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
+    await button(page, "Retry from blank").click();
+    await expect(choices.first()).toHaveValue("");
+});
+
+test("program submission grades a fresh database and preserves notes", async ({ page }) => {
+    const q = quests.find((q) => q.id === "freight-brackets")!;
+    await page.goto("/#/" + q.id);
+    const input = page.getByLabel("SQL definitions");
+    await input.fill(q.solution.replace("ceil", "floor"));
+    await button(page, "Submit program").click();
+    await expect(page.locator(".decision [role=status]")).toContainText("Check failed");
+    await page.getByLabel("Case notes").fill("Try both sides of the 48 kg boundary.");
+    await input.fill(q.solution);
+    await button(page, "Submit program").click();
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
+    await page.reload();
+    await expect(input).toHaveValue(q.solution);
+    await button(page, "Retry from blank").click();
+    await expect(input).toHaveValue("");
+    await expect(page.getByLabel("Case notes")).toHaveValue("Try both sides of the 48 kg boundary.");
+});

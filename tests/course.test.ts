@@ -1,3 +1,4 @@
+import { validateProgram, readProgram } from "../server/programs.ts";
 import JSON5 from "json5";
 import { loadCourse } from "../server/course.ts";
 import { test } from "node:test";
@@ -198,4 +199,27 @@ test("assisted completion survives a blank retry until the independent solve", (
     book.save(id, {}, true);
     assert.equal(book.progress()[id]?.assistedSolve, false);
     assert.equal(book.progress()[id]?.note, "Compare counts");
+});
+
+test("server programming keeps choice, matching and executable practice separate", () => {
+    const quests = loadCourse().filter((q) => q.area === "Server programming");
+    assert(quests.filter((q) => q.mode === "decision").length >= 30);
+    assert(quests.filter((q) => q.mode === "matching").length >= 8);
+    const programs = quests.filter((q) => q.mode === "program");
+    assert(programs.length >= 30);
+    for (const q of programs) {
+        assert(!("checks" in q));
+        assert(readProgram("content", q.id).checks.length >= 3);
+        assert.doesNotThrow(() => validateProgram(q.solution), q.id);
+        assert.throws(() => inspect(q.solution, true), q.id);
+    }
+    for (const sql of [
+        "SELECT 1",
+        "DROP SCHEMA counter CASCADE",
+        "CREATE ROLE clerk",
+        "GRANT ALL ON orders TO PUBLIC",
+        "DO $$ BEGIN END $$",
+        "BEGIN; COMMIT;",
+    ])
+        assert.throws(() => validateProgram(sql));
 });

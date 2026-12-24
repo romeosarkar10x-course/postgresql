@@ -1,0 +1,29 @@
+{
+    title: "Quarantine rejected manifest rows",
+    task: "Create a procedure import_manifest(). The table inbox(seq integer PRIMARY KEY, raw text) contains (1,'8'),(2,'bad'),(3,'-2'),(4,'0'),(5,'3000000000'). Empty accepted(seq integer PRIMARY KEY, units integer NOT NULL CHECK(units>=0)) and rejected(seq integer PRIMARY KEY, reason text) receive the results. For each row attempt to insert raw cast to integer. On invalid integer text, overflow or a negative amount, store the actual five-character SQLSTATE in rejected and continue. Keep inbox intact. Other errors must propagate.",
+    hints: [
+        "Place the recoverable operation inside a nested block within the loop.",
+        "Catch only invalid_text_representation, numeric_value_out_of_range and check_violation. SQLSTATE is available inside the handler.",
+    ],
+    solution: "CREATE PROCEDURE import_manifest() LANGUAGE plpgsql AS $$\nDECLARE\n    row_in inbox%ROWTYPE;\nBEGIN\n    FOR row_in IN SELECT * FROM inbox ORDER BY seq LOOP\n        BEGIN\n            INSERT INTO accepted VALUES (row_in.seq,row_in.raw::integer);\n        EXCEPTION\n            WHEN invalid_text_representation OR numeric_value_out_of_range OR check_violation THEN\n                INSERT INTO rejected VALUES (row_in.seq,SQLSTATE);\n        END;\n    END LOOP;\nEND\n$$;",
+    review: "A handler around the entire loop rolls back all work in its protected block. A per-row block isolates the expected errors and lets the next row proceed.",
+    setup: "CREATE TABLE inbox(seq integer PRIMARY KEY,raw text); INSERT INTO inbox VALUES (1,'8'),(2,'bad'),(3,'-2'),(4,'0'),(5,'3000000000'); CREATE TABLE accepted(seq integer PRIMARY KEY,units integer NOT NULL CHECK(units>=0)); CREATE TABLE rejected(seq integer PRIMARY KEY,reason text);",
+    checks: [
+        {
+            label: "Valid rows before and after errors",
+            sql: "CALL import_manifest(); SELECT array_agg(ARRAY[seq,units] ORDER BY seq)=ARRAY[[1,8],[4,0]] FROM accepted;",
+        },
+        {
+            label: "Accurate rejection diagnostics",
+            sql: "SELECT array_agg(seq||':'||reason ORDER BY seq)=ARRAY['2:22P02','3:23514','5:22003'] FROM rejected;",
+        },
+        {
+            label: "Original manifest retained",
+            sql: "SELECT array_agg(raw ORDER BY seq)=ARRAY['8','bad','-2','0','3000000000'] FROM inbox;",
+        },
+        {
+            label: "Unexpected duplicate must propagate",
+            sql: "DO $$ BEGIN CALL import_manifest(); RAISE EXCEPTION 'Expected SQLSTATE 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+    ],
+}

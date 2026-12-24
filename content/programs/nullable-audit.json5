@@ -1,0 +1,29 @@
+{
+    title: "Record changes to optional drivers",
+    task: "Install an AFTER UPDATE row trigger on vans(id integer PRIMARY KEY, driver text) containing (1,NULL),(2,'Ira'),(3,'Nia'). Append (van_id, old_driver, new_driver) to the empty assignments(integer,text,text) log only when driver changes, including changes to or from NULL. Inserts and deletes produce no assignment rows. Choose your trigger and function names.",
+    hints: [
+        "Regular inequality returns unknown when one argument is NULL.",
+        "Compare OLD and NEW using IS DISTINCT FROM in a WHEN clause or the trigger body.",
+    ],
+    solution: "CREATE FUNCTION note_driver() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    INSERT INTO assignments VALUES (NEW.id,OLD.driver,NEW.driver);\n    RETURN NULL;\nEND\n$$;\nCREATE TRIGGER changes AFTER UPDATE ON vans FOR EACH ROW\nWHEN (OLD.driver IS DISTINCT FROM NEW.driver) EXECUTE FUNCTION note_driver();",
+    review: "A column named in the SET list can keep its existing value. Compare the row versions to avoid spurious history entries.",
+    setup: "CREATE TABLE vans(id integer PRIMARY KEY,driver text); INSERT INTO vans VALUES (1,NULL),(2,'Ira'),(3,'Nia'); CREATE TABLE assignments(van_id integer,old_driver text,new_driver text);",
+    checks: [
+        {
+            label: "No-op changes including NULL",
+            sql: "UPDATE vans SET driver=driver; SELECT NOT EXISTS (SELECT FROM assignments);",
+        },
+        {
+            label: "Mixed changes in one statement",
+            sql: "UPDATE vans SET driver=CASE id WHEN 1 THEN 'Ari' WHEN 2 THEN NULL ELSE driver END; SELECT count(*)=2 AND count(*) FILTER (WHERE van_id=1 AND old_driver IS NULL AND new_driver='Ari')=1 AND count(*) FILTER (WHERE van_id=2 AND old_driver='Ira' AND new_driver IS NULL)=1 FROM assignments;",
+        },
+        {
+            label: "Non-NULL handoff",
+            sql: "UPDATE vans SET driver='Raj' WHERE id=3; SELECT count(*)=3 AND count(*) FILTER (WHERE (van_id,old_driver,new_driver)=(3,'Nia','Raj'))=1 FROM assignments;",
+        },
+        {
+            label: "Ignore insert and delete",
+            sql: "INSERT INTO vans VALUES (4,'Uma'); DELETE FROM vans WHERE id=4; SELECT count(*)=3 FROM assignments;",
+        },
+    ],
+}

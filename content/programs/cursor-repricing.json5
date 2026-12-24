@@ -1,0 +1,25 @@
+{
+    title: "Reprice through a caller's cursor",
+    task: "Implement a PL/pgSQL function revise_next(p_cursor refcursor, delta integer) returning integer. The caller opens a forward cursor over prices(id integer PRIMARY KEY, amount integer) selecting id and amount FOR UPDATE. Fetch exactly one next row, add delta to that row using WHERE CURRENT OF and return its id. On exhaustion return NULL. Leave the cursor open. Prices start at (1,10),(2,20),(3,30).",
+    hints: [
+        "The cursor may have already advanced before the function is called.",
+        "Check FOUND immediately after FETCH NEXT. Use the refcursor variable in the positioned UPDATE.",
+    ],
+    solution: "CREATE FUNCTION revise_next(p_cursor refcursor, delta integer)\nRETURNS integer LANGUAGE plpgsql AS $$\nDECLARE\n    current_row record;\nBEGIN\n    FETCH NEXT FROM p_cursor INTO current_row;\n    IF NOT FOUND THEN RETURN NULL; END IF;\n    UPDATE prices SET amount=amount+delta WHERE CURRENT OF p_cursor;\n    RETURN current_row.id;\nEND\n$$;",
+    review: "The cursor carries its own position. Reopening it or querying the smallest ID would ignore the caller's order and selection.",
+    setup: "CREATE TABLE prices(id integer PRIMARY KEY,amount integer); INSERT INTO prices VALUES (1,10),(2,20),(3,30);",
+    checks: [
+        {
+            label: "Advance twice and leave the cursor usable",
+            sql: "DO $$ DECLARE c refcursor; r record; BEGIN\n    OPEN c FOR SELECT id,amount FROM prices ORDER BY id DESC FOR UPDATE;\n    IF revise_next(c,2) IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'Expected third item'; END IF;\n    IF revise_next(c,-5) IS DISTINCT FROM 2 THEN RAISE EXCEPTION 'Expected second item'; END IF;\n    FETCH NEXT FROM c INTO r; IF r.id IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'Cursor moved too far'; END IF;\n    CLOSE c;\nEND $$; SELECT array_agg(amount ORDER BY id)=ARRAY[10,15,32] FROM prices;",
+        },
+        {
+            label: "Respect a pre-positioned cursor",
+            sql: "DO $$ DECLARE c refcursor; BEGIN\n    OPEN c FOR SELECT id,amount FROM prices WHERE id<>2 ORDER BY id FOR UPDATE;\n    MOVE NEXT FROM c;\n    IF revise_next(c,7) IS DISTINCT FROM 3 THEN RAISE EXCEPTION 'Expected final item'; END IF;\n    IF revise_next(c,9) IS NOT NULL THEN RAISE EXCEPTION 'Expected exhaustion'; END IF;\n    CLOSE c;\nEND $$; SELECT array_agg(amount ORDER BY id)=ARRAY[10,15,39] FROM prices;",
+        },
+        {
+            label: "Empty cursor changes nothing",
+            sql: "DO $$ DECLARE c refcursor; BEGIN\n    OPEN c FOR SELECT id,amount FROM prices WHERE false FOR UPDATE;\n    IF revise_next(c,100) IS NOT NULL THEN RAISE EXCEPTION 'Expected NULL'; END IF;\n    CLOSE c;\nEND $$; SELECT array_agg(amount ORDER BY id)=ARRAY[10,15,39] FROM prices;",
+        },
+    ],
+}

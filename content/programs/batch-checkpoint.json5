@@ -1,0 +1,26 @@
+{
+    title: "Stop at the first shortfall",
+    task: "Create a PL/pgSQL function first_shortfall(opening integer, movements integer[]) returning integer. Traverse this one-dimensional array in storage order, adding signed movements to a nonnegative opening balance. Treat NULL elements as zero. Return the actual array subscript of the first negative balance, or NULL when none occurs. The fixture routes(id, changes) holds (1,ARRAY[-4,2,-5]) and (2,ARRAY[NULL,-3,1]). Handle empty arrays and bounds other than one.",
+    hints: [
+        "An ordinal counter can differ from an array subscript.",
+        "Loop over generate_subscripts and return immediately when the running balance is below zero. Use a wider accumulator.",
+    ],
+    solution: "CREATE FUNCTION first_shortfall(opening integer, movements integer[])\nRETURNS integer LANGUAGE plpgsql AS $$\nDECLARE\n    balance bigint := opening;\n    pos integer;\nBEGIN\n    FOR pos IN SELECT generate_subscripts(movements,1) LOOP\n        balance := balance + coalesce(movements[pos],0);\n        IF balance < 0 THEN RETURN pos; END IF;\n    END LOOP;\n    RETURN NULL;\nEND\n$$;",
+    review: "The first deficit matters even if later credits restore the balance. generate_subscripts preserves the array's declared bounds and yields no positions for an empty array.",
+    setup: "CREATE TABLE routes(id integer,changes integer[]); INSERT INTO routes VALUES (1,ARRAY[-4,2,-5]),(2,ARRAY[NULL,-3,1]);",
+    checks: [
+        {
+            label: "Balance can reach zero safely",
+            sql: "SELECT array_agg(first_shortfall(4,changes) ORDER BY id) IS NOT DISTINCT FROM ARRAY[3,NULL] FROM routes;",
+        },
+        {
+            label: "Negative and zero array bounds",
+            sql: "SELECT first_shortfall(1,'[-2:0]={-2,4,-9}'::int[])=-2 AND first_shortfall(0,'[0:1]={-1,1}'::int[])=0;",
+        },
+        {
+            label: "An empty route and a NULL movement",
+            sql: "SELECT first_shortfall(0,'{}') IS NULL AND first_shortfall(1,ARRAY[NULL,-2])=2;",
+        },
+        { label: "Large intermediate balance", sql: "SELECT first_shortfall(2147483647,ARRAY[1,-1]) IS NULL;" },
+    ],
+}

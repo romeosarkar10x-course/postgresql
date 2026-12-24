@@ -1,0 +1,33 @@
+{
+    title: "Normalize incoming crate labels",
+    task: "Install a row-level BEFORE INSERT OR UPDATE trigger on crates(id integer PRIMARY KEY, label text NOT NULL), initially empty. Trim outer spaces and uppercase each incoming label, preserving interior spacing. Reject blank or NULL labels with SQLSTATE 22023. An INSERT or UPDATE RETURNING label must see the normalized value. Choose your own function and trigger names.",
+    hints: [
+        "Change the incoming row before constraints and RETURNING see it.",
+        "Assign the transformed label to NEW, reject empty results, then return NEW.",
+    ],
+    solution: "CREATE FUNCTION clean_crate() RETURNS trigger LANGUAGE plpgsql AS $$\nBEGIN\n    NEW.label := upper(btrim(NEW.label));\n    IF NEW.label IS NULL OR NEW.label='' THEN\n        RAISE EXCEPTION 'Missing label' USING ERRCODE='22023';\n    END IF;\n    RETURN NEW;\nEND\n$$;\nCREATE TRIGGER crate_input BEFORE INSERT OR UPDATE ON crates\nFOR EACH ROW EXECUTE FUNCTION clean_crate();",
+    review: "Returning NULL from a BEFORE row trigger silently suppresses the row. An exception signals invalid input while returning NEW preserves a valid edit.",
+    setup: "CREATE TABLE crates(id integer PRIMARY KEY,label text NOT NULL);",
+    checks: [
+        {
+            label: "INSERT RETURNING sees normalized fields",
+            sql: "WITH fresh AS (INSERT INTO crates VALUES (1,'  Tea  Box '),(2,'  ink') RETURNING *) SELECT array_agg(label ORDER BY id)=ARRAY['TEA  BOX','INK'] FROM fresh;",
+        },
+        {
+            label: "UPDATE RETURNING is normalized",
+            sql: "WITH revised AS (UPDATE crates SET label=' Pen ' WHERE id=2 RETURNING label) SELECT label='PEN' FROM revised;",
+        },
+        {
+            label: "Reject all spaces",
+            sql: "DO $$ BEGIN UPDATE crates SET label='  ' WHERE id=1; RAISE EXCEPTION 'Expected 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject missing labels",
+            sql: "DO $$ BEGIN INSERT INTO crates VALUES (3,NULL); RAISE EXCEPTION 'Expected 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Failed writes leave both valid rows",
+            sql: "SELECT array_agg(label ORDER BY id)=ARRAY['TEA  BOX','PEN'] FROM crates;",
+        },
+    ],
+}

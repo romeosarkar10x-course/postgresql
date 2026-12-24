@@ -972,3 +972,31 @@ dialog::backdrop {
 .decision button {
     margin-right: 0.6rem;
 }
+.decision fieldset label.pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    cursor: default;
+}
+.decision .pair select {
+    width: 100%;
+    min-width: 0;
+}
+.decision fieldset label[for="routine"] {
+    border: 0;
+    padding: 0;
+    cursor: text;
+}
+.decision .routine {
+    font:
+        0.9rem/1.6 "Space Mono",
+        monospace;
+    resize: vertical;
+    tab-size: 4;
+    white-space: pre;
+    padding: 0.8rem;
+}
+.decision [role="status"] {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}

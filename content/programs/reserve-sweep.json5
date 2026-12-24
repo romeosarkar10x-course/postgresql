@@ -1,0 +1,29 @@
+{
+    title: "Reserve only available units",
+    task: "Create a PL/pgSQL function reserve_zone(p_zone text, p_units integer) returning bigint. bins(id, zone, units) contains (1,'N',7), (2,'N',3), (3,'N',2), (4,'S',8). Subtract p_units from every bin in that zone with enough stock, once per bin. Return the number of changed bins. Reject a NULL or nonpositive quantity with SQLSTATE 22023 before making changes.",
+    hints: [
+        "Keep the availability test and the subtraction in one statement.",
+        "Use GET DIAGNOSTICS immediately after the update to retrieve ROW_COUNT.",
+    ],
+    solution: "CREATE FUNCTION reserve_zone(p_zone text, p_units integer)\nRETURNS bigint LANGUAGE plpgsql AS $$\nDECLARE\n    changed bigint;\nBEGIN\n    IF p_units IS NULL OR p_units <= 0 THEN\n        RAISE EXCEPTION 'Expected a positive reservation' USING ERRCODE='22023';\n    END IF;\n    UPDATE bins SET units=units-p_units WHERE zone=p_zone AND units>=p_units;\n    GET DIAGNOSTICS changed = ROW_COUNT;\n    RETURN changed;\nEND\n$$;",
+    review: "FOUND distinguishes zero rows from some rows. The row count distinguishes partial fulfillment from a full sweep of the zone.",
+    setup: "CREATE TABLE bins(id integer PRIMARY KEY,zone text,units integer CHECK(units>=0)); INSERT INTO bins VALUES (1,'N',7),(2,'N',3),(3,'N',2),(4,'S',8);",
+    checks: [
+        { label: "Two eligible bins", sql: "SELECT reserve_zone('N',3)=2;" },
+        { label: "Boundary and untouched zones", sql: "SELECT array_agg(units ORDER BY id)=ARRAY[4,0,2,8] FROM bins;" },
+        { label: "No eligible bin", sql: "SELECT reserve_zone('N',5)=0;" },
+        {
+            label: "Reject zero",
+            sql: "DO $$ BEGIN PERFORM reserve_zone('N',0); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject NULL",
+            sql: "DO $$ BEGIN PERFORM reserve_zone('S',NULL); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Reject negative",
+            sql: "DO $$ BEGIN PERFORM reserve_zone('N',-1); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        { label: "Inventory remains consistent", sql: "SELECT array_agg(units ORDER BY id)=ARRAY[4,0,2,8] FROM bins;" },
+    ],
+}

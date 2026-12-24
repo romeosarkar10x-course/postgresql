@@ -1,0 +1,25 @@
+{
+    title: "Open a dispatch cursor",
+    task: "Write a PL/pgSQL function dispatch_cursor(p_name refcursor, p_zone text) returning refcursor. Open and return the supplied cursor name for SELECT id, priority from queue(id integer PRIMARY KEY, zone text, priority integer). Filter to the requested zone and sort by priority descending then id ascending. The queue holds (1,'N',4),(2,'N',7),(3,'N',7),(4,'S',8). Keep the cursor open for the caller to fetch inside its transaction. Unknown zones yield an empty cursor.",
+    hints: [
+        "Declare the input as refcursor so its value can name the portal.",
+        "Use OPEN p_name FOR SELECT followed by RETURN p_name. The caller will fetch and close before ending the transaction.",
+    ],
+    solution: "CREATE FUNCTION dispatch_cursor(p_name refcursor, p_zone text)\nRETURNS refcursor LANGUAGE plpgsql AS $$\nBEGIN\n    OPEN p_name FOR SELECT id,priority FROM queue\n        WHERE zone=p_zone ORDER BY priority DESC,id;\n    RETURN p_name;\nEND\n$$;",
+    review: "A returned cursor name identifies a live portal in the same session. Committing before the first fetch would close the portal.",
+    setup: "CREATE TABLE queue(id integer PRIMARY KEY,zone text,priority integer); INSERT INTO queue VALUES (1,'N',4),(2,'N',7),(3,'N',7),(4,'S',8);",
+    checks: [
+        {
+            label: "Caller controls the name and first row",
+            sql: "DO $$ DECLARE c refcursor; r record; BEGIN\n    c := dispatch_cursor('first_run','N');\n    FETCH NEXT FROM c INTO r;\n    IF c::text IS DISTINCT FROM 'first_run' OR (r.id,r.priority) IS DISTINCT FROM (2,7) THEN RAISE EXCEPTION 'Wrong name or first row'; END IF;\n    CLOSE c;\nEND $$; SELECT true;",
+        },
+        {
+            label: "Successive fetches preserve tie order",
+            sql: "DO $$ DECLARE c refcursor; r record; ids integer[]:='{}'; BEGIN\n    c := dispatch_cursor('all_north','N');\n    LOOP FETCH NEXT FROM c INTO r; EXIT WHEN NOT FOUND; ids:=array_append(ids,r.id); END LOOP;\n    CLOSE c;\n    IF ids IS DISTINCT FROM ARRAY[2,3,1] THEN RAISE EXCEPTION 'Unexpected dispatch order'; END IF;\nEND $$; SELECT true;",
+        },
+        {
+            label: "South and empty cursors coexist",
+            sql: "DO $$ DECLARE a refcursor; b refcursor; r record; BEGIN\n    a:=dispatch_cursor('south','S'); b:=dispatch_cursor('empty','E');\n    FETCH NEXT FROM b INTO r; IF FOUND THEN RAISE EXCEPTION 'Expected empty cursor'; END IF;\n    FETCH NEXT FROM a INTO r; IF (r.id,r.priority) IS DISTINCT FROM (4,8) THEN RAISE EXCEPTION 'Wrong zone'; END IF;\n    CLOSE a; CLOSE b;\nEND $$; SELECT true;",
+        },
+    ],
+}

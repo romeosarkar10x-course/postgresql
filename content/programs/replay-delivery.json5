@@ -1,0 +1,37 @@
+{
+    title: "Apply an inbound shipment once",
+    task: "Create a procedure receive_load(load_id integer, item_id integer, quantity integer). goods(id integer PRIMARY KEY, units integer) starts with (1,10),(2,4). Empty arrivals(load_no integer PRIMARY KEY, product integer, qty integer) records applied loads. Add a positive quantity to the selected product exactly once per load ID. An identical replay is harmless. Raise 23505 if that ID is reused with different details, P0002 for a new load with missing product and 22023 for a NULL or nonpositive quantity. Failed calls must leave no arrival.",
+    hints: [
+        "Claim the load ID in the same transaction as the inventory change.",
+        "An INSERT with ON CONFLICT DO NOTHING sets FOUND. Compare the stored payload when an ID already exists.",
+    ],
+    solution: "CREATE PROCEDURE receive_load(load_id integer, item_id integer, quantity integer)\nLANGUAGE plpgsql AS $$\nBEGIN\n    IF quantity IS NULL OR quantity<=0 THEN\n        RAISE EXCEPTION 'Invalid load' USING ERRCODE='22023';\n    END IF;\n    INSERT INTO arrivals VALUES (load_id,item_id,quantity) ON CONFLICT (load_no) DO NOTHING;\n    IF NOT FOUND THEN\n        IF EXISTS (SELECT FROM arrivals WHERE load_no=load_id\n                   AND (product,qty) IS DISTINCT FROM (item_id,quantity)) THEN\n            RAISE unique_violation;\n        END IF;\n        RETURN;\n    END IF;\n    UPDATE goods SET units=units+quantity WHERE id=item_id;\n    IF NOT FOUND THEN RAISE NO_DATA_FOUND; END IF;\nEND\n$$;",
+    review: "A replay key protects stock only when the key and the update commit together. Comparing payloads distinguishes a true retry from a conflicting request.",
+    setup: "CREATE TABLE goods(id integer PRIMARY KEY,units integer); INSERT INTO goods VALUES (1,10),(2,4); CREATE TABLE arrivals(load_no integer PRIMARY KEY,product integer,qty integer);",
+    checks: [
+        {
+            label: "Repeated submission",
+            sql: "CALL receive_load(91,2,5); CALL receive_load(91,2,5); SELECT array_agg(units ORDER BY id)=ARRAY[10,9] AND (SELECT count(*)=1 FROM arrivals) FROM goods;",
+        },
+        {
+            label: "Different quantity",
+            sql: "DO $$ BEGIN CALL receive_load(91,2,6); RAISE EXCEPTION 'Expected SQLSTATE 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Different item",
+            sql: "DO $$ BEGIN CALL receive_load(91,1,5); RAISE EXCEPTION 'Expected SQLSTATE 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unknown product",
+            sql: "DO $$ BEGIN CALL receive_load(92,9,2); RAISE EXCEPTION 'Expected SQLSTATE P0002'; EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Nonpositive shipment",
+            sql: "DO $$ BEGIN CALL receive_load(92,1,-1); RAISE EXCEPTION 'Expected SQLSTATE 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Failed ID can be reused",
+            sql: "CALL receive_load(92,1,2); SELECT (SELECT array_agg(units ORDER BY id)=ARRAY[12,9] FROM goods) AND array_agg(ARRAY[load_no,product,qty] ORDER BY load_no)=ARRAY[[91,2,5],[92,1,2]] FROM arrivals;",
+        },
+    ],
+}

@@ -1,3 +1,4 @@
+import pg from "pg";
 import { loadCourse } from "../server/course.ts";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -284,6 +285,46 @@ async function exercise() {
     close();
     for (const q of quests) {
         const { id, walkthrough } = q;
+        if (q.mode === "program" || q.mode === "matching") {
+            const submit = async (sql: string) => gradeSchema.parse(await api(q.mode, { id, sql }));
+            if (q.mode === "matching") {
+                const answers: string[] = JSON.parse(q.solution);
+                const wrong = await submit(JSON.stringify([...answers.slice(1), answers[0]]));
+                assert(!wrong.passed && wrong.feedback.includes(q.prompts![0]!), id);
+            } else {
+                const wrong = await submit(
+                    "CREATE FUNCTION unrelated() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;",
+                );
+                assert(!wrong.passed, id);
+                if (id === "freight-brackets") {
+                    for (const sql of [
+                        "SELECT 1",
+                        "CREATE TABLE other(id int)",
+                        q.solution.replace("ceil", "floor"),
+                        q.solution.replace("IMMUTABLE", "VOLATILE"),
+                    ]) {
+                        assert(!(await submit(sql)).passed, sql);
+                    }
+                    const timeout = await submit(
+                        "CREATE FUNCTION pallet_count(integer) RETURNS integer LANGUAGE plpgsql AS $$ BEGIN PERFORM pg_sleep(10); RETURN 0; END $$;",
+                    );
+                    assert.match(timeout.feedback, /timeout/);
+                }
+                if (id === "harbor-alert") {
+                    const silent = await submit(q.solution.replace("boat_arrived", "other_channel"));
+                    assert(!silent.passed && silent.feedback.includes("notification delivery"));
+                }
+                if (id === "statement-summary")
+                    assert(!(await submit(q.solution.replace("n.price IS DISTINCT FROM o.price", "true"))).passed);
+                if (id === "transfer-boundary")
+                    assert(!(await submit(q.solution.replace("IF prior=target_room THEN RETURN; END IF;", ""))).passed);
+                if (id === "private-margin") assert(!(await submit(q.solution.split("REVOKE")[0]!)).passed);
+            }
+            const result = await submit(q.solution);
+            assert(result.passed, id + " " + result.feedback);
+            console.log("Passed", id);
+            continue;
+        }
         if (q.mode === "decision") {
             for (const sql of [...Object.keys(q.corrections!), q.solution]) {
                 const result = gradeSchema.parse(await api("decision", { id, sql }));
@@ -393,6 +434,17 @@ async function exercise() {
         assert(result.passed, id + " " + result.feedback);
         console.log("Passed", id);
         close();
+    }
+    const admin = new pg.Client({ connectionString: process.env.PROGRAM_DATABASE_URL });
+    await admin.connect();
+    try {
+        for (const query of [
+            "SELECT datname FROM pg_database WHERE datname ~ '^routine_[0-9a-f]{24}$'",
+            "SELECT rolname FROM pg_roles WHERE rolname ~ '^routine_[0-9a-f]{24}$'",
+        ])
+            assert.deepEqual((await admin.query(query)).rows, []);
+    } finally {
+        await admin.end();
     }
     await reset("ticket-fees", "large");
     assert.deepEqual(await (await session("ticket-fees")).run("SELECT count(*)::int FROM tickets"), [[60003]]);

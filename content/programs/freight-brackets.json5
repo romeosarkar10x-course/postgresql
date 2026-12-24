@@ -1,0 +1,26 @@
+{
+    title: "Charge by started pallet",
+    task: "Write an IMMUTABLE STRICT SQL function pallet_count(kg integer) returning integer. Each pallet holds 48 kg. Return the least number needed for a nonnegative load, including zero. Accept the full positive integer range and propagate NULL. The fixture loads(kg) contains 0, 1, 48 and 49.",
+    hints: [
+        "Try a load exactly at capacity and another one kilogram heavier.",
+        "Use exact division with a ceiling, or widen the input before adding 47.",
+    ],
+    solution: "CREATE FUNCTION pallet_count(kg integer) RETURNS integer\nLANGUAGE sql IMMUTABLE STRICT AS $$\n    SELECT ceil(kg::numeric / 48)::integer\n$$;",
+    review: "Integer division truncates before a surrounding ceil can act. Exact arithmetic also avoids overflowing an integer near its upper bound.",
+    setup: "CREATE TABLE loads(kg integer); INSERT INTO loads VALUES (0),(1),(48),(49);",
+    checks: [
+        {
+            label: "Empty, partial and full pallets",
+            sql: "SELECT array_agg(pallet_count(kg) ORDER BY kg) = ARRAY[0,1,1,2] FROM loads;",
+        },
+        {
+            label: "Largest load and several full pallets",
+            sql: "SELECT pallet_count(2147483647)=44739243 AND pallet_count(480)=10;",
+        },
+        { label: "A missing load stays unknown", sql: "SELECT pallet_count(NULL) IS NULL;" },
+        {
+            label: "SQL language, integer result and function attributes",
+            sql: "SELECT prolang=(SELECT oid FROM pg_language WHERE lanname='sql') AND proisstrict AND provolatile='i' AND prorettype='integer'::regtype FROM pg_proc WHERE oid='pallet_count(integer)'::regprocedure;",
+        },
+    ],
+}

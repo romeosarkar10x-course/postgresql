@@ -1,0 +1,26 @@
+{
+    title: "Distinguish invalid imports",
+    task: "Create a PL/pgSQL function weight_status(raw text) returning text. Parse raw with PostgreSQL's integer cast. Return 'absent' for SQL NULL, 'syntax' for invalid integer text (22P02), 'overflow' for out-of-range input (22003), 'negative' for a valid negative number and 'ok' otherwise. The fixture incoming(id, token) holds (1,'  +12 '), (2,'-5'), (3,'3.5'), (4,NULL).",
+    hints: [
+        "Test for SQL NULL before casting. A cast of NULL succeeds.",
+        "Use separate exception handlers for invalid_text_representation and numeric_value_out_of_range.",
+    ],
+    solution: "CREATE FUNCTION weight_status(raw text) RETURNS text LANGUAGE plpgsql AS $$\nDECLARE\n    parsed integer;\nBEGIN\n    IF raw IS NULL THEN RETURN 'absent'; END IF;\n    parsed := raw::integer;\n    IF parsed < 0 THEN RETURN 'negative'; END IF;\n    RETURN 'ok';\nEXCEPTION\n    WHEN invalid_text_representation THEN RETURN 'syntax';\n    WHEN numeric_value_out_of_range THEN RETURN 'overflow';\nEND\n$$;",
+    review: "Classify errors by their SQLSTATE so the result does not depend on the server's message language. A broad exception handler could conceal unrelated failures.",
+    setup: "CREATE TABLE incoming(id integer,token text); INSERT INTO incoming VALUES (1,'  +12 '),(2,'-5'),(3,'3.5'),(4,NULL);",
+    checks: [
+        {
+            label: "Fixture classifications",
+            sql: "SELECT array_agg(weight_status(token) ORDER BY id)=ARRAY['ok','negative','syntax','absent'] FROM incoming;",
+        },
+        {
+            label: "Integer limits",
+            sql: "SELECT weight_status('2147483647')='ok' AND weight_status('-2147483648')='negative' AND weight_status('0')='ok';",
+        },
+        {
+            label: "Both overflow directions",
+            sql: "SELECT weight_status('2147483648')='overflow' AND weight_status('-2147483649')='overflow';",
+        },
+        { label: "Malformed inputs", sql: "SELECT weight_status('')='syntax' AND weight_status('three')='syntax';" },
+    ],
+}

@@ -1,3 +1,4 @@
+import { readProgram } from "./programs.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import JSON5 from "json5";
@@ -10,7 +11,7 @@ const chapter = z.object({ track: z.string().regex(/^[a-zA-Z]+$/), act: text });
 const collection = chapter.extend({
     set: slug,
     area: text,
-    format: z.enum(["result", "decision", "write"]),
+    format: z.enum(["result", "decision", "write", "matching"]),
     guide: text,
 });
 const indexSchema = z.array(z.union([chapter.extend({ include: z.array(slug).min(1) }), collection])).min(1);
@@ -42,6 +43,29 @@ function expand(root: string, entry: z.infer<typeof collection>): Quest[] {
     const { track, act, area, guide, format, set } = entry;
     const path = join(root, "sets", set + ".json5");
     const base = { track, act, area, skill: area, lesson: [guide], starter: "", difficulty: "Independent" };
+    if (format === "matching") {
+        const group = z.object({ id: slug, title: text, pairs: z.array(z.tuple([text, text, text])).min(3) });
+        return read(path, group.array().min(1)).map(({ id, title, pairs }) => {
+            const prompts = pairs.map((p) => p[0]);
+            const answers = pairs.map((p) => p[1]);
+            if (new Set(answers).size !== answers.length || new Set(prompts).size !== prompts.length)
+                throw Error("Duplicate pair in " + id);
+            return questsSchema.element.parse({
+                ...base,
+                id,
+                title,
+                mode: "matching",
+                difficulty: "Focused",
+                task: "Match each situation to one option. Use every option once.",
+                scene: "Review the clerk’s notes.",
+                prompts,
+                choices: [...answers].sort(),
+                solution: JSON.stringify(answers),
+                hints: [],
+                review: pairs.map(([label, answer, why]) => label + " → " + answer + ". " + why).join("\n"),
+            });
+        });
+    }
     if (format === "decision")
         return read(path, decision.array().min(1)).map(
             ([id, title, task, solution, wrongA, whyA, wrongB, whyB, review]) => {
@@ -110,6 +134,29 @@ export function loadCourse(root = "content"): Quest[] {
         if ("set" in entry) return expand(root, entry);
         const { track, act, include } = entry;
         return include.map((id) => {
+            if (track === "Programs") {
+                const { title, task, setup, solution, review, hints } = readProgram(root, id);
+                return questsSchema.element.parse({
+                    id,
+                    track,
+                    act,
+                    title,
+                    task,
+                    setup,
+                    solution,
+                    review,
+                    hints,
+                    mode: "program",
+                    area: "Server programming",
+                    skill: act,
+                    difficulty: "Independent",
+                    starter: "",
+                    scene: "Write the complete definitions for a fresh PostgreSQL 17 database.",
+                    lesson: [
+                        "The counter schema is first in the search path. The lab installs the supplied fixture before each submission. Submit routine definitions, triggers and their grants together. Each check runs in the same session.",
+                    ],
+                });
+            }
             const topic = read(join(root, track.toLowerCase(), id + ".json5"), topicSchema);
             return { id, track, act, ...topic };
         });
