@@ -128,3 +128,32 @@ test("missing, reordered and failed observations cannot satisfy investigation ch
         ),
     );
 });
+
+test("practice paths point to playable prerequisites and independent drills start blank", () => {
+    const quests = loadCourse();
+    for (const q of quests) {
+        for (const id of q.prerequisites)
+            assert(
+                quests.some((item) => item.id === id && item.area === q.area),
+                q.id,
+            );
+        if (q.track === "Drills" && ["Independent", "Transfer"].includes(q.difficulty))
+            assert.equal(q.starter, "", q.id);
+        assert.equal(q.dataset === "stock", q.mode === "change", q.id);
+    }
+});
+test("assisted completion survives a blank retry until the independent solve", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "assisted-"));
+    const book = new Casebook(dir);
+    t.after(() => {
+        book.db.close();
+        rmSync(dir, { recursive: true, force: true });
+    });
+    const id = "anonymous-orders";
+    book.save(id, { assisted: true, note: "Compare counts" }, true);
+    book.save(id, { assisted: false, sql: "" });
+    assert.equal(book.progress()[id]?.assistedSolve, true);
+    book.save(id, {}, true);
+    assert.equal(book.progress()[id]?.assistedSolve, false);
+    assert.equal(book.progress()[id]?.note, "Compare counts");
+});

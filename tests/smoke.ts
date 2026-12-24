@@ -19,6 +19,11 @@ import {
     gradeSchema,
 } from "../shared/contracts.ts";
 
+const changes = new Set(
+    loadCourse()
+        .filter((q) => q.mode === "change")
+        .map((q) => q.id),
+);
 const origin = "http://127.0.0.1:18000";
 const state = mkdtempSync(join(tmpdir(), "ledger-"));
 Object.assign(globalThis, {
@@ -102,8 +107,7 @@ async function open(id: string, session: Session) {
         return page.rows;
     }
     async function action(action: "explain" | "submit", sql: string, note = "") {
-        if ((action === "submit" && id.startsWith("stock-")) || (action === "submit" && id === "bin-design"))
-            return gradeSchema.parse(await api("change", { ...base, sql }));
+        if (action === "submit" && changes.has(id)) return gradeSchema.parse(await api("change", { ...base, sql }));
         const { actionId } = actionIdSchema.parse(await api("action", { ...base, action, sql, note }));
         await run("/*ledger:" + actionId + "*/");
         return gradeSchema.parse(await api("finish", { ...base, actionId }));
@@ -304,6 +308,18 @@ async function exercise() {
             );
             assert.deepEqual(await s.run("SELECT units FROM stock WHERE id=1"), [[-2]]);
         }
+        if (id === "bin-design") assert(!(await s.action("submit", q.solution.replace("slot>0", "slot<>0"))).passed);
+        if (id === "stock-import")
+            assert(
+                !(
+                    await s.action(
+                        "submit",
+                        q.solution.replace("units=excluded.units", "units=stock.units+excluded.units"),
+                    )
+                ).passed,
+            );
+        if (q.mode === "change")
+            assert(!(await s.action("submit", q.solution + " CREATE TABLE unrelated(id int)")).passed);
         const mistake = mistakes[id];
         if (mistake) {
             const bad = await s.action("submit", q.solution.replace(...mistake));

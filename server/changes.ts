@@ -25,6 +25,19 @@ async function check(c: pg.Client, id: string) {
         ))
     )
         return "Preserve the incoming staging rows.";
+    const tables = id === "bin-design" ? "{bins,staging,stock}" : "{staging,stock}";
+    if (
+        !(await matches(
+            `SELECT array_agg(relname::text ORDER BY relname)='${tables}' FROM pg_class WHERE relnamespace=current_schema()::regnamespace AND relkind IN ('r','p','v','m','S')`,
+        ))
+    )
+        return "Only create the requested table. Keep stock and staging.";
+    if (
+        !(await matches(
+            "SELECT count(*)=2 FROM pg_constraint WHERE conrelid IN ('stock'::regclass,'staging'::regclass) AND contype='p'",
+        ))
+    )
+        return "Keep both original primary keys.";
     if (id === "stock-floor") {
         if (!(await rejected(c, "INSERT INTO stock VALUES (52,-1)", "23514")))
             return "Add and validate a CHECK rejecting even -1.";
@@ -66,7 +79,10 @@ async function check(c: pg.Client, id: string) {
         for (const values of ["NULL,1", "'A',NULL"])
             if (!(await rejected(c, "INSERT INTO bins(zone,slot) VALUES(" + values + ")", "23502")))
                 return "Both key columns must reject NULL.";
-        if (!(await rejected(c, "INSERT INTO bins(zone,slot) VALUES('A',0)", "23514")))
+        if (
+            !(await rejected(c, "INSERT INTO bins(zone,slot) VALUES('A',0)", "23514")) ||
+            !(await rejected(c, "INSERT INTO bins(zone,slot) VALUES('A',-1)", "23514"))
+        )
             return "Reject nonpositive slots.";
         if (
             !(await matches(

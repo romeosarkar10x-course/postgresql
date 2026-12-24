@@ -71,6 +71,15 @@ function Actions({
         const base = { id: q.id, session, generation: live.generation };
         const key = q.id + ":" + session;
         const note = course.draft(q).note;
+        function applyGrade(result: { passed: boolean; feedback: string }) {
+            course.messages.set(key, result.feedback);
+            if (result.passed)
+                course.progress[q.id] = {
+                    ...course.draft(q),
+                    completed: true,
+                    assistedSolve: course.draft(q).assisted,
+                };
+        }
         setBusy(true);
         course.messages.delete(key);
         course.refresh();
@@ -79,13 +88,7 @@ function Actions({
             if (action === "submit" && q.mode === "change") {
                 const grade = await request("change", gradeSchema, { ...base, sql: draft });
                 if (grade.isErr()) throw Error(grade.error);
-                course.messages.set(key, grade.value.feedback);
-                if (grade.value.passed)
-                    course.progress[q.id] = {
-                        ...course.draft(q),
-                        completed: true,
-                        assistedSolve: course.draft(q).assisted,
-                    };
+                applyGrade(grade.value);
                 onRun();
                 return;
             }
@@ -106,13 +109,7 @@ function Actions({
             });
             if (!mounted.current) return;
             if (result.isErr()) throw Error(result.error);
-            course.messages.set(key, result.value.feedback);
-            if (result.value.passed)
-                course.progress[q.id] = {
-                    ...course.draft(q),
-                    completed: true,
-                    assistedSolve: course.draft(q).assisted,
-                };
+            applyGrade(result.value);
             if (action === "explain") onPlan();
         } catch (e) {
             if (mounted.current && e instanceof Error) course.messages.set(key, e.message);
