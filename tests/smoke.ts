@@ -102,6 +102,8 @@ async function open(id: string, session: Session) {
         return page.rows;
     }
     async function action(action: "explain" | "submit", sql: string, note = "") {
+        if ((action === "submit" && id.startsWith("stock-")) || (action === "submit" && id === "bin-design"))
+            return gradeSchema.parse(await api("change", { ...base, sql }));
         const { actionId } = actionIdSchema.parse(await api("action", { ...base, action, sql, note }));
         await run("/*ledger:" + actionId + "*/");
         return gradeSchema.parse(await api("finish", { ...base, actionId }));
@@ -283,6 +285,25 @@ async function exercise() {
         }
         const s = await session(id);
         if (q.difficulty === "Debug") assert(!(await s.action("submit", q.starter)).passed, id);
+        if (id === "stock-floor") {
+            for (const bad of [
+                "SELECT 0",
+                "UPDATE stock SET units=0 WHERE units<0",
+                "DELETE FROM stock;ALTER TABLE stock ADD CHECK(units>=0)",
+                "UPDATE stock SET units=0 WHERE units<0;ALTER TABLE stock ADD CHECK(units>=-5)",
+                "UPDATE stock SET units=0 FROM pg_sleep(4)",
+            ])
+                assert(!(await s.action("submit", bad)).passed, bad);
+            assert(
+                (
+                    await s.action(
+                        "submit",
+                        "UPDATE stock SET units=greatest(units,0);ALTER TABLE stock ADD CONSTRAINT floor CHECK (0<=units)",
+                    )
+                ).passed,
+            );
+            assert.deepEqual(await s.run("SELECT units FROM stock WHERE id=1"), [[-2]]);
+        }
         const mistake = mistakes[id];
         if (mistake) {
             const bad = await s.action("submit", q.solution.replace(...mistake));

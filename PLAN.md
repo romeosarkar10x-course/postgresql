@@ -107,16 +107,16 @@ scaffold. A ticketing reset leaves the market lab and saved progress intact.
 
 ## Milestone 3 — Grade database changes and server programs
 
-- [ ] Add a separate assessment path for writes and DDL. Run submissions under restricted roles against fresh isolated
+- [x] Add a separate assessment path for writes and DDL. Run submissions under restricted roles against fresh isolated
       fixtures. Check resulting rows, catalog properties, permitted changes, expected failures and repeat execution.
       Clean up after success, failure and timeout.
-- [ ] Start with a migration that adds a constraint to dirty data. Test an existing row, an invalid future insert and a
+- [x] Start with a migration that adds a constraint to dirty data. Test an existing row, an invalid future insert and a
       valid future insert. Reject a solution that deletes unrelated data or merely prints the desired result.
-- [ ] Add empty-schema design tasks and realistic migrations. Include a staged import, a replayed batch, concurrent
+- [x] Add empty-schema design tasks and realistic migrations. Include a staged import, a replayed batch, concurrent
       writes during a backfill and a rollback rehearsal.
-- [ ] Add function, procedure and trigger exercises with behavioral tests for NULLs, multiple affected rows, exceptions
+- [x] Add function, procedure and trigger exercises with behavioral tests for NULLs, multiple affected rows, exceptions
       and transaction rollback. Check function signatures and privileges when relevant.
-- [ ] Review [server/sql.ts](server/sql.ts) before adding statement types. Keep the shared editor restricted. Use
+- [x] Review [server/sql.ts](server/sql.ts) before adding statement types. Keep the shared editor restricted. Use
       disposable fieldwork clusters for privileged administration, role management, file access and exercises that need
       capabilities outside the editor.
 
@@ -201,3 +201,6 @@ pnpm build
    seat-revenue, venue-tree and guest-tags. Each of the first five areas now has a practice sequence. The larger
    practice budget remains aspirational. Frozen install, unit, lint, formatting, build and Compose checks passed,
    including rejection of all five debugging starters. Next, assess isolated database changes.
+3. Workshop adds stock-floor, bin-design and stock-import. See [changes](fieldwork/changes.md) for backfill and the
+   three server programs. All six repository checks and eight Chromium tests passed, including the assisted retry. The
+   reference programs and backfill ran in disposable clusters. Next, add measured operations fieldwork.

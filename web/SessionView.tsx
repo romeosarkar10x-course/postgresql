@@ -76,6 +76,19 @@ function Actions({
         course.refresh();
         try {
             await course.save(q.id);
+            if (action === "submit" && q.mode === "change") {
+                const grade = await request("change", gradeSchema, { ...base, sql: draft });
+                if (grade.isErr()) throw Error(grade.error);
+                course.messages.set(key, grade.value.feedback);
+                if (grade.value.passed)
+                    course.progress[q.id] = {
+                        ...course.draft(q),
+                        completed: true,
+                        assistedSolve: course.draft(q).assisted,
+                    };
+                onRun();
+                return;
+            }
             const prepared = await request("action", actionIdSchema, {
                 ...base,
                 sql: draft,

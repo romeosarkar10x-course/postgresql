@@ -1,0 +1,19 @@
+{
+    title: "New shelving",
+    skill: "Modeling",
+    scene: "The new warehouse needs its first bin register.",
+    task: "Create an empty bins table with zone text and slot integer forming its primary key. Slots must be positive. Leave the existing stockroom unchanged.",
+    starter: "",
+    solution: "CREATE TABLE bins(zone text,slot integer CHECK(slot>0),PRIMARY KEY(zone,slot));",
+    lesson: ["A slot number is unique within its zone."],
+    hints: [
+        "Use a table-level composite key.",
+        "Two separate unique constraints would prevent two zones sharing a slot number.",
+    ],
+    review: "Two separate unique constraints would prevent two zones sharing a slot number.",
+    mode: "change",
+    area: "Modeling",
+
+    difficulty: "Independent",
+    dataset: "stock",
+}

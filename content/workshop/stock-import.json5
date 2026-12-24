@@ -1,0 +1,19 @@
+{
+    title: "Replay the delivery",
+    skill: "Writes",
+    scene: "The scanner can send yesterday’s manifest twice.",
+    task: "Upsert the highest revision per staging.id into stock(id,units), replacing units and keeping untouched rows. Do not change staging. Your submission runs twice.",
+    starter: "TABLE staging",
+    solution: "INSERT INTO stock SELECT DISTINCT ON(id) id,units FROM staging ORDER BY id,revision DESC ON CONFLICT(id) DO UPDATE SET units=excluded.units;",
+    lesson: ["Choose the final revision before writing."],
+    hints: [
+        "Use one incoming row per ON CONFLICT key.",
+        "Adding the incoming quantity again on retry double-counts the delivery.",
+    ],
+    review: "Adding the incoming quantity again on retry double-counts the delivery.",
+    mode: "change",
+    area: "Writes",
+
+    difficulty: "Independent",
+    dataset: "stock",
+}

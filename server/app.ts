@@ -1,3 +1,4 @@
+import { gradeChange } from "./changes.ts";
 import { loadCourse } from "./course.ts";
 import { createServer, type IncomingMessage } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -72,6 +73,21 @@ async function post(path: string, req: IncomingMessage) {
     }
     const p = ws.slots.get(session);
     if (!p || p.generation !== generation) throw new LabError("Session expired. Reconnect to the lab.");
+    if (path === "/api/change" && ws.q.mode === "change" && body.sql) {
+        const started = performance.now();
+        const problem = await gradeChange(id, body.sql);
+        if (ws.slots.get(session) !== p) throw new LabError("Session changed during grading.");
+        book.record(id, body.sql, {
+            session,
+            sql: body.sql,
+            action: "submit",
+            elapsed_ms: performance.now() - started,
+            columns: ["Assessment"],
+            rows: [[problem ?? "Passed"]],
+        });
+        if (!problem) book.save(id, {}, true);
+        return { passed: !problem, feedback: problem ?? "Signed off. The isolated database passed the change checks." };
+    }
     if (path === "/api/action" && body.action && body.sql) return p.start(body.action, body.sql, body.note ?? "");
     if (path === "/api/finish" && body.actionId) return p.finish(body.actionId);
     throw new LabError("Invalid action.");

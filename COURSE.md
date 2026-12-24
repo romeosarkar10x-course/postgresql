@@ -1,8 +1,8 @@
 # The Night Market Ledger
 
 A local RPG course for intermediate SQL users who want to build expertise in PostgreSQL. Investigate a merchant ledger
-across 58 quests (41 result challenges and 17 investigations) with a real PostgreSQL 17 database, execution plans, a
-resettable lab and a persistent casebook.
+across 61 quests (41 result challenges, 17 investigations and 3 change assessments) with a real PostgreSQL 17 database,
+execution plans, a resettable lab and a persistent casebook.
 
 ```sh
 docker compose up -d --build

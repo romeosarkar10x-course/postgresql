@@ -105,6 +105,9 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                         </div>
                     )}
                     <h4>Your objective</h4>
+                    {q.mode === "change" && (
+                        <p>Submit the entire SQL tab against a fresh stockroom. Run all changes only your own lab.</p>
+                    )}
                     <p id="task">{q.task}</p>
                     <details className="fold">
                         <summary>Field guide</summary>

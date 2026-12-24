@@ -1,0 +1,16 @@
+{
+    title: "Below zero",
+    skill: "Modeling",
+    scene: "The old scanner accepted negative stock.",
+    task: "Set all negative stock.units to zero, preserving every other value. Add a validated CHECK rejecting negative future quantities. Submit both statements together.",
+    starter: "TABLE stock",
+    solution: "UPDATE stock SET units=0 WHERE units<0; ALTER TABLE stock ADD CHECK(units>=0);",
+    lesson: ["A validated constraint checks old rows too."],
+    hints: ["Repair before validating.", "A report using greatest hides the problem without enforcing future writes."],
+    review: "A report using greatest hides the problem without enforcing future writes.",
+    mode: "change",
+    area: "Modeling",
+
+    difficulty: "Independent",
+    dataset: "stock",
+}

@@ -63,4 +63,5 @@
         act: "IV · Theatre retests",
         include: ["ticket-fees", "vacant-shows", "seat-revenue", "venue-tree", "guest-tags"],
     },
+    { track: "Workshop", act: "Stockroom migrations", include: ["stock-floor", "bin-design", "stock-import"] },
 ]

@@ -144,3 +144,13 @@ test("Practice navigation, hints and saved work", async ({ page }) => {
     await button(page, "Notes").click();
     await expect(page.locator("#note")).toHaveValue("Keep this observation");
 });
+test("isolated migration submits the entire tab", async ({ page }) => {
+    await page.goto("/#/stock-floor");
+    await expect(button(page, "Run statement")).toBeEnabled();
+    await sql(page, "UPDATE stock SET units=0 WHERE units<0");
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Add and validate/)).toBeVisible();
+    await sql(page, quests.find((q) => q.id === "stock-floor")!.solution);
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Signed off/)).toBeVisible();
+});

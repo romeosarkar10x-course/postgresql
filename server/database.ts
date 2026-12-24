@@ -4,13 +4,13 @@ import pg from "pg";
 import { parse as parseArray } from "postgres-array";
 import { LabError } from "./sql.ts";
 
-type Dataset = "market" | "ticketing";
+type Dataset = "market" | "ticketing" | "stock";
 export function lab(id: string, dataset: Dataset = "market") {
     const schema = "ledger_q_" + createHash("sha256").update(id).digest("hex").slice(0, 14);
     return { schema, dataset, ready: false };
 }
 export type Lab = ReturnType<typeof lab>;
-function fixtures(dataset: Dataset) {
+function fixtures(dataset: Exclude<Dataset, "stock">) {
     const prefix = dataset === "market" ? "ledger_grade_" : "ledger_ticket_";
     return {
         visible: { schema: prefix + "visible", dataset, ready: false },
@@ -85,7 +85,7 @@ export async function prepare(ws: Lab, reset?: "small" | "large" | "hidden", rea
         for (const file of ["seed", reset === "large" ? "scale" : reset === "hidden" ? "hidden" : null]) {
             if (file)
                 await c.query(
-                    readFileSync((ws.dataset === "market" ? "db/" : "db/ticketing/") + file + ".sql", "utf8"),
+                    readFileSync((ws.dataset === "market" ? "db/" : "db/" + ws.dataset + "/") + file + ".sql", "utf8"),
                 );
         }
         if (readonly) await c.query(`GRANT SELECT ON ALL TABLES IN SCHEMA ${schema} TO ${user}`);
@@ -158,6 +158,7 @@ async function assess(ws: Lab, solution: string, sql: string) {
     }
 }
 export async function gradeResult(solution: string, sql: string, ordered: boolean, dataset: Dataset = "market") {
+    if (dataset === "stock") throw new LabError("Use a change assessment for stock.");
     const { visible, hidden } = graders[dataset];
     for (const [name, ws] of [
         ["Visible", visible],
@@ -176,4 +177,29 @@ export async function gradeResult(solution: string, sql: string, ordered: boolea
             return `Rows match on the ${name} fixture. Check the requested sort order and tie-breaker.`;
     }
     return null;
+}
+
+// The login has no access to the learner schemas. Disconnect rolls back even a failed or timed-out script.
+export async function sandbox(work: (c: pg.Client) => Promise<string | null>) {
+    const ws = lab(randomBytes(24).toString("hex"), "stock");
+    const { schema } = ws;
+    const { user, password } = credentials(schema);
+    const c = new pg.Client(config(ws, "change assessment"));
+    try {
+        await admin(async (a) => {
+            await a.query(
+                `CREATE ROLE ${user} LOGIN NOINHERIT PASSWORD '${password}'; CREATE SCHEMA ${schema} AUTHORIZATION ${user}`,
+            );
+        });
+        await c.connect();
+        await c.query("BEGIN; SET LOCAL statement_timeout='2s'; SET LOCAL transaction_timeout='10s'");
+        await c.query(readFileSync("db/stock/seed.sql", "utf8"));
+        return await work(c);
+    } finally {
+        await c.end();
+        passwords.delete(schema);
+        await admin(async (a) => {
+            await a.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE; DROP ROLE IF EXISTS ${user}`);
+        });
+    }
 }

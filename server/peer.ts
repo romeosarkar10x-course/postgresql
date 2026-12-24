@@ -199,6 +199,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
         close,
         start(action: Intent["action"], sql: string, note: string) {
             if (!connection || closed) throw new LabError("Reconnect to the lab.");
+            if (action === "submit" && q.mode === "change") throw new LabError("Use the isolated change grader.");
             const answer = inspect(sql)[0]!;
             if ((action === "explain" || q.mode === "result") && answer.kind !== "SelectStmt")
                 throw new LabError("Enter one SELECT query.");

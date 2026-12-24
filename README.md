@@ -17,9 +17,9 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Submit** for feedback. In an investigation, run each experiment, write your interpretation in **Notes**, and submit
 your concluding query. The field guide, progressive hints and worked solution are available at any point.
 
-- **Navigation.** All 58 quests (41 result challenges and 17 investigations) are available from the log. Start with the
-  campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts, notes, completion and run
-  history. You can export a copy from the browser.
+- **Navigation.** All 61 quests (41 result challenges, 17 investigations and 3 change assessments) are available from
+  the log. Start with the campaign, open Internals alongside module 5, or jump to a studio. The casebook keeps drafts,
+  notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** Each quest has its own tables and two independent database sessions. Use **Run statement** (Ctrl or
   Command + Enter) for the statement under the cursor or your selection. **Run all** executes the tab in order. Earlier
   commits can survive a later failure. Run graded steps individually and submit one statement. Use **Lab settings** to
@@ -28,6 +28,8 @@ your concluding query. The field guide, progressive hints and worked solution ar
 - **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
   database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
+- **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
+  grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
   distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
   to trace how LIMIT affects the work of a scan and a sort.
