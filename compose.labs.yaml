@@ -12,6 +12,7 @@ services:
             context: .
             dockerfile: lab-manager/Dockerfile
         environment:
+            LAB_REHEARSAL_SECONDS: ${LAB_REHEARSAL_SECONDS:-90}
             LAB_NAMESPACE: ${COMPOSE_PROJECT_NAME}
             LAB_IDLE_SECONDS: ${LAB_IDLE_SECONDS:-1800}
         volumes:

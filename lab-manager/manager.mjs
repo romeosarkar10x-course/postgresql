@@ -12,6 +12,9 @@ if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(namespace ?? ""))
     throw Error("Set LAB_NAMESPACE to a unique lowercase lab name.");
 const lifetime = Number(process.env.LAB_IDLE_SECONDS ?? 1800);
 if (!Number.isSafeInteger(lifetime) || lifetime < 1 || lifetime > 86400) throw Error("Invalid LAB_IDLE_SECONDS.");
+const rehearsalSeconds = Number(process.env.LAB_REHEARSAL_SECONDS ?? 90);
+if (!Number.isSafeInteger(rehearsalSeconds) || rehearsalSeconds < 1 || rehearsalSeconds > 90)
+    throw Error("Invalid LAB_REHEARSAL_SECONDS.");
 const seed = readFileSync(new URL("seed.sql", import.meta.url), "utf8");
 const verify = readFileSync(new URL("verify.sql", import.meta.url), "utf8");
 const labels = { "org.nightmarket.managed": "migration-v1", "org.nightmarket.namespace": namespace };
@@ -400,7 +403,7 @@ async function dispatch(path, body) {
         }
         rehearsal = newAttempt(body);
         needsCleanup = true;
-        deadline = Date.now() + 90000;
+        deadline = Date.now() + rehearsalSeconds * 1000;
         try {
             await runAttempt(rehearsal, {
                 create,
@@ -416,6 +419,7 @@ async function dispatch(path, body) {
             });
         } catch (e) {
             console.error("Rehearsal failed", body.template, e.message);
+            if (Date.now() >= deadline || e.name === "AbortError") return { error: "Rehearsal timed out." };
             return { error: "Rehearsal failed or timed out. Check the local manager logs and required images." };
         } finally {
             deadline = undefined;

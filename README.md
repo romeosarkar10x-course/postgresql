@@ -217,7 +217,8 @@ active labs and cleans up resources belonging to its Compose project.
 To test the full browser flow, install the project dependencies and Playwright Chromium, then run `./tests/migration.sh`
 with Node 24. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a local
 casebook. It checks all ten rehearsals in both modes, guided and independent migrations, verification, evidence
-downloads, saved completion, idle expiry and manager shutdown with an active migration.
+downloads, saved completion and idle expiry. It forces a one-second rehearsal timeout, kills and restarts the manager
+with an active shop, and checks cleanup on graceful shutdown.
 
 ### Browser rehearsals
 
@@ -244,9 +245,9 @@ Only a template name and a run mode reach the manager. It executes packaged fiel
 Standalone drills have networking disabled. Server moves and the upgrade use a private internal network. The backup
 drill removes the source before two clean restores. A read-only helper keeps separate Linux tmpfs volumes mounted for
 ciphertext (128 MiB) and key escrow (1 MiB). The restores also mount them read-only. They share a Docker host, so this
-drill simulates off-site storage. The manager limits each run to 90 seconds before cleanup and removes its labeled
-containers, networks and temporary volumes on success, failure or restart. The comparison image remains cached on the
-host.
+drill simulates off-site storage. Set `LAB_REHEARSAL_SECONDS` to a whole number from 1 to 90 to shorten the default
+90-second deadline. The manager stops the run before cleanup and removes its labeled containers, networks and temporary
+volumes on success, failure or restart. The comparison image remains cached on the host.
 
 ## Production skills path
 

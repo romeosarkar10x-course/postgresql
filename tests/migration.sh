@@ -4,15 +4,12 @@ set -eu
 cd "$(dirname "$0")/.."
 node --test lab-manager/*.test.mjs
 project="ledger-lab-qa-$(date +%s)-$$"
-export TURSO_DATABASE_URL="" TURSO_AUTH_TOKEN="" LEDGER_PORT=0 LAB_IDLE_SECONDS=20
+export TURSO_DATABASE_URL="" TURSO_AUTH_TOKEN="" LEDGER_PORT=0 LAB_IDLE_SECONDS=20 LAB_REHEARSAL_SECONDS=90
 compose_lab() {
     docker compose --env-file /dev/null -p "$project" -f compose.yaml -f compose.labs.yaml "$@"
 }
 trap 'compose_lab down --volumes --rmi local' EXIT
 docker build --network none -t ledger-compare:17-18 - < fieldwork/compare.Dockerfile
-compose_lab up --build --wait --wait-timeout 120
-node tests/rehearsals.ts "http://$(compose_lab port app 8000)"
-node tests/migration.ts "http://$(compose_lab port app 8000)"
 assert_clean() {
     filter=label=org.nightmarket.namespace=$project
     containers=$(docker ps -aq --filter "$filter")
@@ -20,13 +17,53 @@ assert_clean() {
     volumes=$(docker volume ls -q --filter "$filter")
     test -z "$containers$networks$volumes"
 }
+manager_request() {
+    compose_lab exec -T lab-manager node --input-type=module -e '
+        const [path, mode] = process.argv.slice(1);
+        const response = await fetch("http://127.0.0.1:9000/" + path, {
+            method: "POST",
+            body: JSON.stringify(path === "rehearse" ? {template: "compare", retest: false} : {}),
+            signal: AbortSignal.timeout(100000),
+        });
+        const data = await response.json();
+        if (!response.ok) throw Error(data.error);
+        if (mode === "timeout") {
+            const r = data.rehearsal;
+            if (data.error !== "Rehearsal timed out." || r.verified || !r.cleanedUp ||
+                !r.cleanup.some(line => line.includes("client container"))) throw Error("Missing timeout cleanup");
+        } else if (!data.running) throw Error("Migration did not start");
+    ' "$@"
+}
+wait_manager() {
+    for attempt in $(seq 1 60); do
+        if compose_lab exec -T lab-manager node -e '
+            fetch("http://127.0.0.1:9000/status").then(r => process.exit(+!r.ok)).catch(() => process.exit(1))
+        '; then return; fi
+        sleep .25
+    done
+    return 1
+}
+# Force the actual manager deadline while pg_upgrade is still building its fixture.
+LAB_REHEARSAL_SECONDS=1 compose_lab up --build --wait lab-manager
+wait_manager
+manager_request rehearse timeout
+assert_clean
+# SIGKILL bypasses shutdown handlers. Startup must remove the abandoned private network and shop.
+manager_request start
+test "$(docker ps -q --filter "label=org.nightmarket.namespace=$project" | wc -l)" -eq 3
+compose_lab kill -s SIGKILL lab-manager
+compose_lab start lab-manager
+wait_manager
+assert_clean
+echo "Verified rehearsal deadline and startup cleanup after SIGKILL."
+compose_lab up --build --wait --wait-timeout 120
+node tests/rehearsals.ts "http://$(compose_lab port app 8000)"
+node tests/migration.ts "http://$(compose_lab port app 8000)"
+
 assert_clean
 
 # Stop the manager with a live shop. Check the learner containers before shutdown.
-compose_lab exec -T lab-manager node --input-type=module -e '
-    const response = await fetch("http://127.0.0.1:9000/start", {method: "POST"});
-    if (!response.ok || !(await response.json()).running) throw Error("Migration did not start");
-'
+manager_request start
 prefix=ledger-migration-$project
 docker inspect "$prefix-source" "$prefix-destination" "$prefix-client" | node --input-type=module -e '
     import assert from "node:assert/strict";
