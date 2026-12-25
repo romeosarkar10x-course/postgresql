@@ -1,4 +1,4 @@
-"""Expand grouped DocBook entries and join the matching built-in catalog."""
+"""Expand grouped DocBook entries and join the built-in and extension catalogs."""
 
 import argparse
 from collections import defaultdict
@@ -90,8 +90,13 @@ def expand(version, directory, catalog):
 
     for name, key in programs.items():
         add("program", name, "", key)
+    modules = {}
+    installed = {}
     for module in ids["contrib"].findall("sect1") + ids["contrib-spi"].findall("sect2"):
-        add("module", label(module.find("title")).split()[0], "", module)
+        name = label(module.find("title")).split()[0]
+        if name in modules:
+            raise ValueError("Duplicate module " + name)
+        modules[name] = module
 
     for family, section in [("wire", "protocol-message-formats"),
                             ("logical", "protocol-logicalrep-message-formats"),
@@ -161,7 +166,18 @@ def expand(version, directory, catalog):
         type_docs[name] = "ddl-system-columns"
 
     for line in lines:
-        kind, title, detail = line.split("\t")
+        kind, title, detail, *owner = line.split("\t")
+        if owner:
+            extension, = owner
+            if extension not in installed or kind not in {"function", "operator", "cast"}:
+                raise ValueError(line)
+            add(kind, title, detail, modules[extension], f"extension/{extension}/{title}")
+            continue
+        if kind == "extension":
+            if title not in modules or title in installed or not detail:
+                raise ValueError(line)
+            installed[title] = detail
+            continue
         name, _, args = title.partition("(")
         identity = title
         if kind in {"function", "operator"}:
@@ -215,6 +231,10 @@ def expand(version, directory, catalog):
         else:
             raise ValueError(line)
         add(kind, title, detail, node, identity)
+    if not installed:
+        raise ValueError("Missing extension catalog")
+    for name, module in modules.items():
+        add("module", name, installed.get(name, ""), module)
     for name, node in settings.items():
         add("setting", name, "module" if "." in name else "manual only", node)
     yield "id\tparent\tkind\ttitle\tdetail\tsource\n"

@@ -1,6 +1,6 @@
 # Manual coverage
 
-The [published counts](coverage.txt) show **0/13,248** independently passed entries on 17.12 and **0/13,481** on 18.7.
+The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
 The [mappings](reviews.tsv) link all 558 [course objectives](../audit/course.tsv) to 197 core entries on 17.12 and 199
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
@@ -93,8 +93,8 @@ and replay. The checker verifies record consistency and files only.
 ## Update a release
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
-   `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 684 additions, 392
-   removals and 494 changed rows, including numbering and anchor changes. Check prose and release notes separately.
+   `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
+   removals and 507 changed rows, including numbering and anchor changes. Check prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool
    does not execute labs. New versions always start missing. Never copy passes between releases.

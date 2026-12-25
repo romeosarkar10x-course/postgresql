@@ -68,6 +68,37 @@ cast/double precision AS integer	catalog-pg-cast	cast	double precision AS intege
 cast/double precision AS numeric	catalog-pg-cast	cast	double precision AS numeric	a/f	catalog-pg-cast.html
 cast/double precision AS real	catalog-pg-cast	cast	double precision AS real	a/f	catalog-pg-cast.html
 cast/double precision AS smallint	catalog-pg-cast	cast	double precision AS smallint	a/f	catalog-pg-cast.html
+cast/extension/citext/boolean AS citext	citext	cast	boolean AS citext	a/f	citext.html
+cast/extension/citext/character AS citext	citext	cast	character AS citext	a/f	citext.html
+cast/extension/citext/character varying AS citext	citext	cast	character varying AS citext	a/b	citext.html
+cast/extension/citext/citext AS character	citext	cast	citext AS character	a/b	citext.html
+cast/extension/citext/citext AS character varying	citext	cast	citext AS character varying	i/b	citext.html
+cast/extension/citext/citext AS text	citext	cast	citext AS text	i/b	citext.html
+cast/extension/citext/inet AS citext	citext	cast	inet AS citext	a/f	citext.html
+cast/extension/citext/text AS citext	citext	cast	text AS citext	a/b	citext.html
+cast/extension/hstore/hstore AS json	hstore	cast	hstore AS json	e/f	hstore.html
+cast/extension/hstore/hstore AS jsonb	hstore	cast	hstore AS jsonb	e/f	hstore.html
+cast/extension/hstore/text[] AS hstore	hstore	cast	text[] AS hstore	e/f	hstore.html
+cast/extension/isn/ean13 AS isbn	isn	cast	ean13 AS isbn	e/f	isn.html
+cast/extension/isn/ean13 AS isbn13	isn	cast	ean13 AS isbn13	e/f	isn.html
+cast/extension/isn/ean13 AS ismn	isn	cast	ean13 AS ismn	e/f	isn.html
+cast/extension/isn/ean13 AS ismn13	isn	cast	ean13 AS ismn13	e/f	isn.html
+cast/extension/isn/ean13 AS issn	isn	cast	ean13 AS issn	e/f	isn.html
+cast/extension/isn/ean13 AS issn13	isn	cast	ean13 AS issn13	e/f	isn.html
+cast/extension/isn/ean13 AS upc	isn	cast	ean13 AS upc	e/f	isn.html
+cast/extension/isn/isbn AS ean13	isn	cast	isbn AS ean13	a/b	isn.html
+cast/extension/isn/isbn AS isbn13	isn	cast	isbn AS isbn13	a/b	isn.html
+cast/extension/isn/isbn13 AS ean13	isn	cast	isbn13 AS ean13	a/b	isn.html
+cast/extension/isn/isbn13 AS isbn	isn	cast	isbn13 AS isbn	a/b	isn.html
+cast/extension/isn/ismn AS ean13	isn	cast	ismn AS ean13	a/b	isn.html
+cast/extension/isn/ismn AS ismn13	isn	cast	ismn AS ismn13	a/b	isn.html
+cast/extension/isn/ismn13 AS ean13	isn	cast	ismn13 AS ean13	a/b	isn.html
+cast/extension/isn/ismn13 AS ismn	isn	cast	ismn13 AS ismn	a/b	isn.html
+cast/extension/isn/issn AS ean13	isn	cast	issn AS ean13	a/b	isn.html
+cast/extension/isn/issn AS issn13	isn	cast	issn AS issn13	a/b	isn.html
+cast/extension/isn/issn13 AS ean13	isn	cast	issn13 AS ean13	a/b	isn.html
+cast/extension/isn/issn13 AS issn	isn	cast	issn13 AS issn	a/b	isn.html
+cast/extension/isn/upc AS ean13	isn	cast	upc AS ean13	a/b	isn.html
 cast/inet AS character	catalog-pg-cast	cast	inet AS character	a/f	catalog-pg-cast.html
 cast/inet AS character varying	catalog-pg-cast	cast	inet AS character varying	a/f	catalog-pg-cast.html
 cast/inet AS cidr	catalog-pg-cast	cast	inet AS cidr	a/f	catalog-pg-cast.html
@@ -2643,6 +2674,1142 @@ function/event_trigger_out(event_trigger)	catalog-pg-proc	function	event_trigger
 function/every(boolean)	functions-aggregate	function	every(boolean)	boolean	functions-aggregate.html#FUNCTIONS-AGGREGATE-TABLE
 function/exp(double precision)	functions-math	function	exp(double precision)	double precision	functions-math.html#FUNCTIONS-MATH-FUNC-TABLE
 function/exp(numeric)	functions-math	function	exp(numeric)	numeric	functions-math.html#FUNCTIONS-MATH-FUNC-TABLE
+function/extension/amcheck/bt_index_check(regclass)	amcheck	function	bt_index_check(regclass)	void	amcheck.html
+function/extension/amcheck/bt_index_check(regclass,boolean)	amcheck	function	bt_index_check(regclass,boolean)	void	amcheck.html
+function/extension/amcheck/bt_index_check(regclass,boolean,boolean)	amcheck	function	bt_index_check(regclass,boolean,boolean)	void	amcheck.html
+function/extension/amcheck/bt_index_parent_check(regclass)	amcheck	function	bt_index_parent_check(regclass)	void	amcheck.html
+function/extension/amcheck/bt_index_parent_check(regclass,boolean)	amcheck	function	bt_index_parent_check(regclass,boolean)	void	amcheck.html
+function/extension/amcheck/bt_index_parent_check(regclass,boolean,boolean)	amcheck	function	bt_index_parent_check(regclass,boolean,boolean)	void	amcheck.html
+function/extension/amcheck/bt_index_parent_check(regclass,boolean,boolean,boolean)	amcheck	function	bt_index_parent_check(regclass,boolean,boolean,boolean)	void	amcheck.html
+function/extension/amcheck/gin_index_check(regclass)	amcheck	function	gin_index_check(regclass)	void	amcheck.html
+function/extension/amcheck/verify_heapam(regclass,boolean,boolean,text,bigint,bigint)	amcheck	function	verify_heapam(regclass,boolean,boolean,text,bigint,bigint)	SETOF record	amcheck.html
+function/extension/autoinc/autoinc()	contrib-spi-autoinc	function	autoinc()	trigger	contrib-spi.html#CONTRIB-SPI-AUTOINC
+function/extension/bloom/blhandler(internal)	bloom	function	blhandler(internal)	index_am_handler	bloom.html
+function/extension/btree_gin/gin_btree_consistent(internal,smallint,anyelement,integer,internal,internal)	btree-gin	function	gin_btree_consistent(internal,smallint,anyelement,integer,internal,internal)	boolean	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_anyenum(anyenum,anyenum,smallint,internal)	btree-gin	function	gin_compare_prefix_anyenum(anyenum,anyenum,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_bit(bit,bit,smallint,internal)	btree-gin	function	gin_compare_prefix_bit(bit,bit,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_bool(boolean,boolean,smallint,internal)	btree-gin	function	gin_compare_prefix_bool(boolean,boolean,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_bpchar(character,character,smallint,internal)	btree-gin	function	gin_compare_prefix_bpchar(character,character,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_bytea(bytea,bytea,smallint,internal)	btree-gin	function	gin_compare_prefix_bytea(bytea,bytea,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_char("char","char",smallint,internal)	btree-gin	function	gin_compare_prefix_char("char","char",smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_cidr(cidr,cidr,smallint,internal)	btree-gin	function	gin_compare_prefix_cidr(cidr,cidr,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_date(date,date,smallint,internal)	btree-gin	function	gin_compare_prefix_date(date,date,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_float4(real,real,smallint,internal)	btree-gin	function	gin_compare_prefix_float4(real,real,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_float8(double precision,double precision,smallint,internal)	btree-gin	function	gin_compare_prefix_float8(double precision,double precision,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_inet(inet,inet,smallint,internal)	btree-gin	function	gin_compare_prefix_inet(inet,inet,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_int2(smallint,smallint,smallint,internal)	btree-gin	function	gin_compare_prefix_int2(smallint,smallint,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_int4(integer,integer,smallint,internal)	btree-gin	function	gin_compare_prefix_int4(integer,integer,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_int8(bigint,bigint,smallint,internal)	btree-gin	function	gin_compare_prefix_int8(bigint,bigint,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_interval(interval,interval,smallint,internal)	btree-gin	function	gin_compare_prefix_interval(interval,interval,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_macaddr(macaddr,macaddr,smallint,internal)	btree-gin	function	gin_compare_prefix_macaddr(macaddr,macaddr,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_macaddr8(macaddr8,macaddr8,smallint,internal)	btree-gin	function	gin_compare_prefix_macaddr8(macaddr8,macaddr8,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_money(money,money,smallint,internal)	btree-gin	function	gin_compare_prefix_money(money,money,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_name(name,name,smallint,internal)	btree-gin	function	gin_compare_prefix_name(name,name,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_numeric(numeric,numeric,smallint,internal)	btree-gin	function	gin_compare_prefix_numeric(numeric,numeric,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_oid(oid,oid,smallint,internal)	btree-gin	function	gin_compare_prefix_oid(oid,oid,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_text(text,text,smallint,internal)	btree-gin	function	gin_compare_prefix_text(text,text,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_time(time without time zone,time without time zone,smallint,internal)	btree-gin	function	gin_compare_prefix_time(time without time zone,time without time zone,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_timestamp(timestamp without time zone,timestamp without time zone,smallint,internal)	btree-gin	function	gin_compare_prefix_timestamp(timestamp without time zone,timestamp without time zone,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_timestamptz(timestamp with time zone,timestamp with time zone,smallint,internal)	btree-gin	function	gin_compare_prefix_timestamptz(timestamp with time zone,timestamp with time zone,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_timetz(time with time zone,time with time zone,smallint,internal)	btree-gin	function	gin_compare_prefix_timetz(time with time zone,time with time zone,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_uuid(uuid,uuid,smallint,internal)	btree-gin	function	gin_compare_prefix_uuid(uuid,uuid,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_compare_prefix_varbit(bit varying,bit varying,smallint,internal)	btree-gin	function	gin_compare_prefix_varbit(bit varying,bit varying,smallint,internal)	integer	btree-gin.html
+function/extension/btree_gin/gin_enum_cmp(anyenum,anyenum)	btree-gin	function	gin_enum_cmp(anyenum,anyenum)	integer	btree-gin.html
+function/extension/btree_gin/gin_extract_query_anyenum(anyenum,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_anyenum(anyenum,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_bit(bit,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_bit(bit,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_bool(boolean,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_bool(boolean,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_bpchar(character,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_bpchar(character,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_bytea(bytea,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_bytea(bytea,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_char("char",internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_char("char",internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_cidr(cidr,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_cidr(cidr,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_date(date,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_date(date,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_float4(real,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_float4(real,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_float8(double precision,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_float8(double precision,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_inet(inet,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_inet(inet,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_int2(smallint,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_int2(smallint,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_int4(integer,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_int4(integer,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_int8(bigint,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_int8(bigint,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_interval(interval,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_interval(interval,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_macaddr(macaddr,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_macaddr(macaddr,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_macaddr8(macaddr8,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_macaddr8(macaddr8,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_money(money,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_money(money,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_name(name,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_name(name,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_numeric(numeric,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_numeric(numeric,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_oid(oid,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_oid(oid,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_text(text,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_text(text,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_time(time without time zone,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_time(time without time zone,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_timestamp(timestamp without time zone,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_timestamp(timestamp without time zone,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_timestamptz(timestamp with time zone,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_timestamptz(timestamp with time zone,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_timetz(time with time zone,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_timetz(time with time zone,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_uuid(uuid,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_uuid(uuid,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_query_varbit(bit varying,internal,smallint,internal,internal)	btree-gin	function	gin_extract_query_varbit(bit varying,internal,smallint,internal,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_anyenum(anyenum,internal)	btree-gin	function	gin_extract_value_anyenum(anyenum,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_bit(bit,internal)	btree-gin	function	gin_extract_value_bit(bit,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_bool(boolean,internal)	btree-gin	function	gin_extract_value_bool(boolean,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_bpchar(character,internal)	btree-gin	function	gin_extract_value_bpchar(character,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_bytea(bytea,internal)	btree-gin	function	gin_extract_value_bytea(bytea,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_char("char",internal)	btree-gin	function	gin_extract_value_char("char",internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_cidr(cidr,internal)	btree-gin	function	gin_extract_value_cidr(cidr,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_date(date,internal)	btree-gin	function	gin_extract_value_date(date,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_float4(real,internal)	btree-gin	function	gin_extract_value_float4(real,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_float8(double precision,internal)	btree-gin	function	gin_extract_value_float8(double precision,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_inet(inet,internal)	btree-gin	function	gin_extract_value_inet(inet,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_int2(smallint,internal)	btree-gin	function	gin_extract_value_int2(smallint,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_int4(integer,internal)	btree-gin	function	gin_extract_value_int4(integer,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_int8(bigint,internal)	btree-gin	function	gin_extract_value_int8(bigint,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_interval(interval,internal)	btree-gin	function	gin_extract_value_interval(interval,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_macaddr(macaddr,internal)	btree-gin	function	gin_extract_value_macaddr(macaddr,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_macaddr8(macaddr8,internal)	btree-gin	function	gin_extract_value_macaddr8(macaddr8,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_money(money,internal)	btree-gin	function	gin_extract_value_money(money,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_name(name,internal)	btree-gin	function	gin_extract_value_name(name,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_numeric(numeric,internal)	btree-gin	function	gin_extract_value_numeric(numeric,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_oid(oid,internal)	btree-gin	function	gin_extract_value_oid(oid,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_text(text,internal)	btree-gin	function	gin_extract_value_text(text,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_time(time without time zone,internal)	btree-gin	function	gin_extract_value_time(time without time zone,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_timestamp(timestamp without time zone,internal)	btree-gin	function	gin_extract_value_timestamp(timestamp without time zone,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_timestamptz(timestamp with time zone,internal)	btree-gin	function	gin_extract_value_timestamptz(timestamp with time zone,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_timetz(time with time zone,internal)	btree-gin	function	gin_extract_value_timetz(time with time zone,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_uuid(uuid,internal)	btree-gin	function	gin_extract_value_uuid(uuid,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_extract_value_varbit(bit varying,internal)	btree-gin	function	gin_extract_value_varbit(bit varying,internal)	internal	btree-gin.html
+function/extension/btree_gin/gin_numeric_cmp(numeric,numeric)	btree-gin	function	gin_numeric_cmp(numeric,numeric)	integer	btree-gin.html
+function/extension/btree_gist/cash_dist(money,money)	btree-gist	function	cash_dist(money,money)	money	btree-gist.html
+function/extension/btree_gist/date_dist(date,date)	btree-gist	function	date_dist(date,date)	integer	btree-gist.html
+function/extension/btree_gist/float4_dist(real,real)	btree-gist	function	float4_dist(real,real)	real	btree-gist.html
+function/extension/btree_gist/float8_dist(double precision,double precision)	btree-gist	function	float8_dist(double precision,double precision)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_bit_compress(internal)	btree-gist	function	gbt_bit_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bit_consistent(internal,bit,smallint,oid,internal)	btree-gist	function	gbt_bit_consistent(internal,bit,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_bit_penalty(internal,internal,internal)	btree-gist	function	gbt_bit_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bit_picksplit(internal,internal)	btree-gist	function	gbt_bit_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bit_same(gbtreekey_var,gbtreekey_var,internal)	btree-gist	function	gbt_bit_same(gbtreekey_var,gbtreekey_var,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bit_sortsupport(internal)	btree-gist	function	gbt_bit_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_bit_union(internal,internal)	btree-gist	function	gbt_bit_union(internal,internal)	gbtreekey_var	btree-gist.html
+function/extension/btree_gist/gbt_bool_compress(internal)	btree-gist	function	gbt_bool_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bool_consistent(internal,boolean,smallint,oid,internal)	btree-gist	function	gbt_bool_consistent(internal,boolean,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_bool_fetch(internal)	btree-gist	function	gbt_bool_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bool_penalty(internal,internal,internal)	btree-gist	function	gbt_bool_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bool_picksplit(internal,internal)	btree-gist	function	gbt_bool_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bool_same(gbtreekey2,gbtreekey2,internal)	btree-gist	function	gbt_bool_same(gbtreekey2,gbtreekey2,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bool_sortsupport(internal)	btree-gist	function	gbt_bool_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_bool_union(internal,internal)	btree-gist	function	gbt_bool_union(internal,internal)	gbtreekey2	btree-gist.html
+function/extension/btree_gist/gbt_bpchar_compress(internal)	btree-gist	function	gbt_bpchar_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bpchar_consistent(internal,character,smallint,oid,internal)	btree-gist	function	gbt_bpchar_consistent(internal,character,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_bpchar_sortsupport(internal)	btree-gist	function	gbt_bpchar_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_bytea_compress(internal)	btree-gist	function	gbt_bytea_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bytea_consistent(internal,bytea,smallint,oid,internal)	btree-gist	function	gbt_bytea_consistent(internal,bytea,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_bytea_penalty(internal,internal,internal)	btree-gist	function	gbt_bytea_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bytea_picksplit(internal,internal)	btree-gist	function	gbt_bytea_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bytea_same(gbtreekey_var,gbtreekey_var,internal)	btree-gist	function	gbt_bytea_same(gbtreekey_var,gbtreekey_var,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_bytea_sortsupport(internal)	btree-gist	function	gbt_bytea_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_bytea_union(internal,internal)	btree-gist	function	gbt_bytea_union(internal,internal)	gbtreekey_var	btree-gist.html
+function/extension/btree_gist/gbt_cash_compress(internal)	btree-gist	function	gbt_cash_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_cash_consistent(internal,money,smallint,oid,internal)	btree-gist	function	gbt_cash_consistent(internal,money,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_cash_distance(internal,money,smallint,oid,internal)	btree-gist	function	gbt_cash_distance(internal,money,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_cash_fetch(internal)	btree-gist	function	gbt_cash_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_cash_penalty(internal,internal,internal)	btree-gist	function	gbt_cash_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_cash_picksplit(internal,internal)	btree-gist	function	gbt_cash_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_cash_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_cash_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_cash_sortsupport(internal)	btree-gist	function	gbt_cash_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_cash_union(internal,internal)	btree-gist	function	gbt_cash_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_date_compress(internal)	btree-gist	function	gbt_date_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_date_consistent(internal,date,smallint,oid,internal)	btree-gist	function	gbt_date_consistent(internal,date,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_date_distance(internal,date,smallint,oid,internal)	btree-gist	function	gbt_date_distance(internal,date,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_date_fetch(internal)	btree-gist	function	gbt_date_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_date_penalty(internal,internal,internal)	btree-gist	function	gbt_date_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_date_picksplit(internal,internal)	btree-gist	function	gbt_date_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_date_same(gbtreekey8,gbtreekey8,internal)	btree-gist	function	gbt_date_same(gbtreekey8,gbtreekey8,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_date_sortsupport(internal)	btree-gist	function	gbt_date_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_date_union(internal,internal)	btree-gist	function	gbt_date_union(internal,internal)	gbtreekey8	btree-gist.html
+function/extension/btree_gist/gbt_decompress(internal)	btree-gist	function	gbt_decompress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_enum_compress(internal)	btree-gist	function	gbt_enum_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_enum_consistent(internal,anyenum,smallint,oid,internal)	btree-gist	function	gbt_enum_consistent(internal,anyenum,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_enum_fetch(internal)	btree-gist	function	gbt_enum_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_enum_penalty(internal,internal,internal)	btree-gist	function	gbt_enum_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_enum_picksplit(internal,internal)	btree-gist	function	gbt_enum_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_enum_same(gbtreekey8,gbtreekey8,internal)	btree-gist	function	gbt_enum_same(gbtreekey8,gbtreekey8,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_enum_sortsupport(internal)	btree-gist	function	gbt_enum_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_enum_union(internal,internal)	btree-gist	function	gbt_enum_union(internal,internal)	gbtreekey8	btree-gist.html
+function/extension/btree_gist/gbt_float4_compress(internal)	btree-gist	function	gbt_float4_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float4_consistent(internal,real,smallint,oid,internal)	btree-gist	function	gbt_float4_consistent(internal,real,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_float4_distance(internal,real,smallint,oid,internal)	btree-gist	function	gbt_float4_distance(internal,real,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_float4_fetch(internal)	btree-gist	function	gbt_float4_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float4_penalty(internal,internal,internal)	btree-gist	function	gbt_float4_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float4_picksplit(internal,internal)	btree-gist	function	gbt_float4_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float4_same(gbtreekey8,gbtreekey8,internal)	btree-gist	function	gbt_float4_same(gbtreekey8,gbtreekey8,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float4_sortsupport(internal)	btree-gist	function	gbt_float4_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_float4_union(internal,internal)	btree-gist	function	gbt_float4_union(internal,internal)	gbtreekey8	btree-gist.html
+function/extension/btree_gist/gbt_float8_compress(internal)	btree-gist	function	gbt_float8_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float8_consistent(internal,double precision,smallint,oid,internal)	btree-gist	function	gbt_float8_consistent(internal,double precision,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_float8_distance(internal,double precision,smallint,oid,internal)	btree-gist	function	gbt_float8_distance(internal,double precision,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_float8_fetch(internal)	btree-gist	function	gbt_float8_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float8_penalty(internal,internal,internal)	btree-gist	function	gbt_float8_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float8_picksplit(internal,internal)	btree-gist	function	gbt_float8_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float8_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_float8_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_float8_sortsupport(internal)	btree-gist	function	gbt_float8_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_float8_union(internal,internal)	btree-gist	function	gbt_float8_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_inet_compress(internal)	btree-gist	function	gbt_inet_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_inet_consistent(internal,inet,smallint,oid,internal)	btree-gist	function	gbt_inet_consistent(internal,inet,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_inet_penalty(internal,internal,internal)	btree-gist	function	gbt_inet_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_inet_picksplit(internal,internal)	btree-gist	function	gbt_inet_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_inet_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_inet_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_inet_sortsupport(internal)	btree-gist	function	gbt_inet_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_inet_union(internal,internal)	btree-gist	function	gbt_inet_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_int2_compress(internal)	btree-gist	function	gbt_int2_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int2_consistent(internal,smallint,smallint,oid,internal)	btree-gist	function	gbt_int2_consistent(internal,smallint,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_int2_distance(internal,smallint,smallint,oid,internal)	btree-gist	function	gbt_int2_distance(internal,smallint,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_int2_fetch(internal)	btree-gist	function	gbt_int2_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int2_penalty(internal,internal,internal)	btree-gist	function	gbt_int2_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int2_picksplit(internal,internal)	btree-gist	function	gbt_int2_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int2_same(gbtreekey4,gbtreekey4,internal)	btree-gist	function	gbt_int2_same(gbtreekey4,gbtreekey4,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int2_sortsupport(internal)	btree-gist	function	gbt_int2_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_int2_union(internal,internal)	btree-gist	function	gbt_int2_union(internal,internal)	gbtreekey4	btree-gist.html
+function/extension/btree_gist/gbt_int4_compress(internal)	btree-gist	function	gbt_int4_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int4_consistent(internal,integer,smallint,oid,internal)	btree-gist	function	gbt_int4_consistent(internal,integer,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_int4_distance(internal,integer,smallint,oid,internal)	btree-gist	function	gbt_int4_distance(internal,integer,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_int4_fetch(internal)	btree-gist	function	gbt_int4_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int4_penalty(internal,internal,internal)	btree-gist	function	gbt_int4_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int4_picksplit(internal,internal)	btree-gist	function	gbt_int4_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int4_same(gbtreekey8,gbtreekey8,internal)	btree-gist	function	gbt_int4_same(gbtreekey8,gbtreekey8,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int4_sortsupport(internal)	btree-gist	function	gbt_int4_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_int4_union(internal,internal)	btree-gist	function	gbt_int4_union(internal,internal)	gbtreekey8	btree-gist.html
+function/extension/btree_gist/gbt_int8_compress(internal)	btree-gist	function	gbt_int8_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int8_consistent(internal,bigint,smallint,oid,internal)	btree-gist	function	gbt_int8_consistent(internal,bigint,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_int8_distance(internal,bigint,smallint,oid,internal)	btree-gist	function	gbt_int8_distance(internal,bigint,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_int8_fetch(internal)	btree-gist	function	gbt_int8_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int8_penalty(internal,internal,internal)	btree-gist	function	gbt_int8_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int8_picksplit(internal,internal)	btree-gist	function	gbt_int8_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int8_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_int8_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_int8_sortsupport(internal)	btree-gist	function	gbt_int8_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_int8_union(internal,internal)	btree-gist	function	gbt_int8_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_intv_compress(internal)	btree-gist	function	gbt_intv_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_intv_consistent(internal,interval,smallint,oid,internal)	btree-gist	function	gbt_intv_consistent(internal,interval,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_intv_decompress(internal)	btree-gist	function	gbt_intv_decompress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_intv_distance(internal,interval,smallint,oid,internal)	btree-gist	function	gbt_intv_distance(internal,interval,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_intv_fetch(internal)	btree-gist	function	gbt_intv_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_intv_penalty(internal,internal,internal)	btree-gist	function	gbt_intv_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_intv_picksplit(internal,internal)	btree-gist	function	gbt_intv_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_intv_same(gbtreekey32,gbtreekey32,internal)	btree-gist	function	gbt_intv_same(gbtreekey32,gbtreekey32,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_intv_sortsupport(internal)	btree-gist	function	gbt_intv_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_intv_union(internal,internal)	btree-gist	function	gbt_intv_union(internal,internal)	gbtreekey32	btree-gist.html
+function/extension/btree_gist/gbt_macad8_compress(internal)	btree-gist	function	gbt_macad8_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad8_consistent(internal,macaddr8,smallint,oid,internal)	btree-gist	function	gbt_macad8_consistent(internal,macaddr8,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_macad8_fetch(internal)	btree-gist	function	gbt_macad8_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad8_penalty(internal,internal,internal)	btree-gist	function	gbt_macad8_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad8_picksplit(internal,internal)	btree-gist	function	gbt_macad8_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad8_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_macad8_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad8_sortsupport(internal)	btree-gist	function	gbt_macad8_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_macad8_union(internal,internal)	btree-gist	function	gbt_macad8_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_macad_compress(internal)	btree-gist	function	gbt_macad_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad_consistent(internal,macaddr,smallint,oid,internal)	btree-gist	function	gbt_macad_consistent(internal,macaddr,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_macad_fetch(internal)	btree-gist	function	gbt_macad_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad_penalty(internal,internal,internal)	btree-gist	function	gbt_macad_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad_picksplit(internal,internal)	btree-gist	function	gbt_macad_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_macad_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_macad_union(internal,internal)	btree-gist	function	gbt_macad_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_macaddr_sortsupport(internal)	btree-gist	function	gbt_macaddr_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_numeric_compress(internal)	btree-gist	function	gbt_numeric_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_numeric_consistent(internal,numeric,smallint,oid,internal)	btree-gist	function	gbt_numeric_consistent(internal,numeric,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_numeric_penalty(internal,internal,internal)	btree-gist	function	gbt_numeric_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_numeric_picksplit(internal,internal)	btree-gist	function	gbt_numeric_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_numeric_same(gbtreekey_var,gbtreekey_var,internal)	btree-gist	function	gbt_numeric_same(gbtreekey_var,gbtreekey_var,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_numeric_sortsupport(internal)	btree-gist	function	gbt_numeric_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_numeric_union(internal,internal)	btree-gist	function	gbt_numeric_union(internal,internal)	gbtreekey_var	btree-gist.html
+function/extension/btree_gist/gbt_oid_compress(internal)	btree-gist	function	gbt_oid_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_oid_consistent(internal,oid,smallint,oid,internal)	btree-gist	function	gbt_oid_consistent(internal,oid,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_oid_distance(internal,oid,smallint,oid,internal)	btree-gist	function	gbt_oid_distance(internal,oid,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_oid_fetch(internal)	btree-gist	function	gbt_oid_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_oid_penalty(internal,internal,internal)	btree-gist	function	gbt_oid_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_oid_picksplit(internal,internal)	btree-gist	function	gbt_oid_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_oid_same(gbtreekey8,gbtreekey8,internal)	btree-gist	function	gbt_oid_same(gbtreekey8,gbtreekey8,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_oid_sortsupport(internal)	btree-gist	function	gbt_oid_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_oid_union(internal,internal)	btree-gist	function	gbt_oid_union(internal,internal)	gbtreekey8	btree-gist.html
+function/extension/btree_gist/gbt_text_compress(internal)	btree-gist	function	gbt_text_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_text_consistent(internal,text,smallint,oid,internal)	btree-gist	function	gbt_text_consistent(internal,text,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_text_penalty(internal,internal,internal)	btree-gist	function	gbt_text_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_text_picksplit(internal,internal)	btree-gist	function	gbt_text_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_text_same(gbtreekey_var,gbtreekey_var,internal)	btree-gist	function	gbt_text_same(gbtreekey_var,gbtreekey_var,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_text_sortsupport(internal)	btree-gist	function	gbt_text_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_text_union(internal,internal)	btree-gist	function	gbt_text_union(internal,internal)	gbtreekey_var	btree-gist.html
+function/extension/btree_gist/gbt_time_compress(internal)	btree-gist	function	gbt_time_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_time_consistent(internal,time without time zone,smallint,oid,internal)	btree-gist	function	gbt_time_consistent(internal,time without time zone,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_time_distance(internal,time without time zone,smallint,oid,internal)	btree-gist	function	gbt_time_distance(internal,time without time zone,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_time_fetch(internal)	btree-gist	function	gbt_time_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_time_penalty(internal,internal,internal)	btree-gist	function	gbt_time_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_time_picksplit(internal,internal)	btree-gist	function	gbt_time_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_time_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_time_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_time_sortsupport(internal)	btree-gist	function	gbt_time_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_time_union(internal,internal)	btree-gist	function	gbt_time_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_timetz_compress(internal)	btree-gist	function	gbt_timetz_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_timetz_consistent(internal,time with time zone,smallint,oid,internal)	btree-gist	function	gbt_timetz_consistent(internal,time with time zone,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_ts_compress(internal)	btree-gist	function	gbt_ts_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_ts_consistent(internal,timestamp without time zone,smallint,oid,internal)	btree-gist	function	gbt_ts_consistent(internal,timestamp without time zone,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_ts_distance(internal,timestamp without time zone,smallint,oid,internal)	btree-gist	function	gbt_ts_distance(internal,timestamp without time zone,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_ts_fetch(internal)	btree-gist	function	gbt_ts_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_ts_penalty(internal,internal,internal)	btree-gist	function	gbt_ts_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_ts_picksplit(internal,internal)	btree-gist	function	gbt_ts_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_ts_same(gbtreekey16,gbtreekey16,internal)	btree-gist	function	gbt_ts_same(gbtreekey16,gbtreekey16,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_ts_sortsupport(internal)	btree-gist	function	gbt_ts_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_ts_union(internal,internal)	btree-gist	function	gbt_ts_union(internal,internal)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbt_tstz_compress(internal)	btree-gist	function	gbt_tstz_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_tstz_consistent(internal,timestamp with time zone,smallint,oid,internal)	btree-gist	function	gbt_tstz_consistent(internal,timestamp with time zone,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_tstz_distance(internal,timestamp with time zone,smallint,oid,internal)	btree-gist	function	gbt_tstz_distance(internal,timestamp with time zone,smallint,oid,internal)	double precision	btree-gist.html
+function/extension/btree_gist/gbt_uuid_compress(internal)	btree-gist	function	gbt_uuid_compress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_uuid_consistent(internal,uuid,smallint,oid,internal)	btree-gist	function	gbt_uuid_consistent(internal,uuid,smallint,oid,internal)	boolean	btree-gist.html
+function/extension/btree_gist/gbt_uuid_fetch(internal)	btree-gist	function	gbt_uuid_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_uuid_penalty(internal,internal,internal)	btree-gist	function	gbt_uuid_penalty(internal,internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_uuid_picksplit(internal,internal)	btree-gist	function	gbt_uuid_picksplit(internal,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_uuid_same(gbtreekey32,gbtreekey32,internal)	btree-gist	function	gbt_uuid_same(gbtreekey32,gbtreekey32,internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_uuid_sortsupport(internal)	btree-gist	function	gbt_uuid_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbt_uuid_union(internal,internal)	btree-gist	function	gbt_uuid_union(internal,internal)	gbtreekey32	btree-gist.html
+function/extension/btree_gist/gbt_var_decompress(internal)	btree-gist	function	gbt_var_decompress(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_var_fetch(internal)	btree-gist	function	gbt_var_fetch(internal)	internal	btree-gist.html
+function/extension/btree_gist/gbt_varbit_sortsupport(internal)	btree-gist	function	gbt_varbit_sortsupport(internal)	void	btree-gist.html
+function/extension/btree_gist/gbtreekey16_in(cstring)	btree-gist	function	gbtreekey16_in(cstring)	gbtreekey16	btree-gist.html
+function/extension/btree_gist/gbtreekey16_out(gbtreekey16)	btree-gist	function	gbtreekey16_out(gbtreekey16)	cstring	btree-gist.html
+function/extension/btree_gist/gbtreekey2_in(cstring)	btree-gist	function	gbtreekey2_in(cstring)	gbtreekey2	btree-gist.html
+function/extension/btree_gist/gbtreekey2_out(gbtreekey2)	btree-gist	function	gbtreekey2_out(gbtreekey2)	cstring	btree-gist.html
+function/extension/btree_gist/gbtreekey32_in(cstring)	btree-gist	function	gbtreekey32_in(cstring)	gbtreekey32	btree-gist.html
+function/extension/btree_gist/gbtreekey32_out(gbtreekey32)	btree-gist	function	gbtreekey32_out(gbtreekey32)	cstring	btree-gist.html
+function/extension/btree_gist/gbtreekey4_in(cstring)	btree-gist	function	gbtreekey4_in(cstring)	gbtreekey4	btree-gist.html
+function/extension/btree_gist/gbtreekey4_out(gbtreekey4)	btree-gist	function	gbtreekey4_out(gbtreekey4)	cstring	btree-gist.html
+function/extension/btree_gist/gbtreekey8_in(cstring)	btree-gist	function	gbtreekey8_in(cstring)	gbtreekey8	btree-gist.html
+function/extension/btree_gist/gbtreekey8_out(gbtreekey8)	btree-gist	function	gbtreekey8_out(gbtreekey8)	cstring	btree-gist.html
+function/extension/btree_gist/gbtreekey_var_in(cstring)	btree-gist	function	gbtreekey_var_in(cstring)	gbtreekey_var	btree-gist.html
+function/extension/btree_gist/gbtreekey_var_out(gbtreekey_var)	btree-gist	function	gbtreekey_var_out(gbtreekey_var)	cstring	btree-gist.html
+function/extension/btree_gist/gist_translate_cmptype_btree(integer)	btree-gist	function	gist_translate_cmptype_btree(integer)	smallint	btree-gist.html
+function/extension/btree_gist/int2_dist(smallint,smallint)	btree-gist	function	int2_dist(smallint,smallint)	smallint	btree-gist.html
+function/extension/btree_gist/int4_dist(integer,integer)	btree-gist	function	int4_dist(integer,integer)	integer	btree-gist.html
+function/extension/btree_gist/int8_dist(bigint,bigint)	btree-gist	function	int8_dist(bigint,bigint)	bigint	btree-gist.html
+function/extension/btree_gist/interval_dist(interval,interval)	btree-gist	function	interval_dist(interval,interval)	interval	btree-gist.html
+function/extension/btree_gist/oid_dist(oid,oid)	btree-gist	function	oid_dist(oid,oid)	oid	btree-gist.html
+function/extension/btree_gist/time_dist(time without time zone,time without time zone)	btree-gist	function	time_dist(time without time zone,time without time zone)	interval	btree-gist.html
+function/extension/btree_gist/ts_dist(timestamp without time zone,timestamp without time zone)	btree-gist	function	ts_dist(timestamp without time zone,timestamp without time zone)	interval	btree-gist.html
+function/extension/btree_gist/tstz_dist(timestamp with time zone,timestamp with time zone)	btree-gist	function	tstz_dist(timestamp with time zone,timestamp with time zone)	interval	btree-gist.html
+function/extension/citext/citext(boolean)	citext	function	citext(boolean)	citext	citext.html
+function/extension/citext/citext(character)	citext	function	citext(character)	citext	citext.html
+function/extension/citext/citext(inet)	citext	function	citext(inet)	citext	citext.html
+function/extension/citext/citext_cmp(citext,citext)	citext	function	citext_cmp(citext,citext)	integer	citext.html
+function/extension/citext/citext_eq(citext,citext)	citext	function	citext_eq(citext,citext)	boolean	citext.html
+function/extension/citext/citext_ge(citext,citext)	citext	function	citext_ge(citext,citext)	boolean	citext.html
+function/extension/citext/citext_gt(citext,citext)	citext	function	citext_gt(citext,citext)	boolean	citext.html
+function/extension/citext/citext_hash(citext)	citext	function	citext_hash(citext)	integer	citext.html
+function/extension/citext/citext_hash_extended(citext,bigint)	citext	function	citext_hash_extended(citext,bigint)	bigint	citext.html
+function/extension/citext/citext_larger(citext,citext)	citext	function	citext_larger(citext,citext)	citext	citext.html
+function/extension/citext/citext_le(citext,citext)	citext	function	citext_le(citext,citext)	boolean	citext.html
+function/extension/citext/citext_lt(citext,citext)	citext	function	citext_lt(citext,citext)	boolean	citext.html
+function/extension/citext/citext_ne(citext,citext)	citext	function	citext_ne(citext,citext)	boolean	citext.html
+function/extension/citext/citext_pattern_cmp(citext,citext)	citext	function	citext_pattern_cmp(citext,citext)	integer	citext.html
+function/extension/citext/citext_pattern_ge(citext,citext)	citext	function	citext_pattern_ge(citext,citext)	boolean	citext.html
+function/extension/citext/citext_pattern_gt(citext,citext)	citext	function	citext_pattern_gt(citext,citext)	boolean	citext.html
+function/extension/citext/citext_pattern_le(citext,citext)	citext	function	citext_pattern_le(citext,citext)	boolean	citext.html
+function/extension/citext/citext_pattern_lt(citext,citext)	citext	function	citext_pattern_lt(citext,citext)	boolean	citext.html
+function/extension/citext/citext_smaller(citext,citext)	citext	function	citext_smaller(citext,citext)	citext	citext.html
+function/extension/citext/citextin(cstring)	citext	function	citextin(cstring)	citext	citext.html
+function/extension/citext/citextout(citext)	citext	function	citextout(citext)	cstring	citext.html
+function/extension/citext/citextrecv(internal)	citext	function	citextrecv(internal)	citext	citext.html
+function/extension/citext/citextsend(citext)	citext	function	citextsend(citext)	bytea	citext.html
+function/extension/citext/max(citext)	citext	function	max(citext)	citext	citext.html
+function/extension/citext/min(citext)	citext	function	min(citext)	citext	citext.html
+function/extension/citext/regexp_match(citext,citext)	citext	function	regexp_match(citext,citext)	text[]	citext.html
+function/extension/citext/regexp_match(citext,citext,text)	citext	function	regexp_match(citext,citext,text)	text[]	citext.html
+function/extension/citext/regexp_matches(citext,citext)	citext	function	regexp_matches(citext,citext)	SETOF text[]	citext.html
+function/extension/citext/regexp_matches(citext,citext,text)	citext	function	regexp_matches(citext,citext,text)	SETOF text[]	citext.html
+function/extension/citext/regexp_replace(citext,citext,text)	citext	function	regexp_replace(citext,citext,text)	text	citext.html
+function/extension/citext/regexp_replace(citext,citext,text,text)	citext	function	regexp_replace(citext,citext,text,text)	text	citext.html
+function/extension/citext/regexp_split_to_array(citext,citext)	citext	function	regexp_split_to_array(citext,citext)	text[]	citext.html
+function/extension/citext/regexp_split_to_array(citext,citext,text)	citext	function	regexp_split_to_array(citext,citext,text)	text[]	citext.html
+function/extension/citext/regexp_split_to_table(citext,citext)	citext	function	regexp_split_to_table(citext,citext)	SETOF text	citext.html
+function/extension/citext/regexp_split_to_table(citext,citext,text)	citext	function	regexp_split_to_table(citext,citext,text)	SETOF text	citext.html
+function/extension/citext/replace(citext,citext,citext)	citext	function	replace(citext,citext,citext)	text	citext.html
+function/extension/citext/split_part(citext,citext,integer)	citext	function	split_part(citext,citext,integer)	text	citext.html
+function/extension/citext/strpos(citext,citext)	citext	function	strpos(citext,citext)	integer	citext.html
+function/extension/citext/texticlike(citext,citext)	citext	function	texticlike(citext,citext)	boolean	citext.html
+function/extension/citext/texticlike(citext,text)	citext	function	texticlike(citext,text)	boolean	citext.html
+function/extension/citext/texticnlike(citext,citext)	citext	function	texticnlike(citext,citext)	boolean	citext.html
+function/extension/citext/texticnlike(citext,text)	citext	function	texticnlike(citext,text)	boolean	citext.html
+function/extension/citext/texticregexeq(citext,citext)	citext	function	texticregexeq(citext,citext)	boolean	citext.html
+function/extension/citext/texticregexeq(citext,text)	citext	function	texticregexeq(citext,text)	boolean	citext.html
+function/extension/citext/texticregexne(citext,citext)	citext	function	texticregexne(citext,citext)	boolean	citext.html
+function/extension/citext/texticregexne(citext,text)	citext	function	texticregexne(citext,text)	boolean	citext.html
+function/extension/citext/translate(citext,citext,text)	citext	function	translate(citext,citext,text)	text	citext.html
+function/extension/cube/cube(cube,double precision)	cube	function	cube(cube,double precision)	cube	cube.html
+function/extension/cube/cube(cube,double precision,double precision)	cube	function	cube(cube,double precision,double precision)	cube	cube.html
+function/extension/cube/cube(double precision)	cube	function	cube(double precision)	cube	cube.html
+function/extension/cube/cube(double precision,double precision)	cube	function	cube(double precision,double precision)	cube	cube.html
+function/extension/cube/cube(double precision[])	cube	function	cube(double precision[])	cube	cube.html
+function/extension/cube/cube(double precision[],double precision[])	cube	function	cube(double precision[],double precision[])	cube	cube.html
+function/extension/cube/cube_cmp(cube,cube)	cube	function	cube_cmp(cube,cube)	integer	cube.html
+function/extension/cube/cube_contained(cube,cube)	cube	function	cube_contained(cube,cube)	boolean	cube.html
+function/extension/cube/cube_contains(cube,cube)	cube	function	cube_contains(cube,cube)	boolean	cube.html
+function/extension/cube/cube_coord(cube,integer)	cube	function	cube_coord(cube,integer)	double precision	cube.html
+function/extension/cube/cube_coord_llur(cube,integer)	cube	function	cube_coord_llur(cube,integer)	double precision	cube.html
+function/extension/cube/cube_dim(cube)	cube	function	cube_dim(cube)	integer	cube.html
+function/extension/cube/cube_distance(cube,cube)	cube	function	cube_distance(cube,cube)	double precision	cube.html
+function/extension/cube/cube_enlarge(cube,double precision,integer)	cube	function	cube_enlarge(cube,double precision,integer)	cube	cube.html
+function/extension/cube/cube_eq(cube,cube)	cube	function	cube_eq(cube,cube)	boolean	cube.html
+function/extension/cube/cube_ge(cube,cube)	cube	function	cube_ge(cube,cube)	boolean	cube.html
+function/extension/cube/cube_gt(cube,cube)	cube	function	cube_gt(cube,cube)	boolean	cube.html
+function/extension/cube/cube_in(cstring)	cube	function	cube_in(cstring)	cube	cube.html
+function/extension/cube/cube_inter(cube,cube)	cube	function	cube_inter(cube,cube)	cube	cube.html
+function/extension/cube/cube_is_point(cube)	cube	function	cube_is_point(cube)	boolean	cube.html
+function/extension/cube/cube_le(cube,cube)	cube	function	cube_le(cube,cube)	boolean	cube.html
+function/extension/cube/cube_ll_coord(cube,integer)	cube	function	cube_ll_coord(cube,integer)	double precision	cube.html
+function/extension/cube/cube_lt(cube,cube)	cube	function	cube_lt(cube,cube)	boolean	cube.html
+function/extension/cube/cube_ne(cube,cube)	cube	function	cube_ne(cube,cube)	boolean	cube.html
+function/extension/cube/cube_out(cube)	cube	function	cube_out(cube)	cstring	cube.html
+function/extension/cube/cube_overlap(cube,cube)	cube	function	cube_overlap(cube,cube)	boolean	cube.html
+function/extension/cube/cube_recv(internal)	cube	function	cube_recv(internal)	cube	cube.html
+function/extension/cube/cube_send(cube)	cube	function	cube_send(cube)	bytea	cube.html
+function/extension/cube/cube_size(cube)	cube	function	cube_size(cube)	double precision	cube.html
+function/extension/cube/cube_subset(cube,integer[])	cube	function	cube_subset(cube,integer[])	cube	cube.html
+function/extension/cube/cube_union(cube,cube)	cube	function	cube_union(cube,cube)	cube	cube.html
+function/extension/cube/cube_ur_coord(cube,integer)	cube	function	cube_ur_coord(cube,integer)	double precision	cube.html
+function/extension/cube/distance_chebyshev(cube,cube)	cube	function	distance_chebyshev(cube,cube)	double precision	cube.html
+function/extension/cube/distance_taxicab(cube,cube)	cube	function	distance_taxicab(cube,cube)	double precision	cube.html
+function/extension/cube/g_cube_consistent(internal,cube,smallint,oid,internal)	cube	function	g_cube_consistent(internal,cube,smallint,oid,internal)	boolean	cube.html
+function/extension/cube/g_cube_distance(internal,cube,smallint,oid,internal)	cube	function	g_cube_distance(internal,cube,smallint,oid,internal)	double precision	cube.html
+function/extension/cube/g_cube_penalty(internal,internal,internal)	cube	function	g_cube_penalty(internal,internal,internal)	internal	cube.html
+function/extension/cube/g_cube_picksplit(internal,internal)	cube	function	g_cube_picksplit(internal,internal)	internal	cube.html
+function/extension/cube/g_cube_same(cube,cube,internal)	cube	function	g_cube_same(cube,cube,internal)	internal	cube.html
+function/extension/cube/g_cube_union(internal,internal)	cube	function	g_cube_union(internal,internal)	cube	cube.html
+function/extension/dblink/dblink(text)	dblink	function	dblink(text)	SETOF record	dblink.html
+function/extension/dblink/dblink(text,boolean)	dblink	function	dblink(text,boolean)	SETOF record	dblink.html
+function/extension/dblink/dblink(text,text)	dblink	function	dblink(text,text)	SETOF record	dblink.html
+function/extension/dblink/dblink(text,text,boolean)	dblink	function	dblink(text,text,boolean)	SETOF record	dblink.html
+function/extension/dblink/dblink_build_sql_delete(text,int2vector,integer,text[])	dblink	function	dblink_build_sql_delete(text,int2vector,integer,text[])	text	dblink.html
+function/extension/dblink/dblink_build_sql_insert(text,int2vector,integer,text[],text[])	dblink	function	dblink_build_sql_insert(text,int2vector,integer,text[],text[])	text	dblink.html
+function/extension/dblink/dblink_build_sql_update(text,int2vector,integer,text[],text[])	dblink	function	dblink_build_sql_update(text,int2vector,integer,text[],text[])	text	dblink.html
+function/extension/dblink/dblink_cancel_query(text)	dblink	function	dblink_cancel_query(text)	text	dblink.html
+function/extension/dblink/dblink_close(text)	dblink	function	dblink_close(text)	text	dblink.html
+function/extension/dblink/dblink_close(text,boolean)	dblink	function	dblink_close(text,boolean)	text	dblink.html
+function/extension/dblink/dblink_close(text,text)	dblink	function	dblink_close(text,text)	text	dblink.html
+function/extension/dblink/dblink_close(text,text,boolean)	dblink	function	dblink_close(text,text,boolean)	text	dblink.html
+function/extension/dblink/dblink_connect(text)	dblink	function	dblink_connect(text)	text	dblink.html
+function/extension/dblink/dblink_connect(text,text)	dblink	function	dblink_connect(text,text)	text	dblink.html
+function/extension/dblink/dblink_connect_u(text)	dblink	function	dblink_connect_u(text)	text	dblink.html
+function/extension/dblink/dblink_connect_u(text,text)	dblink	function	dblink_connect_u(text,text)	text	dblink.html
+function/extension/dblink/dblink_current_query()	dblink	function	dblink_current_query()	text	dblink.html
+function/extension/dblink/dblink_disconnect()	dblink	function	dblink_disconnect()	text	dblink.html
+function/extension/dblink/dblink_disconnect(text)	dblink	function	dblink_disconnect(text)	text	dblink.html
+function/extension/dblink/dblink_error_message(text)	dblink	function	dblink_error_message(text)	text	dblink.html
+function/extension/dblink/dblink_exec(text)	dblink	function	dblink_exec(text)	text	dblink.html
+function/extension/dblink/dblink_exec(text,boolean)	dblink	function	dblink_exec(text,boolean)	text	dblink.html
+function/extension/dblink/dblink_exec(text,text)	dblink	function	dblink_exec(text,text)	text	dblink.html
+function/extension/dblink/dblink_exec(text,text,boolean)	dblink	function	dblink_exec(text,text,boolean)	text	dblink.html
+function/extension/dblink/dblink_fdw_validator(text[],oid)	dblink	function	dblink_fdw_validator(text[],oid)	void	dblink.html
+function/extension/dblink/dblink_fetch(text,integer)	dblink	function	dblink_fetch(text,integer)	SETOF record	dblink.html
+function/extension/dblink/dblink_fetch(text,integer,boolean)	dblink	function	dblink_fetch(text,integer,boolean)	SETOF record	dblink.html
+function/extension/dblink/dblink_fetch(text,text,integer)	dblink	function	dblink_fetch(text,text,integer)	SETOF record	dblink.html
+function/extension/dblink/dblink_fetch(text,text,integer,boolean)	dblink	function	dblink_fetch(text,text,integer,boolean)	SETOF record	dblink.html
+function/extension/dblink/dblink_get_connections()	dblink	function	dblink_get_connections()	text[]	dblink.html
+function/extension/dblink/dblink_get_notify()	dblink	function	dblink_get_notify()	SETOF record	dblink.html
+function/extension/dblink/dblink_get_notify(text)	dblink	function	dblink_get_notify(text)	SETOF record	dblink.html
+function/extension/dblink/dblink_get_pkey(text)	dblink	function	dblink_get_pkey(text)	SETOF dblink_pkey_results	dblink.html
+function/extension/dblink/dblink_get_result(text)	dblink	function	dblink_get_result(text)	SETOF record	dblink.html
+function/extension/dblink/dblink_get_result(text,boolean)	dblink	function	dblink_get_result(text,boolean)	SETOF record	dblink.html
+function/extension/dblink/dblink_is_busy(text)	dblink	function	dblink_is_busy(text)	integer	dblink.html
+function/extension/dblink/dblink_open(text,text)	dblink	function	dblink_open(text,text)	text	dblink.html
+function/extension/dblink/dblink_open(text,text,boolean)	dblink	function	dblink_open(text,text,boolean)	text	dblink.html
+function/extension/dblink/dblink_open(text,text,text)	dblink	function	dblink_open(text,text,text)	text	dblink.html
+function/extension/dblink/dblink_open(text,text,text,boolean)	dblink	function	dblink_open(text,text,text,boolean)	text	dblink.html
+function/extension/dblink/dblink_send_query(text,text)	dblink	function	dblink_send_query(text,text)	integer	dblink.html
+function/extension/dict_int/dintdict_init(internal)	dict-int	function	dintdict_init(internal)	internal	dict-int.html
+function/extension/dict_int/dintdict_lexize(internal,internal,internal,internal)	dict-int	function	dintdict_lexize(internal,internal,internal,internal)	internal	dict-int.html
+function/extension/dict_xsyn/dxsyn_init(internal)	dict-xsyn	function	dxsyn_init(internal)	internal	dict-xsyn.html
+function/extension/dict_xsyn/dxsyn_lexize(internal,internal,internal,internal)	dict-xsyn	function	dxsyn_lexize(internal,internal,internal,internal)	internal	dict-xsyn.html
+function/extension/earthdistance/earth()	earthdistance	function	earth()	double precision	earthdistance.html
+function/extension/earthdistance/earth_box(earth,double precision)	earthdistance	function	earth_box(earth,double precision)	cube	earthdistance.html
+function/extension/earthdistance/earth_distance(earth,earth)	earthdistance	function	earth_distance(earth,earth)	double precision	earthdistance.html
+function/extension/earthdistance/gc_to_sec(double precision)	earthdistance	function	gc_to_sec(double precision)	double precision	earthdistance.html
+function/extension/earthdistance/geo_distance(point,point)	earthdistance	function	geo_distance(point,point)	double precision	earthdistance.html
+function/extension/earthdistance/latitude(earth)	earthdistance	function	latitude(earth)	double precision	earthdistance.html
+function/extension/earthdistance/ll_to_earth(double precision,double precision)	earthdistance	function	ll_to_earth(double precision,double precision)	earth	earthdistance.html
+function/extension/earthdistance/longitude(earth)	earthdistance	function	longitude(earth)	double precision	earthdistance.html
+function/extension/earthdistance/sec_to_gc(double precision)	earthdistance	function	sec_to_gc(double precision)	double precision	earthdistance.html
+function/extension/file_fdw/file_fdw_handler()	file-fdw	function	file_fdw_handler()	fdw_handler	file-fdw.html
+function/extension/file_fdw/file_fdw_validator(text[],oid)	file-fdw	function	file_fdw_validator(text[],oid)	void	file-fdw.html
+function/extension/fuzzystrmatch/daitch_mokotoff(text)	fuzzystrmatch	function	daitch_mokotoff(text)	text[]	fuzzystrmatch.html
+function/extension/fuzzystrmatch/difference(text,text)	fuzzystrmatch	function	difference(text,text)	integer	fuzzystrmatch.html
+function/extension/fuzzystrmatch/dmetaphone(text)	fuzzystrmatch	function	dmetaphone(text)	text	fuzzystrmatch.html
+function/extension/fuzzystrmatch/dmetaphone_alt(text)	fuzzystrmatch	function	dmetaphone_alt(text)	text	fuzzystrmatch.html
+function/extension/fuzzystrmatch/levenshtein(text,text)	fuzzystrmatch	function	levenshtein(text,text)	integer	fuzzystrmatch.html
+function/extension/fuzzystrmatch/levenshtein(text,text,integer,integer,integer)	fuzzystrmatch	function	levenshtein(text,text,integer,integer,integer)	integer	fuzzystrmatch.html
+function/extension/fuzzystrmatch/levenshtein_less_equal(text,text,integer)	fuzzystrmatch	function	levenshtein_less_equal(text,text,integer)	integer	fuzzystrmatch.html
+function/extension/fuzzystrmatch/levenshtein_less_equal(text,text,integer,integer,integer,integer)	fuzzystrmatch	function	levenshtein_less_equal(text,text,integer,integer,integer,integer)	integer	fuzzystrmatch.html
+function/extension/fuzzystrmatch/metaphone(text,integer)	fuzzystrmatch	function	metaphone(text,integer)	text	fuzzystrmatch.html
+function/extension/fuzzystrmatch/soundex(text)	fuzzystrmatch	function	soundex(text)	text	fuzzystrmatch.html
+function/extension/fuzzystrmatch/text_soundex(text)	fuzzystrmatch	function	text_soundex(text)	text	fuzzystrmatch.html
+function/extension/hstore/akeys(hstore)	hstore	function	akeys(hstore)	text[]	hstore.html
+function/extension/hstore/avals(hstore)	hstore	function	avals(hstore)	text[]	hstore.html
+function/extension/hstore/defined(hstore,text)	hstore	function	defined(hstore,text)	boolean	hstore.html
+function/extension/hstore/delete(hstore,hstore)	hstore	function	delete(hstore,hstore)	hstore	hstore.html
+function/extension/hstore/delete(hstore,text)	hstore	function	delete(hstore,text)	hstore	hstore.html
+function/extension/hstore/delete(hstore,text[])	hstore	function	delete(hstore,text[])	hstore	hstore.html
+function/extension/hstore/each(hstore)	hstore	function	each(hstore)	SETOF record	hstore.html
+function/extension/hstore/exist(hstore,text)	hstore	function	exist(hstore,text)	boolean	hstore.html
+function/extension/hstore/exists_all(hstore,text[])	hstore	function	exists_all(hstore,text[])	boolean	hstore.html
+function/extension/hstore/exists_any(hstore,text[])	hstore	function	exists_any(hstore,text[])	boolean	hstore.html
+function/extension/hstore/fetchval(hstore,text)	hstore	function	fetchval(hstore,text)	text	hstore.html
+function/extension/hstore/ghstore_compress(internal)	hstore	function	ghstore_compress(internal)	internal	hstore.html
+function/extension/hstore/ghstore_consistent(internal,hstore,smallint,oid,internal)	hstore	function	ghstore_consistent(internal,hstore,smallint,oid,internal)	boolean	hstore.html
+function/extension/hstore/ghstore_decompress(internal)	hstore	function	ghstore_decompress(internal)	internal	hstore.html
+function/extension/hstore/ghstore_in(cstring)	hstore	function	ghstore_in(cstring)	ghstore	hstore.html
+function/extension/hstore/ghstore_options(internal)	hstore	function	ghstore_options(internal)	void	hstore.html
+function/extension/hstore/ghstore_out(ghstore)	hstore	function	ghstore_out(ghstore)	cstring	hstore.html
+function/extension/hstore/ghstore_penalty(internal,internal,internal)	hstore	function	ghstore_penalty(internal,internal,internal)	internal	hstore.html
+function/extension/hstore/ghstore_picksplit(internal,internal)	hstore	function	ghstore_picksplit(internal,internal)	internal	hstore.html
+function/extension/hstore/ghstore_same(ghstore,ghstore,internal)	hstore	function	ghstore_same(ghstore,ghstore,internal)	internal	hstore.html
+function/extension/hstore/ghstore_union(internal,internal)	hstore	function	ghstore_union(internal,internal)	ghstore	hstore.html
+function/extension/hstore/gin_consistent_hstore(internal,smallint,hstore,integer,internal,internal)	hstore	function	gin_consistent_hstore(internal,smallint,hstore,integer,internal,internal)	boolean	hstore.html
+function/extension/hstore/gin_extract_hstore(hstore,internal)	hstore	function	gin_extract_hstore(hstore,internal)	internal	hstore.html
+function/extension/hstore/gin_extract_hstore_query(hstore,internal,smallint,internal,internal)	hstore	function	gin_extract_hstore_query(hstore,internal,smallint,internal,internal)	internal	hstore.html
+function/extension/hstore/hs_concat(hstore,hstore)	hstore	function	hs_concat(hstore,hstore)	hstore	hstore.html
+function/extension/hstore/hs_contained(hstore,hstore)	hstore	function	hs_contained(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hs_contains(hstore,hstore)	hstore	function	hs_contains(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore(record)	hstore	function	hstore(record)	hstore	hstore.html
+function/extension/hstore/hstore(text,text)	hstore	function	hstore(text,text)	hstore	hstore.html
+function/extension/hstore/hstore(text[])	hstore	function	hstore(text[])	hstore	hstore.html
+function/extension/hstore/hstore(text[],text[])	hstore	function	hstore(text[],text[])	hstore	hstore.html
+function/extension/hstore/hstore_cmp(hstore,hstore)	hstore	function	hstore_cmp(hstore,hstore)	integer	hstore.html
+function/extension/hstore/hstore_eq(hstore,hstore)	hstore	function	hstore_eq(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore_ge(hstore,hstore)	hstore	function	hstore_ge(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore_gt(hstore,hstore)	hstore	function	hstore_gt(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore_hash(hstore)	hstore	function	hstore_hash(hstore)	integer	hstore.html
+function/extension/hstore/hstore_hash_extended(hstore,bigint)	hstore	function	hstore_hash_extended(hstore,bigint)	bigint	hstore.html
+function/extension/hstore/hstore_in(cstring)	hstore	function	hstore_in(cstring)	hstore	hstore.html
+function/extension/hstore/hstore_le(hstore,hstore)	hstore	function	hstore_le(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore_lt(hstore,hstore)	hstore	function	hstore_lt(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore_ne(hstore,hstore)	hstore	function	hstore_ne(hstore,hstore)	boolean	hstore.html
+function/extension/hstore/hstore_out(hstore)	hstore	function	hstore_out(hstore)	cstring	hstore.html
+function/extension/hstore/hstore_recv(internal)	hstore	function	hstore_recv(internal)	hstore	hstore.html
+function/extension/hstore/hstore_send(hstore)	hstore	function	hstore_send(hstore)	bytea	hstore.html
+function/extension/hstore/hstore_subscript_handler(internal)	hstore	function	hstore_subscript_handler(internal)	internal	hstore.html
+function/extension/hstore/hstore_to_array(hstore)	hstore	function	hstore_to_array(hstore)	text[]	hstore.html
+function/extension/hstore/hstore_to_json(hstore)	hstore	function	hstore_to_json(hstore)	json	hstore.html
+function/extension/hstore/hstore_to_json_loose(hstore)	hstore	function	hstore_to_json_loose(hstore)	json	hstore.html
+function/extension/hstore/hstore_to_jsonb(hstore)	hstore	function	hstore_to_jsonb(hstore)	jsonb	hstore.html
+function/extension/hstore/hstore_to_jsonb_loose(hstore)	hstore	function	hstore_to_jsonb_loose(hstore)	jsonb	hstore.html
+function/extension/hstore/hstore_to_matrix(hstore)	hstore	function	hstore_to_matrix(hstore)	text[]	hstore.html
+function/extension/hstore/hstore_version_diag(hstore)	hstore	function	hstore_version_diag(hstore)	integer	hstore.html
+function/extension/hstore/isdefined(hstore,text)	hstore	function	isdefined(hstore,text)	boolean	hstore.html
+function/extension/hstore/isexists(hstore,text)	hstore	function	isexists(hstore,text)	boolean	hstore.html
+function/extension/hstore/populate_record(anyelement,hstore)	hstore	function	populate_record(anyelement,hstore)	anyelement	hstore.html
+function/extension/hstore/skeys(hstore)	hstore	function	skeys(hstore)	SETOF text	hstore.html
+function/extension/hstore/slice(hstore,text[])	hstore	function	slice(hstore,text[])	hstore	hstore.html
+function/extension/hstore/slice_array(hstore,text[])	hstore	function	slice_array(hstore,text[])	text[]	hstore.html
+function/extension/hstore/svals(hstore)	hstore	function	svals(hstore)	SETOF text	hstore.html
+function/extension/hstore/tconvert(text,text)	hstore	function	tconvert(text,text)	hstore	hstore.html
+function/extension/insert_username/insert_username()	contrib-spi-insert-username	function	insert_username()	trigger	contrib-spi.html#CONTRIB-SPI-INSERT-USERNAME
+function/extension/intagg/int_agg_final_array(internal)	intagg	function	int_agg_final_array(internal)	integer[]	intagg.html
+function/extension/intagg/int_agg_state(internal,integer)	intagg	function	int_agg_state(internal,integer)	internal	intagg.html
+function/extension/intagg/int_array_aggregate(integer)	intagg	function	int_array_aggregate(integer)	integer[]	intagg.html
+function/extension/intagg/int_array_enum(integer[])	intagg	function	int_array_enum(integer[])	SETOF integer	intagg.html
+function/extension/intarray/_int_contained(integer[],integer[])	intarray	function	_int_contained(integer[],integer[])	boolean	intarray.html
+function/extension/intarray/_int_contained_joinsel(internal,oid,internal,smallint,internal)	intarray	function	_int_contained_joinsel(internal,oid,internal,smallint,internal)	double precision	intarray.html
+function/extension/intarray/_int_contained_sel(internal,oid,internal,integer)	intarray	function	_int_contained_sel(internal,oid,internal,integer)	double precision	intarray.html
+function/extension/intarray/_int_contains(integer[],integer[])	intarray	function	_int_contains(integer[],integer[])	boolean	intarray.html
+function/extension/intarray/_int_contains_joinsel(internal,oid,internal,smallint,internal)	intarray	function	_int_contains_joinsel(internal,oid,internal,smallint,internal)	double precision	intarray.html
+function/extension/intarray/_int_contains_sel(internal,oid,internal,integer)	intarray	function	_int_contains_sel(internal,oid,internal,integer)	double precision	intarray.html
+function/extension/intarray/_int_different(integer[],integer[])	intarray	function	_int_different(integer[],integer[])	boolean	intarray.html
+function/extension/intarray/_int_inter(integer[],integer[])	intarray	function	_int_inter(integer[],integer[])	integer[]	intarray.html
+function/extension/intarray/_int_matchsel(internal,oid,internal,integer)	intarray	function	_int_matchsel(internal,oid,internal,integer)	double precision	intarray.html
+function/extension/intarray/_int_overlap(integer[],integer[])	intarray	function	_int_overlap(integer[],integer[])	boolean	intarray.html
+function/extension/intarray/_int_overlap_joinsel(internal,oid,internal,smallint,internal)	intarray	function	_int_overlap_joinsel(internal,oid,internal,smallint,internal)	double precision	intarray.html
+function/extension/intarray/_int_overlap_sel(internal,oid,internal,integer)	intarray	function	_int_overlap_sel(internal,oid,internal,integer)	double precision	intarray.html
+function/extension/intarray/_int_same(integer[],integer[])	intarray	function	_int_same(integer[],integer[])	boolean	intarray.html
+function/extension/intarray/_int_union(integer[],integer[])	intarray	function	_int_union(integer[],integer[])	integer[]	intarray.html
+function/extension/intarray/_intbig_in(cstring)	intarray	function	_intbig_in(cstring)	intbig_gkey	intarray.html
+function/extension/intarray/_intbig_out(intbig_gkey)	intarray	function	_intbig_out(intbig_gkey)	cstring	intarray.html
+function/extension/intarray/boolop(integer[],query_int)	intarray	function	boolop(integer[],query_int)	boolean	intarray.html
+function/extension/intarray/bqarr_in(cstring)	intarray	function	bqarr_in(cstring)	query_int	intarray.html
+function/extension/intarray/bqarr_out(query_int)	intarray	function	bqarr_out(query_int)	cstring	intarray.html
+function/extension/intarray/g_int_compress(internal)	intarray	function	g_int_compress(internal)	internal	intarray.html
+function/extension/intarray/g_int_consistent(internal,integer[],smallint,oid,internal)	intarray	function	g_int_consistent(internal,integer[],smallint,oid,internal)	boolean	intarray.html
+function/extension/intarray/g_int_decompress(internal)	intarray	function	g_int_decompress(internal)	internal	intarray.html
+function/extension/intarray/g_int_options(internal)	intarray	function	g_int_options(internal)	void	intarray.html
+function/extension/intarray/g_int_penalty(internal,internal,internal)	intarray	function	g_int_penalty(internal,internal,internal)	internal	intarray.html
+function/extension/intarray/g_int_picksplit(internal,internal)	intarray	function	g_int_picksplit(internal,internal)	internal	intarray.html
+function/extension/intarray/g_int_same(integer[],integer[],internal)	intarray	function	g_int_same(integer[],integer[],internal)	internal	intarray.html
+function/extension/intarray/g_int_union(internal,internal)	intarray	function	g_int_union(internal,internal)	integer[]	intarray.html
+function/extension/intarray/g_intbig_compress(internal)	intarray	function	g_intbig_compress(internal)	internal	intarray.html
+function/extension/intarray/g_intbig_consistent(internal,integer[],smallint,oid,internal)	intarray	function	g_intbig_consistent(internal,integer[],smallint,oid,internal)	boolean	intarray.html
+function/extension/intarray/g_intbig_decompress(internal)	intarray	function	g_intbig_decompress(internal)	internal	intarray.html
+function/extension/intarray/g_intbig_options(internal)	intarray	function	g_intbig_options(internal)	void	intarray.html
+function/extension/intarray/g_intbig_penalty(internal,internal,internal)	intarray	function	g_intbig_penalty(internal,internal,internal)	internal	intarray.html
+function/extension/intarray/g_intbig_picksplit(internal,internal)	intarray	function	g_intbig_picksplit(internal,internal)	internal	intarray.html
+function/extension/intarray/g_intbig_same(intbig_gkey,intbig_gkey,internal)	intarray	function	g_intbig_same(intbig_gkey,intbig_gkey,internal)	internal	intarray.html
+function/extension/intarray/g_intbig_union(internal,internal)	intarray	function	g_intbig_union(internal,internal)	intbig_gkey	intarray.html
+function/extension/intarray/ginint4_consistent(internal,smallint,integer[],integer,internal,internal,internal,internal)	intarray	function	ginint4_consistent(internal,smallint,integer[],integer,internal,internal,internal,internal)	boolean	intarray.html
+function/extension/intarray/ginint4_queryextract(integer[],internal,smallint,internal,internal,internal,internal)	intarray	function	ginint4_queryextract(integer[],internal,smallint,internal,internal,internal,internal)	internal	intarray.html
+function/extension/intarray/icount(integer[])	intarray	function	icount(integer[])	integer	intarray.html
+function/extension/intarray/idx(integer[],integer)	intarray	function	idx(integer[],integer)	integer	intarray.html
+function/extension/intarray/intarray_del_elem(integer[],integer)	intarray	function	intarray_del_elem(integer[],integer)	integer[]	intarray.html
+function/extension/intarray/intarray_push_array(integer[],integer[])	intarray	function	intarray_push_array(integer[],integer[])	integer[]	intarray.html
+function/extension/intarray/intarray_push_elem(integer[],integer)	intarray	function	intarray_push_elem(integer[],integer)	integer[]	intarray.html
+function/extension/intarray/intset(integer)	intarray	function	intset(integer)	integer[]	intarray.html
+function/extension/intarray/intset_subtract(integer[],integer[])	intarray	function	intset_subtract(integer[],integer[])	integer[]	intarray.html
+function/extension/intarray/intset_union_elem(integer[],integer)	intarray	function	intset_union_elem(integer[],integer)	integer[]	intarray.html
+function/extension/intarray/querytree(query_int)	intarray	function	querytree(query_int)	text	intarray.html
+function/extension/intarray/rboolop(query_int,integer[])	intarray	function	rboolop(query_int,integer[])	boolean	intarray.html
+function/extension/intarray/sort(integer[])	intarray	function	sort(integer[])	integer[]	intarray.html
+function/extension/intarray/sort(integer[],text)	intarray	function	sort(integer[],text)	integer[]	intarray.html
+function/extension/intarray/sort_asc(integer[])	intarray	function	sort_asc(integer[])	integer[]	intarray.html
+function/extension/intarray/sort_desc(integer[])	intarray	function	sort_desc(integer[])	integer[]	intarray.html
+function/extension/intarray/subarray(integer[],integer)	intarray	function	subarray(integer[],integer)	integer[]	intarray.html
+function/extension/intarray/subarray(integer[],integer,integer)	intarray	function	subarray(integer[],integer,integer)	integer[]	intarray.html
+function/extension/intarray/uniq(integer[])	intarray	function	uniq(integer[])	integer[]	intarray.html
+function/extension/isn/btean13cmp(ean13,ean13)	isn	function	btean13cmp(ean13,ean13)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,isbn)	isn	function	btean13cmp(ean13,isbn)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,isbn13)	isn	function	btean13cmp(ean13,isbn13)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,ismn)	isn	function	btean13cmp(ean13,ismn)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,ismn13)	isn	function	btean13cmp(ean13,ismn13)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,issn)	isn	function	btean13cmp(ean13,issn)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,issn13)	isn	function	btean13cmp(ean13,issn13)	integer	isn.html
+function/extension/isn/btean13cmp(ean13,upc)	isn	function	btean13cmp(ean13,upc)	integer	isn.html
+function/extension/isn/btisbn13cmp(isbn13,ean13)	isn	function	btisbn13cmp(isbn13,ean13)	integer	isn.html
+function/extension/isn/btisbn13cmp(isbn13,isbn)	isn	function	btisbn13cmp(isbn13,isbn)	integer	isn.html
+function/extension/isn/btisbn13cmp(isbn13,isbn13)	isn	function	btisbn13cmp(isbn13,isbn13)	integer	isn.html
+function/extension/isn/btisbncmp(isbn,ean13)	isn	function	btisbncmp(isbn,ean13)	integer	isn.html
+function/extension/isn/btisbncmp(isbn,isbn)	isn	function	btisbncmp(isbn,isbn)	integer	isn.html
+function/extension/isn/btisbncmp(isbn,isbn13)	isn	function	btisbncmp(isbn,isbn13)	integer	isn.html
+function/extension/isn/btismn13cmp(ismn13,ean13)	isn	function	btismn13cmp(ismn13,ean13)	integer	isn.html
+function/extension/isn/btismn13cmp(ismn13,ismn)	isn	function	btismn13cmp(ismn13,ismn)	integer	isn.html
+function/extension/isn/btismn13cmp(ismn13,ismn13)	isn	function	btismn13cmp(ismn13,ismn13)	integer	isn.html
+function/extension/isn/btismncmp(ismn,ean13)	isn	function	btismncmp(ismn,ean13)	integer	isn.html
+function/extension/isn/btismncmp(ismn,ismn)	isn	function	btismncmp(ismn,ismn)	integer	isn.html
+function/extension/isn/btismncmp(ismn,ismn13)	isn	function	btismncmp(ismn,ismn13)	integer	isn.html
+function/extension/isn/btissn13cmp(issn13,ean13)	isn	function	btissn13cmp(issn13,ean13)	integer	isn.html
+function/extension/isn/btissn13cmp(issn13,issn)	isn	function	btissn13cmp(issn13,issn)	integer	isn.html
+function/extension/isn/btissn13cmp(issn13,issn13)	isn	function	btissn13cmp(issn13,issn13)	integer	isn.html
+function/extension/isn/btissncmp(issn,ean13)	isn	function	btissncmp(issn,ean13)	integer	isn.html
+function/extension/isn/btissncmp(issn,issn)	isn	function	btissncmp(issn,issn)	integer	isn.html
+function/extension/isn/btissncmp(issn,issn13)	isn	function	btissncmp(issn,issn13)	integer	isn.html
+function/extension/isn/btupccmp(upc,ean13)	isn	function	btupccmp(upc,ean13)	integer	isn.html
+function/extension/isn/btupccmp(upc,upc)	isn	function	btupccmp(upc,upc)	integer	isn.html
+function/extension/isn/ean13_in(cstring)	isn	function	ean13_in(cstring)	ean13	isn.html
+function/extension/isn/ean13_out(ean13)	isn	function	ean13_out(ean13)	cstring	isn.html
+function/extension/isn/ean13_out(isbn13)	isn	function	ean13_out(isbn13)	cstring	isn.html
+function/extension/isn/ean13_out(ismn13)	isn	function	ean13_out(ismn13)	cstring	isn.html
+function/extension/isn/ean13_out(issn13)	isn	function	ean13_out(issn13)	cstring	isn.html
+function/extension/isn/hashean13(ean13)	isn	function	hashean13(ean13)	integer	isn.html
+function/extension/isn/hashisbn(isbn)	isn	function	hashisbn(isbn)	integer	isn.html
+function/extension/isn/hashisbn13(isbn13)	isn	function	hashisbn13(isbn13)	integer	isn.html
+function/extension/isn/hashismn(ismn)	isn	function	hashismn(ismn)	integer	isn.html
+function/extension/isn/hashismn13(ismn13)	isn	function	hashismn13(ismn13)	integer	isn.html
+function/extension/isn/hashissn(issn)	isn	function	hashissn(issn)	integer	isn.html
+function/extension/isn/hashissn13(issn13)	isn	function	hashissn13(issn13)	integer	isn.html
+function/extension/isn/hashupc(upc)	isn	function	hashupc(upc)	integer	isn.html
+function/extension/isn/is_valid(ean13)	isn	function	is_valid(ean13)	boolean	isn.html
+function/extension/isn/is_valid(isbn)	isn	function	is_valid(isbn)	boolean	isn.html
+function/extension/isn/is_valid(isbn13)	isn	function	is_valid(isbn13)	boolean	isn.html
+function/extension/isn/is_valid(ismn)	isn	function	is_valid(ismn)	boolean	isn.html
+function/extension/isn/is_valid(ismn13)	isn	function	is_valid(ismn13)	boolean	isn.html
+function/extension/isn/is_valid(issn)	isn	function	is_valid(issn)	boolean	isn.html
+function/extension/isn/is_valid(issn13)	isn	function	is_valid(issn13)	boolean	isn.html
+function/extension/isn/is_valid(upc)	isn	function	is_valid(upc)	boolean	isn.html
+function/extension/isn/isbn(ean13)	isn	function	isbn(ean13)	isbn	isn.html
+function/extension/isn/isbn13(ean13)	isn	function	isbn13(ean13)	isbn13	isn.html
+function/extension/isn/isbn13_in(cstring)	isn	function	isbn13_in(cstring)	isbn13	isn.html
+function/extension/isn/isbn_in(cstring)	isn	function	isbn_in(cstring)	isbn	isn.html
+function/extension/isn/ismn(ean13)	isn	function	ismn(ean13)	ismn	isn.html
+function/extension/isn/ismn13(ean13)	isn	function	ismn13(ean13)	ismn13	isn.html
+function/extension/isn/ismn13_in(cstring)	isn	function	ismn13_in(cstring)	ismn13	isn.html
+function/extension/isn/ismn_in(cstring)	isn	function	ismn_in(cstring)	ismn	isn.html
+function/extension/isn/isn_out(isbn)	isn	function	isn_out(isbn)	cstring	isn.html
+function/extension/isn/isn_out(ismn)	isn	function	isn_out(ismn)	cstring	isn.html
+function/extension/isn/isn_out(issn)	isn	function	isn_out(issn)	cstring	isn.html
+function/extension/isn/isn_out(upc)	isn	function	isn_out(upc)	cstring	isn.html
+function/extension/isn/isn_weak()	isn	function	isn_weak()	boolean	isn.html
+function/extension/isn/isn_weak(boolean)	isn	function	isn_weak(boolean)	boolean	isn.html
+function/extension/isn/isneq(ean13,ean13)	isn	function	isneq(ean13,ean13)	boolean	isn.html
+function/extension/isn/isneq(ean13,isbn)	isn	function	isneq(ean13,isbn)	boolean	isn.html
+function/extension/isn/isneq(ean13,isbn13)	isn	function	isneq(ean13,isbn13)	boolean	isn.html
+function/extension/isn/isneq(ean13,ismn)	isn	function	isneq(ean13,ismn)	boolean	isn.html
+function/extension/isn/isneq(ean13,ismn13)	isn	function	isneq(ean13,ismn13)	boolean	isn.html
+function/extension/isn/isneq(ean13,issn)	isn	function	isneq(ean13,issn)	boolean	isn.html
+function/extension/isn/isneq(ean13,issn13)	isn	function	isneq(ean13,issn13)	boolean	isn.html
+function/extension/isn/isneq(ean13,upc)	isn	function	isneq(ean13,upc)	boolean	isn.html
+function/extension/isn/isneq(isbn,ean13)	isn	function	isneq(isbn,ean13)	boolean	isn.html
+function/extension/isn/isneq(isbn,isbn)	isn	function	isneq(isbn,isbn)	boolean	isn.html
+function/extension/isn/isneq(isbn,isbn13)	isn	function	isneq(isbn,isbn13)	boolean	isn.html
+function/extension/isn/isneq(isbn13,ean13)	isn	function	isneq(isbn13,ean13)	boolean	isn.html
+function/extension/isn/isneq(isbn13,isbn)	isn	function	isneq(isbn13,isbn)	boolean	isn.html
+function/extension/isn/isneq(isbn13,isbn13)	isn	function	isneq(isbn13,isbn13)	boolean	isn.html
+function/extension/isn/isneq(ismn,ean13)	isn	function	isneq(ismn,ean13)	boolean	isn.html
+function/extension/isn/isneq(ismn,ismn)	isn	function	isneq(ismn,ismn)	boolean	isn.html
+function/extension/isn/isneq(ismn,ismn13)	isn	function	isneq(ismn,ismn13)	boolean	isn.html
+function/extension/isn/isneq(ismn13,ean13)	isn	function	isneq(ismn13,ean13)	boolean	isn.html
+function/extension/isn/isneq(ismn13,ismn)	isn	function	isneq(ismn13,ismn)	boolean	isn.html
+function/extension/isn/isneq(ismn13,ismn13)	isn	function	isneq(ismn13,ismn13)	boolean	isn.html
+function/extension/isn/isneq(issn,ean13)	isn	function	isneq(issn,ean13)	boolean	isn.html
+function/extension/isn/isneq(issn,issn)	isn	function	isneq(issn,issn)	boolean	isn.html
+function/extension/isn/isneq(issn,issn13)	isn	function	isneq(issn,issn13)	boolean	isn.html
+function/extension/isn/isneq(issn13,ean13)	isn	function	isneq(issn13,ean13)	boolean	isn.html
+function/extension/isn/isneq(issn13,issn)	isn	function	isneq(issn13,issn)	boolean	isn.html
+function/extension/isn/isneq(issn13,issn13)	isn	function	isneq(issn13,issn13)	boolean	isn.html
+function/extension/isn/isneq(upc,ean13)	isn	function	isneq(upc,ean13)	boolean	isn.html
+function/extension/isn/isneq(upc,upc)	isn	function	isneq(upc,upc)	boolean	isn.html
+function/extension/isn/isnge(ean13,ean13)	isn	function	isnge(ean13,ean13)	boolean	isn.html
+function/extension/isn/isnge(ean13,isbn)	isn	function	isnge(ean13,isbn)	boolean	isn.html
+function/extension/isn/isnge(ean13,isbn13)	isn	function	isnge(ean13,isbn13)	boolean	isn.html
+function/extension/isn/isnge(ean13,ismn)	isn	function	isnge(ean13,ismn)	boolean	isn.html
+function/extension/isn/isnge(ean13,ismn13)	isn	function	isnge(ean13,ismn13)	boolean	isn.html
+function/extension/isn/isnge(ean13,issn)	isn	function	isnge(ean13,issn)	boolean	isn.html
+function/extension/isn/isnge(ean13,issn13)	isn	function	isnge(ean13,issn13)	boolean	isn.html
+function/extension/isn/isnge(ean13,upc)	isn	function	isnge(ean13,upc)	boolean	isn.html
+function/extension/isn/isnge(isbn,ean13)	isn	function	isnge(isbn,ean13)	boolean	isn.html
+function/extension/isn/isnge(isbn,isbn)	isn	function	isnge(isbn,isbn)	boolean	isn.html
+function/extension/isn/isnge(isbn,isbn13)	isn	function	isnge(isbn,isbn13)	boolean	isn.html
+function/extension/isn/isnge(isbn13,ean13)	isn	function	isnge(isbn13,ean13)	boolean	isn.html
+function/extension/isn/isnge(isbn13,isbn)	isn	function	isnge(isbn13,isbn)	boolean	isn.html
+function/extension/isn/isnge(isbn13,isbn13)	isn	function	isnge(isbn13,isbn13)	boolean	isn.html
+function/extension/isn/isnge(ismn,ean13)	isn	function	isnge(ismn,ean13)	boolean	isn.html
+function/extension/isn/isnge(ismn,ismn)	isn	function	isnge(ismn,ismn)	boolean	isn.html
+function/extension/isn/isnge(ismn,ismn13)	isn	function	isnge(ismn,ismn13)	boolean	isn.html
+function/extension/isn/isnge(ismn13,ean13)	isn	function	isnge(ismn13,ean13)	boolean	isn.html
+function/extension/isn/isnge(ismn13,ismn)	isn	function	isnge(ismn13,ismn)	boolean	isn.html
+function/extension/isn/isnge(ismn13,ismn13)	isn	function	isnge(ismn13,ismn13)	boolean	isn.html
+function/extension/isn/isnge(issn,ean13)	isn	function	isnge(issn,ean13)	boolean	isn.html
+function/extension/isn/isnge(issn,issn)	isn	function	isnge(issn,issn)	boolean	isn.html
+function/extension/isn/isnge(issn,issn13)	isn	function	isnge(issn,issn13)	boolean	isn.html
+function/extension/isn/isnge(issn13,ean13)	isn	function	isnge(issn13,ean13)	boolean	isn.html
+function/extension/isn/isnge(issn13,issn)	isn	function	isnge(issn13,issn)	boolean	isn.html
+function/extension/isn/isnge(issn13,issn13)	isn	function	isnge(issn13,issn13)	boolean	isn.html
+function/extension/isn/isnge(upc,ean13)	isn	function	isnge(upc,ean13)	boolean	isn.html
+function/extension/isn/isnge(upc,upc)	isn	function	isnge(upc,upc)	boolean	isn.html
+function/extension/isn/isngt(ean13,ean13)	isn	function	isngt(ean13,ean13)	boolean	isn.html
+function/extension/isn/isngt(ean13,isbn)	isn	function	isngt(ean13,isbn)	boolean	isn.html
+function/extension/isn/isngt(ean13,isbn13)	isn	function	isngt(ean13,isbn13)	boolean	isn.html
+function/extension/isn/isngt(ean13,ismn)	isn	function	isngt(ean13,ismn)	boolean	isn.html
+function/extension/isn/isngt(ean13,ismn13)	isn	function	isngt(ean13,ismn13)	boolean	isn.html
+function/extension/isn/isngt(ean13,issn)	isn	function	isngt(ean13,issn)	boolean	isn.html
+function/extension/isn/isngt(ean13,issn13)	isn	function	isngt(ean13,issn13)	boolean	isn.html
+function/extension/isn/isngt(ean13,upc)	isn	function	isngt(ean13,upc)	boolean	isn.html
+function/extension/isn/isngt(isbn,ean13)	isn	function	isngt(isbn,ean13)	boolean	isn.html
+function/extension/isn/isngt(isbn,isbn)	isn	function	isngt(isbn,isbn)	boolean	isn.html
+function/extension/isn/isngt(isbn,isbn13)	isn	function	isngt(isbn,isbn13)	boolean	isn.html
+function/extension/isn/isngt(isbn13,ean13)	isn	function	isngt(isbn13,ean13)	boolean	isn.html
+function/extension/isn/isngt(isbn13,isbn)	isn	function	isngt(isbn13,isbn)	boolean	isn.html
+function/extension/isn/isngt(isbn13,isbn13)	isn	function	isngt(isbn13,isbn13)	boolean	isn.html
+function/extension/isn/isngt(ismn,ean13)	isn	function	isngt(ismn,ean13)	boolean	isn.html
+function/extension/isn/isngt(ismn,ismn)	isn	function	isngt(ismn,ismn)	boolean	isn.html
+function/extension/isn/isngt(ismn,ismn13)	isn	function	isngt(ismn,ismn13)	boolean	isn.html
+function/extension/isn/isngt(ismn13,ean13)	isn	function	isngt(ismn13,ean13)	boolean	isn.html
+function/extension/isn/isngt(ismn13,ismn)	isn	function	isngt(ismn13,ismn)	boolean	isn.html
+function/extension/isn/isngt(ismn13,ismn13)	isn	function	isngt(ismn13,ismn13)	boolean	isn.html
+function/extension/isn/isngt(issn,ean13)	isn	function	isngt(issn,ean13)	boolean	isn.html
+function/extension/isn/isngt(issn,issn)	isn	function	isngt(issn,issn)	boolean	isn.html
+function/extension/isn/isngt(issn,issn13)	isn	function	isngt(issn,issn13)	boolean	isn.html
+function/extension/isn/isngt(issn13,ean13)	isn	function	isngt(issn13,ean13)	boolean	isn.html
+function/extension/isn/isngt(issn13,issn)	isn	function	isngt(issn13,issn)	boolean	isn.html
+function/extension/isn/isngt(issn13,issn13)	isn	function	isngt(issn13,issn13)	boolean	isn.html
+function/extension/isn/isngt(upc,ean13)	isn	function	isngt(upc,ean13)	boolean	isn.html
+function/extension/isn/isngt(upc,upc)	isn	function	isngt(upc,upc)	boolean	isn.html
+function/extension/isn/isnle(ean13,ean13)	isn	function	isnle(ean13,ean13)	boolean	isn.html
+function/extension/isn/isnle(ean13,isbn)	isn	function	isnle(ean13,isbn)	boolean	isn.html
+function/extension/isn/isnle(ean13,isbn13)	isn	function	isnle(ean13,isbn13)	boolean	isn.html
+function/extension/isn/isnle(ean13,ismn)	isn	function	isnle(ean13,ismn)	boolean	isn.html
+function/extension/isn/isnle(ean13,ismn13)	isn	function	isnle(ean13,ismn13)	boolean	isn.html
+function/extension/isn/isnle(ean13,issn)	isn	function	isnle(ean13,issn)	boolean	isn.html
+function/extension/isn/isnle(ean13,issn13)	isn	function	isnle(ean13,issn13)	boolean	isn.html
+function/extension/isn/isnle(ean13,upc)	isn	function	isnle(ean13,upc)	boolean	isn.html
+function/extension/isn/isnle(isbn,ean13)	isn	function	isnle(isbn,ean13)	boolean	isn.html
+function/extension/isn/isnle(isbn,isbn)	isn	function	isnle(isbn,isbn)	boolean	isn.html
+function/extension/isn/isnle(isbn,isbn13)	isn	function	isnle(isbn,isbn13)	boolean	isn.html
+function/extension/isn/isnle(isbn13,ean13)	isn	function	isnle(isbn13,ean13)	boolean	isn.html
+function/extension/isn/isnle(isbn13,isbn)	isn	function	isnle(isbn13,isbn)	boolean	isn.html
+function/extension/isn/isnle(isbn13,isbn13)	isn	function	isnle(isbn13,isbn13)	boolean	isn.html
+function/extension/isn/isnle(ismn,ean13)	isn	function	isnle(ismn,ean13)	boolean	isn.html
+function/extension/isn/isnle(ismn,ismn)	isn	function	isnle(ismn,ismn)	boolean	isn.html
+function/extension/isn/isnle(ismn,ismn13)	isn	function	isnle(ismn,ismn13)	boolean	isn.html
+function/extension/isn/isnle(ismn13,ean13)	isn	function	isnle(ismn13,ean13)	boolean	isn.html
+function/extension/isn/isnle(ismn13,ismn)	isn	function	isnle(ismn13,ismn)	boolean	isn.html
+function/extension/isn/isnle(ismn13,ismn13)	isn	function	isnle(ismn13,ismn13)	boolean	isn.html
+function/extension/isn/isnle(issn,ean13)	isn	function	isnle(issn,ean13)	boolean	isn.html
+function/extension/isn/isnle(issn,issn)	isn	function	isnle(issn,issn)	boolean	isn.html
+function/extension/isn/isnle(issn,issn13)	isn	function	isnle(issn,issn13)	boolean	isn.html
+function/extension/isn/isnle(issn13,ean13)	isn	function	isnle(issn13,ean13)	boolean	isn.html
+function/extension/isn/isnle(issn13,issn)	isn	function	isnle(issn13,issn)	boolean	isn.html
+function/extension/isn/isnle(issn13,issn13)	isn	function	isnle(issn13,issn13)	boolean	isn.html
+function/extension/isn/isnle(upc,ean13)	isn	function	isnle(upc,ean13)	boolean	isn.html
+function/extension/isn/isnle(upc,upc)	isn	function	isnle(upc,upc)	boolean	isn.html
+function/extension/isn/isnlt(ean13,ean13)	isn	function	isnlt(ean13,ean13)	boolean	isn.html
+function/extension/isn/isnlt(ean13,isbn)	isn	function	isnlt(ean13,isbn)	boolean	isn.html
+function/extension/isn/isnlt(ean13,isbn13)	isn	function	isnlt(ean13,isbn13)	boolean	isn.html
+function/extension/isn/isnlt(ean13,ismn)	isn	function	isnlt(ean13,ismn)	boolean	isn.html
+function/extension/isn/isnlt(ean13,ismn13)	isn	function	isnlt(ean13,ismn13)	boolean	isn.html
+function/extension/isn/isnlt(ean13,issn)	isn	function	isnlt(ean13,issn)	boolean	isn.html
+function/extension/isn/isnlt(ean13,issn13)	isn	function	isnlt(ean13,issn13)	boolean	isn.html
+function/extension/isn/isnlt(ean13,upc)	isn	function	isnlt(ean13,upc)	boolean	isn.html
+function/extension/isn/isnlt(isbn,ean13)	isn	function	isnlt(isbn,ean13)	boolean	isn.html
+function/extension/isn/isnlt(isbn,isbn)	isn	function	isnlt(isbn,isbn)	boolean	isn.html
+function/extension/isn/isnlt(isbn,isbn13)	isn	function	isnlt(isbn,isbn13)	boolean	isn.html
+function/extension/isn/isnlt(isbn13,ean13)	isn	function	isnlt(isbn13,ean13)	boolean	isn.html
+function/extension/isn/isnlt(isbn13,isbn)	isn	function	isnlt(isbn13,isbn)	boolean	isn.html
+function/extension/isn/isnlt(isbn13,isbn13)	isn	function	isnlt(isbn13,isbn13)	boolean	isn.html
+function/extension/isn/isnlt(ismn,ean13)	isn	function	isnlt(ismn,ean13)	boolean	isn.html
+function/extension/isn/isnlt(ismn,ismn)	isn	function	isnlt(ismn,ismn)	boolean	isn.html
+function/extension/isn/isnlt(ismn,ismn13)	isn	function	isnlt(ismn,ismn13)	boolean	isn.html
+function/extension/isn/isnlt(ismn13,ean13)	isn	function	isnlt(ismn13,ean13)	boolean	isn.html
+function/extension/isn/isnlt(ismn13,ismn)	isn	function	isnlt(ismn13,ismn)	boolean	isn.html
+function/extension/isn/isnlt(ismn13,ismn13)	isn	function	isnlt(ismn13,ismn13)	boolean	isn.html
+function/extension/isn/isnlt(issn,ean13)	isn	function	isnlt(issn,ean13)	boolean	isn.html
+function/extension/isn/isnlt(issn,issn)	isn	function	isnlt(issn,issn)	boolean	isn.html
+function/extension/isn/isnlt(issn,issn13)	isn	function	isnlt(issn,issn13)	boolean	isn.html
+function/extension/isn/isnlt(issn13,ean13)	isn	function	isnlt(issn13,ean13)	boolean	isn.html
+function/extension/isn/isnlt(issn13,issn)	isn	function	isnlt(issn13,issn)	boolean	isn.html
+function/extension/isn/isnlt(issn13,issn13)	isn	function	isnlt(issn13,issn13)	boolean	isn.html
+function/extension/isn/isnlt(upc,ean13)	isn	function	isnlt(upc,ean13)	boolean	isn.html
+function/extension/isn/isnlt(upc,upc)	isn	function	isnlt(upc,upc)	boolean	isn.html
+function/extension/isn/isnne(ean13,ean13)	isn	function	isnne(ean13,ean13)	boolean	isn.html
+function/extension/isn/isnne(ean13,isbn)	isn	function	isnne(ean13,isbn)	boolean	isn.html
+function/extension/isn/isnne(ean13,isbn13)	isn	function	isnne(ean13,isbn13)	boolean	isn.html
+function/extension/isn/isnne(ean13,ismn)	isn	function	isnne(ean13,ismn)	boolean	isn.html
+function/extension/isn/isnne(ean13,ismn13)	isn	function	isnne(ean13,ismn13)	boolean	isn.html
+function/extension/isn/isnne(ean13,issn)	isn	function	isnne(ean13,issn)	boolean	isn.html
+function/extension/isn/isnne(ean13,issn13)	isn	function	isnne(ean13,issn13)	boolean	isn.html
+function/extension/isn/isnne(ean13,upc)	isn	function	isnne(ean13,upc)	boolean	isn.html
+function/extension/isn/isnne(isbn,ean13)	isn	function	isnne(isbn,ean13)	boolean	isn.html
+function/extension/isn/isnne(isbn,isbn)	isn	function	isnne(isbn,isbn)	boolean	isn.html
+function/extension/isn/isnne(isbn,isbn13)	isn	function	isnne(isbn,isbn13)	boolean	isn.html
+function/extension/isn/isnne(isbn13,ean13)	isn	function	isnne(isbn13,ean13)	boolean	isn.html
+function/extension/isn/isnne(isbn13,isbn)	isn	function	isnne(isbn13,isbn)	boolean	isn.html
+function/extension/isn/isnne(isbn13,isbn13)	isn	function	isnne(isbn13,isbn13)	boolean	isn.html
+function/extension/isn/isnne(ismn,ean13)	isn	function	isnne(ismn,ean13)	boolean	isn.html
+function/extension/isn/isnne(ismn,ismn)	isn	function	isnne(ismn,ismn)	boolean	isn.html
+function/extension/isn/isnne(ismn,ismn13)	isn	function	isnne(ismn,ismn13)	boolean	isn.html
+function/extension/isn/isnne(ismn13,ean13)	isn	function	isnne(ismn13,ean13)	boolean	isn.html
+function/extension/isn/isnne(ismn13,ismn)	isn	function	isnne(ismn13,ismn)	boolean	isn.html
+function/extension/isn/isnne(ismn13,ismn13)	isn	function	isnne(ismn13,ismn13)	boolean	isn.html
+function/extension/isn/isnne(issn,ean13)	isn	function	isnne(issn,ean13)	boolean	isn.html
+function/extension/isn/isnne(issn,issn)	isn	function	isnne(issn,issn)	boolean	isn.html
+function/extension/isn/isnne(issn,issn13)	isn	function	isnne(issn,issn13)	boolean	isn.html
+function/extension/isn/isnne(issn13,ean13)	isn	function	isnne(issn13,ean13)	boolean	isn.html
+function/extension/isn/isnne(issn13,issn)	isn	function	isnne(issn13,issn)	boolean	isn.html
+function/extension/isn/isnne(issn13,issn13)	isn	function	isnne(issn13,issn13)	boolean	isn.html
+function/extension/isn/isnne(upc,ean13)	isn	function	isnne(upc,ean13)	boolean	isn.html
+function/extension/isn/isnne(upc,upc)	isn	function	isnne(upc,upc)	boolean	isn.html
+function/extension/isn/issn(ean13)	isn	function	issn(ean13)	issn	isn.html
+function/extension/isn/issn13(ean13)	isn	function	issn13(ean13)	issn13	isn.html
+function/extension/isn/issn13_in(cstring)	isn	function	issn13_in(cstring)	issn13	isn.html
+function/extension/isn/issn_in(cstring)	isn	function	issn_in(cstring)	issn	isn.html
+function/extension/isn/make_valid(ean13)	isn	function	make_valid(ean13)	ean13	isn.html
+function/extension/isn/make_valid(isbn)	isn	function	make_valid(isbn)	isbn	isn.html
+function/extension/isn/make_valid(isbn13)	isn	function	make_valid(isbn13)	isbn13	isn.html
+function/extension/isn/make_valid(ismn)	isn	function	make_valid(ismn)	ismn	isn.html
+function/extension/isn/make_valid(ismn13)	isn	function	make_valid(ismn13)	ismn13	isn.html
+function/extension/isn/make_valid(issn)	isn	function	make_valid(issn)	issn	isn.html
+function/extension/isn/make_valid(issn13)	isn	function	make_valid(issn13)	issn13	isn.html
+function/extension/isn/make_valid(upc)	isn	function	make_valid(upc)	upc	isn.html
+function/extension/isn/upc(ean13)	isn	function	upc(ean13)	upc	isn.html
+function/extension/isn/upc_in(cstring)	isn	function	upc_in(cstring)	upc	isn.html
+function/extension/lo/lo_manage()	lo	function	lo_manage()	trigger	lo.html
+function/extension/lo/lo_oid(lo)	lo	function	lo_oid(lo)	oid	lo.html
+function/extension/ltree/_lt_q_regex(ltree[],lquery[])	ltree	function	_lt_q_regex(ltree[],lquery[])	boolean	ltree.html
+function/extension/ltree/_lt_q_rregex(lquery[],ltree[])	ltree	function	_lt_q_rregex(lquery[],ltree[])	boolean	ltree.html
+function/extension/ltree/_ltq_extract_regex(ltree[],lquery)	ltree	function	_ltq_extract_regex(ltree[],lquery)	ltree	ltree.html
+function/extension/ltree/_ltq_regex(ltree[],lquery)	ltree	function	_ltq_regex(ltree[],lquery)	boolean	ltree.html
+function/extension/ltree/_ltq_rregex(lquery,ltree[])	ltree	function	_ltq_rregex(lquery,ltree[])	boolean	ltree.html
+function/extension/ltree/_ltree_compress(internal)	ltree	function	_ltree_compress(internal)	internal	ltree.html
+function/extension/ltree/_ltree_consistent(internal,ltree[],smallint,oid,internal)	ltree	function	_ltree_consistent(internal,ltree[],smallint,oid,internal)	boolean	ltree.html
+function/extension/ltree/_ltree_extract_isparent(ltree[],ltree)	ltree	function	_ltree_extract_isparent(ltree[],ltree)	ltree	ltree.html
+function/extension/ltree/_ltree_extract_risparent(ltree[],ltree)	ltree	function	_ltree_extract_risparent(ltree[],ltree)	ltree	ltree.html
+function/extension/ltree/_ltree_gist_options(internal)	ltree	function	_ltree_gist_options(internal)	void	ltree.html
+function/extension/ltree/_ltree_isparent(ltree[],ltree)	ltree	function	_ltree_isparent(ltree[],ltree)	boolean	ltree.html
+function/extension/ltree/_ltree_penalty(internal,internal,internal)	ltree	function	_ltree_penalty(internal,internal,internal)	internal	ltree.html
+function/extension/ltree/_ltree_picksplit(internal,internal)	ltree	function	_ltree_picksplit(internal,internal)	internal	ltree.html
+function/extension/ltree/_ltree_r_isparent(ltree,ltree[])	ltree	function	_ltree_r_isparent(ltree,ltree[])	boolean	ltree.html
+function/extension/ltree/_ltree_r_risparent(ltree,ltree[])	ltree	function	_ltree_r_risparent(ltree,ltree[])	boolean	ltree.html
+function/extension/ltree/_ltree_risparent(ltree[],ltree)	ltree	function	_ltree_risparent(ltree[],ltree)	boolean	ltree.html
+function/extension/ltree/_ltree_same(ltree_gist,ltree_gist,internal)	ltree	function	_ltree_same(ltree_gist,ltree_gist,internal)	internal	ltree.html
+function/extension/ltree/_ltree_union(internal,internal)	ltree	function	_ltree_union(internal,internal)	ltree_gist	ltree.html
+function/extension/ltree/_ltxtq_exec(ltree[],ltxtquery)	ltree	function	_ltxtq_exec(ltree[],ltxtquery)	boolean	ltree.html
+function/extension/ltree/_ltxtq_extract_exec(ltree[],ltxtquery)	ltree	function	_ltxtq_extract_exec(ltree[],ltxtquery)	ltree	ltree.html
+function/extension/ltree/_ltxtq_rexec(ltxtquery,ltree[])	ltree	function	_ltxtq_rexec(ltxtquery,ltree[])	boolean	ltree.html
+function/extension/ltree/hash_ltree(ltree)	ltree	function	hash_ltree(ltree)	integer	ltree.html
+function/extension/ltree/hash_ltree_extended(ltree,bigint)	ltree	function	hash_ltree_extended(ltree,bigint)	bigint	ltree.html
+function/extension/ltree/index(ltree,ltree)	ltree	function	index(ltree,ltree)	integer	ltree.html
+function/extension/ltree/index(ltree,ltree,integer)	ltree	function	index(ltree,ltree,integer)	integer	ltree.html
+function/extension/ltree/lca(ltree,ltree)	ltree	function	lca(ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree,ltree,ltree)	ltree	function	lca(ltree,ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree,ltree,ltree,ltree)	ltree	function	lca(ltree,ltree,ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree,ltree,ltree,ltree,ltree)	ltree	function	lca(ltree,ltree,ltree,ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree,ltree,ltree,ltree,ltree,ltree)	ltree	function	lca(ltree,ltree,ltree,ltree,ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree,ltree,ltree,ltree,ltree,ltree,ltree)	ltree	function	lca(ltree,ltree,ltree,ltree,ltree,ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree,ltree,ltree,ltree,ltree,ltree,ltree,ltree)	ltree	function	lca(ltree,ltree,ltree,ltree,ltree,ltree,ltree,ltree)	ltree	ltree.html
+function/extension/ltree/lca(ltree[])	ltree	function	lca(ltree[])	ltree	ltree.html
+function/extension/ltree/lquery_in(cstring)	ltree	function	lquery_in(cstring)	lquery	ltree.html
+function/extension/ltree/lquery_out(lquery)	ltree	function	lquery_out(lquery)	cstring	ltree.html
+function/extension/ltree/lquery_recv(internal)	ltree	function	lquery_recv(internal)	lquery	ltree.html
+function/extension/ltree/lquery_send(lquery)	ltree	function	lquery_send(lquery)	bytea	ltree.html
+function/extension/ltree/lt_q_regex(ltree,lquery[])	ltree	function	lt_q_regex(ltree,lquery[])	boolean	ltree.html
+function/extension/ltree/lt_q_rregex(lquery[],ltree)	ltree	function	lt_q_rregex(lquery[],ltree)	boolean	ltree.html
+function/extension/ltree/ltq_regex(ltree,lquery)	ltree	function	ltq_regex(ltree,lquery)	boolean	ltree.html
+function/extension/ltree/ltq_rregex(lquery,ltree)	ltree	function	ltq_rregex(lquery,ltree)	boolean	ltree.html
+function/extension/ltree/ltree2text(ltree)	ltree	function	ltree2text(ltree)	text	ltree.html
+function/extension/ltree/ltree_addltree(ltree,ltree)	ltree	function	ltree_addltree(ltree,ltree)	ltree	ltree.html
+function/extension/ltree/ltree_addtext(ltree,text)	ltree	function	ltree_addtext(ltree,text)	ltree	ltree.html
+function/extension/ltree/ltree_cmp(ltree,ltree)	ltree	function	ltree_cmp(ltree,ltree)	integer	ltree.html
+function/extension/ltree/ltree_compress(internal)	ltree	function	ltree_compress(internal)	internal	ltree.html
+function/extension/ltree/ltree_consistent(internal,ltree,smallint,oid,internal)	ltree	function	ltree_consistent(internal,ltree,smallint,oid,internal)	boolean	ltree.html
+function/extension/ltree/ltree_decompress(internal)	ltree	function	ltree_decompress(internal)	internal	ltree.html
+function/extension/ltree/ltree_eq(ltree,ltree)	ltree	function	ltree_eq(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_ge(ltree,ltree)	ltree	function	ltree_ge(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_gist_in(cstring)	ltree	function	ltree_gist_in(cstring)	ltree_gist	ltree.html
+function/extension/ltree/ltree_gist_options(internal)	ltree	function	ltree_gist_options(internal)	void	ltree.html
+function/extension/ltree/ltree_gist_out(ltree_gist)	ltree	function	ltree_gist_out(ltree_gist)	cstring	ltree.html
+function/extension/ltree/ltree_gt(ltree,ltree)	ltree	function	ltree_gt(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_in(cstring)	ltree	function	ltree_in(cstring)	ltree	ltree.html
+function/extension/ltree/ltree_isparent(ltree,ltree)	ltree	function	ltree_isparent(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_le(ltree,ltree)	ltree	function	ltree_le(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_lt(ltree,ltree)	ltree	function	ltree_lt(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_ne(ltree,ltree)	ltree	function	ltree_ne(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_out(ltree)	ltree	function	ltree_out(ltree)	cstring	ltree.html
+function/extension/ltree/ltree_penalty(internal,internal,internal)	ltree	function	ltree_penalty(internal,internal,internal)	internal	ltree.html
+function/extension/ltree/ltree_picksplit(internal,internal)	ltree	function	ltree_picksplit(internal,internal)	internal	ltree.html
+function/extension/ltree/ltree_recv(internal)	ltree	function	ltree_recv(internal)	ltree	ltree.html
+function/extension/ltree/ltree_risparent(ltree,ltree)	ltree	function	ltree_risparent(ltree,ltree)	boolean	ltree.html
+function/extension/ltree/ltree_same(ltree_gist,ltree_gist,internal)	ltree	function	ltree_same(ltree_gist,ltree_gist,internal)	internal	ltree.html
+function/extension/ltree/ltree_send(ltree)	ltree	function	ltree_send(ltree)	bytea	ltree.html
+function/extension/ltree/ltree_textadd(text,ltree)	ltree	function	ltree_textadd(text,ltree)	ltree	ltree.html
+function/extension/ltree/ltree_union(internal,internal)	ltree	function	ltree_union(internal,internal)	ltree_gist	ltree.html
+function/extension/ltree/ltreeparentsel(internal,oid,internal,integer)	ltree	function	ltreeparentsel(internal,oid,internal,integer)	double precision	ltree.html
+function/extension/ltree/ltxtq_exec(ltree,ltxtquery)	ltree	function	ltxtq_exec(ltree,ltxtquery)	boolean	ltree.html
+function/extension/ltree/ltxtq_in(cstring)	ltree	function	ltxtq_in(cstring)	ltxtquery	ltree.html
+function/extension/ltree/ltxtq_out(ltxtquery)	ltree	function	ltxtq_out(ltxtquery)	cstring	ltree.html
+function/extension/ltree/ltxtq_recv(internal)	ltree	function	ltxtq_recv(internal)	ltxtquery	ltree.html
+function/extension/ltree/ltxtq_rexec(ltxtquery,ltree)	ltree	function	ltxtq_rexec(ltxtquery,ltree)	boolean	ltree.html
+function/extension/ltree/ltxtq_send(ltxtquery)	ltree	function	ltxtq_send(ltxtquery)	bytea	ltree.html
+function/extension/ltree/nlevel(ltree)	ltree	function	nlevel(ltree)	integer	ltree.html
+function/extension/ltree/subltree(ltree,integer,integer)	ltree	function	subltree(ltree,integer,integer)	ltree	ltree.html
+function/extension/ltree/subpath(ltree,integer)	ltree	function	subpath(ltree,integer)	ltree	ltree.html
+function/extension/ltree/subpath(ltree,integer,integer)	ltree	function	subpath(ltree,integer,integer)	ltree	ltree.html
+function/extension/ltree/text2ltree(text)	ltree	function	text2ltree(text)	ltree	ltree.html
+function/extension/moddatetime/moddatetime()	contrib-spi-moddatetime	function	moddatetime()	trigger	contrib-spi.html#CONTRIB-SPI-MODDATETIME
+function/extension/pageinspect/brin_metapage_info(bytea)	pageinspect	function	brin_metapage_info(bytea)	record	pageinspect.html
+function/extension/pageinspect/brin_page_items(bytea,regclass)	pageinspect	function	brin_page_items(bytea,regclass)	SETOF record	pageinspect.html
+function/extension/pageinspect/brin_page_type(bytea)	pageinspect	function	brin_page_type(bytea)	text	pageinspect.html
+function/extension/pageinspect/brin_revmap_data(bytea)	pageinspect	function	brin_revmap_data(bytea)	SETOF tid	pageinspect.html
+function/extension/pageinspect/bt_metap(text)	pageinspect	function	bt_metap(text)	record	pageinspect.html
+function/extension/pageinspect/bt_multi_page_stats(text,bigint,bigint)	pageinspect	function	bt_multi_page_stats(text,bigint,bigint)	SETOF record	pageinspect.html
+function/extension/pageinspect/bt_page_items(bytea)	pageinspect	function	bt_page_items(bytea)	SETOF record	pageinspect.html
+function/extension/pageinspect/bt_page_items(text,bigint)	pageinspect	function	bt_page_items(text,bigint)	SETOF record	pageinspect.html
+function/extension/pageinspect/bt_page_stats(text,bigint)	pageinspect	function	bt_page_stats(text,bigint)	record	pageinspect.html
+function/extension/pageinspect/fsm_page_contents(bytea)	pageinspect	function	fsm_page_contents(bytea)	text	pageinspect.html
+function/extension/pageinspect/get_raw_page(text,bigint)	pageinspect	function	get_raw_page(text,bigint)	bytea	pageinspect.html
+function/extension/pageinspect/get_raw_page(text,text,bigint)	pageinspect	function	get_raw_page(text,text,bigint)	bytea	pageinspect.html
+function/extension/pageinspect/gin_leafpage_items(bytea)	pageinspect	function	gin_leafpage_items(bytea)	SETOF record	pageinspect.html
+function/extension/pageinspect/gin_metapage_info(bytea)	pageinspect	function	gin_metapage_info(bytea)	record	pageinspect.html
+function/extension/pageinspect/gin_page_opaque_info(bytea)	pageinspect	function	gin_page_opaque_info(bytea)	record	pageinspect.html
+function/extension/pageinspect/gist_page_items(bytea,regclass)	pageinspect	function	gist_page_items(bytea,regclass)	SETOF record	pageinspect.html
+function/extension/pageinspect/gist_page_items_bytea(bytea)	pageinspect	function	gist_page_items_bytea(bytea)	SETOF record	pageinspect.html
+function/extension/pageinspect/gist_page_opaque_info(bytea)	pageinspect	function	gist_page_opaque_info(bytea)	record	pageinspect.html
+function/extension/pageinspect/hash_bitmap_info(regclass,bigint)	pageinspect	function	hash_bitmap_info(regclass,bigint)	SETOF record	pageinspect.html
+function/extension/pageinspect/hash_metapage_info(bytea)	pageinspect	function	hash_metapage_info(bytea)	record	pageinspect.html
+function/extension/pageinspect/hash_page_items(bytea)	pageinspect	function	hash_page_items(bytea)	SETOF record	pageinspect.html
+function/extension/pageinspect/hash_page_stats(bytea)	pageinspect	function	hash_page_stats(bytea)	record	pageinspect.html
+function/extension/pageinspect/hash_page_type(bytea)	pageinspect	function	hash_page_type(bytea)	text	pageinspect.html
+function/extension/pageinspect/heap_page_item_attrs(bytea,regclass)	pageinspect	function	heap_page_item_attrs(bytea,regclass)	SETOF record	pageinspect.html
+function/extension/pageinspect/heap_page_item_attrs(bytea,regclass,boolean)	pageinspect	function	heap_page_item_attrs(bytea,regclass,boolean)	SETOF record	pageinspect.html
+function/extension/pageinspect/heap_page_items(bytea)	pageinspect	function	heap_page_items(bytea)	SETOF record	pageinspect.html
+function/extension/pageinspect/heap_tuple_infomask_flags(integer,integer)	pageinspect	function	heap_tuple_infomask_flags(integer,integer)	record	pageinspect.html
+function/extension/pageinspect/page_checksum(bytea,bigint)	pageinspect	function	page_checksum(bytea,bigint)	smallint	pageinspect.html
+function/extension/pageinspect/page_header(bytea)	pageinspect	function	page_header(bytea)	record	pageinspect.html
+function/extension/pageinspect/tuple_data_split(oid,bytea,integer,integer,text)	pageinspect	function	tuple_data_split(oid,bytea,integer,integer,text)	bytea[]	pageinspect.html
+function/extension/pageinspect/tuple_data_split(oid,bytea,integer,integer,text,boolean)	pageinspect	function	tuple_data_split(oid,bytea,integer,integer,text,boolean)	bytea[]	pageinspect.html
+function/extension/pg_buffercache/pg_buffercache_evict(integer)	pgbuffercache	function	pg_buffercache_evict(integer)	record	pgbuffercache.html
+function/extension/pg_buffercache/pg_buffercache_evict_all()	pgbuffercache	function	pg_buffercache_evict_all()	record	pgbuffercache.html
+function/extension/pg_buffercache/pg_buffercache_evict_relation(regclass)	pgbuffercache	function	pg_buffercache_evict_relation(regclass)	record	pgbuffercache.html
+function/extension/pg_buffercache/pg_buffercache_numa_pages()	pgbuffercache	function	pg_buffercache_numa_pages()	SETOF record	pgbuffercache.html
+function/extension/pg_buffercache/pg_buffercache_pages()	pgbuffercache	function	pg_buffercache_pages()	SETOF record	pgbuffercache.html
+function/extension/pg_buffercache/pg_buffercache_summary()	pgbuffercache	function	pg_buffercache_summary()	record	pgbuffercache.html
+function/extension/pg_buffercache/pg_buffercache_usage_counts()	pgbuffercache	function	pg_buffercache_usage_counts()	SETOF record	pgbuffercache.html
+function/extension/pg_freespacemap/pg_freespace(regclass)	pgfreespacemap	function	pg_freespace(regclass)	SETOF record	pgfreespacemap.html
+function/extension/pg_freespacemap/pg_freespace(regclass,bigint)	pgfreespacemap	function	pg_freespace(regclass,bigint)	smallint	pgfreespacemap.html
+function/extension/pg_logicalinspect/pg_get_logical_snapshot_info(text)	pglogicalinspect	function	pg_get_logical_snapshot_info(text)	record	pglogicalinspect.html
+function/extension/pg_logicalinspect/pg_get_logical_snapshot_meta(text)	pglogicalinspect	function	pg_get_logical_snapshot_meta(text)	record	pglogicalinspect.html
+function/extension/pg_prewarm/autoprewarm_dump_now()	pgprewarm	function	autoprewarm_dump_now()	bigint	pgprewarm.html
+function/extension/pg_prewarm/autoprewarm_start_worker()	pgprewarm	function	autoprewarm_start_worker()	void	pgprewarm.html
+function/extension/pg_prewarm/pg_prewarm(regclass,text,text,bigint,bigint)	pgprewarm	function	pg_prewarm(regclass,text,text,bigint,bigint)	bigint	pgprewarm.html
+function/extension/pg_stat_statements/pg_stat_statements(boolean)	pgstatstatements	function	pg_stat_statements(boolean)	SETOF record	pgstatstatements.html
+function/extension/pg_stat_statements/pg_stat_statements_info()	pgstatstatements	function	pg_stat_statements_info()	record	pgstatstatements.html
+function/extension/pg_stat_statements/pg_stat_statements_reset(oid,oid,bigint,boolean)	pgstatstatements	function	pg_stat_statements_reset(oid,oid,bigint,boolean)	timestamp with time zone	pgstatstatements.html
+function/extension/pg_surgery/heap_force_freeze(regclass,tid[])	pgsurgery	function	heap_force_freeze(regclass,tid[])	void	pgsurgery.html
+function/extension/pg_surgery/heap_force_kill(regclass,tid[])	pgsurgery	function	heap_force_kill(regclass,tid[])	void	pgsurgery.html
+function/extension/pg_trgm/gin_extract_query_trgm(text,internal,smallint,internal,internal,internal,internal)	pgtrgm	function	gin_extract_query_trgm(text,internal,smallint,internal,internal,internal,internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gin_extract_value_trgm(text,internal)	pgtrgm	function	gin_extract_value_trgm(text,internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gin_trgm_consistent(internal,smallint,text,integer,internal,internal,internal,internal)	pgtrgm	function	gin_trgm_consistent(internal,smallint,text,integer,internal,internal,internal,internal)	boolean	pgtrgm.html
+function/extension/pg_trgm/gin_trgm_triconsistent(internal,smallint,text,integer,internal,internal,internal)	pgtrgm	function	gin_trgm_triconsistent(internal,smallint,text,integer,internal,internal,internal)	"char"	pgtrgm.html
+function/extension/pg_trgm/gtrgm_compress(internal)	pgtrgm	function	gtrgm_compress(internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gtrgm_consistent(internal,text,smallint,oid,internal)	pgtrgm	function	gtrgm_consistent(internal,text,smallint,oid,internal)	boolean	pgtrgm.html
+function/extension/pg_trgm/gtrgm_decompress(internal)	pgtrgm	function	gtrgm_decompress(internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gtrgm_distance(internal,text,smallint,oid,internal)	pgtrgm	function	gtrgm_distance(internal,text,smallint,oid,internal)	double precision	pgtrgm.html
+function/extension/pg_trgm/gtrgm_in(cstring)	pgtrgm	function	gtrgm_in(cstring)	gtrgm	pgtrgm.html
+function/extension/pg_trgm/gtrgm_options(internal)	pgtrgm	function	gtrgm_options(internal)	void	pgtrgm.html
+function/extension/pg_trgm/gtrgm_out(gtrgm)	pgtrgm	function	gtrgm_out(gtrgm)	cstring	pgtrgm.html
+function/extension/pg_trgm/gtrgm_penalty(internal,internal,internal)	pgtrgm	function	gtrgm_penalty(internal,internal,internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gtrgm_picksplit(internal,internal)	pgtrgm	function	gtrgm_picksplit(internal,internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gtrgm_same(gtrgm,gtrgm,internal)	pgtrgm	function	gtrgm_same(gtrgm,gtrgm,internal)	internal	pgtrgm.html
+function/extension/pg_trgm/gtrgm_union(internal,internal)	pgtrgm	function	gtrgm_union(internal,internal)	gtrgm	pgtrgm.html
+function/extension/pg_trgm/set_limit(real)	pgtrgm	function	set_limit(real)	real	pgtrgm.html
+function/extension/pg_trgm/show_limit()	pgtrgm	function	show_limit()	real	pgtrgm.html
+function/extension/pg_trgm/show_trgm(text)	pgtrgm	function	show_trgm(text)	text[]	pgtrgm.html
+function/extension/pg_trgm/similarity(text,text)	pgtrgm	function	similarity(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/similarity_dist(text,text)	pgtrgm	function	similarity_dist(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/similarity_op(text,text)	pgtrgm	function	similarity_op(text,text)	boolean	pgtrgm.html
+function/extension/pg_trgm/strict_word_similarity(text,text)	pgtrgm	function	strict_word_similarity(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/strict_word_similarity_commutator_op(text,text)	pgtrgm	function	strict_word_similarity_commutator_op(text,text)	boolean	pgtrgm.html
+function/extension/pg_trgm/strict_word_similarity_dist_commutator_op(text,text)	pgtrgm	function	strict_word_similarity_dist_commutator_op(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/strict_word_similarity_dist_op(text,text)	pgtrgm	function	strict_word_similarity_dist_op(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/strict_word_similarity_op(text,text)	pgtrgm	function	strict_word_similarity_op(text,text)	boolean	pgtrgm.html
+function/extension/pg_trgm/word_similarity(text,text)	pgtrgm	function	word_similarity(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/word_similarity_commutator_op(text,text)	pgtrgm	function	word_similarity_commutator_op(text,text)	boolean	pgtrgm.html
+function/extension/pg_trgm/word_similarity_dist_commutator_op(text,text)	pgtrgm	function	word_similarity_dist_commutator_op(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/word_similarity_dist_op(text,text)	pgtrgm	function	word_similarity_dist_op(text,text)	real	pgtrgm.html
+function/extension/pg_trgm/word_similarity_op(text,text)	pgtrgm	function	word_similarity_op(text,text)	boolean	pgtrgm.html
+function/extension/pg_visibility/pg_check_frozen(regclass)	pgvisibility	function	pg_check_frozen(regclass)	SETOF tid	pgvisibility.html
+function/extension/pg_visibility/pg_check_visible(regclass)	pgvisibility	function	pg_check_visible(regclass)	SETOF tid	pgvisibility.html
+function/extension/pg_visibility/pg_truncate_visibility_map(regclass)	pgvisibility	function	pg_truncate_visibility_map(regclass)	void	pgvisibility.html
+function/extension/pg_visibility/pg_visibility(regclass)	pgvisibility	function	pg_visibility(regclass)	SETOF record	pgvisibility.html
+function/extension/pg_visibility/pg_visibility(regclass,bigint)	pgvisibility	function	pg_visibility(regclass,bigint)	record	pgvisibility.html
+function/extension/pg_visibility/pg_visibility_map(regclass)	pgvisibility	function	pg_visibility_map(regclass)	SETOF record	pgvisibility.html
+function/extension/pg_visibility/pg_visibility_map(regclass,bigint)	pgvisibility	function	pg_visibility_map(regclass,bigint)	record	pgvisibility.html
+function/extension/pg_visibility/pg_visibility_map_summary(regclass)	pgvisibility	function	pg_visibility_map_summary(regclass)	record	pgvisibility.html
+function/extension/pg_walinspect/pg_get_wal_block_info(pg_lsn,pg_lsn,boolean)	pgwalinspect	function	pg_get_wal_block_info(pg_lsn,pg_lsn,boolean)	SETOF record	pgwalinspect.html
+function/extension/pg_walinspect/pg_get_wal_record_info(pg_lsn)	pgwalinspect	function	pg_get_wal_record_info(pg_lsn)	record	pgwalinspect.html
+function/extension/pg_walinspect/pg_get_wal_records_info(pg_lsn,pg_lsn)	pgwalinspect	function	pg_get_wal_records_info(pg_lsn,pg_lsn)	SETOF record	pgwalinspect.html
+function/extension/pg_walinspect/pg_get_wal_stats(pg_lsn,pg_lsn,boolean)	pgwalinspect	function	pg_get_wal_stats(pg_lsn,pg_lsn,boolean)	SETOF record	pgwalinspect.html
+function/extension/pgcrypto/armor(bytea)	pgcrypto	function	armor(bytea)	text	pgcrypto.html
+function/extension/pgcrypto/armor(bytea,text[],text[])	pgcrypto	function	armor(bytea,text[],text[])	text	pgcrypto.html
+function/extension/pgcrypto/crypt(text,text)	pgcrypto	function	crypt(text,text)	text	pgcrypto.html
+function/extension/pgcrypto/dearmor(text)	pgcrypto	function	dearmor(text)	bytea	pgcrypto.html
+function/extension/pgcrypto/decrypt(bytea,bytea,text)	pgcrypto	function	decrypt(bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/decrypt_iv(bytea,bytea,bytea,text)	pgcrypto	function	decrypt_iv(bytea,bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/digest(bytea,text)	pgcrypto	function	digest(bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/digest(text,text)	pgcrypto	function	digest(text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/encrypt(bytea,bytea,text)	pgcrypto	function	encrypt(bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/encrypt_iv(bytea,bytea,bytea,text)	pgcrypto	function	encrypt_iv(bytea,bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/fips_mode()	pgcrypto	function	fips_mode()	boolean	pgcrypto.html
+function/extension/pgcrypto/gen_random_bytes(integer)	pgcrypto	function	gen_random_bytes(integer)	bytea	pgcrypto.html
+function/extension/pgcrypto/gen_salt(text)	pgcrypto	function	gen_salt(text)	text	pgcrypto.html
+function/extension/pgcrypto/gen_salt(text,integer)	pgcrypto	function	gen_salt(text,integer)	text	pgcrypto.html
+function/extension/pgcrypto/hmac(bytea,bytea,text)	pgcrypto	function	hmac(bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/hmac(text,text,text)	pgcrypto	function	hmac(text,text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_armor_headers(text)	pgcrypto	function	pgp_armor_headers(text)	SETOF record	pgcrypto.html
+function/extension/pgcrypto/pgp_key_id(bytea)	pgcrypto	function	pgp_key_id(bytea)	text	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_decrypt(bytea,bytea)	pgcrypto	function	pgp_pub_decrypt(bytea,bytea)	text	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_decrypt(bytea,bytea,text)	pgcrypto	function	pgp_pub_decrypt(bytea,bytea,text)	text	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_decrypt(bytea,bytea,text,text)	pgcrypto	function	pgp_pub_decrypt(bytea,bytea,text,text)	text	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_decrypt_bytea(bytea,bytea)	pgcrypto	function	pgp_pub_decrypt_bytea(bytea,bytea)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_decrypt_bytea(bytea,bytea,text)	pgcrypto	function	pgp_pub_decrypt_bytea(bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_decrypt_bytea(bytea,bytea,text,text)	pgcrypto	function	pgp_pub_decrypt_bytea(bytea,bytea,text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_encrypt(text,bytea)	pgcrypto	function	pgp_pub_encrypt(text,bytea)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_encrypt(text,bytea,text)	pgcrypto	function	pgp_pub_encrypt(text,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_encrypt_bytea(bytea,bytea)	pgcrypto	function	pgp_pub_encrypt_bytea(bytea,bytea)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_pub_encrypt_bytea(bytea,bytea,text)	pgcrypto	function	pgp_pub_encrypt_bytea(bytea,bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_decrypt(bytea,text)	pgcrypto	function	pgp_sym_decrypt(bytea,text)	text	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_decrypt(bytea,text,text)	pgcrypto	function	pgp_sym_decrypt(bytea,text,text)	text	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_decrypt_bytea(bytea,text)	pgcrypto	function	pgp_sym_decrypt_bytea(bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_decrypt_bytea(bytea,text,text)	pgcrypto	function	pgp_sym_decrypt_bytea(bytea,text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_encrypt(text,text)	pgcrypto	function	pgp_sym_encrypt(text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_encrypt(text,text,text)	pgcrypto	function	pgp_sym_encrypt(text,text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_encrypt_bytea(bytea,text)	pgcrypto	function	pgp_sym_encrypt_bytea(bytea,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/pgp_sym_encrypt_bytea(bytea,text,text)	pgcrypto	function	pgp_sym_encrypt_bytea(bytea,text,text)	bytea	pgcrypto.html
+function/extension/pgcrypto/public.gen_random_uuid()	pgcrypto	function	public.gen_random_uuid()	uuid	pgcrypto.html
+function/extension/pgrowlocks/pgrowlocks(text)	pgrowlocks	function	pgrowlocks(text)	SETOF record	pgrowlocks.html
+function/extension/pgstattuple/pg_relpages(regclass)	pgstattuple	function	pg_relpages(regclass)	bigint	pgstattuple.html
+function/extension/pgstattuple/pg_relpages(text)	pgstattuple	function	pg_relpages(text)	bigint	pgstattuple.html
+function/extension/pgstattuple/pgstatginindex(regclass)	pgstattuple	function	pgstatginindex(regclass)	record	pgstattuple.html
+function/extension/pgstattuple/pgstathashindex(regclass)	pgstattuple	function	pgstathashindex(regclass)	record	pgstattuple.html
+function/extension/pgstattuple/pgstatindex(regclass)	pgstattuple	function	pgstatindex(regclass)	record	pgstattuple.html
+function/extension/pgstattuple/pgstatindex(text)	pgstattuple	function	pgstatindex(text)	record	pgstattuple.html
+function/extension/pgstattuple/pgstattuple(regclass)	pgstattuple	function	pgstattuple(regclass)	record	pgstattuple.html
+function/extension/pgstattuple/pgstattuple(text)	pgstattuple	function	pgstattuple(text)	record	pgstattuple.html
+function/extension/pgstattuple/pgstattuple_approx(regclass)	pgstattuple	function	pgstattuple_approx(regclass)	record	pgstattuple.html
+function/extension/postgres_fdw/postgres_fdw_disconnect(text)	postgres-fdw	function	postgres_fdw_disconnect(text)	boolean	postgres-fdw.html
+function/extension/postgres_fdw/postgres_fdw_disconnect_all()	postgres-fdw	function	postgres_fdw_disconnect_all()	boolean	postgres-fdw.html
+function/extension/postgres_fdw/postgres_fdw_get_connections(boolean)	postgres-fdw	function	postgres_fdw_get_connections(boolean)	SETOF record	postgres-fdw.html
+function/extension/postgres_fdw/postgres_fdw_handler()	postgres-fdw	function	postgres_fdw_handler()	fdw_handler	postgres-fdw.html
+function/extension/postgres_fdw/postgres_fdw_validator(text[],oid)	postgres-fdw	function	postgres_fdw_validator(text[],oid)	void	postgres-fdw.html
+function/extension/refint/check_foreign_key()	contrib-spi-refint	function	check_foreign_key()	trigger	contrib-spi.html#CONTRIB-SPI-REFINT
+function/extension/refint/check_primary_key()	contrib-spi-refint	function	check_primary_key()	trigger	contrib-spi.html#CONTRIB-SPI-REFINT
+function/extension/seg/gseg_consistent(internal,seg,smallint,oid,internal)	seg	function	gseg_consistent(internal,seg,smallint,oid,internal)	boolean	seg.html
+function/extension/seg/gseg_penalty(internal,internal,internal)	seg	function	gseg_penalty(internal,internal,internal)	internal	seg.html
+function/extension/seg/gseg_picksplit(internal,internal)	seg	function	gseg_picksplit(internal,internal)	internal	seg.html
+function/extension/seg/gseg_same(seg,seg,internal)	seg	function	gseg_same(seg,seg,internal)	internal	seg.html
+function/extension/seg/gseg_union(internal,internal)	seg	function	gseg_union(internal,internal)	seg	seg.html
+function/extension/seg/seg_center(seg)	seg	function	seg_center(seg)	real	seg.html
+function/extension/seg/seg_cmp(seg,seg)	seg	function	seg_cmp(seg,seg)	integer	seg.html
+function/extension/seg/seg_contained(seg,seg)	seg	function	seg_contained(seg,seg)	boolean	seg.html
+function/extension/seg/seg_contains(seg,seg)	seg	function	seg_contains(seg,seg)	boolean	seg.html
+function/extension/seg/seg_different(seg,seg)	seg	function	seg_different(seg,seg)	boolean	seg.html
+function/extension/seg/seg_ge(seg,seg)	seg	function	seg_ge(seg,seg)	boolean	seg.html
+function/extension/seg/seg_gt(seg,seg)	seg	function	seg_gt(seg,seg)	boolean	seg.html
+function/extension/seg/seg_in(cstring)	seg	function	seg_in(cstring)	seg	seg.html
+function/extension/seg/seg_inter(seg,seg)	seg	function	seg_inter(seg,seg)	seg	seg.html
+function/extension/seg/seg_le(seg,seg)	seg	function	seg_le(seg,seg)	boolean	seg.html
+function/extension/seg/seg_left(seg,seg)	seg	function	seg_left(seg,seg)	boolean	seg.html
+function/extension/seg/seg_lower(seg)	seg	function	seg_lower(seg)	real	seg.html
+function/extension/seg/seg_lt(seg,seg)	seg	function	seg_lt(seg,seg)	boolean	seg.html
+function/extension/seg/seg_out(seg)	seg	function	seg_out(seg)	cstring	seg.html
+function/extension/seg/seg_over_left(seg,seg)	seg	function	seg_over_left(seg,seg)	boolean	seg.html
+function/extension/seg/seg_over_right(seg,seg)	seg	function	seg_over_right(seg,seg)	boolean	seg.html
+function/extension/seg/seg_overlap(seg,seg)	seg	function	seg_overlap(seg,seg)	boolean	seg.html
+function/extension/seg/seg_right(seg,seg)	seg	function	seg_right(seg,seg)	boolean	seg.html
+function/extension/seg/seg_same(seg,seg)	seg	function	seg_same(seg,seg)	boolean	seg.html
+function/extension/seg/seg_size(seg)	seg	function	seg_size(seg)	real	seg.html
+function/extension/seg/seg_union(seg,seg)	seg	function	seg_union(seg,seg)	seg	seg.html
+function/extension/seg/seg_upper(seg)	seg	function	seg_upper(seg)	real	seg.html
+function/extension/sslinfo/ssl_cipher()	sslinfo	function	ssl_cipher()	text	sslinfo.html
+function/extension/sslinfo/ssl_client_cert_present()	sslinfo	function	ssl_client_cert_present()	boolean	sslinfo.html
+function/extension/sslinfo/ssl_client_dn()	sslinfo	function	ssl_client_dn()	text	sslinfo.html
+function/extension/sslinfo/ssl_client_dn_field(text)	sslinfo	function	ssl_client_dn_field(text)	text	sslinfo.html
+function/extension/sslinfo/ssl_client_serial()	sslinfo	function	ssl_client_serial()	numeric	sslinfo.html
+function/extension/sslinfo/ssl_extension_info()	sslinfo	function	ssl_extension_info()	SETOF record	sslinfo.html
+function/extension/sslinfo/ssl_is_used()	sslinfo	function	ssl_is_used()	boolean	sslinfo.html
+function/extension/sslinfo/ssl_issuer_dn()	sslinfo	function	ssl_issuer_dn()	text	sslinfo.html
+function/extension/sslinfo/ssl_issuer_field(text)	sslinfo	function	ssl_issuer_field(text)	text	sslinfo.html
+function/extension/sslinfo/ssl_version()	sslinfo	function	ssl_version()	text	sslinfo.html
+function/extension/tablefunc/connectby(text,text,text,text,integer)	tablefunc	function	connectby(text,text,text,text,integer)	SETOF record	tablefunc.html
+function/extension/tablefunc/connectby(text,text,text,text,integer,text)	tablefunc	function	connectby(text,text,text,text,integer,text)	SETOF record	tablefunc.html
+function/extension/tablefunc/connectby(text,text,text,text,text,integer)	tablefunc	function	connectby(text,text,text,text,text,integer)	SETOF record	tablefunc.html
+function/extension/tablefunc/connectby(text,text,text,text,text,integer,text)	tablefunc	function	connectby(text,text,text,text,text,integer,text)	SETOF record	tablefunc.html
+function/extension/tablefunc/crosstab(text)	tablefunc	function	crosstab(text)	SETOF record	tablefunc.html
+function/extension/tablefunc/crosstab(text,integer)	tablefunc	function	crosstab(text,integer)	SETOF record	tablefunc.html
+function/extension/tablefunc/crosstab(text,text)	tablefunc	function	crosstab(text,text)	SETOF record	tablefunc.html
+function/extension/tablefunc/crosstab2(text)	tablefunc	function	crosstab2(text)	SETOF tablefunc_crosstab_2	tablefunc.html
+function/extension/tablefunc/crosstab3(text)	tablefunc	function	crosstab3(text)	SETOF tablefunc_crosstab_3	tablefunc.html
+function/extension/tablefunc/crosstab4(text)	tablefunc	function	crosstab4(text)	SETOF tablefunc_crosstab_4	tablefunc.html
+function/extension/tablefunc/normal_rand(integer,double precision,double precision)	tablefunc	function	normal_rand(integer,double precision,double precision)	SETOF double precision	tablefunc.html
+function/extension/tcn/triggered_change_notification()	tcn	function	triggered_change_notification()	trigger	tcn.html
+function/extension/tsm_system_rows/system_rows(internal)	tsm-system-rows	function	system_rows(internal)	tsm_handler	tsm-system-rows.html
+function/extension/tsm_system_time/system_time(internal)	tsm-system-time	function	system_time(internal)	tsm_handler	tsm-system-time.html
+function/extension/unaccent/unaccent(regdictionary,text)	unaccent	function	unaccent(regdictionary,text)	text	unaccent.html
+function/extension/unaccent/unaccent(text)	unaccent	function	unaccent(text)	text	unaccent.html
+function/extension/unaccent/unaccent_init(internal)	unaccent	function	unaccent_init(internal)	internal	unaccent.html
+function/extension/unaccent/unaccent_lexize(internal,internal,internal,internal)	unaccent	function	unaccent_lexize(internal,internal,internal,internal)	internal	unaccent.html
+function/extension/uuid-ossp/uuid_generate_v1()	uuid-ossp	function	uuid_generate_v1()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_generate_v1mc()	uuid-ossp	function	uuid_generate_v1mc()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_generate_v3(uuid,text)	uuid-ossp	function	uuid_generate_v3(uuid,text)	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_generate_v4()	uuid-ossp	function	uuid_generate_v4()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_generate_v5(uuid,text)	uuid-ossp	function	uuid_generate_v5(uuid,text)	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_nil()	uuid-ossp	function	uuid_nil()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_ns_dns()	uuid-ossp	function	uuid_ns_dns()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_ns_oid()	uuid-ossp	function	uuid_ns_oid()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_ns_url()	uuid-ossp	function	uuid_ns_url()	uuid	uuid-ossp.html
+function/extension/uuid-ossp/uuid_ns_x500()	uuid-ossp	function	uuid_ns_x500()	uuid	uuid-ossp.html
+function/extension/xml2/xml_encode_special_chars(text)	xml2	function	xml_encode_special_chars(text)	text	xml2.html
+function/extension/xml2/xml_valid(text)	xml2	function	xml_valid(text)	boolean	xml2.html
+function/extension/xml2/xpath_bool(text,text)	xml2	function	xpath_bool(text,text)	boolean	xml2.html
+function/extension/xml2/xpath_list(text,text)	xml2	function	xpath_list(text,text)	text	xml2.html
+function/extension/xml2/xpath_list(text,text,text)	xml2	function	xpath_list(text,text,text)	text	xml2.html
+function/extension/xml2/xpath_nodeset(text,text)	xml2	function	xpath_nodeset(text,text)	text	xml2.html
+function/extension/xml2/xpath_nodeset(text,text,text)	xml2	function	xpath_nodeset(text,text,text)	text	xml2.html
+function/extension/xml2/xpath_nodeset(text,text,text,text)	xml2	function	xpath_nodeset(text,text,text,text)	text	xml2.html
+function/extension/xml2/xpath_number(text,text)	xml2	function	xpath_number(text,text)	real	xml2.html
+function/extension/xml2/xpath_string(text,text)	xml2	function	xpath_string(text,text)	text	xml2.html
+function/extension/xml2/xpath_table(text,text,text,text,text)	xml2	function	xpath_table(text,text,text,text,text)	SETOF record	xml2.html
+function/extension/xml2/xslt_process(text,text)	xml2	function	xslt_process(text,text)	text	xml2.html
+function/extension/xml2/xslt_process(text,text,text)	xml2	function	xslt_process(text,text,text)	text	xml2.html
 function/factorial(bigint)	functions-math	function	factorial(bigint)	numeric	functions-math.html#FUNCTIONS-MATH-FUNC-TABLE
 function/family(inet)	functions-net	function	family(inet)	integer	functions-net.html#CIDR-INET-FUNCTIONS-TABLE
 function/fdw_handler_in(cstring)	catalog-pg-proc	function	fdw_handler_in(cstring)	fdw_handler	catalog-pg-proc.html
@@ -5347,60 +6514,60 @@ message/wire/SSLRequest	protocol-message-formats	message	SSLRequest	F	protocol-m
 message/wire/StartupMessage	protocol-message-formats	message	StartupMessage	F	protocol-message-formats.html#PROTOCOL-MESSAGE-FORMATS-STARTUPMESSAGE
 message/wire/Sync	protocol-message-formats	message	Sync	F	protocol-message-formats.html#PROTOCOL-MESSAGE-FORMATS-SYNC
 message/wire/Terminate	protocol-message-formats	message	Terminate	F	protocol-message-formats.html#PROTOCOL-MESSAGE-FORMATS-TERMINATE
-module/amcheck	amcheck	module	amcheck		amcheck.html
+module/amcheck	amcheck	module	amcheck	1.5	amcheck.html
 module/auth_delay	auth-delay	module	auth_delay		auth-delay.html
 module/auto_explain	auto-explain	module	auto_explain		auto-explain.html
-module/autoinc	contrib-spi-autoinc	module	autoinc		contrib-spi.html#CONTRIB-SPI-AUTOINC
+module/autoinc	contrib-spi-autoinc	module	autoinc	1.0	contrib-spi.html#CONTRIB-SPI-AUTOINC
 module/basebackup_to_shell	basebackup-to-shell	module	basebackup_to_shell		basebackup-to-shell.html
 module/basic_archive	basic-archive	module	basic_archive		basic-archive.html
-module/bloom	bloom	module	bloom		bloom.html
-module/btree_gin	btree-gin	module	btree_gin		btree-gin.html
-module/btree_gist	btree-gist	module	btree_gist		btree-gist.html
-module/citext	citext	module	citext		citext.html
-module/cube	cube	module	cube		cube.html
-module/dblink	dblink	module	dblink		dblink.html
-module/dict_int	dict-int	module	dict_int		dict-int.html
-module/dict_xsyn	dict-xsyn	module	dict_xsyn		dict-xsyn.html
-module/earthdistance	earthdistance	module	earthdistance		earthdistance.html
-module/file_fdw	file-fdw	module	file_fdw		file-fdw.html
-module/fuzzystrmatch	fuzzystrmatch	module	fuzzystrmatch		fuzzystrmatch.html
-module/hstore	hstore	module	hstore		hstore.html
-module/insert_username	contrib-spi-insert-username	module	insert_username		contrib-spi.html#CONTRIB-SPI-INSERT-USERNAME
-module/intagg	intagg	module	intagg		intagg.html
-module/intarray	intarray	module	intarray		intarray.html
-module/isn	isn	module	isn		isn.html
-module/lo	lo	module	lo		lo.html
-module/ltree	ltree	module	ltree		ltree.html
-module/moddatetime	contrib-spi-moddatetime	module	moddatetime		contrib-spi.html#CONTRIB-SPI-MODDATETIME
-module/pageinspect	pageinspect	module	pageinspect		pageinspect.html
+module/bloom	bloom	module	bloom	1.0	bloom.html
+module/btree_gin	btree-gin	module	btree_gin	1.3	btree-gin.html
+module/btree_gist	btree-gist	module	btree_gist	1.8	btree-gist.html
+module/citext	citext	module	citext	1.8	citext.html
+module/cube	cube	module	cube	1.5	cube.html
+module/dblink	dblink	module	dblink	1.2	dblink.html
+module/dict_int	dict-int	module	dict_int	1.0	dict-int.html
+module/dict_xsyn	dict-xsyn	module	dict_xsyn	1.0	dict-xsyn.html
+module/earthdistance	earthdistance	module	earthdistance	1.2	earthdistance.html
+module/file_fdw	file-fdw	module	file_fdw	1.0	file-fdw.html
+module/fuzzystrmatch	fuzzystrmatch	module	fuzzystrmatch	1.2	fuzzystrmatch.html
+module/hstore	hstore	module	hstore	1.8	hstore.html
+module/insert_username	contrib-spi-insert-username	module	insert_username	1.0	contrib-spi.html#CONTRIB-SPI-INSERT-USERNAME
+module/intagg	intagg	module	intagg	1.1	intagg.html
+module/intarray	intarray	module	intarray	1.5	intarray.html
+module/isn	isn	module	isn	1.3	isn.html
+module/lo	lo	module	lo	1.2	lo.html
+module/ltree	ltree	module	ltree	1.3	ltree.html
+module/moddatetime	contrib-spi-moddatetime	module	moddatetime	1.0	contrib-spi.html#CONTRIB-SPI-MODDATETIME
+module/pageinspect	pageinspect	module	pageinspect	1.13	pageinspect.html
 module/passwordcheck	passwordcheck	module	passwordcheck		passwordcheck.html
-module/pg_buffercache	pgbuffercache	module	pg_buffercache		pgbuffercache.html
-module/pg_freespacemap	pgfreespacemap	module	pg_freespacemap		pgfreespacemap.html
-module/pg_logicalinspect	pglogicalinspect	module	pg_logicalinspect		pglogicalinspect.html
+module/pg_buffercache	pgbuffercache	module	pg_buffercache	1.6	pgbuffercache.html
+module/pg_freespacemap	pgfreespacemap	module	pg_freespacemap	1.3	pgfreespacemap.html
+module/pg_logicalinspect	pglogicalinspect	module	pg_logicalinspect	1.0	pglogicalinspect.html
 module/pg_overexplain	pgoverexplain	module	pg_overexplain		pgoverexplain.html
-module/pg_prewarm	pgprewarm	module	pg_prewarm		pgprewarm.html
-module/pg_stat_statements	pgstatstatements	module	pg_stat_statements		pgstatstatements.html
-module/pg_surgery	pgsurgery	module	pg_surgery		pgsurgery.html
-module/pg_trgm	pgtrgm	module	pg_trgm		pgtrgm.html
-module/pg_visibility	pgvisibility	module	pg_visibility		pgvisibility.html
-module/pg_walinspect	pgwalinspect	module	pg_walinspect		pgwalinspect.html
-module/pgcrypto	pgcrypto	module	pgcrypto		pgcrypto.html
-module/pgrowlocks	pgrowlocks	module	pgrowlocks		pgrowlocks.html
-module/pgstattuple	pgstattuple	module	pgstattuple		pgstattuple.html
-module/postgres_fdw	postgres-fdw	module	postgres_fdw		postgres-fdw.html
-module/refint	contrib-spi-refint	module	refint		contrib-spi.html#CONTRIB-SPI-REFINT
-module/seg	seg	module	seg		seg.html
+module/pg_prewarm	pgprewarm	module	pg_prewarm	1.2	pgprewarm.html
+module/pg_stat_statements	pgstatstatements	module	pg_stat_statements	1.12	pgstatstatements.html
+module/pg_surgery	pgsurgery	module	pg_surgery	1.0	pgsurgery.html
+module/pg_trgm	pgtrgm	module	pg_trgm	1.6	pgtrgm.html
+module/pg_visibility	pgvisibility	module	pg_visibility	1.2	pgvisibility.html
+module/pg_walinspect	pgwalinspect	module	pg_walinspect	1.1	pgwalinspect.html
+module/pgcrypto	pgcrypto	module	pgcrypto	1.4	pgcrypto.html
+module/pgrowlocks	pgrowlocks	module	pgrowlocks	1.2	pgrowlocks.html
+module/pgstattuple	pgstattuple	module	pgstattuple	1.5	pgstattuple.html
+module/postgres_fdw	postgres-fdw	module	postgres_fdw	1.2	postgres-fdw.html
+module/refint	contrib-spi-refint	module	refint	1.0	contrib-spi.html#CONTRIB-SPI-REFINT
+module/seg	seg	module	seg	1.4	seg.html
 module/sepgsql	sepgsql	module	sepgsql		sepgsql.html
 module/spi	contrib-spi	module	spi		contrib-spi.html
-module/sslinfo	sslinfo	module	sslinfo		sslinfo.html
-module/tablefunc	tablefunc	module	tablefunc		tablefunc.html
-module/tcn	tcn	module	tcn		tcn.html
+module/sslinfo	sslinfo	module	sslinfo	1.2	sslinfo.html
+module/tablefunc	tablefunc	module	tablefunc	1.0	tablefunc.html
+module/tcn	tcn	module	tcn	1.0	tcn.html
 module/test_decoding	test-decoding	module	test_decoding		test-decoding.html
-module/tsm_system_rows	tsm-system-rows	module	tsm_system_rows		tsm-system-rows.html
-module/tsm_system_time	tsm-system-time	module	tsm_system_time		tsm-system-time.html
-module/unaccent	unaccent	module	unaccent		unaccent.html
-module/uuid-ossp	uuid-ossp	module	uuid-ossp		uuid-ossp.html
-module/xml2	xml2	module	xml2		xml2.html
+module/tsm_system_rows	tsm-system-rows	module	tsm_system_rows	1.0	tsm-system-rows.html
+module/tsm_system_time	tsm-system-time	module	tsm_system_time	1.0	tsm-system-time.html
+module/unaccent	unaccent	module	unaccent	1.1	unaccent.html
+module/uuid-ossp	uuid-ossp	module	uuid-ossp	1.1	uuid-ossp.html
+module/xml2	xml2	module	xml2	1.2	xml2.html
 operator/!!(NONE,tsquery)	functions-textsearch	operator	!!(NONE,tsquery)	tsquery	functions-textsearch.html#TEXTSEARCH-OPERATORS-TABLE
 operator/!~(character,text)	functions-posix-regexp	operator	!~(character,text)	boolean	functions-matching.html#FUNCTIONS-POSIX-TABLE
 operator/!~(name,text)	functions-posix-regexp	operator	!~(name,text)	boolean	functions-matching.html#FUNCTIONS-POSIX-TABLE
@@ -6141,6 +7308,333 @@ operator/@@@(tsvector,tsquery)	catalog-pg-operator	operator	@@@(tsvector,tsquery
 operator/^(double precision,double precision)	functions-math	operator	^(double precision,double precision)	double precision	functions-math.html#FUNCTIONS-MATH-OP-TABLE
 operator/^(numeric,numeric)	functions-math	operator	^(numeric,numeric)	numeric	functions-math.html#FUNCTIONS-MATH-OP-TABLE
 operator/^@(text,text)	functions-string	operator	^@(text,text)	boolean	functions-string.html#FUNCTIONS-STRING-OTHER
+operator/extension/btree_gist/<->(bigint,bigint)	btree-gist	operator	<->(bigint,bigint)	bigint	btree-gist.html
+operator/extension/btree_gist/<->(date,date)	btree-gist	operator	<->(date,date)	integer	btree-gist.html
+operator/extension/btree_gist/<->(double precision,double precision)	btree-gist	operator	<->(double precision,double precision)	double precision	btree-gist.html
+operator/extension/btree_gist/<->(integer,integer)	btree-gist	operator	<->(integer,integer)	integer	btree-gist.html
+operator/extension/btree_gist/<->(interval,interval)	btree-gist	operator	<->(interval,interval)	interval	btree-gist.html
+operator/extension/btree_gist/<->(money,money)	btree-gist	operator	<->(money,money)	money	btree-gist.html
+operator/extension/btree_gist/<->(oid,oid)	btree-gist	operator	<->(oid,oid)	oid	btree-gist.html
+operator/extension/btree_gist/<->(real,real)	btree-gist	operator	<->(real,real)	real	btree-gist.html
+operator/extension/btree_gist/<->(smallint,smallint)	btree-gist	operator	<->(smallint,smallint)	smallint	btree-gist.html
+operator/extension/btree_gist/<->(time without time zone,time without time zone)	btree-gist	operator	<->(time without time zone,time without time zone)	interval	btree-gist.html
+operator/extension/btree_gist/<->(timestamp with time zone,timestamp with time zone)	btree-gist	operator	<->(timestamp with time zone,timestamp with time zone)	interval	btree-gist.html
+operator/extension/btree_gist/<->(timestamp without time zone,timestamp without time zone)	btree-gist	operator	<->(timestamp without time zone,timestamp without time zone)	interval	btree-gist.html
+operator/extension/citext/!~(citext,citext)	citext	operator	!~(citext,citext)	boolean	citext.html
+operator/extension/citext/!~(citext,text)	citext	operator	!~(citext,text)	boolean	citext.html
+operator/extension/citext/!~*(citext,citext)	citext	operator	!~*(citext,citext)	boolean	citext.html
+operator/extension/citext/!~*(citext,text)	citext	operator	!~*(citext,text)	boolean	citext.html
+operator/extension/citext/!~~(citext,citext)	citext	operator	!~~(citext,citext)	boolean	citext.html
+operator/extension/citext/!~~(citext,text)	citext	operator	!~~(citext,text)	boolean	citext.html
+operator/extension/citext/!~~*(citext,citext)	citext	operator	!~~*(citext,citext)	boolean	citext.html
+operator/extension/citext/!~~*(citext,text)	citext	operator	!~~*(citext,text)	boolean	citext.html
+operator/extension/citext/<(citext,citext)	citext	operator	<(citext,citext)	boolean	citext.html
+operator/extension/citext/<=(citext,citext)	citext	operator	<=(citext,citext)	boolean	citext.html
+operator/extension/citext/<>(citext,citext)	citext	operator	<>(citext,citext)	boolean	citext.html
+operator/extension/citext/=(citext,citext)	citext	operator	=(citext,citext)	boolean	citext.html
+operator/extension/citext/>(citext,citext)	citext	operator	>(citext,citext)	boolean	citext.html
+operator/extension/citext/>=(citext,citext)	citext	operator	>=(citext,citext)	boolean	citext.html
+operator/extension/citext/~(citext,citext)	citext	operator	~(citext,citext)	boolean	citext.html
+operator/extension/citext/~(citext,text)	citext	operator	~(citext,text)	boolean	citext.html
+operator/extension/citext/~*(citext,citext)	citext	operator	~*(citext,citext)	boolean	citext.html
+operator/extension/citext/~*(citext,text)	citext	operator	~*(citext,text)	boolean	citext.html
+operator/extension/citext/~<=~(citext,citext)	citext	operator	~<=~(citext,citext)	boolean	citext.html
+operator/extension/citext/~<~(citext,citext)	citext	operator	~<~(citext,citext)	boolean	citext.html
+operator/extension/citext/~>=~(citext,citext)	citext	operator	~>=~(citext,citext)	boolean	citext.html
+operator/extension/citext/~>~(citext,citext)	citext	operator	~>~(citext,citext)	boolean	citext.html
+operator/extension/citext/~~(citext,citext)	citext	operator	~~(citext,citext)	boolean	citext.html
+operator/extension/citext/~~(citext,text)	citext	operator	~~(citext,text)	boolean	citext.html
+operator/extension/citext/~~*(citext,citext)	citext	operator	~~*(citext,citext)	boolean	citext.html
+operator/extension/citext/~~*(citext,text)	citext	operator	~~*(citext,text)	boolean	citext.html
+operator/extension/cube/&&(cube,cube)	cube	operator	&&(cube,cube)	boolean	cube.html
+operator/extension/cube/->(cube,integer)	cube	operator	->(cube,integer)	double precision	cube.html
+operator/extension/cube/<#>(cube,cube)	cube	operator	<#>(cube,cube)	double precision	cube.html
+operator/extension/cube/<(cube,cube)	cube	operator	<(cube,cube)	boolean	cube.html
+operator/extension/cube/<->(cube,cube)	cube	operator	<->(cube,cube)	double precision	cube.html
+operator/extension/cube/<=(cube,cube)	cube	operator	<=(cube,cube)	boolean	cube.html
+operator/extension/cube/<=>(cube,cube)	cube	operator	<=>(cube,cube)	double precision	cube.html
+operator/extension/cube/<>(cube,cube)	cube	operator	<>(cube,cube)	boolean	cube.html
+operator/extension/cube/<@(cube,cube)	cube	operator	<@(cube,cube)	boolean	cube.html
+operator/extension/cube/=(cube,cube)	cube	operator	=(cube,cube)	boolean	cube.html
+operator/extension/cube/>(cube,cube)	cube	operator	>(cube,cube)	boolean	cube.html
+operator/extension/cube/>=(cube,cube)	cube	operator	>=(cube,cube)	boolean	cube.html
+operator/extension/cube/@>(cube,cube)	cube	operator	@>(cube,cube)	boolean	cube.html
+operator/extension/cube/~>(cube,integer)	cube	operator	~>(cube,integer)	double precision	cube.html
+operator/extension/earthdistance/<@>(point,point)	earthdistance	operator	<@>(point,point)	double precision	earthdistance.html
+operator/extension/hstore/#<#(hstore,hstore)	hstore	operator	#<#(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/#<=#(hstore,hstore)	hstore	operator	#<=#(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/#=(anyelement,hstore)	hstore	operator	#=(anyelement,hstore)	anyelement	hstore.html
+operator/extension/hstore/#>#(hstore,hstore)	hstore	operator	#>#(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/#>=#(hstore,hstore)	hstore	operator	#>=#(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/%#(NONE,hstore)	hstore	operator	%#(NONE,hstore)	text[]	hstore.html
+operator/extension/hstore/%%(NONE,hstore)	hstore	operator	%%(NONE,hstore)	text[]	hstore.html
+operator/extension/hstore/-(hstore,hstore)	hstore	operator	-(hstore,hstore)	hstore	hstore.html
+operator/extension/hstore/-(hstore,text)	hstore	operator	-(hstore,text)	hstore	hstore.html
+operator/extension/hstore/-(hstore,text[])	hstore	operator	-(hstore,text[])	hstore	hstore.html
+operator/extension/hstore/->(hstore,text)	hstore	operator	->(hstore,text)	text	hstore.html
+operator/extension/hstore/->(hstore,text[])	hstore	operator	->(hstore,text[])	text[]	hstore.html
+operator/extension/hstore/<>(hstore,hstore)	hstore	operator	<>(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/<@(hstore,hstore)	hstore	operator	<@(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/=(hstore,hstore)	hstore	operator	=(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/?&(hstore,text[])	hstore	operator	?&(hstore,text[])	boolean	hstore.html
+operator/extension/hstore/?(hstore,text)	hstore	operator	?(hstore,text)	boolean	hstore.html
+operator/extension/hstore/?|(hstore,text[])	hstore	operator	?|(hstore,text[])	boolean	hstore.html
+operator/extension/hstore/@>(hstore,hstore)	hstore	operator	@>(hstore,hstore)	boolean	hstore.html
+operator/extension/hstore/||(hstore,hstore)	hstore	operator	||(hstore,hstore)	hstore	hstore.html
+operator/extension/intarray/#(NONE,integer[])	intarray	operator	#(NONE,integer[])	integer	intarray.html
+operator/extension/intarray/#(integer[],integer)	intarray	operator	#(integer[],integer)	integer	intarray.html
+operator/extension/intarray/&&(integer[],integer[])	intarray	operator	&&(integer[],integer[])	boolean	intarray.html
+operator/extension/intarray/&(integer[],integer[])	intarray	operator	&(integer[],integer[])	integer[]	intarray.html
+operator/extension/intarray/+(integer[],integer)	intarray	operator	+(integer[],integer)	integer[]	intarray.html
+operator/extension/intarray/+(integer[],integer[])	intarray	operator	+(integer[],integer[])	integer[]	intarray.html
+operator/extension/intarray/-(integer[],integer)	intarray	operator	-(integer[],integer)	integer[]	intarray.html
+operator/extension/intarray/-(integer[],integer[])	intarray	operator	-(integer[],integer[])	integer[]	intarray.html
+operator/extension/intarray/<@(integer[],integer[])	intarray	operator	<@(integer[],integer[])	boolean	intarray.html
+operator/extension/intarray/@>(integer[],integer[])	intarray	operator	@>(integer[],integer[])	boolean	intarray.html
+operator/extension/intarray/@@(integer[],query_int)	intarray	operator	@@(integer[],query_int)	boolean	intarray.html
+operator/extension/intarray/|(integer[],integer)	intarray	operator	|(integer[],integer)	integer[]	intarray.html
+operator/extension/intarray/|(integer[],integer[])	intarray	operator	|(integer[],integer[])	integer[]	intarray.html
+operator/extension/intarray/~~(query_int,integer[])	intarray	operator	~~(query_int,integer[])	boolean	intarray.html
+operator/extension/isn/<(ean13,ean13)	isn	operator	<(ean13,ean13)	boolean	isn.html
+operator/extension/isn/<(ean13,isbn)	isn	operator	<(ean13,isbn)	boolean	isn.html
+operator/extension/isn/<(ean13,isbn13)	isn	operator	<(ean13,isbn13)	boolean	isn.html
+operator/extension/isn/<(ean13,ismn)	isn	operator	<(ean13,ismn)	boolean	isn.html
+operator/extension/isn/<(ean13,ismn13)	isn	operator	<(ean13,ismn13)	boolean	isn.html
+operator/extension/isn/<(ean13,issn)	isn	operator	<(ean13,issn)	boolean	isn.html
+operator/extension/isn/<(ean13,issn13)	isn	operator	<(ean13,issn13)	boolean	isn.html
+operator/extension/isn/<(ean13,upc)	isn	operator	<(ean13,upc)	boolean	isn.html
+operator/extension/isn/<(isbn,ean13)	isn	operator	<(isbn,ean13)	boolean	isn.html
+operator/extension/isn/<(isbn,isbn)	isn	operator	<(isbn,isbn)	boolean	isn.html
+operator/extension/isn/<(isbn,isbn13)	isn	operator	<(isbn,isbn13)	boolean	isn.html
+operator/extension/isn/<(isbn13,ean13)	isn	operator	<(isbn13,ean13)	boolean	isn.html
+operator/extension/isn/<(isbn13,isbn)	isn	operator	<(isbn13,isbn)	boolean	isn.html
+operator/extension/isn/<(isbn13,isbn13)	isn	operator	<(isbn13,isbn13)	boolean	isn.html
+operator/extension/isn/<(ismn,ean13)	isn	operator	<(ismn,ean13)	boolean	isn.html
+operator/extension/isn/<(ismn,ismn)	isn	operator	<(ismn,ismn)	boolean	isn.html
+operator/extension/isn/<(ismn,ismn13)	isn	operator	<(ismn,ismn13)	boolean	isn.html
+operator/extension/isn/<(ismn13,ean13)	isn	operator	<(ismn13,ean13)	boolean	isn.html
+operator/extension/isn/<(ismn13,ismn)	isn	operator	<(ismn13,ismn)	boolean	isn.html
+operator/extension/isn/<(ismn13,ismn13)	isn	operator	<(ismn13,ismn13)	boolean	isn.html
+operator/extension/isn/<(issn,ean13)	isn	operator	<(issn,ean13)	boolean	isn.html
+operator/extension/isn/<(issn,issn)	isn	operator	<(issn,issn)	boolean	isn.html
+operator/extension/isn/<(issn,issn13)	isn	operator	<(issn,issn13)	boolean	isn.html
+operator/extension/isn/<(issn13,ean13)	isn	operator	<(issn13,ean13)	boolean	isn.html
+operator/extension/isn/<(issn13,issn)	isn	operator	<(issn13,issn)	boolean	isn.html
+operator/extension/isn/<(issn13,issn13)	isn	operator	<(issn13,issn13)	boolean	isn.html
+operator/extension/isn/<(upc,ean13)	isn	operator	<(upc,ean13)	boolean	isn.html
+operator/extension/isn/<(upc,upc)	isn	operator	<(upc,upc)	boolean	isn.html
+operator/extension/isn/<=(ean13,ean13)	isn	operator	<=(ean13,ean13)	boolean	isn.html
+operator/extension/isn/<=(ean13,isbn)	isn	operator	<=(ean13,isbn)	boolean	isn.html
+operator/extension/isn/<=(ean13,isbn13)	isn	operator	<=(ean13,isbn13)	boolean	isn.html
+operator/extension/isn/<=(ean13,ismn)	isn	operator	<=(ean13,ismn)	boolean	isn.html
+operator/extension/isn/<=(ean13,ismn13)	isn	operator	<=(ean13,ismn13)	boolean	isn.html
+operator/extension/isn/<=(ean13,issn)	isn	operator	<=(ean13,issn)	boolean	isn.html
+operator/extension/isn/<=(ean13,issn13)	isn	operator	<=(ean13,issn13)	boolean	isn.html
+operator/extension/isn/<=(ean13,upc)	isn	operator	<=(ean13,upc)	boolean	isn.html
+operator/extension/isn/<=(isbn,ean13)	isn	operator	<=(isbn,ean13)	boolean	isn.html
+operator/extension/isn/<=(isbn,isbn)	isn	operator	<=(isbn,isbn)	boolean	isn.html
+operator/extension/isn/<=(isbn,isbn13)	isn	operator	<=(isbn,isbn13)	boolean	isn.html
+operator/extension/isn/<=(isbn13,ean13)	isn	operator	<=(isbn13,ean13)	boolean	isn.html
+operator/extension/isn/<=(isbn13,isbn)	isn	operator	<=(isbn13,isbn)	boolean	isn.html
+operator/extension/isn/<=(isbn13,isbn13)	isn	operator	<=(isbn13,isbn13)	boolean	isn.html
+operator/extension/isn/<=(ismn,ean13)	isn	operator	<=(ismn,ean13)	boolean	isn.html
+operator/extension/isn/<=(ismn,ismn)	isn	operator	<=(ismn,ismn)	boolean	isn.html
+operator/extension/isn/<=(ismn,ismn13)	isn	operator	<=(ismn,ismn13)	boolean	isn.html
+operator/extension/isn/<=(ismn13,ean13)	isn	operator	<=(ismn13,ean13)	boolean	isn.html
+operator/extension/isn/<=(ismn13,ismn)	isn	operator	<=(ismn13,ismn)	boolean	isn.html
+operator/extension/isn/<=(ismn13,ismn13)	isn	operator	<=(ismn13,ismn13)	boolean	isn.html
+operator/extension/isn/<=(issn,ean13)	isn	operator	<=(issn,ean13)	boolean	isn.html
+operator/extension/isn/<=(issn,issn)	isn	operator	<=(issn,issn)	boolean	isn.html
+operator/extension/isn/<=(issn,issn13)	isn	operator	<=(issn,issn13)	boolean	isn.html
+operator/extension/isn/<=(issn13,ean13)	isn	operator	<=(issn13,ean13)	boolean	isn.html
+operator/extension/isn/<=(issn13,issn)	isn	operator	<=(issn13,issn)	boolean	isn.html
+operator/extension/isn/<=(issn13,issn13)	isn	operator	<=(issn13,issn13)	boolean	isn.html
+operator/extension/isn/<=(upc,ean13)	isn	operator	<=(upc,ean13)	boolean	isn.html
+operator/extension/isn/<=(upc,upc)	isn	operator	<=(upc,upc)	boolean	isn.html
+operator/extension/isn/<>(ean13,ean13)	isn	operator	<>(ean13,ean13)	boolean	isn.html
+operator/extension/isn/<>(ean13,isbn)	isn	operator	<>(ean13,isbn)	boolean	isn.html
+operator/extension/isn/<>(ean13,isbn13)	isn	operator	<>(ean13,isbn13)	boolean	isn.html
+operator/extension/isn/<>(ean13,ismn)	isn	operator	<>(ean13,ismn)	boolean	isn.html
+operator/extension/isn/<>(ean13,ismn13)	isn	operator	<>(ean13,ismn13)	boolean	isn.html
+operator/extension/isn/<>(ean13,issn)	isn	operator	<>(ean13,issn)	boolean	isn.html
+operator/extension/isn/<>(ean13,issn13)	isn	operator	<>(ean13,issn13)	boolean	isn.html
+operator/extension/isn/<>(ean13,upc)	isn	operator	<>(ean13,upc)	boolean	isn.html
+operator/extension/isn/<>(isbn,ean13)	isn	operator	<>(isbn,ean13)	boolean	isn.html
+operator/extension/isn/<>(isbn,isbn)	isn	operator	<>(isbn,isbn)	boolean	isn.html
+operator/extension/isn/<>(isbn,isbn13)	isn	operator	<>(isbn,isbn13)	boolean	isn.html
+operator/extension/isn/<>(isbn13,ean13)	isn	operator	<>(isbn13,ean13)	boolean	isn.html
+operator/extension/isn/<>(isbn13,isbn)	isn	operator	<>(isbn13,isbn)	boolean	isn.html
+operator/extension/isn/<>(isbn13,isbn13)	isn	operator	<>(isbn13,isbn13)	boolean	isn.html
+operator/extension/isn/<>(ismn,ean13)	isn	operator	<>(ismn,ean13)	boolean	isn.html
+operator/extension/isn/<>(ismn,ismn)	isn	operator	<>(ismn,ismn)	boolean	isn.html
+operator/extension/isn/<>(ismn,ismn13)	isn	operator	<>(ismn,ismn13)	boolean	isn.html
+operator/extension/isn/<>(ismn13,ean13)	isn	operator	<>(ismn13,ean13)	boolean	isn.html
+operator/extension/isn/<>(ismn13,ismn)	isn	operator	<>(ismn13,ismn)	boolean	isn.html
+operator/extension/isn/<>(ismn13,ismn13)	isn	operator	<>(ismn13,ismn13)	boolean	isn.html
+operator/extension/isn/<>(issn,ean13)	isn	operator	<>(issn,ean13)	boolean	isn.html
+operator/extension/isn/<>(issn,issn)	isn	operator	<>(issn,issn)	boolean	isn.html
+operator/extension/isn/<>(issn,issn13)	isn	operator	<>(issn,issn13)	boolean	isn.html
+operator/extension/isn/<>(issn13,ean13)	isn	operator	<>(issn13,ean13)	boolean	isn.html
+operator/extension/isn/<>(issn13,issn)	isn	operator	<>(issn13,issn)	boolean	isn.html
+operator/extension/isn/<>(issn13,issn13)	isn	operator	<>(issn13,issn13)	boolean	isn.html
+operator/extension/isn/<>(upc,ean13)	isn	operator	<>(upc,ean13)	boolean	isn.html
+operator/extension/isn/<>(upc,upc)	isn	operator	<>(upc,upc)	boolean	isn.html
+operator/extension/isn/=(ean13,ean13)	isn	operator	=(ean13,ean13)	boolean	isn.html
+operator/extension/isn/=(ean13,isbn)	isn	operator	=(ean13,isbn)	boolean	isn.html
+operator/extension/isn/=(ean13,isbn13)	isn	operator	=(ean13,isbn13)	boolean	isn.html
+operator/extension/isn/=(ean13,ismn)	isn	operator	=(ean13,ismn)	boolean	isn.html
+operator/extension/isn/=(ean13,ismn13)	isn	operator	=(ean13,ismn13)	boolean	isn.html
+operator/extension/isn/=(ean13,issn)	isn	operator	=(ean13,issn)	boolean	isn.html
+operator/extension/isn/=(ean13,issn13)	isn	operator	=(ean13,issn13)	boolean	isn.html
+operator/extension/isn/=(ean13,upc)	isn	operator	=(ean13,upc)	boolean	isn.html
+operator/extension/isn/=(isbn,ean13)	isn	operator	=(isbn,ean13)	boolean	isn.html
+operator/extension/isn/=(isbn,isbn)	isn	operator	=(isbn,isbn)	boolean	isn.html
+operator/extension/isn/=(isbn,isbn13)	isn	operator	=(isbn,isbn13)	boolean	isn.html
+operator/extension/isn/=(isbn13,ean13)	isn	operator	=(isbn13,ean13)	boolean	isn.html
+operator/extension/isn/=(isbn13,isbn)	isn	operator	=(isbn13,isbn)	boolean	isn.html
+operator/extension/isn/=(isbn13,isbn13)	isn	operator	=(isbn13,isbn13)	boolean	isn.html
+operator/extension/isn/=(ismn,ean13)	isn	operator	=(ismn,ean13)	boolean	isn.html
+operator/extension/isn/=(ismn,ismn)	isn	operator	=(ismn,ismn)	boolean	isn.html
+operator/extension/isn/=(ismn,ismn13)	isn	operator	=(ismn,ismn13)	boolean	isn.html
+operator/extension/isn/=(ismn13,ean13)	isn	operator	=(ismn13,ean13)	boolean	isn.html
+operator/extension/isn/=(ismn13,ismn)	isn	operator	=(ismn13,ismn)	boolean	isn.html
+operator/extension/isn/=(ismn13,ismn13)	isn	operator	=(ismn13,ismn13)	boolean	isn.html
+operator/extension/isn/=(issn,ean13)	isn	operator	=(issn,ean13)	boolean	isn.html
+operator/extension/isn/=(issn,issn)	isn	operator	=(issn,issn)	boolean	isn.html
+operator/extension/isn/=(issn,issn13)	isn	operator	=(issn,issn13)	boolean	isn.html
+operator/extension/isn/=(issn13,ean13)	isn	operator	=(issn13,ean13)	boolean	isn.html
+operator/extension/isn/=(issn13,issn)	isn	operator	=(issn13,issn)	boolean	isn.html
+operator/extension/isn/=(issn13,issn13)	isn	operator	=(issn13,issn13)	boolean	isn.html
+operator/extension/isn/=(upc,ean13)	isn	operator	=(upc,ean13)	boolean	isn.html
+operator/extension/isn/=(upc,upc)	isn	operator	=(upc,upc)	boolean	isn.html
+operator/extension/isn/>(ean13,ean13)	isn	operator	>(ean13,ean13)	boolean	isn.html
+operator/extension/isn/>(ean13,isbn)	isn	operator	>(ean13,isbn)	boolean	isn.html
+operator/extension/isn/>(ean13,isbn13)	isn	operator	>(ean13,isbn13)	boolean	isn.html
+operator/extension/isn/>(ean13,ismn)	isn	operator	>(ean13,ismn)	boolean	isn.html
+operator/extension/isn/>(ean13,ismn13)	isn	operator	>(ean13,ismn13)	boolean	isn.html
+operator/extension/isn/>(ean13,issn)	isn	operator	>(ean13,issn)	boolean	isn.html
+operator/extension/isn/>(ean13,issn13)	isn	operator	>(ean13,issn13)	boolean	isn.html
+operator/extension/isn/>(ean13,upc)	isn	operator	>(ean13,upc)	boolean	isn.html
+operator/extension/isn/>(isbn,ean13)	isn	operator	>(isbn,ean13)	boolean	isn.html
+operator/extension/isn/>(isbn,isbn)	isn	operator	>(isbn,isbn)	boolean	isn.html
+operator/extension/isn/>(isbn,isbn13)	isn	operator	>(isbn,isbn13)	boolean	isn.html
+operator/extension/isn/>(isbn13,ean13)	isn	operator	>(isbn13,ean13)	boolean	isn.html
+operator/extension/isn/>(isbn13,isbn)	isn	operator	>(isbn13,isbn)	boolean	isn.html
+operator/extension/isn/>(isbn13,isbn13)	isn	operator	>(isbn13,isbn13)	boolean	isn.html
+operator/extension/isn/>(ismn,ean13)	isn	operator	>(ismn,ean13)	boolean	isn.html
+operator/extension/isn/>(ismn,ismn)	isn	operator	>(ismn,ismn)	boolean	isn.html
+operator/extension/isn/>(ismn,ismn13)	isn	operator	>(ismn,ismn13)	boolean	isn.html
+operator/extension/isn/>(ismn13,ean13)	isn	operator	>(ismn13,ean13)	boolean	isn.html
+operator/extension/isn/>(ismn13,ismn)	isn	operator	>(ismn13,ismn)	boolean	isn.html
+operator/extension/isn/>(ismn13,ismn13)	isn	operator	>(ismn13,ismn13)	boolean	isn.html
+operator/extension/isn/>(issn,ean13)	isn	operator	>(issn,ean13)	boolean	isn.html
+operator/extension/isn/>(issn,issn)	isn	operator	>(issn,issn)	boolean	isn.html
+operator/extension/isn/>(issn,issn13)	isn	operator	>(issn,issn13)	boolean	isn.html
+operator/extension/isn/>(issn13,ean13)	isn	operator	>(issn13,ean13)	boolean	isn.html
+operator/extension/isn/>(issn13,issn)	isn	operator	>(issn13,issn)	boolean	isn.html
+operator/extension/isn/>(issn13,issn13)	isn	operator	>(issn13,issn13)	boolean	isn.html
+operator/extension/isn/>(upc,ean13)	isn	operator	>(upc,ean13)	boolean	isn.html
+operator/extension/isn/>(upc,upc)	isn	operator	>(upc,upc)	boolean	isn.html
+operator/extension/isn/>=(ean13,ean13)	isn	operator	>=(ean13,ean13)	boolean	isn.html
+operator/extension/isn/>=(ean13,isbn)	isn	operator	>=(ean13,isbn)	boolean	isn.html
+operator/extension/isn/>=(ean13,isbn13)	isn	operator	>=(ean13,isbn13)	boolean	isn.html
+operator/extension/isn/>=(ean13,ismn)	isn	operator	>=(ean13,ismn)	boolean	isn.html
+operator/extension/isn/>=(ean13,ismn13)	isn	operator	>=(ean13,ismn13)	boolean	isn.html
+operator/extension/isn/>=(ean13,issn)	isn	operator	>=(ean13,issn)	boolean	isn.html
+operator/extension/isn/>=(ean13,issn13)	isn	operator	>=(ean13,issn13)	boolean	isn.html
+operator/extension/isn/>=(ean13,upc)	isn	operator	>=(ean13,upc)	boolean	isn.html
+operator/extension/isn/>=(isbn,ean13)	isn	operator	>=(isbn,ean13)	boolean	isn.html
+operator/extension/isn/>=(isbn,isbn)	isn	operator	>=(isbn,isbn)	boolean	isn.html
+operator/extension/isn/>=(isbn,isbn13)	isn	operator	>=(isbn,isbn13)	boolean	isn.html
+operator/extension/isn/>=(isbn13,ean13)	isn	operator	>=(isbn13,ean13)	boolean	isn.html
+operator/extension/isn/>=(isbn13,isbn)	isn	operator	>=(isbn13,isbn)	boolean	isn.html
+operator/extension/isn/>=(isbn13,isbn13)	isn	operator	>=(isbn13,isbn13)	boolean	isn.html
+operator/extension/isn/>=(ismn,ean13)	isn	operator	>=(ismn,ean13)	boolean	isn.html
+operator/extension/isn/>=(ismn,ismn)	isn	operator	>=(ismn,ismn)	boolean	isn.html
+operator/extension/isn/>=(ismn,ismn13)	isn	operator	>=(ismn,ismn13)	boolean	isn.html
+operator/extension/isn/>=(ismn13,ean13)	isn	operator	>=(ismn13,ean13)	boolean	isn.html
+operator/extension/isn/>=(ismn13,ismn)	isn	operator	>=(ismn13,ismn)	boolean	isn.html
+operator/extension/isn/>=(ismn13,ismn13)	isn	operator	>=(ismn13,ismn13)	boolean	isn.html
+operator/extension/isn/>=(issn,ean13)	isn	operator	>=(issn,ean13)	boolean	isn.html
+operator/extension/isn/>=(issn,issn)	isn	operator	>=(issn,issn)	boolean	isn.html
+operator/extension/isn/>=(issn,issn13)	isn	operator	>=(issn,issn13)	boolean	isn.html
+operator/extension/isn/>=(issn13,ean13)	isn	operator	>=(issn13,ean13)	boolean	isn.html
+operator/extension/isn/>=(issn13,issn)	isn	operator	>=(issn13,issn)	boolean	isn.html
+operator/extension/isn/>=(issn13,issn13)	isn	operator	>=(issn13,issn13)	boolean	isn.html
+operator/extension/isn/>=(upc,ean13)	isn	operator	>=(upc,ean13)	boolean	isn.html
+operator/extension/isn/>=(upc,upc)	isn	operator	>=(upc,upc)	boolean	isn.html
+operator/extension/ltree/<(ltree,ltree)	ltree	operator	<(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/<=(ltree,ltree)	ltree	operator	<=(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/<>(ltree,ltree)	ltree	operator	<>(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/<@(ltree,ltree)	ltree	operator	<@(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/<@(ltree,ltree[])	ltree	operator	<@(ltree,ltree[])	boolean	ltree.html
+operator/extension/ltree/<@(ltree[],ltree)	ltree	operator	<@(ltree[],ltree)	boolean	ltree.html
+operator/extension/ltree/=(ltree,ltree)	ltree	operator	=(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/>(ltree,ltree)	ltree	operator	>(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/>=(ltree,ltree)	ltree	operator	>=(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/?(lquery[],ltree)	ltree	operator	?(lquery[],ltree)	boolean	ltree.html
+operator/extension/ltree/?(lquery[],ltree[])	ltree	operator	?(lquery[],ltree[])	boolean	ltree.html
+operator/extension/ltree/?(ltree,lquery[])	ltree	operator	?(ltree,lquery[])	boolean	ltree.html
+operator/extension/ltree/?(ltree[],lquery[])	ltree	operator	?(ltree[],lquery[])	boolean	ltree.html
+operator/extension/ltree/?<@(ltree[],ltree)	ltree	operator	?<@(ltree[],ltree)	ltree	ltree.html
+operator/extension/ltree/?@(ltree[],ltxtquery)	ltree	operator	?@(ltree[],ltxtquery)	ltree	ltree.html
+operator/extension/ltree/?@>(ltree[],ltree)	ltree	operator	?@>(ltree[],ltree)	ltree	ltree.html
+operator/extension/ltree/?~(ltree[],lquery)	ltree	operator	?~(ltree[],lquery)	ltree	ltree.html
+operator/extension/ltree/@(ltree,ltxtquery)	ltree	operator	@(ltree,ltxtquery)	boolean	ltree.html
+operator/extension/ltree/@(ltree[],ltxtquery)	ltree	operator	@(ltree[],ltxtquery)	boolean	ltree.html
+operator/extension/ltree/@(ltxtquery,ltree)	ltree	operator	@(ltxtquery,ltree)	boolean	ltree.html
+operator/extension/ltree/@(ltxtquery,ltree[])	ltree	operator	@(ltxtquery,ltree[])	boolean	ltree.html
+operator/extension/ltree/@>(ltree,ltree)	ltree	operator	@>(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/@>(ltree,ltree[])	ltree	operator	@>(ltree,ltree[])	boolean	ltree.html
+operator/extension/ltree/@>(ltree[],ltree)	ltree	operator	@>(ltree[],ltree)	boolean	ltree.html
+operator/extension/ltree/^<@(ltree,ltree)	ltree	operator	^<@(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/^<@(ltree,ltree[])	ltree	operator	^<@(ltree,ltree[])	boolean	ltree.html
+operator/extension/ltree/^<@(ltree[],ltree)	ltree	operator	^<@(ltree[],ltree)	boolean	ltree.html
+operator/extension/ltree/^?(lquery[],ltree)	ltree	operator	^?(lquery[],ltree)	boolean	ltree.html
+operator/extension/ltree/^?(lquery[],ltree[])	ltree	operator	^?(lquery[],ltree[])	boolean	ltree.html
+operator/extension/ltree/^?(ltree,lquery[])	ltree	operator	^?(ltree,lquery[])	boolean	ltree.html
+operator/extension/ltree/^?(ltree[],lquery[])	ltree	operator	^?(ltree[],lquery[])	boolean	ltree.html
+operator/extension/ltree/^@(ltree,ltxtquery)	ltree	operator	^@(ltree,ltxtquery)	boolean	ltree.html
+operator/extension/ltree/^@(ltree[],ltxtquery)	ltree	operator	^@(ltree[],ltxtquery)	boolean	ltree.html
+operator/extension/ltree/^@(ltxtquery,ltree)	ltree	operator	^@(ltxtquery,ltree)	boolean	ltree.html
+operator/extension/ltree/^@(ltxtquery,ltree[])	ltree	operator	^@(ltxtquery,ltree[])	boolean	ltree.html
+operator/extension/ltree/^@>(ltree,ltree)	ltree	operator	^@>(ltree,ltree)	boolean	ltree.html
+operator/extension/ltree/^@>(ltree,ltree[])	ltree	operator	^@>(ltree,ltree[])	boolean	ltree.html
+operator/extension/ltree/^@>(ltree[],ltree)	ltree	operator	^@>(ltree[],ltree)	boolean	ltree.html
+operator/extension/ltree/^~(lquery,ltree)	ltree	operator	^~(lquery,ltree)	boolean	ltree.html
+operator/extension/ltree/^~(lquery,ltree[])	ltree	operator	^~(lquery,ltree[])	boolean	ltree.html
+operator/extension/ltree/^~(ltree,lquery)	ltree	operator	^~(ltree,lquery)	boolean	ltree.html
+operator/extension/ltree/^~(ltree[],lquery)	ltree	operator	^~(ltree[],lquery)	boolean	ltree.html
+operator/extension/ltree/||(ltree,ltree)	ltree	operator	||(ltree,ltree)	ltree	ltree.html
+operator/extension/ltree/||(ltree,text)	ltree	operator	||(ltree,text)	ltree	ltree.html
+operator/extension/ltree/||(text,ltree)	ltree	operator	||(text,ltree)	ltree	ltree.html
+operator/extension/ltree/~(lquery,ltree)	ltree	operator	~(lquery,ltree)	boolean	ltree.html
+operator/extension/ltree/~(lquery,ltree[])	ltree	operator	~(lquery,ltree[])	boolean	ltree.html
+operator/extension/ltree/~(ltree,lquery)	ltree	operator	~(ltree,lquery)	boolean	ltree.html
+operator/extension/ltree/~(ltree[],lquery)	ltree	operator	~(ltree[],lquery)	boolean	ltree.html
+operator/extension/pg_trgm/%(text,text)	pgtrgm	operator	%(text,text)	boolean	pgtrgm.html
+operator/extension/pg_trgm/%>(text,text)	pgtrgm	operator	%>(text,text)	boolean	pgtrgm.html
+operator/extension/pg_trgm/%>>(text,text)	pgtrgm	operator	%>>(text,text)	boolean	pgtrgm.html
+operator/extension/pg_trgm/<%(text,text)	pgtrgm	operator	<%(text,text)	boolean	pgtrgm.html
+operator/extension/pg_trgm/<->(text,text)	pgtrgm	operator	<->(text,text)	real	pgtrgm.html
+operator/extension/pg_trgm/<->>(text,text)	pgtrgm	operator	<->>(text,text)	real	pgtrgm.html
+operator/extension/pg_trgm/<->>>(text,text)	pgtrgm	operator	<->>>(text,text)	real	pgtrgm.html
+operator/extension/pg_trgm/<<%(text,text)	pgtrgm	operator	<<%(text,text)	boolean	pgtrgm.html
+operator/extension/pg_trgm/<<->(text,text)	pgtrgm	operator	<<->(text,text)	real	pgtrgm.html
+operator/extension/pg_trgm/<<<->(text,text)	pgtrgm	operator	<<<->(text,text)	real	pgtrgm.html
+operator/extension/seg/&&(seg,seg)	seg	operator	&&(seg,seg)	boolean	seg.html
+operator/extension/seg/&<(seg,seg)	seg	operator	&<(seg,seg)	boolean	seg.html
+operator/extension/seg/&>(seg,seg)	seg	operator	&>(seg,seg)	boolean	seg.html
+operator/extension/seg/<(seg,seg)	seg	operator	<(seg,seg)	boolean	seg.html
+operator/extension/seg/<<(seg,seg)	seg	operator	<<(seg,seg)	boolean	seg.html
+operator/extension/seg/<=(seg,seg)	seg	operator	<=(seg,seg)	boolean	seg.html
+operator/extension/seg/<>(seg,seg)	seg	operator	<>(seg,seg)	boolean	seg.html
+operator/extension/seg/<@(seg,seg)	seg	operator	<@(seg,seg)	boolean	seg.html
+operator/extension/seg/=(seg,seg)	seg	operator	=(seg,seg)	boolean	seg.html
+operator/extension/seg/>(seg,seg)	seg	operator	>(seg,seg)	boolean	seg.html
+operator/extension/seg/>=(seg,seg)	seg	operator	>=(seg,seg)	boolean	seg.html
+operator/extension/seg/>>(seg,seg)	seg	operator	>>(seg,seg)	boolean	seg.html
+operator/extension/seg/@>(seg,seg)	seg	operator	@>(seg,seg)	boolean	seg.html
 operator/|&>(box,box)	functions-geometry	operator	|&>(box,box)	boolean	functions-geometry.html#FUNCTIONS-GEOMETRY-OP-TABLE
 operator/|&>(circle,circle)	functions-geometry	operator	|&>(circle,circle)	boolean	functions-geometry.html#FUNCTIONS-GEOMETRY-OP-TABLE
 operator/|&>(polygon,polygon)	functions-geometry	operator	|&>(polygon,polygon)	boolean	functions-geometry.html#FUNCTIONS-GEOMETRY-OP-TABLE

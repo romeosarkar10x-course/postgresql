@@ -34,8 +34,8 @@ documented polymorphic form can describe several catalog overloads.
 
 | Snapshot                   | Functions | Operators | Casts | Types | Settings | Tables | Views | Modules | Forms | Total rows |
 | -------------------------- | --------: | --------: | ----: | ----: | -------: | -----: | ----: | ------: | ----: | ---------: |
-| [17.12](17.12.objects.tsv) |     3,320 |       799 |   229 |   107 |      419 |     68 |   143 |      52 | 1,537 |      6,834 |
-| [18.7](18.7.objects.tsv)   |     3,403 |       799 |   235 |   107 |      444 |     68 |   145 |      54 | 1,563 |      6,978 |
+| [17.12](17.12.objects.tsv) |     4,425 |     1,126 |   260 |   107 |      419 |     68 |   143 |      52 | 1,537 |      8,297 |
+| [18.7](18.7.objects.tsv)   |     4,539 |     1,126 |   266 |   107 |      444 |     68 |   145 |      54 | 1,563 |      8,472 |
 
 Each total also includes 43 type spellings with aliases, 37 programs, 52 wire messages, eight streaming messages, 19
 logical replication messages and the shared TupleData payload. Message details use F for frontend and B for backend.
@@ -46,14 +46,35 @@ Modules include the SPI examples. Bundled module availability can depend on buil
   normalized UTF-8 signature's SHA-256. Review changed spellings as removals and additions.
 - The pristine cluster supplies `pg_catalog` routines (including internal functions and aggregates), operators, explicit
   `pg_cast` rows, types except generated array and relation row types, and settings. Tables and views include
-  `information_schema`. No extra extensions are installed. The manual supplements settings with documented module
-  options and entries unavailable in the image (`manual only`). Image-specific settings can also appear.
+  `information_schema`. The script reads these rows before installing any extensions. The manual supplements settings
+  with documented module options and entries unavailable in the image (`manual only`). Image-specific settings can also
+  appear.
 - `detail` gives the result type, internal type name, schema, setting type or cast context/method. See
   [pg_cast](https://www.postgresql.org/docs/18/catalog-pg-cast.html) for the codes and coercions omitted from that
   catalog. For example, `i/f` means implicit conversion using a function.
 - Function and operator links use signature text and family matches. Ambiguous or internal objects can point to the
   catalog definition. Those pages explain how to identify the object. The exact overload and cast lists come from
-  [catalog.sh](catalog.sh). Coverage of syntax described only in prose and extension-specific overloads needs review.
+  [catalog.sh](catalog.sh). Syntax described only in prose still needs review.
+
+### Bundled extensions
+
+The totals above include the following Appendix F objects from the pinned images.
+
+| Release | Installed extensions | Functions | Operators | Casts |
+| ------- | -------------------: | --------: | --------: | ----: |
+| 17.12   |                   44 |     1,105 |       327 |    31 |
+| 18.7    |                   45 |     1,136 |       327 |    31 |
+
+After the pristine queries, the script installs each available extension at its default version in a transaction,
+excluding the preinstalled PL/pgSQL language. It reads direct extension membership from `pg_depend` for `pg_proc`,
+`pg_operator` and `pg_cast`, then rolls back. This includes support routines and overloads without individual manual
+entries. Installation does not test runtime requirements such as preloading a library.
+
+An installed `module/<name>` records its extension version in `detail`. A blank value means the module was not installed
+as an extension in this image. Each member uses `<kind>/extension/<name>/<signature>`, for example
+`function/extension/pgcrypto/digest(bytea,text)`. The member shares its module's structural parent and source, including
+SPI section anchors. These links identify the owning module. The catalog supplies the exact signature and result or cast
+codes. Each member counts separately in the ledger, even when a single documented form covers several overloads.
 
 ## Syntax variants and platform notes
 
@@ -126,8 +147,9 @@ updating, record the new release, source digest and date, review the diff, then 
 
 To verify the object tables, keep the built sources above and use Docker with the Linux amd64 image digests in
 [postgres-image.sh](postgres-image.sh) available locally. The catalog script runs a new cluster in a disposable
-container with no network or host mounts. The generator checks both the XML version and `server_version_num`. Keep the
-raw catalog outside the repository. Omit `--check` to regenerate after updating the structural tables.
+read-only container with no network or host mounts, a 256 MiB temporary filesystem, 512 MiB of memory, one CPU, 64
+processes and a 90-second timeout. The generator checks both the XML version and `server_version_num`. Keep the raw
+catalog outside the repository. Omit `--check` to regenerate after updating the structural tables.
 
 ```sh
 for version in 17.12 18.7; do

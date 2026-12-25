@@ -26,6 +26,8 @@ class ObjectTest(unittest.TestCase):
                 self.assertEqual(header, "id\tparent\tkind\ttitle\tdetail\tsource")
                 kinds = Counter()
                 objects = {}
+                modules = {}
+                members = {}
                 for line in lines:
                     key, parent, kind, title, detail, source = line.split("\t")
                     self.assertNotIn(key, objects)
@@ -39,10 +41,33 @@ class ObjectTest(unittest.TestCase):
                     elif kind == "cast":
                         self.assertRegex(detail, "^[iae]/[fbi]$")
                     objects[key] = parent
-                    kinds[kind] += 1
+                    if key.startswith(f"{kind}/extension/"):
+                        _, _, owner, signature = key.split("/", 3)
+                        self.assertEqual(signature, title)
+                        self.assertTrue(detail)
+                        members[key] = (owner, parent, source)
+                    else:
+                        kinds[kind] += 1
+                        if kind == "module" and detail:
+                            self.assertRegex(detail, r"^\d+\.\d+$")
+                            modules[title] = (parent, source)
                 self.assertEqual(list(objects), sorted(objects))
                 self.assertEqual(kinds, common | counts)
+                self.assertEqual(len(modules), 44 if release == "17.12" else 45)
+                self.assertEqual({owner for owner, _, _ in members.values()}, modules.keys())
+                for owner, parent, source in members.values():
+                    self.assertEqual(modules[owner], (parent, source))
+                self.assertEqual(Counter(key.split("/")[0] for key in members),
+                                 dict(function=1105 if release == "17.12" else 1136, operator=327, cast=31))
+                self.assertEqual("function/extension/pg_logicalinspect/pg_get_logical_snapshot_info(text)" in members,
+                                 release == "18.7")
                 for key, parent in {
+                    "function/extension/pgcrypto/digest(text,text)": "pgcrypto",
+                    "function/extension/pgcrypto/digest(bytea,text)": "pgcrypto",
+                    "function/extension/refint/check_primary_key()": "contrib-spi-refint",
+                    "operator/extension/hstore/->(hstore,text)": "hstore",
+                    "operator/extension/hstore/->(hstore,text[])": "hstore",
+                    "cast/extension/hstore/hstore AS jsonb": "hstore",
                     "function/length(text)": "functions-string",
                     "function/length(bytea)": "functions-binarystring",
                     "operator/+(integer,integer)": "functions-math",

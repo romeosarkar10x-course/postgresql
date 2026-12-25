@@ -6,8 +6,8 @@ teaching, testing and independent demonstration. No independent learner passes o
 
 ## Resume here
 
-1. Review the manual inventory gaps below, especially prose-only variants, extension overloads and platform
-   restrictions. Check prerequisite and section assignments against each release.
+1. Review the manual inventory gaps below, especially prose-only variants and platform restrictions. Check prerequisite
+   and section assignments against each release.
 2. Work through the [independent review queue](audit/README.md#section-1-review-queue). Collect reviewed attempts under
    the [ledger rules](manual/LEDGER.md#review-an-entry) before recording independent passes. Sections 2–15 still need
    their roadmap review.
@@ -36,15 +36,18 @@ existing course database and progress volumes persist.
 ## Evidence and limits
 
 The [coverage report](manual/coverage.txt) counts each release separately. All 558 objectives have links on each
-release. Several objectives can teach the same entry.
+release. Several objectives can teach the same entry. The pinned images added 1,463 extension-owned functions, operators
+and casts on 17.12 and 1,494 on 18.7 to the [inventory](manual/README.md#objects-and-documented-forms). Each counts
+separately in section 12.
 
 | Release | Core entries linked | Explained | Guided | Independently passed / applicable |
 | ------- | ------------------: | --------: | -----: | --------------------------------: |
-| 17.12   |                 197 |        29 |    166 |                        0 / 13,248 |
-| 18.7    |                 199 |        28 |    160 |                        0 / 13,481 |
+| 17.12   |                 197 |        29 |    166 |                        0 / 14,711 |
+| 18.7    |                 199 |        28 |    160 |                        0 / 14,975 |
 
-- Review prose matches and extension-specific overloads manually. Some internal objects link to general catalog pages.
-  Section assignments and prerequisites still need review. The release diff identifies checks to rerun.
+- Review prose matches manually. Extension overloads link to Appendix F module pages. Some internal objects link to
+  general catalog pages. Section assignments and prerequisites still need review. The release diff identifies checks to
+  rerun.
 - Investigation checks depend on the guided column order and sample up to four rows. A human still needs to assess
   explanations, independent performance, project tradeoffs and source-tour work.
 - Export before leaving the quest or reloading. The optional attempt panel keeps its draft in memory. History can
