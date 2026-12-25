@@ -59,7 +59,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Verify exact bounds and the default route
 17.12	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
 17.12	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions	partitions	guided	Verify safe retention under concurrent writes
-17.12	dml-returning			3	mutation predicates	debt-receipts consume-queue	debt-receipts	guided	Reconcile returned and persisted rows after rollback
+17.12	dml-returning			3	mutation predicates	debt-receipts consume-queue reference	debt-receipts	guided	Reconcile returned and persisted rows after rollback
 17.12	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
 17.12	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
 17.12	function/lag(anycompatible,integer,anycompatible)			3	ordered partitions	alert-duration	alert-duration	guided	Preserve unclosed intervals with no successor
@@ -115,7 +115,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	queries-where			3	comparison predicates	march-boundary quiet-band	march-boundary	guided	Verify interval endpoints and NULL rejection
 17.12	queries-with-cte-materialization			3	WITH and EXPLAIN	shared-sales inline-endpoints	shared-sales	guided	Check pushdown and repeated evaluation in actual plans
 17.12	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced reference	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
-17.12	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty	archive-debt	guided	Pass modified rows between statements without relying on execution order
+17.12	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty reference	archive-debt	guided	Pass modified rows between statements without relying on execution order
 17.12	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain reference	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
 17.12	queries-with-search			3	recursive CTEs	venue-queue	venue-queue	guided	Distinguish traversal ordering from execution order
 17.12	queries-with-select			3	joins and aggregation	repair-line-credit arrival-cohorts month-retention market-fallback district-shortfall district-exposure	repair-line-credit	guided	Prove each intermediate result has the intended grain
@@ -131,13 +131,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-creatematerializedview			3	view definitions and unique indexes	views	views	guided	Distinguish unpopulated, stale and refreshed states
 17.12	sql-dropview			3	object dependencies and transactions	views	views	guided	Predict direct and transitive drops and verify rollback
 17.12	sql-createview			3	views and predicates	guarded-counter view-boundary views	guarded-counter	guided	Prove check options prevent out-of-scope writes
-17.12	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
+17.12	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs reference	revision-prune	guided	Prove removal is scoped to the intended revisions
 17.12	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
-17.12	sql-merge			3	join predicates and DML	merge-retire authoritative-stock	merge-retire	guided	Exercise absent sources and repeated matches safely
-17.12	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
+17.12	sql-merge			3	join predicates and DML	merge-retire authoritative-stock reference	merge-retire	guided	Exercise absent sources and repeated matches safely
+17.12	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes reference	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
 17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 17.12	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 17.12	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
+17.12	sql-insert			3	unique keys and VALUES	reference	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
+17.12	sql-update			3	CHECK constraints and predicates	reference	reference	guided	Compare a statement snapshot with updated rows and verify rollback
 17.12	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
 17.12	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
 17.12	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
@@ -337,7 +339,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
 18.7	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
 18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions	partitions	guided	Verify safe retention under concurrent writes
-18.7	dml-returning			3	mutation predicates	debt-receipts consume-queue	debt-receipts	guided	Reconcile returned and persisted rows after rollback
+18.7	dml-returning			3	mutation predicates	debt-receipts consume-queue reference	debt-receipts	guided	Reconcile returned and persisted rows after rollback
 18.7	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
 18.7	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
 18.7	function/lag(anycompatible,integer,anycompatible)			3	ordered partitions	alert-duration	alert-duration	guided	Preserve unclosed intervals with no successor
@@ -393,7 +395,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	queries-where			3	comparison predicates	march-boundary quiet-band	march-boundary	guided	Retest on 18.7 — Verify interval endpoints and NULL rejection
 18.7	queries-with-cte-materialization			3	WITH and EXPLAIN	shared-sales inline-endpoints	shared-sales	guided	Check pushdown and repeated evaluation in actual plans
 18.7	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced reference	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
-18.7	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty	archive-debt	guided	Pass modified rows between statements without relying on execution order
+18.7	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty reference	archive-debt	guided	Pass modified rows between statements without relying on execution order
 18.7	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain reference	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
 18.7	queries-with-search			3	recursive CTEs	venue-queue	venue-queue	guided	Distinguish traversal ordering from execution order
 18.7	queries-with-select			3	joins and aggregation	repair-line-credit arrival-cohorts month-retention market-fallback district-shortfall district-exposure	repair-line-credit	guided	Prove each intermediate result has the intended grain
@@ -409,13 +411,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-creatematerializedview			3	view definitions and unique indexes	views	views	guided	Distinguish unpopulated, stale and refreshed states
 18.7	sql-dropview			3	object dependencies and transactions	views	views	guided	Predict direct and transitive drops and verify rollback
 18.7	sql-createview			3	views and predicates	guarded-counter view-boundary views	guarded-counter	guided	Prove check options prevent out-of-scope writes
-18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
+18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs reference	revision-prune	guided	Prove removal is scoped to the intended revisions
 18.7	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
-18.7	sql-merge			3	join predicates and DML	merge-retire authoritative-stock	merge-retire	guided	Exercise absent sources and repeated matches safely
-18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
+18.7	sql-merge			3	join predicates and DML	merge-retire authoritative-stock reference	merge-retire	guided	Exercise absent sources and repeated matches safely
+18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes reference	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
 18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
+18.7	sql-insert			3	unique keys and VALUES	reference	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
+18.7	sql-update			3	CHECK constraints and predicates	reference	reference	guided	Compare a statement snapshot with updated rows and verify rollback
 18.7	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
 18.7	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
 18.7	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup

@@ -70,6 +70,29 @@ records. The runner prints SQL NULL as `NULL` to distinguish it from empty text.
 - CYCLE emits the repeated 2 at depth three with a true mark and four nodes in its path. That branch stops expanding.
   Referencing the recursive term twice in a self-join fails with `42P19`.
 
+## Trace writes on both sites
+
+Keep your submitted report read-only. The runner executes the following writes separately on their own tables. Before
+each run, predict the rows from RETURNING, the SQLSTATE for each rejected statement and the rows that a new session will
+read. The outer queries sort multirow results because RETURNING alone gives no ordering guarantee.
+
+- [INSERT](reference/sql-insert.case) starts with five units for arrival 1. ON CONFLICT uses the primary key to find the
+  existing row. Add the proposed `excluded.units` to get eight at the harbour or twelve at the depot. The zero offer for
+  arrival 2 fails the update condition and produces no receipt. Arrival 3 is new. Retrying it with DO NOTHING returns
+  zero rows. A plain duplicate key raises `23505` and rolls back arrival 4 too. Trying to update arrival 1 twice in a
+  single upsert raises `21000`.
+- [UPDATE](reference/sql-update.case) uses a data-changing common table expression (CTE). The outer SELECT sees nine
+  units in the base table through the statement snapshot. It reads the new balance through the CTE's RETURNING output.
+  Subtracting two from every reserve would take the second below zero. The check constraint rejects the whole update
+  with `23514`. Verify both balances in the next query.
+- [DELETE](reference/sql-delete.case) moves one pending ID to dispatched. The INSERT reads the deleted row through
+  RETURNING. Trying to move the remaining ID violates a foreign key from holds (`23503`). Explain why the failed move
+  leaves both tables unchanged and which ID the depot keeps.
+- [MERGE](reference/sql-merge.case) joins stock to incoming counts by ID. The first applicable WHEN wins, so a zero
+  count deletes a match before the general update rule can apply. ID 3 is new and ID 4 is unchanged. Compare
+  `merge_action()` with the returned units. DELETE returns the removed units, UPDATE and INSERT return new units and DO
+  NOTHING has no receipt. Which actions trade places at the depot? Two source rows updating ID 3 raise `21000`.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

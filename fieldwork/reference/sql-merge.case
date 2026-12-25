@@ -1,0 +1,23 @@
+case "$site" in
+    harbour) count_one=8; count_two=0; changes='UPDATE,1,8
+DELETE,2,4'; remaining='1,8' ;;
+    depot) count_one=0; count_two=7; changes='DELETE,1,5
+UPDATE,2,7'; remaining='2,7' ;;
+esac
+sql 'CREATE TABLE stock(id int PRIMARY KEY, units int NOT NULL);
+    INSERT INTO stock VALUES (1,5),(2,4),(4,9)'
+expect 'stock actions' "WITH changes AS (
+    MERGE INTO stock t USING (VALUES (1,$count_one),(2,$count_two),(3,6),(4,9)) s(id,units)
+    ON t.id=s.id
+    WHEN MATCHED AND s.units=0 THEN DELETE
+    WHEN MATCHED AND s.units<>t.units THEN UPDATE SET units=s.units
+    WHEN MATCHED THEN DO NOTHING
+    WHEN NOT MATCHED THEN INSERT VALUES (s.id,s.units)
+    RETURNING merge_action(),t.id,t.units)
+    SELECT * FROM changes ORDER BY id" "$changes
+INSERT,3,6"
+reject 'repeated stock match' 21000 'MERGE INTO stock t USING (VALUES (3,1),(3,2)) s(id,units)
+    ON t.id=s.id WHEN MATCHED THEN UPDATE SET units=s.units'
+expect 'stored stock' 'TABLE stock ORDER BY id' "$remaining
+3,6
+4,9"

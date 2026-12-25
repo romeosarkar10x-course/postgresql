@@ -1,0 +1,18 @@
+case "$site" in
+    harbour) sent=1; kept=2 ;;
+    depot) sent=2; kept=1 ;;
+esac
+sql "CREATE TABLE pending(id int PRIMARY KEY);
+    CREATE TABLE holds(id int REFERENCES pending);
+    CREATE TABLE dispatched(id int PRIMARY KEY);
+    INSERT INTO pending VALUES (1),(2);
+    INSERT INTO holds VALUES ($kept)"
+expect 'dispatch receipt' "WITH moved AS (
+    DELETE FROM pending WHERE id=$sent RETURNING id)
+    INSERT INTO dispatched SELECT id FROM moved RETURNING id" "$sent"
+reject 'held dispatch' 23503 'WITH moved AS (
+    DELETE FROM pending RETURNING id)
+    INSERT INTO dispatched SELECT id FROM moved'
+expect 'stored dispatches' "SELECT 'pending',id FROM pending UNION ALL
+    SELECT 'dispatched',id FROM dispatched ORDER BY 1,2" "dispatched,$sent
+pending,$kept"

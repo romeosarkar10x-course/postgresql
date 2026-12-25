@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 571 [course objectives](../audit/course.tsv) to 281 core entries on 17.12 and 282
+The [mappings](reviews.tsv) link all 571 [course objectives](../audit/course.tsv) to 283 core entries on 17.12 and 284
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -69,9 +69,10 @@ guided. Concurrent retention and pruning with runtime parameters remain open.
 The [view lab](../fieldwork/views.md) adds three guided entries per release for updating views, CREATE MATERIALIZED VIEW
 and DROP VIEW. It also exercises dependency tracking, nested check options and refresh with a reader holding a snapshot.
 
-The [SQL reference lab](../fieldwork/reference.md) adds four guided entries per release for SELECT, VALUES, identifiers
-and precedence. Each pin has 183 command IDs. The two [case files](../fieldwork/reference) match those commands by
-filename stem. Changing a case invalidates fingerprints for entries linked to the reference lab.
+The [SQL reference lab](../fieldwork/reference.md) adds six guided entries per release for SELECT, VALUES, INSERT,
+UPDATE, identifiers and precedence. DELETE and MERGE already had guided exercises. The six
+[case files](../fieldwork/reference) match 6 of 183 command IDs per pin by filename stem. Changing a case invalidates
+fingerprints for entries linked to the reference lab.
 
 Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to
@@ -146,7 +147,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 264 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 270 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

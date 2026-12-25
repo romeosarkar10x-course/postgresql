@@ -31,6 +31,28 @@ run() {
         for fixture in fieldwork/reference/*.case; do
             grep -Fxq "Checked $(basename "$fixture" .case)" "$scratch/log"
         done
+        grep -Fxq 'duplicate arrival rejected 23505' "$scratch/log"
+        grep -Fxq 'repeated upsert rejected 21000' "$scratch/log"
+        grep -Fxq 'overdrawn reserve rejected 23514' "$scratch/log"
+        grep -Fxq 'held dispatch rejected 23503' "$scratch/log"
+        grep -Fxq 'repeated stock match rejected 21000' "$scratch/log"
+        case "$1" in
+            harbour)
+                update='1,9,7'
+                deleted='DELETE,2,4'
+                sent='dispatched,1'
+                total='1,8'
+                ;;
+            depot)
+                update='1,9,3'
+                deleted='DELETE,1,5'
+                sent='dispatched,2'
+                total='1,12'
+                ;;
+        esac
+        for row in "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
+            grep -Fxq "$row" "$scratch/log"
+        done
         grep -Fxq 'multiple scalar rows rejected 21000' "$scratch/log"
         grep -Fxq 'missing lateral rejected 42P01' "$scratch/log"
         grep -Fxq '3,2,t,4' "$scratch/log"

@@ -1,0 +1,12 @@
+case "$site" in
+    harbour) used=2; left_over=7 ;;
+    depot) used=6; left_over=3 ;;
+esac
+sql 'CREATE TABLE reserves(id int PRIMARY KEY, units int NOT NULL CHECK(units>=0));
+    INSERT INTO reserves VALUES (1,9),(2,1)'
+expect 'reserve snapshot and receipt' "WITH changed AS (
+    UPDATE reserves SET units=units-$used WHERE id=1 RETURNING id,units)
+    SELECT r.id,r.units,c.units FROM reserves r JOIN changed c USING(id)" "1,9,$left_over"
+reject 'overdrawn reserve' 23514 'UPDATE reserves SET units=units-2'
+expect 'stored reserves' 'TABLE reserves ORDER BY id' "1,$left_over
+2,1"

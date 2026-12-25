@@ -1,0 +1,21 @@
+case "$site" in
+    harbour) offered=3; total=8 ;;
+    depot) offered=7; total=12 ;;
+esac
+sql 'CREATE TABLE arrivals(id int PRIMARY KEY, units int NOT NULL);
+    INSERT INTO arrivals VALUES (1,5),(2,4)'
+expect 'upsert receipts' "WITH received AS (
+    INSERT INTO arrivals VALUES (1,$offered),(2,0),(3,6)
+    ON CONFLICT (id) DO UPDATE SET units=arrivals.units+excluded.units
+    WHERE excluded.units>0 RETURNING id,units)
+    SELECT * FROM received ORDER BY id" "1,$total
+3,6"
+expect 'skip existing arrival' 'WITH skipped AS (
+    INSERT INTO arrivals VALUES (3,9) ON CONFLICT DO NOTHING RETURNING id)
+    SELECT count(*) FROM skipped' '0'
+reject 'duplicate arrival' 23505 'INSERT INTO arrivals VALUES (4,1),(1,9)'
+reject 'repeated upsert' 21000 'INSERT INTO arrivals VALUES (1,1),(1,2)
+    ON CONFLICT (id) DO UPDATE SET units=excluded.units'
+expect 'stored arrivals' 'TABLE arrivals ORDER BY id' "1,$total
+2,4
+3,6"

@@ -125,7 +125,7 @@ const terminal = {
     ],
     reference: [
         "Predict SELECT and VALUES results and report the largest load per dock",
-        "Exact CSV, misuse SQLSTATEs, changed ties and empty docks, alternative and rejected reports on both releases (tests/reference.sh)",
+        "Exact CSV, DML receipts and stored rows, SQLSTATEs, changed data, alternative and rejected reports on both releases (tests/reference.sh)",
     ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",

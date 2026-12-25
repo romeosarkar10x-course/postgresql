@@ -15,7 +15,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Cluster initialization](../tests/initialize.sh) tested two settings profiles, a changed CSV layout, an alternative load and rejected submissions on both releases.                                                                            |
 | scripted  |   1 | [Authentication](../tests/authentication.sh) tested peer maps, ordered rules, TLS, SCRAM expiry, rotated certificates and [provider failures](../fieldwork/providers.md) on both releases.                                                     |
 | scripted  |   1 | [Table kinds](../tests/tables.sh) verified session visibility, clean and immediate restarts, inherited and partitioned scans and foreign writes on both releases.                                                                              |
-| scripted  |   1 | [SQL reference](../tests/reference.sh) checked SELECT and VALUES results and SQLSTATEs, alternative reports and incorrect submissions on both releases.                                                                                        |
+| scripted  |   1 | [SQL reference](../tests/reference.sh) checked query results, DML effects and SQLSTATEs, alternative reports and incorrect submissions on both releases.                                                                                       |
 | scripted  |   1 | [Views](../tests/views.sh) verified nested check options, stale and refreshed rows with a concurrent reader and reversible dependency cascades on both releases.                                                                               |
 | scripted  |   1 | [Partitions](../tests/partitions.sh) tested default conflicts, row preservation, attachment, detachment, range, list and hash routing and actual scans with and without pruning on both releases.                                              |
 | scripted  |   1 | [Order modeling](../tests/orders.sh) tested both receipt policies, a reversible cascade, competing prices and refunds, alternative solutions and rejection of an unlocked refund function on both releases.                                    |
@@ -155,7 +155,7 @@ Cache the [Debian packages](../fieldwork/operations.md#install-postgresql-packag
 Follow the [build setup](../fieldwork/operations.md#build-postgresql-from-source) and run
 `sh tests/source-build.sh /tmp/course-manual` for both source archives.
 
-Run `sh tests/reference.sh` for [SELECT and VALUES](../fieldwork/reference.md) with both pinned images cached. Run
+Run `sh tests/reference.sh` for [query and DML cases](../fieldwork/reference.md) with both pinned images cached. Run
 `sh tests/tables.sh` for [table kinds](../fieldwork/tables.md), `sh tests/partitions.sh` for
 [partitioning](../fieldwork/partitions.md), `sh tests/views.sh` for [views](../fieldwork/views.md) and
 `sh tests/orders.sh` for [order modeling](../fieldwork/orders.md) with both pinned images cached. Run
