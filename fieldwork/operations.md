@@ -197,6 +197,31 @@ Docker removes both clusters on exit. Repeat without the walkthrough using
 `DRILL_ROWS=46 ./fieldwork/run.sh rollout > rollout-repeat.log 2>&1` (16 to 10,000 initial parcels). Predict the final
 count and compare lag and latency with the first run.
 
+## Monitoring and incident response
+
+Run `./fieldwork/run.sh monitoring > monitoring.log 2>&1`. Predict which readings will increase with the number of
+receipts. The [drill](monitoring.sh) samples each signal before a fault, at the alert and after the response. These
+thresholds suit this small synthetic workload. Use workload history and service objectives to choose live limits.
+
+| Alert                                           | Response and evidence to save                                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Receipt lookup takes at least 200 ms            | Remove the injected delay. Time the same ID again on the server.                                                               |
+| One or more clerks blocked                      | Capture waiting and blocking PIDs and the wait event. Roll back the test blocker and verify the clerk gets receipt 1.          |
+| Scratch table reaches 256 KiB                   | Truncate only the disposable export. Verify allocated space falls.                                                             |
+| A batch generates at least 256 KiB of WAL       | Reduce the batch to one row. Compare cluster-wide WAL insert positions across each batch.                                      |
+| At least 32 heap pages lack the all-visible bit | After the bulk update, run vacuum. Capture the scan phase and scanned versus total pages, then check the visibility map again. |
+| Standby trails primary flush by at least 32 KiB | Resume paused replay. Wait for the recorded WAL position and compare the imported count with the expected total.               |
+| Receipt dump is at least two seconds old        | Replace the stale dump. Restore in a clean database and verify updated receipts before clearing the alert.                     |
+
+Save the final incident report. Each recovery time runs from detecting the breach through verifying the response,
+including client startup and polling. Compare the WAL generated per batch with scratch space retained. Explain why a
+smaller batch can still generate substantial WAL across a whole import and why a missing visibility bit alone cannot
+diagnose stalled vacuum.
+
+Docker removes both clusters and the dump on exit. Repeat independently with
+`DRILL_ROWS=7500 ./fieldwork/run.sh monitoring > monitoring-repeat.log 2>&1` (1,000 to 10,000 receipts). Compare the
+slowest recovery in each report and suggest a preventive change.
+
 ## Review
 
 For each exercise require an explicit prediction, a reproducible command, actual numeric or SQLSTATE evidence, an
