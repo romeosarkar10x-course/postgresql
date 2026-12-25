@@ -1,0 +1,5 @@
+sql "CREATE TABLE measured_load(units integer, cost integer) WITH (autovacuum_enabled=false);
+    INSERT INTO measured_load SELECT $shipment,i FROM generate_series(1,10) AS i"
+reject 'unknown sample column' 42703 'ANALYZE measured_load (absent)'
+sql 'ANALYZE measured_load (units)'
+expect 'sampled columns' "SELECT attname,most_common_vals FROM pg_stats WHERE tablename='measured_load'" "units,{$shipment}"

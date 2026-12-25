@@ -1,0 +1,8 @@
+sql 'CREATE ROLE image_keeper'
+image_oid=$(sql "SELECT lo_from_bytea(0,convert_to('box$shipment','UTF8'))")
+sql "ALTER LARGE OBJECT $image_oid OWNER TO image_keeper"
+reject 'unknown image owner' 42704 "ALTER LARGE OBJECT $image_oid OWNER TO missing_keeper"
+expect 'image ownership' "SET ROLE image_keeper;
+    SELECT pg_get_userbyid(lomowner),convert_from(lo_get(oid),'UTF8') FROM pg_largeobject_metadata
+    WHERE oid=$image_oid" "image_keeper,box$shipment"
+sql "SELECT lo_unlink($image_oid); DROP ROLE image_keeper" > /dev/null

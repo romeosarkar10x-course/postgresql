@@ -453,6 +453,50 @@ Before each DROP, draw the dependencies and predict why the first attempt raises
   [DROP TEXT SEARCH CONFIGURATION](reference/sql-droptsconfig.case) removes a copy and its dependent view with CASCADE.
   Verify that the original simple configuration still works.
 
+## Measure loads and rebuild storage
+
+Use 5 for the harbour shipment and 8 for the depot. For each case, predict the evidence you can still read after the
+rejected statement.
+
+- [CREATE STATISTICS](reference/sql-createstatistics.case) registers a joint distinct count for dock and lane. A
+  duplicate name raises `42710`. Look at the definition and its missing sample before ANALYZE. Each dock appears with
+  exactly one lane. How many distinct pairs should the sample show?
+  [ALTER STATISTICS](reference/sql-alterstatistics.case) sets a target for another pair. Which target remains after an
+  attempt to change an unknown object (`42704`)? [DROP STATISTICS](reference/sql-dropstatistics.case) removes the
+  definition. A repeated drop raises `42704`. Predict the bay value left in the table.
+- [ANALYZE](reference/sql-analyze.case) requests just the units column. An unknown column raises `42703`. Predict the
+  rows in pg_stats and the most common value when all ten loads have the same quantity.
+  [VACUUM](reference/sql-vacuum.case) fails in a transaction block (`25001`). After running it separately, compare the
+  live row estimate in pg_class with the surviving load. Larger tables can have approximate estimates.
+- [CLUSTER](reference/sql-cluster.case) needs an index on the first run (`42704`). Compare insertion order with tuple
+  locations after the rewrite. Explain why a report still needs ORDER BY. [REINDEX](reference/sql-reindex.case) rejects
+  a table passed as an index (`42809`). Compare the index file number before and after the rebuild, then check validity
+  and the original row.
+- [CHECKPOINT](reference/sql-checkpoint.case) rejects an unprivileged observer (`42501`). After a logged write and a
+  checkpoint by the cluster owner, compare the checkpoint WAL positions. Why compare positions instead of predicting a
+  fixed byte offset?
+
+## Manage a disposable cluster
+
+Keep these changes in the runner's temporary cluster. Each case creates its own resources. Trace which commands need a
+fresh connection and which operate on a shared catalog.
+
+- [CREATE DATABASE](reference/sql-createdatabase.case) copies template0. A repeated name raises `42P04`. Connect to the
+  copy and check its connection limit. [ALTER DATABASE](reference/sql-alterdatabase.case) sets work_mem for new
+  connections to the routing database. Predict the value on login and explain why renaming an absent database fails
+  (`3D000`). [DROP DATABASE](reference/sql-dropdatabase.case) fails when connected to the target (`55006`). Which
+  database can you use to finish the drop and verify the catalog?
+- [CREATE TABLESPACE](reference/sql-createtablespace.case) points to an empty directory outside the data directory.
+  Reusing the name raises `42710`. Trace a table to its path through pg_class and pg_tablespace.
+  [ALTER TABLESPACE](reference/sql-altertablespace.case) sets random_page_cost. Which option survives an unknown setting
+  (`22023`)? [DROP TABLESPACE](reference/sql-droptablespace.case) encounters a table (`55000`). Move it to pg_default,
+  remove the empty tablespace and check the row before the cluster disappears.
+- [ALTER SYSTEM](reference/sql-altersystem.case) writes a lock timeout to postgresql.auto.conf. A reset in a transaction
+  block fails (`25001`). Read the file through pg_file_settings, then verify the separate reset removed the entry. This
+  case skips reload. Why would a file entry alone be insufficient evidence of a live timeout?
+- [ALTER LARGE OBJECT](reference/sql-alterlargeobject.case) transfers a label stored as bytes. An unknown owner raises
+  `42704`. Switch to the new owner and decode the bytes before the runner unlinks the object and drops the role.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

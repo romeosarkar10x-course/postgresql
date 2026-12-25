@@ -1,0 +1,4 @@
+sql 'CREATE DATABASE retired_db'
+PGDATABASE=retired_db reject 'drop connected database' 55006 'DROP DATABASE retired_db'
+sql 'DROP DATABASE retired_db'
+expect 'retired database gone' "SELECT count(*) FROM pg_database WHERE datname='retired_db'" '0'

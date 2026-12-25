@@ -3,7 +3,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	role-membership			2	login roles and ownership	roles	roles	guided	Justify inheritance and switching separately for three memberships
 17.12	runtime-config-logging-what			2	extended query protocol	roles	roles	guided	Audit successful and failed binds while retaining statements
 17.12	config-setting-sql			2	roles and database connections	settings	settings	guided	Resolve login scopes and session resets on a new brief
-17.12	sql-altersystem			2	administrator privileges	settings	settings	guided	Restore persistent overrides and verify after restart
+17.12	sql-altersystem			2	administrator privileges	settings reference	settings	guided	Restore persistent overrides and verify after restart
 17.12	view-pg-file-settings			2	configuration file syntax	settings	settings	guided	Identify the rejected line and compare with live settings
 17.12	view-pg-settings			2	setting units and server lifecycle	settings	settings	guided	Explain changes in source and pending_restart independently
 17.12	app-initdb			2	locale names and character encodings	initialize utilities	initialize	guided	Choose checksum flags and encoding for a new deployment
@@ -261,6 +261,21 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createtstemplate			3	dictionary initialization and lexemes	reference	reference	guided	Use a new template to normalize a label
 17.12	sql-altertstemplate			3	dictionary dependencies	reference	reference	guided	Verify dictionary output after a template rename
 17.12	sql-droptstemplate			3	template dependencies	reference	reference	guided	Predict which dictionaries disappear under CASCADE
+17.12	sql-createstatistics			3	joint distinct counts	reference	reference	guided	Separate a statistics definition from sampled data
+17.12	sql-alterstatistics			3	statistics targets	reference	reference	guided	Verify the target of one multicolumn statistic
+17.12	sql-dropstatistics			3	statistics ownership	reference	reference	guided	Remove a statistic while preserving source rows
+17.12	sql-createdatabase			3	connection limits and templates	reference	reference	guided	Verify the connection limit from a new database
+17.12	sql-alterdatabase			3	session defaults	reference	reference	guided	Check a database default from a fresh connection
+17.12	sql-dropdatabase			3	active connections	reference	reference	guided	Explain why the connected database cannot be dropped
+17.12	sql-createtablespace			3	server paths and table storage	reference	reference	guided	Locate a relation in a new tablespace
+17.12	sql-altertablespace			3	planner cost settings	reference	reference	guided	Verify a tablespace cost after a rejected option
+17.12	sql-droptablespace			3	relation placement	reference	reference	guided	Move a table before retiring its tablespace
+17.12	sql-alterlargeobject			3	object identifiers and roles	reference	reference	guided	Verify the new owner can retrieve unchanged bytes
+17.12	sql-analyze			3	column statistics	reference	reference	guided	Predict which columns get statistics after selective analysis
+17.12	sql-checkpoint			3	WAL positions and privileges	reference	reference	guided	Compare checkpoint locations after a privileged request
+17.12	sql-cluster			3	index order and tuple locations	reference	reference	guided	Check the physical order after a heap rewrite
+17.12	sql-reindex			3	indexes and relation files	reference	reference	guided	Identify a replacement index file and verify its validity
+17.12	sql-vacuum			3	dead tuples and row estimates	reference	reference	guided	Check the live row estimate after a deletion
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -404,7 +419,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	role-membership			2	login roles and ownership	roles	roles	guided	Justify inheritance and switching separately for three memberships
 18.7	runtime-config-logging-what			2	extended query protocol	roles	roles	guided	Audit successful and failed binds while retaining statements
 18.7	config-setting-sql			2	roles and database connections	settings	settings	guided	Resolve login scopes and session resets on a new brief
-18.7	sql-altersystem			2	administrator privileges	settings	settings	guided	Restore persistent overrides and verify after restart
+18.7	sql-altersystem			2	administrator privileges	settings reference	settings	guided	Restore persistent overrides and verify after restart
 18.7	view-pg-file-settings			2	configuration file syntax	settings	settings	guided	Identify the rejected line and compare with live settings
 18.7	view-pg-settings			2	setting units and server lifecycle	settings	settings	guided	Explain changes in source and pending_restart independently
 18.7	app-initdb			2	locale names and character encodings	initialize utilities	initialize	guided	Choose checksum flags and encoding for a new deployment
@@ -663,6 +678,21 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createtstemplate			3	dictionary initialization and lexemes	reference	reference	guided	Use a new template to normalize a label
 18.7	sql-altertstemplate			3	dictionary dependencies	reference	reference	guided	Verify dictionary output after a template rename
 18.7	sql-droptstemplate			3	template dependencies	reference	reference	guided	Predict which dictionaries disappear under CASCADE
+18.7	sql-createstatistics			3	joint distinct counts	reference	reference	guided	Separate a statistics definition from sampled data
+18.7	sql-alterstatistics			3	statistics targets	reference	reference	guided	Verify the target of one multicolumn statistic
+18.7	sql-dropstatistics			3	statistics ownership	reference	reference	guided	Remove a statistic while preserving source rows
+18.7	sql-createdatabase			3	connection limits and templates	reference	reference	guided	Verify the connection limit from a new database
+18.7	sql-alterdatabase			3	session defaults	reference	reference	guided	Check a database default from a fresh connection
+18.7	sql-dropdatabase			3	active connections	reference	reference	guided	Explain why the connected database cannot be dropped
+18.7	sql-createtablespace			3	server paths and table storage	reference	reference	guided	Locate a relation in a new tablespace
+18.7	sql-altertablespace			3	planner cost settings	reference	reference	guided	Verify a tablespace cost after a rejected option
+18.7	sql-droptablespace			3	relation placement	reference	reference	guided	Move a table before retiring its tablespace
+18.7	sql-alterlargeobject			3	object identifiers and roles	reference	reference	guided	Verify the new owner can retrieve unchanged bytes
+18.7	sql-analyze			3	column statistics	reference	reference	guided	Predict which columns get statistics after selective analysis
+18.7	sql-checkpoint			3	WAL positions and privileges	reference	reference	guided	Compare checkpoint locations after a privileged request
+18.7	sql-cluster			3	index order and tuple locations	reference	reference	guided	Check the physical order after a heap rewrite
+18.7	sql-reindex			3	indexes and relation files	reference	reference	guided	Identify a replacement index file and verify its validity
+18.7	sql-vacuum			3	dead tuples and row estimates	reference	reference	guided	Check the live row estimate after a deletion
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback

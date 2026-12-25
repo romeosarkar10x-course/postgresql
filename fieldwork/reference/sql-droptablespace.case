@@ -1,0 +1,9 @@
+mkdir "$work/archive"
+sql "CREATE TABLESPACE archive_space LOCATION '$work/archive'"
+sql "CREATE TABLE archive_store(units integer) TABLESPACE archive_space;
+    INSERT INTO archive_store VALUES ($shipment)"
+reject 'occupied archive space' 55000 'DROP TABLESPACE archive_space'
+sql 'ALTER TABLE archive_store SET TABLESPACE pg_default'
+sql 'DROP TABLESPACE archive_space'
+rmdir "$work/archive"
+expect 'relocated archive' "SELECT (SELECT count(*) FROM pg_tablespace WHERE spcname='archive_space'),units FROM archive_store" "0,$shipment"

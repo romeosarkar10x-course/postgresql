@@ -1,0 +1,11 @@
+mkdir "$work/cargo"
+sql "CREATE TABLESPACE cargo_space LOCATION '$work/cargo'"
+reject 'duplicate cargo space' 42710 "CREATE TABLESPACE cargo_space LOCATION '$work/cargo'"
+sql "CREATE TABLE cargo_store(units integer) TABLESPACE cargo_space;
+    INSERT INTO cargo_store VALUES ($shipment)"
+expect 'cargo storage' "SELECT spcname,pg_tablespace_location(t.oid)='$work/cargo',units
+    FROM pg_tablespace t JOIN pg_class c ON c.reltablespace=t.oid CROSS JOIN cargo_store
+    WHERE c.oid='cargo_store'::regclass" "cargo_space,t,$shipment"
+sql 'DROP TABLE cargo_store'
+sql 'DROP TABLESPACE cargo_space'
+rmdir "$work/cargo"

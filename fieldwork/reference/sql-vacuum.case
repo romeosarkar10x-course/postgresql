@@ -1,0 +1,6 @@
+sql "CREATE TABLE swept_load(units integer) WITH (autovacuum_enabled=false);
+    INSERT INTO swept_load VALUES (1),($shipment); DELETE FROM swept_load WHERE units=1"
+reject 'vacuum in transaction' 25001 'BEGIN; VACUUM swept_load'
+sql 'VACUUM swept_load'
+expect 'swept load estimate' "SELECT reltuples,units FROM pg_class CROSS JOIN swept_load
+    WHERE oid='swept_load'::regclass" "1,$shipment"

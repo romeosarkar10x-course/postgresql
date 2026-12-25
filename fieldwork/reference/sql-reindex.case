@@ -1,0 +1,6 @@
+sql "CREATE TABLE repaired_load(units integer PRIMARY KEY); INSERT INTO repaired_load VALUES ($shipment)"
+old_file=$(sql "SELECT pg_relation_filenode('repaired_load_pkey')")
+reject 'reindex heap as index' 42809 'REINDEX INDEX repaired_load'
+sql 'REINDEX INDEX repaired_load_pkey'
+expect 'replacement index' "SELECT pg_relation_filenode(indexrelid)<>$old_file,indisvalid,units
+    FROM pg_index CROSS JOIN repaired_load WHERE indexrelid='repaired_load_pkey'::regclass" "t,t,$shipment"

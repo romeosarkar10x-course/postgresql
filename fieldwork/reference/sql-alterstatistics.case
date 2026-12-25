@@ -1,0 +1,5 @@
+sql "CREATE TABLE route_load(dock integer, route integer);
+    CREATE STATISTICS route_pairs ON dock,route FROM route_load;
+    ALTER STATISTICS route_pairs SET STATISTICS $shipment"
+reject 'unknown statistics target' 42704 'ALTER STATISTICS absent_pairs SET STATISTICS 0'
+expect 'route target' "SELECT stxname,stxstattarget FROM pg_statistic_ext WHERE stxname='route_pairs'" "route_pairs,$shipment"

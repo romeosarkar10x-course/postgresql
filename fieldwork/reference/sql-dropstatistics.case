@@ -1,0 +1,6 @@
+sql "CREATE TABLE bay_load(dock integer, bay integer);
+    INSERT INTO bay_load VALUES (1,$shipment);
+    CREATE STATISTICS bay_pairs ON dock,bay FROM bay_load;
+    DROP STATISTICS bay_pairs"
+reject 'remove bay statistics twice' 42704 'DROP STATISTICS bay_pairs'
+expect 'remaining bay' "SELECT (SELECT count(*) FROM pg_statistic_ext WHERE stxname='bay_pairs'),bay FROM bay_load" "0,$shipment"

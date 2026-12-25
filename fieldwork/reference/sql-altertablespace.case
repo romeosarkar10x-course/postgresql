@@ -1,0 +1,7 @@
+mkdir "$work/parcel"
+sql "CREATE TABLESPACE parcel_space LOCATION '$work/parcel'"
+sql "ALTER TABLESPACE parcel_space SET (random_page_cost=$shipment)"
+reject 'unknown parcel option' 22023 'ALTER TABLESPACE parcel_space SET (parcel_cost=1)'
+expect 'parcel cost' "SELECT spcname,spcoptions FROM pg_tablespace WHERE spcname='parcel_space'" "parcel_space,{random_page_cost=$shipment}"
+sql 'DROP TABLESPACE parcel_space'
+rmdir "$work/parcel"

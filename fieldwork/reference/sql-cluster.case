@@ -1,0 +1,7 @@
+sql "CREATE TABLE sorted_load(units integer);
+    INSERT INTO sorted_load VALUES ($shipment),(1);
+    CREATE INDEX load_order ON sorted_load(units)"
+reject 'unspecified initial order' 42704 'CLUSTER sorted_load'
+sql 'CLUSTER sorted_load USING load_order'
+expect 'physical load order' "SELECT indisclustered,array_agg(units ORDER BY s.ctid)
+    FROM pg_index CROSS JOIN sorted_load s WHERE indexrelid='load_order'::regclass GROUP BY indisclustered" "t,\"{1,$shipment}\""

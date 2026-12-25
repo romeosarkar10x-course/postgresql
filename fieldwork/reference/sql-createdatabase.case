@@ -1,0 +1,4 @@
+sql "CREATE DATABASE intake_db TEMPLATE template0 CONNECTION LIMIT $shipment"
+reject 'duplicate intake database' 42P04 'CREATE DATABASE intake_db'
+PGDATABASE=intake_db expect 'new intake connection' 'SELECT current_database(),datconnlimit FROM pg_database WHERE datname=current_database()' "intake_db,$shipment"
+sql 'DROP DATABASE intake_db'

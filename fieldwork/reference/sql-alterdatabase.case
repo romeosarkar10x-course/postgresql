@@ -1,0 +1,5 @@
+sql 'CREATE DATABASE routing_db'
+sql "ALTER DATABASE routing_db SET work_mem = '${shipment}MB'"
+reject 'rename missing database' 3D000 'ALTER DATABASE missing_db RENAME TO routing_db'
+PGDATABASE=routing_db expect 'routing login default' "SELECT current_database(),current_setting('work_mem')" "routing_db,${shipment}MB"
+sql 'DROP DATABASE routing_db'

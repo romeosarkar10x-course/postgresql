@@ -1,0 +1,8 @@
+sql "CREATE TABLE lane_load(dock integer, lane integer);
+    INSERT INTO lane_load SELECT i,i FROM generate_series(1,$shipment) AS i;
+    CREATE STATISTICS lane_pairs (ndistinct) ON dock,lane FROM lane_load"
+reject 'duplicate lane statistics' 42710 'CREATE STATISTICS lane_pairs ON dock,lane FROM lane_load'
+expect 'before sampling lanes' "SELECT stxkind,d.stxdndistinct FROM pg_statistic_ext s
+    LEFT JOIN pg_statistic_ext_data d ON d.stxoid=s.oid WHERE stxname='lane_pairs'" '{d},NULL'
+sql 'ANALYZE lane_load'
+expect 'distinct lane pairs' "SELECT n_distinct::text::json->>'1, 2' FROM pg_stats_ext WHERE statistics_name='lane_pairs'" "$shipment"

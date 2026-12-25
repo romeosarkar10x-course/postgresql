@@ -178,6 +178,21 @@ run() {
             "scan_template,{dock$shipment}" 'removed bin template'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'duplicate lane statistics rejected 42710' 'unknown statistics target rejected 42704' \
+            'remove bay statistics twice rejected 42704' 'duplicate intake database rejected 42P04' \
+            'rename missing database rejected 3D000' 'drop connected database rejected 55006' \
+            'duplicate cargo space rejected 42710' 'unknown parcel option rejected 22023' \
+            'occupied archive space rejected 55000' 'persistent change in transaction rejected 25001' \
+            'unknown image owner rejected 42704' 'unknown sample column rejected 42703' \
+            'unprivileged checkpoint rejected 42501' 'unspecified initial order rejected 42704' \
+            'reindex heap as index rejected 42809' 'vacuum in transaction rejected 25001' \
+            '{d},NULL' 'distinct lane pairs' "route_pairs,$shipment" 'remaining bay' "intake_db,$shipment" \
+            "routing_db,${shipment}MB" 'retired database gone' "cargo_space,t,$shipment" \
+            "parcel_space,{random_page_cost=$shipment}" 'relocated archive' "${shipment}s,t" \
+            'removed persistent timeout' "image_keeper,box$shipment" "units,{$shipment}" 'checkpoint advanced' \
+            "t,\"{1,$shipment}\"" 'replacement index' 'swept load estimate'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

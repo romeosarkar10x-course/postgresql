@@ -1,0 +1,8 @@
+sql 'CREATE ROLE dock_observer'
+reject 'unprivileged checkpoint' 42501 'SET ROLE dock_observer; CHECKPOINT'
+prior_lsn=$(sql 'SELECT checkpoint_lsn FROM pg_control_checkpoint()')
+sql "CREATE TABLE checkpoint_load(units integer); INSERT INTO checkpoint_load VALUES ($shipment)"
+sql 'CHECKPOINT'
+expect 'checkpoint advanced' "SELECT checkpoint_lsn>'$prior_lsn'::pg_lsn,units
+    FROM pg_control_checkpoint() CROSS JOIN checkpoint_load" "t,$shipment"
+sql 'DROP ROLE dock_observer'

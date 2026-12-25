@@ -1,0 +1,6 @@
+sql "ALTER SYSTEM SET lock_timeout = '${shipment}s'"
+reject 'persistent change in transaction' 25001 'BEGIN; ALTER SYSTEM RESET lock_timeout'
+expect 'persistent timeout' "SELECT setting,applied FROM pg_file_settings
+    WHERE name='lock_timeout' AND sourcefile='$cluster/postgresql.auto.conf'" "${shipment}s,t"
+sql 'ALTER SYSTEM RESET lock_timeout'
+expect 'removed persistent timeout' "SELECT count(*) FROM pg_file_settings WHERE name='lock_timeout'" '0'
