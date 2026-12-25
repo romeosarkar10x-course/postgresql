@@ -83,6 +83,23 @@ Require successful reads through the application role and rejection of stale wri
 This exercise uses one checkout client, fresh connections and insert-only orders. A live service also needs to drain
 in-flight writes, handle pooled clients and account for updates, deletes and external payment effects.
 
+## Connections and overload
+
+Run `./fieldwork/run.sh connections`. Budget three server connections across two app replicas and one reserved superuser
+slot. Assume no other clients. Predict each pool's maximum size and what an extra ordinary login will see.
+
+The [drill](connections.sh) uses a persistent psql connection as a one-slot transaction pool. One replica locks the last
+order. The other hands the same backend to successive requests. Record its PID and the tenant visible after `SET`, then
+after cleanup and `SET LOCAL`. Why would relying on a previous request's session settings be unsafe?
+
+Save the rejected login and the fresh administrator's cancellation under load. Compare the two cancellation messages
+with SQLSTATE 57014. Only lock timeout 55P03 triggers a retry, with 100 ms and 200 ms pauses before attempts two and
+three. Verify zero committed charges after exhaustion. Once the lock clears, a new request must charge the first and
+last orders exactly once each on the original backend. The disposable container exits and removes its cluster.
+
+Repeat with `DRILL_ROWS=81 ./fieldwork/run.sh connections` (2 to 10,000 orders). Record the changed IDs and explain how
+another app replica or an ordinary monitoring login would change the connection budget.
+
 ## A queue with two clerks
 
 Run `./fieldwork/run.sh contention`. Predict which of two jobs SKIP LOCKED can claim while job 1 is locked. The script
