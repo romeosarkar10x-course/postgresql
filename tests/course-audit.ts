@@ -1,3 +1,4 @@
+import { changeAnswers } from "./change-probes.ts";
 import { reportAnswers } from "./report-probes.ts";
 import { writeFileSync } from "node:fs";
 import { loadCourse } from "../server/course.ts";
@@ -27,16 +28,9 @@ const targeted = new Set([
     "statement-summary",
     "transfer-boundary",
     "private-margin",
-    "restock-transfer",
-    "debt-receipts",
-    "replay-credit",
-    "stock-floor",
-    "bin-design",
-    "stock-import",
 ]);
 
 function sqlGap(q: Quest) {
-    if (q.id === "stock-floor") return "Review transfer to fresh data";
     if (
         targeted.has(q.id) ||
         q.difficulty === "Debug" ||
@@ -68,6 +62,7 @@ function assessment(q: Quest): [string, string, string] {
                 sqlGap(q),
             ];
         case "change": {
+            changeAnswers(q);
             const probes: Record<string, string> = {
                 "stock-floor": "Repaired rows, validated constraint and accepted and rejected inserts",
                 "bin-design": "Catalog shape, key, duplicate, null and nonpositive slot probes",
@@ -75,11 +70,12 @@ function assessment(q: Quest): [string, string, string] {
             };
             return [
                 "server/changes.ts",
-                probes[q.id] ??
+                (probes[q.id] ??
                     "Stock and staging on two inventories" +
                         (/\bRETURNING\b/i.test(q.solution) ? " plus returned columns and rows" : "") +
-                        (q.id === "replay-credit" ? " after replay" : ""),
-                sqlGap(q),
+                        (q.id === "replay-credit" ? " after first run and replay" : "")) +
+                    ". Reference, alternative and incorrect change (tests/change-probes.ts)",
+                "Review transfer to fresh data",
             ];
         }
         case "investigation":

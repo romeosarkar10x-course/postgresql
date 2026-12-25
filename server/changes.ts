@@ -22,7 +22,7 @@ async function check(c: pg.Client, id: string) {
     }
     if (
         !(await matches(
-            "SELECT array_agg((id,revision,units)::text ORDER BY id,revision)=ARRAY['(2,1,5)','(2,3,12)','(5,1,7)'] FROM staging",
+            "SELECT array_agg((id,revision,units)::text ORDER BY id,revision)=ARRAY['(2,1,5)','(2,2,15)','(2,3,12)','(5,1,7)'] FROM staging",
         ))
     )
         return "Preserve the incoming staging rows.";
@@ -122,26 +122,33 @@ async function gradeWrite(q: Quest, parts: ReturnType<typeof inspect>) {
         for (const fixture of ["Visible", "Hidden"]) {
             if (fixture === "Hidden")
                 await c.query(`UPDATE stock SET units=2 WHERE id=2;
-                INSERT INTO stock VALUES(4,-9),(6,4),(7,22),(8,0),(13,8);
-                INSERT INTO staging VALUES(4,1,2),(4,2,0),(6,3,9),(6,5,3),(9,2,-4),(9,4,6),(10,1,0),(13,1,8),(11,1,-3),(11,2,3),(12,1,0),(12,2,2),(12,3,-2)`);
+                INSERT INTO stock VALUES(4,-9),(6,4),(7,22),(8,0),(13,8),(14,-9),(15,2);
+                INSERT INTO staging VALUES(4,1,2),(4,2,0),(6,3,9),(6,5,3),(9,2,-4),(9,4,6),(10,1,0),(13,1,8),(11,1,-3),(11,2,3),(12,1,0),(12,2,2),(12,3,-2),
+                (8,1,0),(15,1,-2),(16,1,14),(16,2,7)`);
             const expected = await run(inspect(q.solution, true));
-            const actual = await run(q.id === "replay-credit" ? [...parts, ...parts] : parts);
-            for (const key of ["stock", "staging", "receipts"] as const) {
-                if (key === "receipts" && !expected.receipts.length) continue;
-                if (JSON.stringify(expected[key]) !== JSON.stringify(actual[key])) {
-                    if (key === "receipts")
-                        return fixture + " fixture • Check the RETURNING column names, values and affected rows.";
-                    const rows = expected[key];
-                    const index = rows.findIndex((row, i) => JSON.stringify(actual[key][i]) !== JSON.stringify(row));
-                    return (
-                        fixture +
-                        " fixture • Check " +
-                        key +
-                        " in key order. " +
-                        (index < 0
-                            ? "Unexpected extra rows."
-                            : "First expected difference at " + JSON.stringify(rows[index]) + ".")
-                    );
+            // A half-credit on each call reaches the expected total only after replay.
+            const attempts = q.id === "replay-credit" ? [parts, [...parts, ...parts]] : [parts];
+            for (const attempt of attempts) {
+                const actual = await run(attempt);
+                for (const key of ["stock", "staging", "receipts"] as const) {
+                    if (key === "receipts" && !expected.receipts.length) continue;
+                    if (JSON.stringify(expected[key]) !== JSON.stringify(actual[key])) {
+                        if (key === "receipts")
+                            return fixture + " fixture • Check the RETURNING column names, values and affected rows.";
+                        const rows = expected[key];
+                        const index = rows.findIndex(
+                            (row, i) => JSON.stringify(actual[key][i]) !== JSON.stringify(row),
+                        );
+                        return (
+                            fixture +
+                            " fixture • Check " +
+                            key +
+                            " in key order. " +
+                            (index < 0
+                                ? "Unexpected extra rows."
+                                : "First expected difference at " + JSON.stringify(rows[index]) + ".")
+                        );
+                    }
                 }
             }
         }
@@ -165,7 +172,7 @@ export async function gradeChange(q: Quest, sql: string) {
             return "Submit up to ten table or data changes. SELECT output cannot demonstrate a migration.";
         if (q.area === "Writes" && id !== "stock-import") return await gradeWrite(q, parts);
         return await sandbox(async (c) => {
-            await c.query("INSERT INTO stock VALUES(4,-9)");
+            await c.query("INSERT INTO stock VALUES(4,-9); INSERT INTO staging VALUES(2,2,15)");
             for (let i = 0; i < (id === "stock-import" ? 2 : 1); i++) {
                 for (const [index, part] of parts.entries()) await c.query({ text: part.sql, name: "change" + index });
                 const error = await check(c, id);

@@ -1,3 +1,4 @@
+import { changeAnswers, changeProbes } from "./change-probes.ts";
 import { reportAnswers, reportProbes } from "./report-probes.ts";
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
@@ -61,6 +62,16 @@ test("each report has exactly one pair of distinct, applicable SQL substitutions
     assert.deepEqual(Object.keys(reportProbes).sort(), reports.map((q) => q.id).sort());
     for (const q of reports) {
         const { alternative, mistake } = reportAnswers(q);
+        assert.equal(new Set([q.solution, alternative, mistake]).size, 3, q.id);
+    }
+});
+
+test("each change has exactly one pair of distinct, applicable SQL substitutions", () => {
+    const changes = loadCourse().filter((q) => q.mode === "change");
+    assert.equal(changes.length, 31);
+    assert.deepEqual(Object.keys(changeProbes).sort(), changes.map((q) => q.id).sort());
+    for (const q of changes) {
+        const { alternative, mistake } = changeAnswers(q);
         assert.equal(new Set([q.solution, alternative, mistake]).size, 3, q.id);
     }
 });

@@ -23,10 +23,14 @@ The runner and check source are paths from the repository root. Program rows lis
   different expression or query into the reference and submits it through the app. It must match on both fixtures. A
   second substitution must fail on row values, multiplicity or order. A query error, a column mismatch or a missing plan
   fails the test. These are scripted variants of the reference. Review independent solutions on fresh data next.
-- **81 SQL tasks** (56 programs and 25 changes) need a plausible wrong answer checked in the smoke suite. This count
-  credits explicit task-specific counterexamples and rejected repair starters. Generic unrelated SQL, missing notes and
-  no-op updates do not count. For 30 more, check a valid alternative. `stock-floor` already accepts an alternative
-  repair and rejects a weak constraint. Vary its starting data next.
+- **31 changes** now have [paired SQL probes](../tests/change-probes.ts). Each mistake must trigger the expected stock,
+  staging, returned row or constraint feedback. The [change grader](../server/changes.ts) now includes tied debts, tied
+  latest quantities, staged zero balances, negative deliveries to existing bins and an older reading larger than the
+  latest import. For `replay-credit`, check both the first run and the replay so two half credits cannot pass. Review
+  independent solutions on fresh data next.
+- **56 programs** need a plausible wrong answer checked in the smoke suite. This count credits explicit task-specific
+  counterexamples and rejected repair starters. Generic unrelated SQL and missing notes do not count. For the other 25
+  programs, check a valid alternative.
 - **16 investigations** accept statement patterns, a keyed conclusion and a minimum note length. For `sort-spill`,
   compare the observed sort methods. Only `two-counts` checks the reported numbers against six actual observations.
   Explanation quality needs human review throughout. The 136 choice and matching tasks measure recognition.

@@ -1,3 +1,4 @@
+import { changeAnswers } from "./change-probes.ts";
 import { reportAnswers } from "./report-probes.ts";
 import pg from "pg";
 import { loadCourse } from "../server/course.ts";
@@ -402,50 +403,39 @@ async function exercise() {
             assert(!attempt.passed, id);
             if (id === "tag-conversion") assert.match(attempt.feedback, /Hidden fixture/);
         }
-        if (q.mode === "change" && q.area === "Writes") {
-            assert(!(await s.action("submit", "UPDATE stock SET units=units")).passed, id);
-            if (id === "restock-transfer") {
-                const bad = await s.action(
-                    "submit",
-                    "UPDATE stock SET units=units+CASE id WHEN 2 THEN -3 ELSE 3 END WHERE id IN (2,3)",
-                );
-                assert.match(bad.feedback, /Hidden fixture/);
-            }
-            if (id === "debt-receipts")
-                assert.match(
-                    (await s.action("submit", "UPDATE stock SET units=-units WHERE units<0")).feedback,
-                    /RETURNING/,
-                );
-            if (id === "replay-credit")
-                assert(
-                    !(
-                        await s.action(
-                            "submit",
-                            "INSERT INTO staging VALUES (2,0,4) ON CONFLICT DO NOTHING; UPDATE stock SET units=units+4 WHERE id=2",
-                        )
-                    ).passed,
-                );
+        if (q.mode === "change") {
+            if (q.area === "Writes") assert(!(await s.action("submit", "UPDATE stock SET units=units")).passed, id);
+            const answers = changeAnswers(q);
+            const bad = await s.action("submit", answers.mistake);
+            assert(!bad.passed, id + " accepted " + answers.mistake);
+            assert.match(bad.feedback, answers.reason, id + " " + bad.feedback);
+            const good = await s.action("submit", answers.alternative);
+            assert(good.passed, id + " alternative " + good.feedback);
+            assert(!(await s.action("submit", q.solution + " CREATE TABLE unrelated(id int)")).passed);
         }
+        if (id === "replay-credit") {
+            const partial = await s.action(
+                "submit",
+                "INSERT INTO staging VALUES(2,0,4) ON CONFLICT DO NOTHING; UPDATE stock SET units=units+2 WHERE id=2",
+            );
+            assert(!partial.passed);
+            assert.match(partial.feedback, /^Visible fixture • Check stock in key order/);
+        }
+        if (id === "debt-receipts")
+            assert.match(
+                (await s.action("submit", "UPDATE stock SET units=-units WHERE units<0")).feedback,
+                /RETURNING/,
+            );
         if (id === "stock-floor") {
             for (const bad of [
                 "SELECT 0",
                 "UPDATE stock SET units=0 WHERE units<0",
                 "DELETE FROM stock;ALTER TABLE stock ADD CHECK(units>=0)",
-                "UPDATE stock SET units=0 WHERE units<0;ALTER TABLE stock ADD CHECK(units>=-5)",
                 "UPDATE stock SET units=0 FROM pg_sleep(4)",
             ])
                 assert(!(await s.action("submit", bad)).passed, bad);
-            assert(
-                (
-                    await s.action(
-                        "submit",
-                        "UPDATE stock SET units=greatest(units,0);ALTER TABLE stock ADD CONSTRAINT floor CHECK (0<=units)",
-                    )
-                ).passed,
-            );
             assert.deepEqual(await s.run("SELECT units FROM stock WHERE id=1"), [[-2]]);
         }
-        if (id === "bin-design") assert(!(await s.action("submit", q.solution.replace("slot>0", "slot<>0"))).passed);
         if (id === "stock-import")
             assert(
                 !(
@@ -455,8 +445,6 @@ async function exercise() {
                     )
                 ).passed,
             );
-        if (q.mode === "change")
-            assert(!(await s.action("submit", q.solution + " CREATE TABLE unrelated(id int)")).passed);
         const mistake = mistakes[id];
         if (mistake) {
             const bad = await s.action("submit", q.solution.replace(...mistake));
