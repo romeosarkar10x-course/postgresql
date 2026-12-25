@@ -141,8 +141,22 @@ export const bodySchema = z.object({
     action: z.enum(["submit", "explain"]).optional(),
 });
 
-export const labAction = z.enum(["status", "start", "command", "verify", "reset", "stop"]);
+export const labAction = z.enum(["status", "start", "command", "verify", "reset", "retest", "stop"]);
+export const labEvidence = z.object({
+    attempt: str,
+    retest: z.boolean(),
+    sourceVersion: str,
+    destinationVersion: str,
+    startedAt: z.iso.datetime(),
+    downtimeMs: z.number().int().nonnegative(),
+    rows: z.number().int().positive(),
+    events: z.array(z.object({ at: z.iso.datetime(), action: str, outcome: str })),
+    verified: z.boolean(),
+    cleanedUp: z.boolean(),
+});
 export const labResponse = z.object({
+    retest: z.boolean(),
+    evidence: labEvidence.optional(),
     running: z.boolean(),
     idleSeconds: z.number().optional(),
     output: str.optional(),

@@ -161,6 +161,17 @@ and restore commands. Compare the orders, then click **Verify migration**. Verif
 casebook (Turso if configured). The command draft and notes are saved like other quests. Use synthetic data only and
 never type secrets into the console.
 
+After passing, choose **Start independent retest**. The manager creates a fresh shop with changed orders and a blank
+destination. Inspect and migrate it without the worked commands. Guided drafts and notes stay hidden during the retest.
+Retest input is temporary. Verification records an independent solve in the casebook.
+
+Use **Stop lab** and then **Download evidence** for a JSON report that includes cleanup. Downloading while the lab runs
+gives a snapshot. The report includes server versions, source row count, command summaries, failures, integrity checks
+and simulated downtime from lab readiness to the first successful verification (or elapsed time if unverified). That
+interval includes thinking time. The manager keeps only the latest attempt in memory, with up to 100 events. Download it
+before starting another attempt, resetting or restarting the manager. Reports exclude raw console output, credentials
+and notes.
+
 The lab is shared across tabs. Refresh to reconnect. **Reset lab** recreates the databases. **Stop lab** removes the
 environment. Both discard the archive. Inactive labs expire after 30 minutes by default. Set `LAB_IDLE_SECONDS` before
 starting Compose to change the timeout. Checking status does not extend it. Stop the stack with
@@ -178,7 +189,7 @@ active labs and cleans up resources belonging to its Compose project.
 
 To test the full browser flow, install the project dependencies and Playwright Chromium, then run `./tests/migration.sh`
 with Node 24. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a local
-casebook. It checks failed and successful verification, reset, cleanup and saved completion.
+casebook. It checks guided and independent migrations, verification, evidence downloads, cleanup and saved completion.
 
 ## Production skills path
 

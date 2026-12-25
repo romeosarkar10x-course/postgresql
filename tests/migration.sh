@@ -2,7 +2,7 @@
 # Real, opt-in Docker-socket integration test. Never load the course .env or share its volumes.
 set -eu
 cd "$(dirname "$0")/.."
-node --test lab-manager/commands.test.mjs
+node --test lab-manager/*.test.mjs
 project="ledger-lab-qa-$(date +%s)-$$"
 export TURSO_DATABASE_URL="" TURSO_AUTH_TOKEN="" LEDGER_PORT=0 LAB_IDLE_SECONDS=20
 compose_lab() {

@@ -1,8 +1,9 @@
 import http from "node:http";
 import { readFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { InputError, parseCommand } from "./commands.mjs";
+import { Report } from "./evidence.mjs";
 
 const namespace = process.env.LAB_NAMESPACE;
 if (!/^[a-z0-9][a-z0-9_-]{0,47}$/.test(namespace ?? ""))
@@ -68,8 +69,11 @@ async function remove(path) {
     }
 }
 let lab = null;
+// Only the latest report survives cleanup. Lab credentials and fixture data do not.
+let report;
+let previousSize;
 let needsCleanup = true;
-async function cleanup() {
+async function cleanup(reason = "Lab resources removed") {
     lab = null;
     needsCleanup = true;
     const containers = await docker("GET", "/containers/json?all=1&filters=" + filters);
@@ -83,6 +87,7 @@ async function cleanup() {
         if (owned(network) && network.Name === prefix) await remove("/networks/" + network.Id);
     }
     needsCleanup = false;
+    report?.close(reason);
 }
 
 async function execute(id, cmd) {
@@ -173,7 +178,37 @@ async function waitReady(id) {
 function touch() {
     lab.expires = Date.now() + lifetime * 1000;
 }
-async function start() {
+function retestSeed() {
+    // Every new customer has one order and one corresponding line. Only
+    // manager-generated integers enter this SQL, never browser input.
+    let count;
+    do {
+        count = randomInt(1, 19);
+    } while (count === previousSize);
+    previousSize = count;
+    const price = randomInt(100, 8500);
+    return (
+        seed +
+        `
+        INSERT INTO customers(name,email)
+        SELECT 'Visitor '||n, 'visitor-'||n||'@example.test' FROM generate_series(1,${count}) n;
+        INSERT INTO orders(customer_id,status,total,placed_at)
+        SELECT id, CASE id%3 WHEN 0 THEN 'pending' WHEN 1 THEN 'refunded' ELSE 'paid' END,
+               (${price}+id)/100.0, timestamptz '2025-03-01 00:00+00' + id * interval '1 hour'
+        FROM customers WHERE id>4;
+        INSERT INTO order_items(order_id,product,units,unit_price)
+        SELECT id,'Refill '||id,1,total FROM orders WHERE id>6;`
+    );
+}
+
+async function version(id, major) {
+    const result = await execute(id, [...psql, "SHOW server_version_num"]);
+    if (!result.ok || !/^\d{6}$/.test(result.output) || Math.floor(Number(result.output) / 10000) !== major)
+        throw Error("Unexpected PostgreSQL server version.");
+    return major + "." + (Number(result.output) % 10000);
+}
+
+async function start(retest) {
     const missing = [];
     for (const image of new Set(Object.values(roles))) {
         try {
@@ -202,9 +237,13 @@ async function start() {
     const client = await create("client", network.Id, password);
     await waitReady(source);
     await waitReady(destination);
-    if (!(await execute(source, [...psql, seed])).ok) throw Error("Source seed failed.");
+    const sourceVersion = await version(source, 17);
+    const destinationVersion = await version(destination, 18);
+    if (!(await execute(source, [...psql, retest ? retestSeed() : seed])).ok) throw Error("Source seed failed.");
     const baseline = await snapshot(source);
-    if (!baseline || baseline.orders.length !== 6) throw Error("Missing source baseline.");
+    if (!baseline || !baseline.orders?.length) throw Error("Missing source baseline.");
+    const rows = baseline.customers.length + baseline.orders.length + baseline.order_items.length;
+    report = new Report(retest, sourceVersion, destinationVersion, rows);
     lab = { source, destination, client, baseline };
     touch();
     needsCleanup = false;
@@ -213,28 +252,42 @@ async function compare() {
     const matches = (actual, key) => JSON.stringify(actual?.[key]) === JSON.stringify(lab.baseline[key]);
     const source = await snapshot(lab.source);
     const keys = Object.keys(lab.baseline);
-    if (!keys.every((key) => matches(source, key)))
-        return { passed: false, output: "The source has changed. Reset the lab and migrate the original records." };
+    if (!keys.every((key) => matches(source, key))) {
+        report.verify(false, "Failed: source no longer matches the initial snapshot");
+        return { passed: false, output: "The source has changed. Rebuild the lab and migrate the original records." };
+    }
+    report.record("Check source", "Original data and schema unchanged");
     const destination = await snapshot(lab.destination);
-    if (!destination)
+    if (!destination) {
+        report.verify(false, "Failed: destination tables absent or unreadable");
         return { passed: false, output: "Restore all three tables into shop on destination before verifying." };
+    }
     const failed = keys.filter((key) => !matches(destination, key));
-    return failed.length
-        ? {
-              passed: false,
-              output:
-                  "Destination differs from the original source in " +
-                  failed.join(", ") +
-                  ". Check the archive and restore again.",
-          }
-        : {
-              passed: true,
-              output: "Verified PostgreSQL 18 against the original PostgreSQL 17 schema, keys, constraints, indexes, identity sequences and all 18 rows.",
-          };
+    if (failed.length) {
+        // The comparison keys come exclusively from the manager's fixed verify.sql.
+        report.verify(false, "Failed: destination mismatch in " + failed.join(", "));
+        return {
+            passed: false,
+            output:
+                "Destination differs from the original source in " +
+                failed.join(", ") +
+                ". Check the archive and restore again.",
+        };
+    }
+    const { rows } = report.snapshot();
+    report.verify(true, "Passed: schema, keys, constraints, indexes, sequences and all " + rows + " rows match");
+    return {
+        passed: true,
+        output:
+            "Verified PostgreSQL 18 against the original PostgreSQL 17 schema, keys, constraints, indexes, identity sequences and all " +
+            rows +
+            " rows.",
+    };
 }
 
 async function reconcile() {
-    if (needsCleanup || (lab && lab.expires <= Date.now())) await cleanup();
+    if (needsCleanup) await cleanup();
+    if (lab && lab.expires <= Date.now()) await cleanup("Idle timeout: lab resources removed");
     if (lab) {
         const running = await docker("GET", "/containers/json?filters=" + filters);
         if (
@@ -242,19 +295,25 @@ async function reconcile() {
                 running.some((c) => owned(c) && c.Id === lab[role] && c.State === "running"),
             )
         )
-            await cleanup();
+            await cleanup("Container unavailable: remaining resources removed");
     }
 }
 function status() {
-    return { running: !!lab, idleSeconds: lab ? Math.max(0, Math.ceil((lab.expires - Date.now()) / 1000)) : 0 };
+    const evidence = report?.snapshot();
+    return {
+        running: !!lab,
+        retest: evidence?.retest ?? false,
+        evidence,
+        idleSeconds: lab ? Math.max(0, Math.ceil((lab.expires - Date.now()) / 1000)) : 0,
+    };
 }
 async function dispatch(path, command) {
     await reconcile();
     if (path === "/status") return {};
-    if (path === "/stop" || path === "/reset") await cleanup();
+    if (["/stop", "/reset", "/retest"].includes(path)) await cleanup();
     if (path === "/stop") return { output: "Lab stopped. All temporary databases and files were removed." };
-    if (path === "/start" || path === "/reset") {
-        if (!lab) await start();
+    if (["/start", "/reset", "/retest"].includes(path)) {
+        if (!lab) await start(path === "/retest");
         touch();
         return { output: "PostgreSQL 17 source and PostgreSQL 18 destination are ready. Use database shop." };
     }
@@ -265,7 +324,13 @@ async function dispatch(path, command) {
         return result;
     }
     const args = parseCommand(command);
-    const result = await execute(lab.client, args);
+    let result;
+    try {
+        result = await execute(lab.client, args);
+    } finally {
+        // A failed restore may have changed part of the destination.
+        report.command(args, result?.ok ?? false);
+    }
     touch();
     const output = result.output.slice(0, 32000);
     if (!result.ok) return { error: output || "The command failed or timed out." };
@@ -292,6 +357,8 @@ async function shutdownLab() {
 }
 const server = http.createServer(async (req, res) => {
     const reply = (code, data) => {
+        if (code === 400 && lab && req.url === "/command")
+            report.record("Invalid command", "Rejected by command policy");
         res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" });
         res.end(JSON.stringify({ ...status(), ...data }));
     };
@@ -299,7 +366,7 @@ const server = http.createServer(async (req, res) => {
     if (closing) return reply(503, { error: "Lab manager is stopping." });
     if (
         !(req.method === "GET" && path === "/status") &&
-        !(req.method === "POST" && ["/start", "/stop", "/reset", "/verify", "/command"].includes(path))
+        !(req.method === "POST" && ["/start", "/stop", "/reset", "/retest", "/verify", "/command"].includes(path))
     )
         return reply(404, { error: "Unknown lab action." });
     try {
@@ -323,6 +390,7 @@ const server = http.createServer(async (req, res) => {
                 reply(200, await dispatch(path, body.command));
             } catch (e) {
                 if (e instanceof InputError) return reply(400, { error: e.message });
+                if (lab) report.record("Lab operation", "Failed: Docker unavailable");
                 console.error("Lab operation failed", e.message);
                 await shutdownLab();
                 reply(503, {

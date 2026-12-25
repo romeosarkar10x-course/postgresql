@@ -61,12 +61,8 @@ synthetic fixtures and independent storage for every follow-up.
       application reads. Rehearse fallback both before cutover and after fresh writes reach the destination.
 - [ ] Compare pg_upgrade with a logical move on restored copies. Check extension compatibility, refresh statistics,
       compare plans, and preserve a tested old cluster for rollback.
-- [ ] Repeat with changed data without the walkthrough. Capture source and target versions, migration commands,
-      integrity checks, downtime, failures and cleanup evidence.
 
 ## Browser labs
 
 - [ ] Extend disposable environments to the other rehearsals above. Add a separate allowlisted template and verification
       checks for each topology. Keep the course database, host socket and credentials out of learner labs.
-- [ ] Add independent retests with varied fixtures and a downloadable evidence report. Keep passwords, keys and raw
-      terminal output out of stored evidence.

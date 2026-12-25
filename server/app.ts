@@ -47,7 +47,7 @@ async function post(path: string, req: IncomingMessage) {
     if (path.startsWith("/api/lab/")) {
         const result = await migration(path, input);
         if (path === "/api/lab/verify" && result.running && result.passed && !result.error)
-            await book.save("migrate-shop", {}, true);
+            await book.save("migrate-shop", result.retest ? { assisted: false } : {}, true);
         return result;
     }
     const body = bodySchema.parse(input);

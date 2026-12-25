@@ -3,23 +3,57 @@ import type { z } from "zod";
 import { labResponse, request, store, type labAction, type Quest } from "./api";
 import type { Course } from "./course";
 
+type Evidence = NonNullable<z.infer<typeof labResponse>["evidence"]>;
+
+function EvidenceReport({ report }: { report: Evidence }) {
+    function download() {
+        const blob = new Blob([JSON.stringify(report, null, 2) + "\n"], { type: "application/json" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "migrate-shop-" + report.attempt + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+    return (
+        <div className="toolbar">
+            <span>
+                {report.retest ? "Retest" : "Guided"} · {report.verified ? "Verified" : "Unverified"} ·{" "}
+                {(report.downtimeMs / 1000).toFixed(1)} s simulated downtime ·{" "}
+                {report.cleanedUp ? "Cleaned up" : "Stop the lab to record cleanup"}
+            </span>
+            <button type="button" className="small" onClick={download}>
+                Download evidence
+            </button>
+        </div>
+    );
+}
+
 type Action = z.infer<typeof labAction>;
 export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
     const [state, setState] = useState<z.infer<typeof labResponse>>();
     const [busy, setBusy] = useState<Action>();
     const [error, setError] = useState("");
+    const [retestCommand, setRetestCommand] = useState("");
+    const attempt = useRef<string | undefined>(undefined);
     const [log, setLog] = useState("");
     const consoleView = useRef<HTMLPreElement>(null);
     const pending = useRef(false);
     const revision = useRef(0);
     const draft = course.draft(q);
     const running = state?.running;
+    const retest = running && state?.retest;
+    const checking = !state && !error;
+    const commandText = checking ? "" : retest ? retestCommand : draft.sql;
     const perform = useCallback(
         async (action: Action, command?: string) => {
             if (pending.current) return;
             if (
-                (action === "reset" || action === "stop") &&
-                !window.confirm("Discard both lab databases and the dump file? Saved progress and notes will remain.")
+                (action === "reset" || action === "stop" || action === "retest") &&
+                !window.confirm(
+                    action === "stop"
+                        ? "Remove both lab databases and the dump file? You can download the final report after cleanup."
+                        : "Replace the lab and its evidence? Download any report you want to keep first. Saved progress and notes will remain.",
+                )
             )
                 return;
             const current = ++revision.current;
@@ -38,6 +72,11 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                 return;
             }
             const data = result.value;
+            if (data.evidence?.attempt !== attempt.current) {
+                attempt.current = data.evidence?.attempt;
+                setRetestCommand("");
+                setLog("");
+            }
             setState(data);
             setError(data.error ?? "");
             if (action === "status") return;
@@ -45,7 +84,7 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
             const message = data.error ?? data.output ?? (data.running ? "Ready." : "Stopped.");
             setLog((previous) =>
                 (
-                    (action === "reset" || action === "start" ? "" : previous) +
+                    (action === "reset" || action === "start" || action === "retest" ? "" : previous) +
                     "$ " +
                     (command ?? action) +
                     "\n" +
@@ -57,7 +96,7 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                 course.progress[q.id] = {
                     ...course.draft(q),
                     completed: true,
-                    assistedSolve: course.draft(q).assisted,
+                    assistedSolve: data.retest ? false : course.draft(q).assisted,
                 };
                 course.refresh();
             }
@@ -90,7 +129,7 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                 <span id="quest-state">{done && "Completed"}</span>
             </div>
             <p className="skill">
-                {q.skill} · {q.difficulty} · Docker
+                {q.skill} · {retest ? "Independent retest" : q.difficulty} · Docker
             </p>
             <div className="desk">
                 <article className="brief">
@@ -99,43 +138,67 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                     </div>
                     <p id="scene">{q.scene}</p>
                     <p id="task">{q.task}</p>
-                    {q.lesson.map((line) => (
-                        <p key={line}>{line}</p>
-                    ))}
-                    <details className="fold">
-                        <summary>Command reference</summary>
+                    {retest ? (
                         <p>
-                            Use psql -h source or -h destination with -d shop -c and one quoted inspection command. The
-                            lab supplies the credentials.
+                            New orders have arrived. Discover the new counts and totals yourself. Use a custom archive
+                            named shop.dump. The walkthrough and saved drafts are hidden during the retest.
                         </p>
-                        <pre>{String.raw`\dt
+                    ) : (
+                        state && (
+                            <>
+                                {q.lesson.map((line) => (
+                                    <p key={line}>{line}</p>
+                                ))}
+                                <details className="fold">
+                                    <summary>Command reference</summary>
+                                    <p>
+                                        Use psql -h source or -h destination with -d shop -c and one quoted inspection
+                                        command. The lab supplies the credentials.
+                                    </p>
+                                    <pre>{String.raw`\dt
 \di
 \d orders
 SELECT version()
 SELECT count(*) FROM orders
 SELECT * FROM orders ORDER BY id
 SELECT sum(total) FROM orders`}</pre>
-                        <p>{q.hints[0]}</p>
-                    </details>
-                    <details
-                        className="fold"
-                        onToggle={(e) => {
-                            if (e.currentTarget.open) course.edit(q, { assisted: true });
-                        }}
-                    >
-                        <summary>Worked migration</summary>
-                        <p>Choose a command to load it into the console. Run them in order on a fresh lab.</p>
-                        {q.solution.split("\n").map((cmd) => (
-                            <button
-                                key={cmd}
-                                className="small lab-example"
-                                onClick={() => course.edit(q, { sql: cmd, assisted: true })}
-                            >
-                                {cmd}
-                            </button>
-                        ))}
-                    </details>
+                                    <p>{q.hints[0]}</p>
+                                </details>
+                                <details
+                                    className="fold"
+                                    onToggle={(e) => {
+                                        if (e.currentTarget.open) course.edit(q, { assisted: true });
+                                    }}
+                                >
+                                    <summary>Worked migration</summary>
+                                    <p>
+                                        Choose a command to load it into the console. Run them in order on a fresh lab.
+                                    </p>
+                                    {q.solution.split("\n").map((cmd) => (
+                                        <button
+                                            key={cmd}
+                                            className="small lab-example"
+                                            onClick={() => course.edit(q, { sql: cmd, assisted: true })}
+                                        >
+                                            {cmd}
+                                        </button>
+                                    ))}
+                                </details>
+                            </>
+                        )
+                    )}
                     {done && <p>{q.review}</p>}
+                    {done && state && (
+                        <>
+                            <p>
+                                Repeat the migration with different data and no walkthrough. Download your current
+                                evidence before starting.
+                            </p>
+                            <button className="small" disabled={!!busy} onClick={() => perform("retest")}>
+                                Start independent retest
+                            </button>
+                        </>
+                    )}
                 </article>
                 <div className="lab-console">
                     <div className="toolbar">
@@ -166,7 +229,7 @@ SELECT sum(total) FROM orders`}</pre>
                         {running && (
                             <>
                                 <button className="small" disabled={!!busy} onClick={() => perform("reset")}>
-                                    Reset lab
+                                    {retest ? "Return to guided lab" : "Reset lab"}
                                 </button>
                                 <button className="small" disabled={!!busy} onClick={() => perform("stop")}>
                                     Stop lab
@@ -174,6 +237,7 @@ SELECT sum(total) FROM orders`}</pre>
                             </>
                         )}
                     </div>
+                    {state?.evidence && <EvidenceReport report={state.evidence} />}
                     {error && <p role="alert">{error}</p>}
                     {!state && error && (
                         <div>
@@ -199,17 +263,20 @@ SELECT sum(total) FROM orders`}</pre>
                     <form
                         onSubmit={(e) => {
                             e.preventDefault();
-                            if (running && draft.sql.trim()) void perform("command", draft.sql);
+                            if (running && commandText.trim()) void perform("command", commandText);
                         }}
                     >
                         <label>
                             Client command
                             <textarea
                                 rows={3}
+                                disabled={checking}
                                 maxLength={2048}
                                 spellCheck={false}
-                                value={draft.sql}
-                                onChange={(e) => course.edit(q, { sql: e.target.value })}
+                                value={commandText}
+                                onChange={(e) =>
+                                    retest ? setRetestCommand(e.target.value) : course.edit(q, { sql: e.target.value })
+                                }
                                 onKeyDown={(e) => {
                                     if (e.key === "Enter" && !e.shiftKey) {
                                         e.preventDefault();
@@ -219,7 +286,7 @@ SELECT sum(total) FROM orders`}</pre>
                             />
                         </label>
                         <div className="toolbar">
-                            <button className="primary" disabled={!running || !!busy || !draft.sql.trim()}>
+                            <button className="primary" disabled={!running || !!busy || !commandText.trim()}>
                                 Run command
                             </button>
                             <button
@@ -236,15 +303,17 @@ SELECT sum(total) FROM orders`}</pre>
                         Run one supported psql, pg_dump or pg_restore command at a time. Stop, reset and idle cleanup
                         erase lab data. Commands and verification refresh the timer.
                     </p>
-                    <label>
-                        Migration notes
-                        <textarea
-                            rows={3}
-                            maxLength={20000}
-                            value={draft.note}
-                            onChange={(e) => course.edit(q, { note: e.target.value })}
-                        />
-                    </label>
+                    {!checking && !retest && (
+                        <label>
+                            Migration notes
+                            <textarea
+                                rows={3}
+                                maxLength={20000}
+                                value={draft.note}
+                                onChange={(e) => course.edit(q, { note: e.target.value })}
+                            />
+                        </label>
+                    )}
                     {course.messages.get(q.id) && <p role="alert">{course.messages.get(q.id)}</p>}
                 </div>
             </div>
