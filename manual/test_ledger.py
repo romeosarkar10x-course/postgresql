@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 569)
+        self.assertEqual(len(courses), 570)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -131,6 +131,16 @@ class ReleaseTest(unittest.TestCase):
                                            "term/sql-altertable/description/fa1defdad3eabff1", "ddl-partition-pruning"})
             for key, row in topics.items():
                 self.assertEqual(row["section"], "7" if key == "ddl-partition-pruning" else "3")
+                self.assertIn(row["status"], ("guided", "passed"))
+
+    def test_view_scope(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            topics = {r["id"]: r for r in reviews if r["version"] == version and "views" in r["existing"].split()}
+            self.assertEqual(set(topics), {"ddl-depend", "rules-views-update", "sql-creatematerializedview",
+                                           "sql-createview", "sql-dropview", "sql-refreshmaterializedview"})
+            for row in topics.values():
+                self.assertEqual(row["section"], "3")
                 self.assertIn(row["status"], ("guided", "passed"))
 
     def test_order_model_scope(self):

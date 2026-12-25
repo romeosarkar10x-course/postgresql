@@ -1,6 +1,6 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26, 10 of 71 [engineering tasks](TODO.md) are complete. Learning and human assessment come after course
+As of 2026-12-26, 11 of 71 [engineering tasks](TODO.md) are complete. Learning and human assessment come after course
 development. No independent passes have been recorded.
 
 ## Resume here
@@ -8,7 +8,8 @@ development. No independent passes have been recorded.
 1. Continue [§3, SQL and data modeling](TODO.md#3-close-sql-data-modeling-and-portability-gaps). The
    [table lab](fieldwork/tables.md) compares six designs across sessions and restarts on both releases. The
    [partition lab](fieldwork/partitions.md) checks three routing strategies, defaults, attachment, detachment and
-   executed scans with pruning off and on. Next test view updates, materialized refresh and dependencies.
+   executed scans with pruning off and on. The [view lab](fieldwork/views.md) checks filtered writes, concurrent refresh
+   and dependencies. Next add executable success and failure cases for the SQL reference inventory.
 2. Apply [§1](TODO.md#1-establish-coverage-and-a-definition-of-done) throughout. Confirm prose-only syntax, platform
    limits, section assignments and prerequisites against each pinned manual as topics come up. Extend prediction,
    evidence, reset and changed-data checks beyond the 393 SQL tasks with [attempt export](README.md#save-a-sql-attempt).
@@ -20,14 +21,14 @@ development. No independent passes have been recorded.
 ## Evidence and verification
 
 The [audit](audit/README.md) accounts for 530 exercises including the offline migration, 10 browser rehearsals counted
-once across interfaces, 20 terminal-only drills, six projects and three source stops. It records scripted checks and
-their limits. The [ledger](manual/LEDGER.md) links all 569 objectives on both releases. Roadmap boxes measure delivery
+once across interfaces, 21 terminal-only drills, six projects and three source stops. It records scripted checks and
+their limits. The [ledger](manual/LEDGER.md) links all 570 objectives on both releases. Roadmap boxes measure delivery
 of course materials and tests. Most [manual entries](manual/coverage.txt) still need teaching material.
 
 | Release | Core entries linked | Explained | Guided | Independently passed / applicable |
 | ------- | ------------------: | --------: | -----: | --------------------------------: |
-| 17.12   |                 274 |        26 |    248 |                        0 / 14,711 |
-| 18.7    |                 275 |        27 |    240 |                        0 / 14,975 |
+| 17.12   |                 277 |        26 |    251 |                        0 / 14,711 |
+| 18.7    |                 278 |        27 |    243 |                        0 / 14,975 |
 
 Use the [reproduction guide](audit/README.md#reproduce-from-the-repository-root) for pinned images, lab prerequisites
 and per-drill commands. Run these checks from the repository root.

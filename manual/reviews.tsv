@@ -53,7 +53,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-constraints-not-null			3	NULL comparisons	orders	orders	guided	Reject missing quantities even when a check would accept unknown
 17.12	rangetypes-constraint			3	daterange and GiST	orders	orders	guided	Reject overlaps per SKU while accepting neighboring periods
 17.12	sql-set-constraints			3	transactions and composite foreign keys	orders	orders	guided	Force a pending violation and distinguish it from commit failure
-17.12	ddl-depend			3	foreign keys and views	drop-chain orders	orders	guided	Trace view dependencies and demonstrate a reversible cascade
+17.12	ddl-depend			3	foreign keys and views	drop-chain orders views	orders	guided	Trace view dependencies and demonstrate a reversible cascade
 17.12	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 17.12	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
 17.12	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Verify exact bounds and the default route
@@ -127,12 +127,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
 17.12	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
 17.12	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Verify deferred constraints, session lifetime and persistence after failure
-17.12	sql-createview			3	views and predicates	guarded-counter view-boundary	guarded-counter	guided	Prove check options prevent out-of-scope writes
+17.12	rules-views-update			3	simple views and base table writes	views	views	guided	Trace inserts, updates and deletes through two filtered views
+17.12	sql-creatematerializedview			3	view definitions and unique indexes	views	views	guided	Distinguish unpopulated, stale and refreshed states
+17.12	sql-dropview			3	object dependencies and transactions	views	views	guided	Predict direct and transitive drops and verify rollback
+17.12	sql-createview			3	views and predicates	guarded-counter view-boundary views	guarded-counter	guided	Prove check options prevent out-of-scope writes
 17.12	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
 17.12	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
 17.12	sql-merge			3	join predicates and DML	merge-retire authoritative-stock	merge-retire	guided	Exercise absent sources and repeated matches safely
 17.12	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
-17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue	snapshot-receipts	guided	Test concurrent refresh with readers and stale rows
+17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 17.12	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 17.12	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price	peer-average	guided	Handle empty results and diagnose multiple-row failures
 17.12	sql-syntax-strings			3	SELECT expressions	clerks-stamp	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
@@ -324,7 +327,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-constraints-not-null			3	NULL comparisons	orders	orders	guided	Reject missing quantities even when a check would accept unknown
 18.7	rangetypes-constraint			3	daterange and GiST	orders	orders	guided	Reject overlaps per SKU while accepting neighboring periods
 18.7	sql-set-constraints			3	transactions and composite foreign keys	orders	orders	guided	Force a pending violation and distinguish it from commit failure
-18.7	ddl-depend			3	foreign keys and views	drop-chain orders	orders	guided	Trace view dependencies and demonstrate a reversible cascade
+18.7	ddl-depend			3	foreign keys and views	drop-chain orders views	orders	guided	Trace view dependencies and demonstrate a reversible cascade
 18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 18.7	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
 18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
@@ -398,12 +401,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
 18.7	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
 18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
-18.7	sql-createview			3	views and predicates	guarded-counter view-boundary	guarded-counter	guided	Prove check options prevent out-of-scope writes
+18.7	rules-views-update			3	simple views and base table writes	views	views	guided	Trace inserts, updates and deletes through two filtered views
+18.7	sql-creatematerializedview			3	view definitions and unique indexes	views	views	guided	Distinguish unpopulated, stale and refreshed states
+18.7	sql-dropview			3	object dependencies and transactions	views	views	guided	Predict direct and transitive drops and verify rollback
+18.7	sql-createview			3	views and predicates	guarded-counter view-boundary views	guarded-counter	guided	Prove check options prevent out-of-scope writes
 18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
 18.7	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
 18.7	sql-merge			3	join predicates and DML	merge-retire authoritative-stock	merge-retire	guided	Exercise absent sources and repeated matches safely
 18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
-18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue	snapshot-receipts	guided	Test concurrent refresh with readers and stale rows
+18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price	peer-average	guided	Handle empty results and diagnose multiple-row failures
 18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
