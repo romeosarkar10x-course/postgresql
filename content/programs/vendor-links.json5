@@ -32,7 +32,7 @@
         },
         {
             label: "Assigned items survive",
-            sql: "DO $$ BEGIN DELETE FROM items WHERE id=7; RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+            sql: "DO $$ BEGIN DELETE FROM items WHERE id=7; RAISE EXCEPTION 'Expected deletion to fail'; EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN NULL; END $$; SELECT EXISTS (SELECT FROM items WHERE id=7) AND (SELECT count(*)=2 FROM purchasing.sources WHERE item_id=7);",
         },
         {
             label: "Removed vendor leaves other assignments",

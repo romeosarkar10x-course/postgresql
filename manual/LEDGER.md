@@ -25,10 +25,21 @@ The links group tasks by a skill they exercise. For example, `payment-runs` uses
 reports over synthetic rows still need practice on a running system. A link may describe just one step of a project or
 migration. The report counts each distinct course ID once per release regardless of how often it occurs.
 
-On 17.12, decision explanations are marked `explained` when they are the primary material. Exercises and walkthroughs
-are generally `guided`. On 18.7, the migration and comparison drills supply guided material for six entries. Other links
-from the 17 course remain `missing` pending verification on 18.7. Neither a mapping nor a scripted run adds a pass. The
-checker requires every audited ID to reach a core entry in both reviewed releases.
+On 2026-12-25, `./tests/verify.sh both` exercised the 529 non-lab app tasks on 17.12 and 18.7. It checked the version of
+each server before running the app and verified saved progress after a restart. The replay checks the feedback on
+decision and matching tasks. It does not execute each choice as SQL.
+
+Two checks exposed differences on 18.7. [Planner desk](../server/observations.ts) now reads the decimal actual row
+counts in text plans and still requires the same counts across plan modes.
+[Supplier assignments](../content/programs/vendor-links.json5) recognizes both `foreign_key_violation` and
+`restrict_violation` on parent deletion. It verifies that the item and its two assignments survive and rejects a
+cascading delete.
+
+For 18.7, the primary exercise supplied guided material for 154 entries and decision explanations for 28. The
+`optional-code` question explicitly asks about PostgreSQL 17 and remains unverified for 18.7. Six other guided entries
+come from earlier migration and comparison drills. Ten more entries still need their primary project, rehearsal,
+terminal or source material reviewed on 18.7. Secondary links do not change these statuses. Neither a mapping nor a
+scripted run adds a pass. The checker requires every audited ID to reach a core entry in both reviewed releases.
 
 ## Counting
 

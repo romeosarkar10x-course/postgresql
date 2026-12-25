@@ -9,9 +9,9 @@ function nodes(node?: Node): Node[] {
 function actual(run: Run) {
     const plan = run.plan?.Plan;
     if (plan) return plan["Actual Rows"];
-    // The planner desk uses Run with EXPLAIN EXECUTE, which defaults to text.
+    // The planner desk uses Run with EXPLAIN EXECUTE, which prints fractional rows on PostgreSQL 18.
     const line = String(run.rows[0]?.[0]);
-    const match = /\(actual .*?rows=(\d+) loops=\d+\)/.exec(line);
+    const match = /\(actual .*?rows=(\d+(?:\.\d+)?) loops=\d+\)/.exec(line);
     return match ? Number(match[1]) : undefined;
 }
 function lsn(value: unknown) {

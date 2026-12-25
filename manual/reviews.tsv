@@ -196,197 +196,197 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
 17.12	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	guided	Record and explain the executor call chain
 17.12	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
-18.7	auth-pg-hba-conf			2	connections and authentication	hba-order	hba-order	missing	Verify on 18.7 — Test ordered rules and failed authentication without fallback
+18.7	auth-pg-hba-conf			2	connections and authentication	hba-order	hba-order	explained	Test ordered rules and failed authentication without fallback
 18.7	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access	operations	missing	Verify on 18.7 — Prove owner and ordinary role behavior under isolation
-18.7	ddl-schemas-path			2	schemas and roles	catalog-shadow	catalog-shadow	missing	Verify on 18.7 — Resolve shadowed names under a different role
-18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants	future-access	missing	Verify on 18.7 — Compare existing grants with new objects from different owners
-18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	missing	Verify on 18.7 — Test shadowed objects and unauthorized function execution
-18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection	grant-repair	missing	Verify on 18.7 — Demonstrate least privilege through inherited and public access
-18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	missing	Verify on 18.7 — Recover nonstandard lower bounds after slicing
-18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	missing	Verify on 18.7 — Compare enum and lexical order after adding a label
-18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	missing	Verify on 18.7 — Predict precision overflow after rounding at signed boundaries
-18.7	datatype-uuid			3	input casts	uuid-import	uuid-import	missing	Verify on 18.7 — Check accepted spellings and canonical output
-18.7	ddl-basics			3	table columns	price-history	price-history	missing	Verify on 18.7 — Separate facts captured at sale time from mutable catalog values
-18.7	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null	stock-floor	missing	Verify on 18.7 — Show how a nullable expression affects enforcement
-18.7	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling	dock-exclusion	missing	Verify on 18.7 — Prove concurrent overlapping bookings cannot commit
-18.7	ddl-constraints-fk			3	primary keys	paired-address supplier-facts rescue-address paired-reference one-owner vendor-links research-observations	paired-address	missing	Verify on 18.7 — Test optional composite references and delete actions while preserving history
-18.7	ddl-constraints-primary-keys			3	table design	bin-design tenant-keys	bin-design	missing	Verify on 18.7 — Demonstrate uniqueness at tenant scope
-18.7	ddl-constraints-unique-constraints			3	NULL comparisons	optional-code	optional-code	missing	Verify on 18.7 — Compare NULLS NOT DISTINCT with default uniqueness
-18.7	ddl-depend			3	foreign keys and views	drop-chain	drop-chain	missing	Verify on 18.7 — Inspect dependencies before cascading a drop
-18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age	invoice-derivation	missing	Verify on 18.7 — Test derived values across updates and reject time-dependent expressions
-18.7	ddl-identity-columns			3	sequence defaults	identity-override	identity-override	missing	Verify on 18.7 — Restore explicit values without future collisions
-18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives	quarter-routing	missing	Retest on 18.7 — Verify exact bounds and the default route
-18.7	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	missing	Verify on 18.7 — Demonstrate uniqueness limits across partitions
+18.7	ddl-schemas-path			2	schemas and roles	catalog-shadow	catalog-shadow	explained	Resolve shadowed names under a different role
+18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants	future-access	guided	Compare existing grants with new objects from different owners
+18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
+18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection	grant-repair	guided	Demonstrate least privilege through inherited and public access
+18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
+18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
+18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+18.7	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
+18.7	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
+18.7	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null	stock-floor	guided	Show how a nullable expression affects enforcement
+18.7	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
+18.7	ddl-constraints-fk			3	primary keys	paired-address supplier-facts rescue-address paired-reference one-owner vendor-links research-observations	paired-address	guided	Test optional composite references and delete actions while preserving history
+18.7	ddl-constraints-primary-keys			3	table design	bin-design tenant-keys	bin-design	guided	Demonstrate uniqueness at tenant scope
+18.7	ddl-constraints-unique-constraints			3	NULL comparisons	optional-code	optional-code	missing	Adapt the PostgreSQL 17 decision and test NULLS NOT DISTINCT against default uniqueness on 18.7
+18.7	ddl-depend			3	foreign keys and views	drop-chain	drop-chain	explained	Inspect dependencies before cascading a drop
+18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
+18.7	ddl-identity-columns			3	sequence defaults	identity-override	identity-override	explained	Restore explicit values without future collisions
+18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
+18.7	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
 18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof	events	missing	Verify on 18.7 — Demonstrate safe retention with concurrent writes
-18.7	dml-returning			3	mutation predicates	debt-receipts consume-queue	debt-receipts	missing	Verify on 18.7 — Reconcile returned and persisted rows after rollback
-18.7	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	missing	Verify on 18.7 — Explain the cumulative fraction for tied peers
-18.7	function/dense_rank()			3	window ordering	price-bands	price-bands	missing	Verify on 18.7 — Preserve complete peer groups at a cutoff
-18.7	function/lag(anycompatible,integer,anycompatible)			3	ordered partitions	alert-duration	alert-duration	missing	Verify on 18.7 — Preserve unclosed intervals with no successor
-18.7	function/lag(anyelement)			3	ordered partitions	price-steps trading-hiatus counter-sessions buyer-visits buyer-switch meter-rollover	price-steps	missing	Verify on 18.7 — Detect changes across NULLs and partition boundaries
-18.7	function/last_value(anyelement)			3	window frames	closing-price	closing-price	missing	Verify on 18.7 — Explain how the default frame changes the final value
-18.7	function/lead(anyelement)			3	window ordering	return-days sensor-recovery	return-days	missing	Verify on 18.7 — Handle absent successors and gaps between observations
-18.7	function/nth_value(anyelement,integer)			3	window frames	second-receipt	second-receipt	missing	Verify on 18.7 — Handle short frames and deterministic ties
-18.7	function/ntile(integer)			3	window ordering	price-quartiles	price-quartiles	missing	Verify on 18.7 — Predict bucket sizes for small partitions
-18.7	function/rank()			3	window partitions	stall-podium school-quota match-analytics	stall-podium	missing	Verify on 18.7 — Explain skipped ranks and tied admission cutoffs
-18.7	function/row_number()			3	window ordering	top-two bin-ranks payment-runs	top-two	missing	Retest on 18.7 — Verify unique positions under ties
-18.7	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail	paid-median	missing	Verify on 18.7 — Compare continuous and discrete percentiles on even samples
-18.7	functions-array			3	array subscripts	array-positions array-empty array-intersection	array-positions	missing	Verify on 18.7 — Separate empty arrays, NULL arrays and NULL elements
-18.7	functions-binarystring			3	bytea	binary-header	binary-header	missing	Verify on 18.7 — Validate byte offsets and invalid decoding
-18.7	functions-case			3	Boolean predicates	held-preview net-events tiered-rebate receipt-bands	held-preview	missing	Verify on 18.7 — Explain overlap, fallthrough and result type resolution
-18.7	functions-coalesce-nvl-ifnull			3	NULL and casts	guest-label fallback-route delivery-fallback	guest-label	missing	Verify on 18.7 — Preserve empty strings when supplying defaults
-18.7	functions-comparison			3	NULL and Boolean values	port-guest-pairs null-audit unresolved-match known-refusals guest-test same-parent capacity-bounds match-fundamentals rollout-parity	port-guest-pairs	missing	Verify on 18.7 — Contrast ordinary and null-safe comparisons for optional fields
-18.7	functions-comparisons-in-scalar			3	equality predicates	stall-roster	stall-roster	missing	Verify on 18.7 — Predict membership when a list contains NULL
-18.7	functions-comparisons-not-in			3	three-valued logic	null-trap	null-trap	missing	Verify on 18.7 — Repair exclusions with nullable inputs
-18.7	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age	month-clipping	missing	Verify on 18.7 — Distinguish elapsed hours from calendar days
-18.7	functions-datetime-bin			3	timestamps and intervals	offset-buckets	offset-buckets	missing	Retest on 18.7 — Verify stride and origin on earlier timestamps
-18.7	functions-datetime-trunc			3	time zones and grouping	cohort-age cohort-book second-week-buyers analytics	cohort-age	missing	Verify on 18.7 — Reconcile cohort cutoffs across local calendar boundaries
-18.7	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat	local-ledger	missing	Verify on 18.7 — Explain ambiguous and nonexistent local times
-18.7	functions-greatest-least			3	numeric expressions	charge-floor	charge-floor	missing	Verify on 18.7 — Predict bounds with NULL arguments
-18.7	functions-info-validity			3	type input and domains	domain-check	domain-check	missing	Verify on 18.7 — Capture validation failures without aborting the batch
-18.7	functions-json			3	jsonb extraction	json-presence patch-dispatch	json-presence	missing	Verify on 18.7 — Distinguish SQL NULL, absent fields and JSON null after edits
-18.7	functions-like			3	string literals	venue-initials	venue-initials	missing	Verify on 18.7 — Escape wildcard characters in a literal prefix
-18.7	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity	dispatch-brackets	missing	Verify on 18.7 — Derive three-valued results with explicit grouping
-18.7	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions	coin-rolls	missing	Verify on 18.7 — Distinguish integral division, rounding and remainders for signed values
-18.7	functions-net			3	inet and cidr	network-blocks network-edges	network-blocks	missing	Verify on 18.7 — Check host and subnet boundaries for both address families
-18.7	functions-nullif			3	numeric division	safe-ratios missing-baseline account-share	safe-ratios	missing	Verify on 18.7 — Protect zero denominators without masking valid zeros
-18.7	functions-posix-regexp			3	text matching	slug-cleanup scan-tokens	slug-cleanup	missing	Verify on 18.7 — Check repeated matches and no-match behavior
-18.7	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage	berth-gaps	missing	Verify on 18.7 — Reconcile disconnected differences with multiranges
-18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials	restore-serial	missing	Retest on 18.7 — Verify sequence state after aborted and replayed writes
-18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	missing	Verify on 18.7 — Preserve parent data when expanding missing children
-18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy	daily-gaps	missing	Retest on 18.7 — Verify endpoints, negative steps and missing periods
-18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes	port-routing-label	missing	Retest on 18.7 — Verify concatenation with NULL and multibyte input
-18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	missing	Verify on 18.7 — Test empty sets and unknown comparisons
-18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	missing	Verify on 18.7 — Express anti-joins without dropping nullable outer rows
-18.7	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	missing	Verify on 18.7 — Distinguish empty, unmatched and unknown membership
-18.7	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback	market-streaks	missing	Verify on 18.7 — Explain peer effects on distribution and ranking
-18.7	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags	catalogue-search	missing	Verify on 18.7 — Compare containment and existence for nested keys
-18.7	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	missing	Verify on 18.7 — Resolve output aliases when input names collide
-18.7	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	missing	Verify on 18.7 — Choose deterministic representatives under tied sort keys
-18.7	queries-group			3	group keys and aggregate functions	reconcile-lines repeat-buyers district-diversity equal-instalments buyer-floor weighted-basket port-course-leader	reconcile-lines	missing	Verify on 18.7 — Compare pre-group filters with HAVING on duplicated facts
-18.7	queries-grouping-sets			3	GROUP BY	anonymous-subtotal district-levels separate-margins seat-cube	anonymous-subtotal	missing	Verify on 18.7 — Use grouping flags to distinguish source NULLs from subtotals
-18.7	queries-join			3	table keys and NULL	the-empty-stall the-extra-receipts payout-sheet second-port neighbors seat-revenue refund-addresses buyer-register district-contacts counter-checklist pending-slots folded-checks unequal-books parallel-orders handover-slots venue-ancestors related-events state-matrix available-neighbors audit-triangle trading-pairs seat-headroom tag-conversion match-joins match-mixed refund-repair	the-empty-stall	missing	Verify on 18.7 — Predict multiplicity through chained outer joins and repair a fanout error
-18.7	queries-lateral			3	correlated subqueries	batch-manifests first-return nearest-offer clinic-matching	batch-manifests	missing	Verify on 18.7 — Keep unmatched outer rows and break inner ties deterministically
-18.7	queries-limit			3	ORDER BY	receipt-window shared-cutoff page-lookahead port-page-slice	receipt-window	missing	Verify on 18.7 — Contrast ties, offsets and lookahead on unstable input
-18.7	queries-order			3	comparison predicates	unassigned-first priority-list queue-buckets mixed-cursor reverse-cursor nullable-cursor port-plan-order	unassigned-first	missing	Verify on 18.7 — Reverse a mixed order including explicit NULL placement
-18.7	queries-tablefunctions			3	set-returning functions	pickup-sequence tag-position tag-containment	pickup-sequence	missing	Verify on 18.7 — Preserve ordinality through repeated values
-18.7	queries-union			3	SELECT and duplicates	paired-vouchers event-union both-events incident-feed event-journal common-prices unclaimed-lines exclusive-ledgers port-sold-minus-held	paired-vouchers	missing	Verify on 18.7 — Compare default and ALL multiplicities on repeated rows
-18.7	queries-values			3	row constructors	manual-rates	manual-rates	missing	Verify on 18.7 — Resolve mixed literal types and name all output columns
-18.7	queries-where			3	comparison predicates	march-boundary quiet-band	march-boundary	missing	Retest on 18.7 — Verify interval endpoints and NULL rejection
-18.7	queries-with-cte-materialization			3	WITH and EXPLAIN	shared-sales inline-endpoints	shared-sales	missing	Verify on 18.7 — Check pushdown and repeated evaluation in actual plans
-18.7	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced	cycle-inspector	missing	Verify on 18.7 — Explain cycle marks and path-sensitive duplicates
-18.7	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty	archive-debt	missing	Verify on 18.7 — Pass modified rows between statements without relying on execution order
-18.7	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain	parts-explosion	missing	Verify on 18.7 — Prove termination and reconcile multiple paths to a node
-18.7	queries-with-search			3	recursive CTEs	venue-queue	venue-queue	missing	Verify on 18.7 — Distinguish traversal ordering from execution order
-18.7	queries-with-select			3	joins and aggregation	repair-line-credit arrival-cohorts month-retention market-fallback district-shortfall district-exposure	repair-line-credit	missing	Verify on 18.7 — Prove each intermediate result has the intended grain
-18.7	rangetypes-discrete			3	inclusive bounds	range-canonical	range-canonical	missing	Verify on 18.7 — Compare canonical integer ranges with continuous ranges
-18.7	rangetypes-inclusivity			3	timestamp ranges	range-boundary temporal-contracts berth-clash	range-boundary	missing	Verify on 18.7 — Check adjacency and overlap at equal endpoints
-18.7	row-wise-comparison			3	tuple ordering	next-ferry next-page eligible-pairs	next-ferry	missing	Verify on 18.7 — Test keyset boundaries with equal timestamps and missing cursor values
-18.7	rowtypes-accessing			3	composite types	composite-directory	composite-directory	missing	Verify on 18.7 — Disambiguate field selection from table references
-18.7	sql-altertable			3	constraint enforcement	legacy-check rollout	legacy-check	missing	Verify on 18.7 — Stage validation while both application versions write
-18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	missing	Verify on 18.7 — Check reusable constraints after type conversion
-18.7	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	missing	Verify on 18.7 — Prove ownership and cleanup after a drop
-18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging	shift-swap	missing	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
-18.7	sql-createview			3	views and predicates	guarded-counter view-boundary	guarded-counter	missing	Verify on 18.7 — Prove check options prevent out-of-scope writes
-18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	missing	Verify on 18.7 — Prove removal is scoped to the intended revisions
-18.7	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	missing	Verify on 18.7 — Handle duplicate source keys deterministically
-18.7	sql-merge			3	join predicates and DML	merge-retire authoritative-stock	merge-retire	missing	Verify on 18.7 — Exercise absent sources and repeated matches safely
-18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	missing	Verify on 18.7 — Reject stale revisions and verify replay under concurrent inserts
-18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue	snapshot-receipts	missing	Verify on 18.7 — Test concurrent refresh with readers and stale rows
-18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	missing	Verify on 18.7 — Reproduce collation-sensitive ordering across clusters
-18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price	peer-average	missing	Verify on 18.7 — Handle empty results and diagnose multiple-row failures
-18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp	clerks-stamp	missing	Verify on 18.7 — Quote embedded apostrophes without changing the resulting text
-18.7	sql-syntax-type-casts			3	numeric types	price-normalization wide-crates	price-normalization	missing	Verify on 18.7 — Locate overflow before a final cast
-18.7	sql-update/parameters			3	UPDATE FROM	delta-shipment opening-count restock-transfer rebase-queue stock-swap stage-trim smallest-debt equalize-bins	delta-shipment	missing	Verify on 18.7 — Avoid indeterminate updates when several rows match
-18.7	sqljson-query-functions			3	JSON path	json-scalar json-predicate	json-scalar	missing	Verify on 18.7 — Demonstrate separate empty and error policies
-18.7	syntax-aggregates			3	GROUP BY	receipt-mix anonymous-orders ordered-bag capture-share refund-ledger attempt-trail district-catalog dispatch-pivot tag-cash venue-statements port-capture-list	receipt-mix	missing	Retest on 18.7 — Verify input ordering, DISTINCT and FILTER with duplicate and absent rows
-18.7	syntax-window-functions			3	window ordering	two-arrivals running-balance three-slip-mean trailing-day other-seats prior-batches sales-contribution district-threshold capture-waterfall warehouse-fifo running-quota	two-arrivals	missing	Verify on 18.7 — Compare ROWS, RANGE, GROUPS and exclusion with peers
-18.7	tutorial-window			3	ORDER BY	first-three	first-three	missing	Verify on 18.7 — Explain peer groups and compare window frames
-18.7	indexes-bitmap-scans			4	EXPLAIN	bitmap-recheck bitmap-order	bitmap-recheck	missing	Verify on 18.7 — Distinguish lossy rechecks from lost index order
+18.7	dml-returning			3	mutation predicates	debt-receipts consume-queue	debt-receipts	guided	Reconcile returned and persisted rows after rollback
+18.7	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
+18.7	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
+18.7	function/lag(anycompatible,integer,anycompatible)			3	ordered partitions	alert-duration	alert-duration	guided	Preserve unclosed intervals with no successor
+18.7	function/lag(anyelement)			3	ordered partitions	price-steps trading-hiatus counter-sessions buyer-visits buyer-switch meter-rollover	price-steps	guided	Detect changes across NULLs and partition boundaries
+18.7	function/last_value(anyelement)			3	window frames	closing-price	closing-price	guided	Explain how the default frame changes the final value
+18.7	function/lead(anyelement)			3	window ordering	return-days sensor-recovery	return-days	guided	Handle absent successors and gaps between observations
+18.7	function/nth_value(anyelement,integer)			3	window frames	second-receipt	second-receipt	guided	Handle short frames and deterministic ties
+18.7	function/ntile(integer)			3	window ordering	price-quartiles	price-quartiles	guided	Predict bucket sizes for small partitions
+18.7	function/rank()			3	window partitions	stall-podium school-quota match-analytics	stall-podium	guided	Explain skipped ranks and tied admission cutoffs
+18.7	function/row_number()			3	window ordering	top-two bin-ranks payment-runs	top-two	guided	Retest on 18.7 — Verify unique positions under ties
+18.7	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail	paid-median	guided	Compare continuous and discrete percentiles on even samples
+18.7	functions-array			3	array subscripts	array-positions array-empty array-intersection	array-positions	guided	Separate empty arrays, NULL arrays and NULL elements
+18.7	functions-binarystring			3	bytea	binary-header	binary-header	guided	Validate byte offsets and invalid decoding
+18.7	functions-case			3	Boolean predicates	held-preview net-events tiered-rebate receipt-bands	held-preview	guided	Explain overlap, fallthrough and result type resolution
+18.7	functions-coalesce-nvl-ifnull			3	NULL and casts	guest-label fallback-route delivery-fallback	guest-label	guided	Preserve empty strings when supplying defaults
+18.7	functions-comparison			3	NULL and Boolean values	port-guest-pairs null-audit unresolved-match known-refusals guest-test same-parent capacity-bounds match-fundamentals rollout-parity	port-guest-pairs	guided	Contrast ordinary and null-safe comparisons for optional fields
+18.7	functions-comparisons-in-scalar			3	equality predicates	stall-roster	stall-roster	guided	Predict membership when a list contains NULL
+18.7	functions-comparisons-not-in			3	three-valued logic	null-trap	null-trap	guided	Repair exclusions with nullable inputs
+18.7	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age	month-clipping	guided	Distinguish elapsed hours from calendar days
+18.7	functions-datetime-bin			3	timestamps and intervals	offset-buckets	offset-buckets	guided	Retest on 18.7 — Verify stride and origin on earlier timestamps
+18.7	functions-datetime-trunc			3	time zones and grouping	cohort-age cohort-book second-week-buyers analytics	cohort-age	guided	Reconcile cohort cutoffs across local calendar boundaries
+18.7	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat	local-ledger	guided	Explain ambiguous and nonexistent local times
+18.7	functions-greatest-least			3	numeric expressions	charge-floor	charge-floor	guided	Predict bounds with NULL arguments
+18.7	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
+18.7	functions-json			3	jsonb extraction	json-presence patch-dispatch	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
+18.7	functions-like			3	string literals	venue-initials	venue-initials	guided	Escape wildcard characters in a literal prefix
+18.7	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity	dispatch-brackets	guided	Derive three-valued results with explicit grouping
+18.7	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
+18.7	functions-net			3	inet and cidr	network-blocks network-edges	network-blocks	guided	Check host and subnet boundaries for both address families
+18.7	functions-nullif			3	numeric division	safe-ratios missing-baseline account-share	safe-ratios	guided	Protect zero denominators without masking valid zeros
+18.7	functions-posix-regexp			3	text matching	slug-cleanup scan-tokens	slug-cleanup	guided	Check repeated matches and no-match behavior
+18.7	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage	berth-gaps	guided	Reconcile disconnected differences with multiranges
+18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials	restore-serial	guided	Retest on 18.7 — Verify sequence state after aborted and replayed writes
+18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
+18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
+18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
+18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
+18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
+18.7	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
+18.7	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback	market-streaks	guided	Explain peer effects on distribution and ranking
+18.7	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags	catalogue-search	guided	Compare containment and existence for nested keys
+18.7	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
+18.7	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
+18.7	queries-group			3	group keys and aggregate functions	reconcile-lines repeat-buyers district-diversity equal-instalments buyer-floor weighted-basket port-course-leader	reconcile-lines	guided	Compare pre-group filters with HAVING on duplicated facts
+18.7	queries-grouping-sets			3	GROUP BY	anonymous-subtotal district-levels separate-margins seat-cube	anonymous-subtotal	guided	Use grouping flags to distinguish source NULLs from subtotals
+18.7	queries-join			3	table keys and NULL	the-empty-stall the-extra-receipts payout-sheet second-port neighbors seat-revenue refund-addresses buyer-register district-contacts counter-checklist pending-slots folded-checks unequal-books parallel-orders handover-slots venue-ancestors related-events state-matrix available-neighbors audit-triangle trading-pairs seat-headroom tag-conversion match-joins match-mixed refund-repair	the-empty-stall	guided	Predict multiplicity through chained outer joins and repair a fanout error
+18.7	queries-lateral			3	correlated subqueries	batch-manifests first-return nearest-offer clinic-matching	batch-manifests	guided	Keep unmatched outer rows and break inner ties deterministically
+18.7	queries-limit			3	ORDER BY	receipt-window shared-cutoff page-lookahead port-page-slice	receipt-window	guided	Contrast ties, offsets and lookahead on unstable input
+18.7	queries-order			3	comparison predicates	unassigned-first priority-list queue-buckets mixed-cursor reverse-cursor nullable-cursor port-plan-order	unassigned-first	guided	Reverse a mixed order including explicit NULL placement
+18.7	queries-tablefunctions			3	set-returning functions	pickup-sequence tag-position tag-containment	pickup-sequence	guided	Preserve ordinality through repeated values
+18.7	queries-union			3	SELECT and duplicates	paired-vouchers event-union both-events incident-feed event-journal common-prices unclaimed-lines exclusive-ledgers port-sold-minus-held	paired-vouchers	guided	Compare default and ALL multiplicities on repeated rows
+18.7	queries-values			3	row constructors	manual-rates	manual-rates	guided	Resolve mixed literal types and name all output columns
+18.7	queries-where			3	comparison predicates	march-boundary quiet-band	march-boundary	guided	Retest on 18.7 — Verify interval endpoints and NULL rejection
+18.7	queries-with-cte-materialization			3	WITH and EXPLAIN	shared-sales inline-endpoints	shared-sales	guided	Check pushdown and repeated evaluation in actual plans
+18.7	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
+18.7	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty	archive-debt	guided	Pass modified rows between statements without relying on execution order
+18.7	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
+18.7	queries-with-search			3	recursive CTEs	venue-queue	venue-queue	guided	Distinguish traversal ordering from execution order
+18.7	queries-with-select			3	joins and aggregation	repair-line-credit arrival-cohorts month-retention market-fallback district-shortfall district-exposure	repair-line-credit	guided	Prove each intermediate result has the intended grain
+18.7	rangetypes-discrete			3	inclusive bounds	range-canonical	range-canonical	guided	Compare canonical integer ranges with continuous ranges
+18.7	rangetypes-inclusivity			3	timestamp ranges	range-boundary temporal-contracts berth-clash	range-boundary	guided	Check adjacency and overlap at equal endpoints
+18.7	row-wise-comparison			3	tuple ordering	next-ferry next-page eligible-pairs	next-ferry	guided	Test keyset boundaries with equal timestamps and missing cursor values
+18.7	rowtypes-accessing			3	composite types	composite-directory	composite-directory	guided	Disambiguate field selection from table references
+18.7	sql-altertable			3	constraint enforcement	legacy-check rollout	legacy-check	guided	Stage validation while both application versions write
+18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
+18.7	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
+18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging	shift-swap	guided	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
+18.7	sql-createview			3	views and predicates	guarded-counter view-boundary	guarded-counter	guided	Prove check options prevent out-of-scope writes
+18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
+18.7	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
+18.7	sql-merge			3	join predicates and DML	merge-retire authoritative-stock	merge-retire	guided	Exercise absent sources and repeated matches safely
+18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
+18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue	snapshot-receipts	guided	Test concurrent refresh with readers and stale rows
+18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
+18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price	peer-average	guided	Handle empty results and diagnose multiple-row failures
+18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
+18.7	sql-syntax-type-casts			3	numeric types	price-normalization wide-crates	price-normalization	guided	Locate overflow before a final cast
+18.7	sql-update/parameters			3	UPDATE FROM	delta-shipment opening-count restock-transfer rebase-queue stock-swap stage-trim smallest-debt equalize-bins	delta-shipment	guided	Avoid indeterminate updates when several rows match
+18.7	sqljson-query-functions			3	JSON path	json-scalar json-predicate	json-scalar	guided	Demonstrate separate empty and error policies
+18.7	syntax-aggregates			3	GROUP BY	receipt-mix anonymous-orders ordered-bag capture-share refund-ledger attempt-trail district-catalog dispatch-pivot tag-cash venue-statements port-capture-list	receipt-mix	guided	Retest on 18.7 — Verify input ordering, DISTINCT and FILTER with duplicate and absent rows
+18.7	syntax-window-functions			3	window ordering	two-arrivals running-balance three-slip-mean trailing-day other-seats prior-batches sales-contribution district-threshold capture-waterfall warehouse-fifo running-quota	two-arrivals	guided	Compare ROWS, RANGE, GROUPS and exclusion with peers
+18.7	tutorial-window			3	ORDER BY	first-three	first-three	guided	Explain peer groups and compare window frames
+18.7	indexes-bitmap-scans			4	EXPLAIN	bitmap-recheck bitmap-order	bitmap-recheck	explained	Distinguish lossy rechecks from lost index order
 18.7	indexes-examine			4	EXPLAIN ANALYZE	benchmark index-retirement	benchmark	missing	Verify on 18.7 — Compare representative workloads before retiring an index
-18.7	indexes-expressional			4	immutable functions	normalized-address folded-lookup telemetry-deltas	normalized-address	missing	Verify on 18.7 — Check expression matching and update costs
-18.7	indexes-index-only-scans			4	visibility map and VACUUM	lookup-cover heap-visit visibility-debt	lookup-cover	missing	Verify on 18.7 — Explain heap fetches after updates and vacuum
-18.7	indexes-opclass			4	collation and B-tree	prefix-repair	prefix-repair	missing	Verify on 18.7 — Show a prefix range in the plan under a nondefault collation
-18.7	indexes-ordering			4	B-tree and ORDER BY	ordered-receipts receipt-seek	ordered-receipts	missing	Verify on 18.7 — Show when a backward scan can replace sorting
-18.7	indexes-partial			4	predicates and B-tree	partial-queue gate-index open-permit partial-proof one-default	partial-queue	missing	Verify on 18.7 — Show why a parameterized query may miss a partial index
-18.7	indexes-type-gist			4	distance operators	crane-distance dock-nearest	crane-distance	missing	Retest on 18.7 — Verify nearest candidates and ties against exhaustive ordering
-18.7	indexes-types-brin			4	heap locality	sorted-log archive-brin	sorted-log	missing	Verify on 18.7 — Measure rechecks after disrupting physical order
-18.7	indexes-types-hash			4	equality operators	digest-probe digest-equality	digest-probe	missing	Verify on 18.7 — Measure equality lookups and demonstrate range limitations
-18.7	json-indexing			4	jsonb operators	cargo-terms manifest-gin	cargo-terms	missing	Verify on 18.7 — Compare index support for existence and containment
-18.7	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	missing	Verify on 18.7 — Inspect overlap plans with adjacent ranges
-18.7	sql-createindex-concurrently			4	transactions and indexes	failed-build	failed-build	missing	Verify on 18.7 — Identify invalid indexes and recover after a failed build
-18.7	textsearch-parsing-documents			4	lexemes	search-stems	search-stems	missing	Verify on 18.7 — Compare stemming and stop words under different configurations
-18.7	textsearch-parsing-queries			4	tsvector	search-phrase	search-phrase	missing	Retest on 18.7 — Verify phrase positions and stop words
-18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope	single-settler	missing	Verify on 18.7 — Test cooperating sessions across commit and disconnect
-18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry	deadlock-order	missing	Verify on 18.7 — Force opposite lock order and retry the victim safely
-18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets	lock-strength	missing	Verify on 18.7 — Demonstrate lock conflicts and concurrent invariant preservation
-18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait	dispatch-barrier	missing	Verify on 18.7 — Compare conflicting DDL, writers and ordinary reads
-18.7	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound	serial-retry	missing	Verify on 18.7 — Bound whole-transaction retries and avoid repeated external effects
-18.7	plpgsql-conditionals			5	Boolean and NULL	dispatch-transitions null-guard case-fallthrough match-control-flow	dispatch-transitions	missing	Verify on 18.7 — Handle unknown conditions and unmatched cases
-18.7	plpgsql-control-structures-loops			5	integer counters	batch-checkpoint skip-coins	batch-checkpoint	missing	Verify on 18.7 — Explain loop bounds and early exit
-18.7	plpgsql-cursor-returning			5	transactions and refcursor	filtered-portal cursor-lifetime	filtered-portal	missing	Verify on 18.7 — Fetch across function return and verify portal lifetime
-18.7	plpgsql-cursor-using-update-delete			5	open cursors	cursor-repricing match-cursor	cursor-repricing	missing	Verify on 18.7 — Check current-row updates and exhausted cursors
-18.7	plpgsql-declaration-type			5	PL/pgSQL declarations	anchored-variable	anchored-variable	missing	Verify on 18.7 — Check inherited type and constraints separately
-18.7	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs	normalize-crates	missing	Retest on 18.7 — Verify trigger return values, NULL changes and rollback
-18.7	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights	quarantine-manifest	missing	Verify on 18.7 — Prove which writes and variables survive a handled exception
-18.7	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics	claim-token	missing	Verify on 18.7 — Rethrow unrelated violations sharing an error code
-18.7	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count	reserve-sweep	missing	Verify on 18.7 — Capture the correct statement count after dynamic SQL
-18.7	plpgsql-statements-executing-dyn			5	PL/pgSQL and parameters	column-rotation dynamic-identifiers match-dynamic archive-locator	column-rotation	missing	Verify on 18.7 — Separate quoted identifiers from bound data
-18.7	plpgsql-statements-returning-return-next			5	set-returning functions	label-stream append-results result-buffer	label-stream	missing	Retest on 18.7 — Verify append order and buffering on large outputs
-18.7	plpgsql-statements-sql-onerow			5	SELECT INTO	unique-crate missing-till returning-many flight-connection	unique-crate	missing	Verify on 18.7 — Handle zero, one and multiple returned rows
-18.7	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	missing	Verify on 18.7 — Test transaction control in explicit and nested calls
-18.7	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	missing	Verify on 18.7 — Disambiguate names after a schema change
-18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	missing	Verify on 18.7 — Recover after a timeout and check session defaults
-18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch	transfer-boundary	missing	Retest on 18.7 — Verify output parameters and caller transaction boundaries
-18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	missing	Verify on 18.7 — Demonstrate strict and non-strict handling of NULL
-18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	missing	Verify on 18.7 — Reconcile transition tables for multirow statements
-18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	missing	Verify on 18.7 — Distinguish temporarily skipped work from an empty queue
-18.7	sql-listen			5	session transactions	listen-start match-events	listen-start	missing	Verify on 18.7 — Close the subscription race with an initial snapshot
-18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell	regional-refresh	missing	Verify on 18.7 — Check folding, rollback and delivery after commit
-18.7	sql-release-savepoint			5	nested savepoints	release-effect	release-effect	missing	Verify on 18.7 — Show the effect of an outer rollback
-18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions	dispatch-undo	missing	Verify on 18.7 — Restore a usable transaction and inspect remaining locks
-18.7	sql-set-transaction			5	serializable snapshots	safe-read-window	safe-read-window	missing	Verify on 18.7 — Demonstrate deferrable read-only startup under writes
-18.7	transaction-iso			5	transactions and two sessions	two-counts contention	two-counts	missing	Verify on 18.7 — Explain both snapshots and handle a serialization failure
-18.7	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	missing	Verify on 18.7 — Demonstrate transactional audit writes
+18.7	indexes-expressional			4	immutable functions	normalized-address folded-lookup telemetry-deltas	normalized-address	guided	Check expression matching and update costs
+18.7	indexes-index-only-scans			4	visibility map and VACUUM	lookup-cover heap-visit visibility-debt	lookup-cover	guided	Explain heap fetches after updates and vacuum
+18.7	indexes-opclass			4	collation and B-tree	prefix-repair	prefix-repair	guided	Show a prefix range in the plan under a nondefault collation
+18.7	indexes-ordering			4	B-tree and ORDER BY	ordered-receipts receipt-seek	ordered-receipts	guided	Show when a backward scan can replace sorting
+18.7	indexes-partial			4	predicates and B-tree	partial-queue gate-index open-permit partial-proof one-default	partial-queue	guided	Show why a parameterized query may miss a partial index
+18.7	indexes-type-gist			4	distance operators	crane-distance dock-nearest	crane-distance	guided	Retest on 18.7 — Verify nearest candidates and ties against exhaustive ordering
+18.7	indexes-types-brin			4	heap locality	sorted-log archive-brin	sorted-log	guided	Measure rechecks after disrupting physical order
+18.7	indexes-types-hash			4	equality operators	digest-probe digest-equality	digest-probe	guided	Measure equality lookups and demonstrate range limitations
+18.7	json-indexing			4	jsonb operators	cargo-terms manifest-gin	cargo-terms	guided	Compare index support for existence and containment
+18.7	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges
+18.7	sql-createindex-concurrently			4	transactions and indexes	failed-build	failed-build	explained	Identify invalid indexes and recover after a failed build
+18.7	textsearch-parsing-documents			4	lexemes	search-stems	search-stems	guided	Compare stemming and stop words under different configurations
+18.7	textsearch-parsing-queries			4	tsvector	search-phrase	search-phrase	guided	Retest on 18.7 — Verify phrase positions and stop words
+18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope	single-settler	guided	Test cooperating sessions across commit and disconnect
+18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry	deadlock-order	explained	Force opposite lock order and retry the victim safely
+18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
+18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
+18.7	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound	serial-retry	explained	Bound whole-transaction retries and avoid repeated external effects
+18.7	plpgsql-conditionals			5	Boolean and NULL	dispatch-transitions null-guard case-fallthrough match-control-flow	dispatch-transitions	guided	Handle unknown conditions and unmatched cases
+18.7	plpgsql-control-structures-loops			5	integer counters	batch-checkpoint skip-coins	batch-checkpoint	guided	Explain loop bounds and early exit
+18.7	plpgsql-cursor-returning			5	transactions and refcursor	filtered-portal cursor-lifetime	filtered-portal	guided	Fetch across function return and verify portal lifetime
+18.7	plpgsql-cursor-using-update-delete			5	open cursors	cursor-repricing match-cursor	cursor-repricing	guided	Check current-row updates and exhausted cursors
+18.7	plpgsql-declaration-type			5	PL/pgSQL declarations	anchored-variable	anchored-variable	explained	Check inherited type and constraints separately
+18.7	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs	normalize-crates	guided	Retest on 18.7 — Verify trigger return values, NULL changes and rollback
+18.7	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
+18.7	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics	claim-token	guided	Rethrow unrelated violations sharing an error code
+18.7	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
+18.7	plpgsql-statements-executing-dyn			5	PL/pgSQL and parameters	column-rotation dynamic-identifiers match-dynamic archive-locator	column-rotation	guided	Separate quoted identifiers from bound data
+18.7	plpgsql-statements-returning-return-next			5	set-returning functions	label-stream append-results result-buffer	label-stream	guided	Retest on 18.7 — Verify append order and buffering on large outputs
+18.7	plpgsql-statements-sql-onerow			5	SELECT INTO	unique-crate missing-till returning-many flight-connection	unique-crate	guided	Handle zero, one and multiple returned rows
+18.7	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
+18.7	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
+18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
+18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
+18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
+18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
+18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
+18.7	sql-listen			5	session transactions	listen-start match-events	listen-start	explained	Close the subscription race with an initial snapshot
+18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell	regional-refresh	guided	Check folding, rollback and delivery after commit
+18.7	sql-release-savepoint			5	nested savepoints	release-effect	release-effect	explained	Show the effect of an outer rollback
+18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
+18.7	sql-set-transaction			5	serializable snapshots	safe-read-window	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
+18.7	transaction-iso			5	transactions and two sessions	two-counts contention	two-counts	guided	Explain both snapshots and handle a serialization failure
+18.7	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
 18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write	backfill	missing	Verify on 18.7 — Trace predicate rechecks after a writer commits
-18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot	snapshot-ledger	missing	Retest on 18.7 — Verify own writes and the exact snapshot boundary
-18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty	night-watch	missing	Verify on 18.7 — Explain a serialization failure on disjoint writes
-18.7	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	missing	Verify on 18.7 — Check final result types, absent rows and overflow
-18.7	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	missing	Retest on 18.7 — Verify empty and multiple records and exact output types
-18.7	xfunc-volatility			5	function contracts	stable-rate volatile-counter	stable-rate	missing	Verify on 18.7 — Compare snapshots and repeated calls with side effects
-18.7	catalog-pg-attrdef			6	column defaults	catalog-defaults	catalog-defaults	missing	Verify on 18.7 — Deparse defaults and distinguish generated expressions
-18.7	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy	order-nullability	missing	Verify on 18.7 — Exclude dropped and system fields when interpreting storage flags
-18.7	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables	referenced-tables	missing	Verify on 18.7 — Resolve both relations and validation state across schemas
-18.7	catalog-pg-index			6	catalog joins	fk-index-audit index-directory	fk-index-audit	missing	Retest on 18.7 — Verify key order, predicates and validity of candidate indexes
-18.7	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	missing	Verify on 18.7 — Reconcile column, heap, index and total byte counts
-18.7	functions-info-access			6	role membership	permission-map	permission-map	missing	Verify on 18.7 — Compare effective access with explicit grants
-18.7	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	missing	Verify on 18.7 — Trace an indirect blocker and verify release
-18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch	recovery-watch	missing	Verify on 18.7 — Distinguish idle transactions from active waits
+18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
+18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty	night-watch	guided	Explain a serialization failure on disjoint writes
+18.7	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
+18.7	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Retest on 18.7 — Verify empty and multiple records and exact output types
+18.7	xfunc-volatility			5	function contracts	stable-rate volatile-counter	stable-rate	explained	Compare snapshots and repeated calls with side effects
+18.7	catalog-pg-attrdef			6	column defaults	catalog-defaults	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
+18.7	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
+18.7	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables	referenced-tables	guided	Resolve both relations and validation state across schemas
+18.7	catalog-pg-index			6	catalog joins	fk-index-audit index-directory	fk-index-audit	guided	Retest on 18.7 — Verify key order, predicates and validity of candidate indexes
+18.7	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
+18.7	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
+18.7	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
+18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch	recovery-watch	guided	Distinguish idle transactions from active waits
 18.7	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	missing	Verify on 18.7 — Detect resets and stale samples before deriving rates
-18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	missing	Verify on 18.7 — Measure first changes to pages after a checkpoint
-18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space	ledger-growth	missing	Verify on 18.7 — Measure HOT eligibility after changing indexed columns and free space
-18.7	storage-toast			6	variable-length types	toast-map	toast-map	missing	Verify on 18.7 — Link overflow relations to their owning heap
-18.7	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	missing	Verify on 18.7 — Identify checkpoint causes and measure write pressure
-18.7	wal-intro			6	transactions and LSNs	last-commit	last-commit	missing	Verify on 18.7 — Separate WAL advancement from committed visibility
-18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months	prune-months	missing	Verify on 18.7 — Separate planning and execution pruning
-18.7	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	missing	Verify on 18.7 — Explain worker scarcity and leader participation
-18.7	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	missing	Retest on 18.7 — Verify corrected estimates for common combinations
-18.7	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	missing	Verify on 18.7 — Compare estimated and actual distinct groups
-18.7	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity	fair-skew	missing	Verify on 18.7 — Estimate uncommon and frequent values on skewed data
-18.7	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew	planner-desk	missing	Verify on 18.7 — Compare custom and generic plans under skew
-18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget	sort-spill	missing	Retest on 18.7 — Verify actual spill and budget for concurrent workers
-18.7	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans	plan-trail	missing	Verify on 18.7 — Reconcile loops, join cardinality, spill and inclusive buffer counts
-18.7	app-psql			8	script transactions	psql-rollback	psql-rollback	missing	Verify on 18.7 — Test script exit status and rollback on error
+18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
+18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
+18.7	storage-toast			6	variable-length types	toast-map	toast-map	guided	Link overflow relations to their owning heap
+18.7	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
+18.7	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
+18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months	prune-months	explained	Separate planning and execution pruning
+18.7	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
+18.7	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Retest on 18.7 — Verify corrected estimates for common combinations
+18.7	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups
+18.7	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity	fair-skew	guided	Estimate uncommon and frequent values on skewed data
+18.7	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew	planner-desk	guided	Compare custom and generic plans under skew
+18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget	sort-spill	guided	Retest on 18.7 — Verify actual spill and budget for concurrent workers
+18.7	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
+18.7	app-psql			8	script transactions	psql-rollback	psql-rollback	explained	Test script exit status and rollback on error
 18.7	setting/max_connections			8	connection roles	connections connection-reserve	connections	missing	Verify on 18.7 — Demonstrate reserved access under saturated pools
-18.7	sql-commit			8	transaction lifecycle	unknown-commit	unknown-commit	missing	Verify on 18.7 — Reconcile a lost acknowledgment without double submission
-18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	missing	Verify on 18.7 — Compute and validate per-table thresholds under churn
-18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	missing	Verify on 18.7 — Locate missing segments and prove archive continuity
-18.7	backup-dump-all			9	cluster roles	dump-roles	dump-roles	missing	Verify on 18.7 — Restore owners and privileges into a fresh cluster
+18.7	sql-commit			8	transaction lifecycle	unknown-commit	unknown-commit	explained	Reconcile a lost acknowledgment without double submission
+18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
+18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
+18.7	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster
 18.7	backup-dump-restore			9	dump formats	rescue	rescue	missing	Verify on 18.7 — Reconcile selected objects without overwriting newer rows
 18.7	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives	recovery	missing	Verify on 18.7 — Choose a recovery target and verify the restored boundary
-18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon	vacuum-horizon	missing	Verify on 18.7 — Identify the transaction delaying cleanup
-18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch	freeze-watch	missing	Verify on 18.7 — Measure freezing progress and remaining headroom
+18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon	vacuum-horizon	explained	Identify the transaction delaying cleanup
+18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch	freeze-watch	explained	Measure freezing progress and remaining headroom
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
-18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog	standby-backlog	missing	Verify on 18.7 — Isolate send, receive and replay backlog
+18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog	standby-backlog	explained	Isolate send, receive and replay backlog
 18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	missing	Verify on 18.7 — Fence the former writer and reconcile acknowledged requests
 18.7	app-pgdump			11	logical backups	migrate-shop move transfer	migrate-shop	guided	Verify source selection and compatibility with the target
 18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade	migrate-shop	guided	Verify selective restore dependencies and ownership
@@ -394,4 +394,4 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
 18.7	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
 18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	missing	Verify on 18.7 — Record and explain the executor call chain
-18.7	rules-select			13	views and EXPLAIN	query-path	query-path	missing	Verify on 18.7 — Trace expansion of a view through rewriting and planning
+18.7	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning

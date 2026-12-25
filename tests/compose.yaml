@@ -1,4 +1,14 @@
 services:
+    db:
+        image: ${QA_IMAGE:?}
+        platform: linux/amd64
+        volumes: !override
+            - ledger_db:${QA_ROOT:?}
+    programs:
+        image: ${QA_IMAGE:?}
+        platform: linux/amd64
+        tmpfs: !override
+            - ${QA_ROOT:?}:size=512m
     app:
         network_mode: service:db
         ports: !reset []
@@ -6,3 +16,6 @@ services:
             TURSO_DATABASE_URL: ""
             TURSO_AUTH_TOKEN: ""
             DATABASE_URL: postgresql://course_admin:local-course-only@127.0.0.1/night_market
+networks:
+    default:
+        internal: true

@@ -313,6 +313,7 @@ async function exercise() {
                 }
                 const mistakes: Record<string, string> = {
                     "research-observations": q.solution.replace("photons>=0", "photons>0"),
+                    "vendor-links": q.solution.replace("ON DELETE RESTRICT", "ON DELETE CASCADE"),
                     "journal-access": q.solution.replace("FORCE ROW LEVEL SECURITY", "NO FORCE ROW LEVEL SECURITY"),
                     "busy-dispatch": "UPDATE job SET taken=true WHERE id=2",
                     "restore-serial": "SELECT setval(pg_get_serial_sequence('slip','id'),91)",

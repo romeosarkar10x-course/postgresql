@@ -28,6 +28,28 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
 
+    def test_release_smoke_review_scope(self):
+        courses = ledger.course(ledger.ROOT)
+        exercises = {key for key, item in courses.items() if item["runner"] == "tests/smoke.ts"}
+        self.assertEqual(len(exercises), 529)
+        reviews = ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW)
+        reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
+        primary = [r for r in reviewed.values() if r["exercise"] in exercises]
+        self.assertEqual(len(primary), 183)
+        for row in primary:
+            if row["status"] == "passed":  # Independent evidence checked by ledger.load().
+                continue
+            exercise = row["exercise"]
+            if exercise == "optional-code":  # Explicitly asks about PostgreSQL 17.
+                self.assertEqual(row["status"], "missing")
+            elif courses[exercise]["kind"] == "decision":
+                self.assertEqual(row["status"], "explained")
+            else:
+                self.assertEqual(row["status"], "guided")
+        # A secondary link to an app task cannot verify a terminal drill.
+        self.assertEqual(reviewed["ddl-rowsecurity"]["exercise"], "operations")
+        self.assertEqual(reviewed["ddl-rowsecurity"]["status"], "missing")
+
     def test_links_must_reach_core_in_each_reviewed_release(self):
         courses = {"one": {}, "two": {}}
         complete = dict(version="17.12", scope="core", existing="one two")

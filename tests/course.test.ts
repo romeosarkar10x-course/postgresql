@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { Casebook } from "../server/state.ts";
 import { inspect } from "../server/sql.ts";
 import { value } from "../server/database.ts";
+import { observation } from "../server/observations.ts";
 import { investigation } from "../server/grading.ts";
 import { historySchema, progressSchema } from "../shared/contracts.ts";
 
@@ -143,6 +144,27 @@ test("numeric precision, JSON keys, array order, timestamps and NULL", () => {
     assert.notDeepEqual(value("{1,2}", 1007), value("{2,1}", 1007));
     assert.notDeepEqual(value("2020-01-01 00:00:00.000001", 1114), value("2020-01-01 00:00:00", 1114));
     assert.notDeepEqual(value(null, 25), value("NULL", 25));
+});
+test("planner desk compares actual counts across both text plan formats", () => {
+    const check = (counts: string[]) =>
+        observation(
+            "planner-desk",
+            [],
+            counts.map((count) => ({
+                statement: "EXPLAIN ANALYZE EXECUTE stall_lookup(1)",
+                session: "A",
+                rows: [[`Seq Scan (cost=0.00..1.00 rows=50 width=4) (actual time=0.01..0.02 rows=${count} loops=1)`]],
+                columns: ["QUERY PLAN"],
+                sql: "",
+                elapsed_ms: 1,
+                action: "run",
+                explained: null,
+            })),
+        );
+    assert.equal(check(["", "", "12", "2", "", "12", "2"]), null);
+    assert.equal(check(["", "", "12.00", "2.00", "", "12.00", "2.00"]), null);
+    assert.match(check(["", "", "12.00", "2.00", "", "12.00", "2.50"])!, /actual counts/);
+    assert.match(check(["", "", "2.00", "2.00", "", "2.00", "2.00"])!, /actual counts/);
 });
 test("missing, reordered and failed observations cannot satisfy investigation checkpoints", () => {
     const q = loadCourse().find((q) => q.id === "blocked-clerk")!;

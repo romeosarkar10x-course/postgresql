@@ -1,12 +1,8 @@
 #!/bin/sh
 # Initialize and query a fresh, offline cluster as the image's postgres user.
 set -eu
-case "${1:?release}" in
-    17.12) digest=97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9 ;;
-    18.7) digest=64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328 ;;
-    *) exit 1 ;;
-esac
-docker run --rm -i --pull=never --network=none --platform=linux/amd64 --user=postgres --entrypoint=sh "postgres@sha256:$digest" -ec '
+image=$(sh "$(dirname "$0")/postgres-image.sh" "$1")
+docker run --rm -i --pull=never --network=none --platform=linux/amd64 --user=postgres --entrypoint=sh "$image" -ec '
     export PGDATA=/tmp/cluster
     initdb --no-sync --locale=C --encoding=UTF8 >/dev/null
     pg_ctl -o "-k /tmp -c listen_addresses=" -l /tmp/server.log start >/dev/null

@@ -51,7 +51,9 @@ review. Resetting the fixture keeps your history but starts a new set of observa
 - **Final assessment.** Start one of the [six independent projects](fieldwork/projects/README.md) in a blank SQL file.
   They have separate automatic checks and review criteria.
 - **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose
-  project. The script uses its own fixtures and checks saved progress after restarting the server.
+  project on PostgreSQL 17.12. Use `./tests/verify.sh 18` for 18.7 or `./tests/verify.sh both` to run both in sequence.
+  Each run checks the versions of both database servers, uses its own fixtures and verifies saved progress after a
+  restart. The smoke checks use pinned Linux amd64 images and a private network. Run the migration lab separately.
 
 The 530 exercises include 264 result queries, 31 database changes, 81 executable scripts, 17 investigations, 117
 decisions, 19 matching sets and one on-demand migration lab. The six projects and terminal labs are separate.

@@ -35,30 +35,30 @@ back                        0/5                  5           0           0      
 558 distinct course objectives linked to 199 core entries
 17515 rows including 1563 forms and 2471 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/13481          13475           0           6           0
+total                       0/13481          13293          28         160           0
 front                       0/14                14           0           0           0
-tutorial                    0/26                26           0           0           0
-sql                         0/2472            2472           0           0           0
-admin                       0/906              904           0           2           0
+tutorial                    0/26                25           0           1           0
+sql                         0/2472            2357          10         105           0
+admin                       0/906              889           7          10           0
 client-interfaces           0/750              750           0           0           0
-server-programming          0/694              694           0           0           0
-reference                   0/4699            4696           0           3           0
-internals                   0/3200            3200           0           0           0
+server-programming          0/694              675           5          14           0
+reference                   0/4699            4670           6          23           0
+internals                   0/3200            3194           0           6           0
 appendixes                  0/715              714           0           1           0
 back                        0/5                  5           0           0           0
 #1                          0/108              108           0           0           0
-#2                          0/989              989           0           0           0
-#3                          0/5552            5552           0           0           0
-#4                          0/130              130           0           0           0
-#5                          0/579              579           0           0           0
-#6                          0/3055            3055           0           0           0
-#7                          0/63                63           0           0           0
-#8                          0/1806            1806           0           0           0
-#9                          0/38                38           0           0           0
-#10                         0/110              109           0           1           0
+#2                          0/989              984           2           3           0
+#3                          0/5552            5455           4          93           0
+#4                          0/130              116           2          12           0
+#5                          0/579              543          10          26           0
+#6                          0/3055            3042           2          11           0
+#7                          0/63                55           2           6           0
+#8                          0/1806            1804           2           0           0
+#9                          0/38                33           3           2           0
+#10                         0/110              108           1           1           0
 #11                         0/207              203           0           4           0
 #12                         0/607              606           0           1           0
-#13                         0/237              237           0           0           0
+#13                         0/237              236           0           1           0
 #14                         0/0                  0           0           0           0
 #15                         0/0                  0           0           0           0
 

@@ -117,9 +117,9 @@ duplicate IDs and compares the resulting bytes with the checked-in table. Omit `
 updating, record the new release, source digest and date, review the diff, then update the offline counts.
 
 To verify the object tables, keep the built sources above and use Docker with the Linux amd64 image digests in
-[catalog.sh](catalog.sh) available locally. The script runs a new cluster in a disposable container with no network or
-host mounts. The generator checks both the XML version and `server_version_num`. Keep the raw catalog outside the
-repository. Omit `--check` to regenerate after updating the structural tables.
+[postgres-image.sh](postgres-image.sh) available locally. The catalog script runs a new cluster in a disposable
+container with no network or host mounts. The generator checks both the XML version and `server_version_num`. Keep the
+raw catalog outside the repository. Omit `--check` to regenerate after updating the structural tables.
 
 ```sh
 for version in 17.12 18.7; do
