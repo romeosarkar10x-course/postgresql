@@ -1,0 +1,9 @@
+sql "CREATE ROLE issuer; CREATE ROLE recipient; CREATE TABLE vouchers(n integer);
+    INSERT INTO vouchers VALUES ($shipment);
+    GRANT SELECT ON vouchers TO issuer WITH GRANT OPTION;
+    SET ROLE issuer; GRANT SELECT ON vouchers TO recipient"
+expect 'delegated read' 'SET ROLE recipient; TABLE vouchers' "$shipment"
+reject 'dependent voucher grant' 2BP01 'REVOKE GRANT OPTION FOR SELECT ON vouchers FROM issuer RESTRICT'
+sql 'REVOKE GRANT OPTION FOR SELECT ON vouchers FROM issuer CASCADE'
+reject 'lost voucher read' 42501 'SET ROLE recipient; TABLE vouchers'
+expect 'issuer retains read' "SET ROLE issuer; SELECT current_user,n,has_table_privilege('vouchers','SELECT WITH GRANT OPTION') FROM vouchers" "issuer,$shipment,f"

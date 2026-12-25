@@ -1,0 +1,4 @@
+sql 'CREATE ROLE crane_operator; CREATE GROUP crane_team WITH USER crane_operator'
+reject 'duplicate crane team' 42710 'CREATE GROUP crane_team'
+expect 'crane membership' "SELECT rolname,rolcanlogin,pg_has_role('crane_operator',oid,'MEMBER')
+    FROM pg_roles WHERE rolname='crane_team'" 'crane_team,f,t'

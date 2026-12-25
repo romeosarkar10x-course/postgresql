@@ -1,0 +1,3 @@
+sql 'CREATE USER relief_agent; ALTER USER relief_agent NOLOGIN; ALTER USER relief_agent RENAME TO absent_agent'
+reject 'restore old agent' 42704 'ALTER USER relief_agent LOGIN'
+expect 'agent suspended' "SELECT rolname,rolcanlogin FROM pg_roles WHERE rolname='absent_agent'" 'absent_agent,f'

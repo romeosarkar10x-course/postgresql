@@ -1,0 +1,3 @@
+sql 'CREATE ROLE desk_agent'
+reject 'missing desk agent' 22023 'SET SESSION AUTHORIZATION missing_desk_agent'
+expect 'desk identities' 'SET SESSION AUTHORIZATION desk_agent; SELECT session_user,current_user' 'desk_agent,desk_agent'

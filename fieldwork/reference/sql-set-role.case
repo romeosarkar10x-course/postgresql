@@ -1,0 +1,3 @@
+sql 'CREATE ROLE acting_clerk; CREATE ROLE duty_team; CREATE ROLE other_team; GRANT duty_team TO acting_clerk'
+reject 'unassigned team' 42501 'SET SESSION AUTHORIZATION acting_clerk; SET ROLE other_team'
+expect 'acting membership' 'SET SESSION AUTHORIZATION acting_clerk; SET ROLE duty_team; SELECT session_user,current_user' 'acting_clerk,duty_team'

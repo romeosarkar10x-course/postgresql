@@ -1,0 +1,9 @@
+sql "CREATE ROLE manifest_reader;
+    CREATE TABLE dock_manifests(dock integer,n integer);
+    INSERT INTO dock_manifests VALUES (10,$shipment),(20,99);
+    GRANT SELECT,INSERT ON dock_manifests TO manifest_reader;
+    ALTER TABLE dock_manifests ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY local_only ON dock_manifests TO manifest_reader USING (dock=10) WITH CHECK (dock=10)"
+reject 'duplicate dock policy' 42710 'CREATE POLICY local_only ON dock_manifests USING (true)'
+reject 'foreign dock write' 42501 'SET ROLE manifest_reader; INSERT INTO dock_manifests VALUES (20,1)'
+expect 'local manifests' 'SET ROLE manifest_reader; SELECT current_user,* FROM dock_manifests' "manifest_reader,10,$shipment"

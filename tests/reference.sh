@@ -118,6 +118,31 @@ run() {
             'removed minimum'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'unknown defaults schema rejected 3F000' 'prior forecast read rejected 42501' \
+            'enable removed observer rejected 42704' 'missing loader rejected 42704' \
+            'check read policy rejected 42601' 'invalid shift limit rejected 22023' \
+            'rename old diversion rejected 42704' 'rename old stamp rejected 42704' \
+            'restore old agent rejected 42704' 'unknown event rejected 42601' \
+            'duplicate crane team rejected 42710' 'duplicate dock policy rejected 42710' \
+            'foreign dock write rejected 42501' 'duplicate clerk rejected 42710' \
+            'duplicate mirror rejected 42710' 'duplicate spare rejected 42710' \
+            'duplicate agent rejected 42710' 'dependent pad report rejected 2BP01' \
+            'remove observer twice rejected 42704' 'remove pilots twice rejected 42704' \
+            'remove bay access twice rejected 42704' 'lead owns log rejected 2BP01' \
+            'remove safeguard twice rejected 42704' 'remove skip twice rejected 42704' \
+            'remove agent twice rejected 42704' 'unknown tally column rejected 42703' \
+            'read restricted cost rejected 42501' 'missing successor rejected 42704' \
+            'dependent voucher grant rejected 2BP01' 'lost voucher read rejected 42501' \
+            'unassigned team rejected 42501' 'missing desk agent rejected 22023' 'sorted_stamp' \
+            "$shipment,skip_load()" 'filtered build log' 'CREATE TABLE' 'CREATE VIEW' '1,unobserved' \
+            "$shipment,$shipment" "redirect,0,$shipment" 'deletion restored' "manifest_reader,10,$shipment" \
+            "20,$shipment" 'bay_reader,t,0' 'load_clerk,f,t' "shift_lead,t,$shipment" 'NULL,lead_log,postgres' \
+            'parcel_agent,t,f' 'absent_agent,f' 'NULL,dispatch_team' 'crane_team,f,t' 'day_loader,f' \
+            'night_loader,t' 'NULL,pilot' "forecast_reader,$shipment" "tally_reader,$shipment" \
+            "issuer,$shipment,f" 'NULL,NULL,f,departing' "incoming,$shipment" 'acting_clerk,duty_team' \
+            'desk_agent,desk_agent' 'spare per row'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

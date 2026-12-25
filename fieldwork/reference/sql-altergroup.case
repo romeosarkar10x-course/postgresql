@@ -1,0 +1,8 @@
+sql 'CREATE ROLE day_loader; CREATE ROLE night_loader;
+    CREATE GROUP roster WITH USER day_loader;
+    ALTER GROUP roster ADD USER night_loader;
+    ALTER GROUP roster DROP USER day_loader'
+reject 'missing loader' 42704 'ALTER GROUP roster ADD USER unknown_loader'
+expect 'night roster' "SELECT rolname,pg_has_role(oid,'roster','MEMBER')
+    FROM pg_roles WHERE rolname IN ('day_loader','night_loader') ORDER BY rolname" 'day_loader,f
+night_loader,t'

@@ -57,7 +57,13 @@ class ReleaseTest(unittest.TestCase):
                     "sql-createtype", "sql-altertype", "sql-droptype", "sql-createcast", "sql-dropcast",
                     "sql-createfunction", "sql-alterfunction", "sql-dropfunction", "sql-createprocedure",
                     "sql-alterprocedure", "sql-dropprocedure", "sql-alterroutine", "sql-droproutine",
-                    "sql-call", "sql-do", "sql-createaggregate", "sql-alteraggregate", "sql-dropaggregate"}
+                    "sql-call", "sql-do", "sql-createaggregate", "sql-alteraggregate", "sql-dropaggregate",
+                    "sql-alterdefaultprivileges", "sql-altereventtrigger", "sql-altergroup", "sql-alterpolicy",
+                    "sql-alterrole", "sql-alterrule", "sql-altertrigger", "sql-alteruser", "sql-createeventtrigger",
+                    "sql-creategroup", "sql-createpolicy", "sql-createrole", "sql-createrule", "sql-createtrigger",
+                    "sql-createuser", "sql-drop-owned", "sql-dropeventtrigger", "sql-dropgroup", "sql-droppolicy",
+                    "sql-droprole", "sql-droprule", "sql-droptrigger", "sql-dropuser", "sql-grant",
+                    "sql-reassign-owned", "sql-revoke", "sql-set-role", "sql-set-session-authorization"}
         self.assertTrue(required <= fixtures, required - fixtures)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):

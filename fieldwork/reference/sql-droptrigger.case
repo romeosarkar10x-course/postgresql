@@ -1,0 +1,9 @@
+sql 'CREATE TABLE screening(n integer);
+    CREATE FUNCTION skip_load() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RETURN NULL; END $$;
+    CREATE TRIGGER skip BEFORE INSERT ON screening FOR EACH ROW EXECUTE FUNCTION skip_load();
+    INSERT INTO screening VALUES (99);
+    DROP TRIGGER skip ON screening'
+reject 'remove skip twice' 42704 'DROP TRIGGER skip ON screening'
+sql "INSERT INTO screening VALUES ($shipment)"
+expect 'screening survivors' "SELECT n,to_regprocedure('skip_load()') FROM screening" "$shipment,skip_load()"

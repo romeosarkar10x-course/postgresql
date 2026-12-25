@@ -1,0 +1,9 @@
+sql "CREATE ROLE forecast_reader; CREATE SCHEMA forecasts;
+    GRANT USAGE ON SCHEMA forecasts TO forecast_reader;
+    CREATE TABLE forecasts.prior(n integer);
+    ALTER DEFAULT PRIVILEGES IN SCHEMA forecasts GRANT SELECT ON TABLES TO forecast_reader;
+    CREATE TABLE forecasts.upcoming(n integer);
+    INSERT INTO forecasts.upcoming VALUES ($shipment)"
+reject 'unknown defaults schema' 3F000 'ALTER DEFAULT PRIVILEGES IN SCHEMA missing_forecasts GRANT SELECT ON TABLES TO forecast_reader'
+reject 'prior forecast read' 42501 'SET ROLE forecast_reader; TABLE forecasts.prior'
+expect 'future forecast' 'SET ROLE forecast_reader; SELECT current_user,n FROM forecasts.upcoming' "forecast_reader,$shipment"

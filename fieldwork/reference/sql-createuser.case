@@ -1,0 +1,3 @@
+sql 'CREATE USER parcel_agent'
+reject 'duplicate agent' 42710 'CREATE USER parcel_agent'
+expect 'agent defaults' "SELECT rolname,rolcanlogin,rolcreatedb FROM pg_roles WHERE rolname='parcel_agent'" 'parcel_agent,t,f'

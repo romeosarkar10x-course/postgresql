@@ -29,7 +29,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	auth-pg-hba-conf			2	connections and authentication	hba-order authentication	authentication	guided	Test ordered rules and failed authentication without fallback
 17.12	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access roles	roles	guided	Prove owner and ordinary role behavior under isolation
 17.12	ddl-schemas-path			2	schemas and roles	catalog-shadow roles	roles	guided	Resolve shadowed names under a different role
-17.12	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles	future-access	guided	Compare existing grants with new objects from different owners
+17.12	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles reference	future-access	guided	Compare existing grants with new objects from different owners
 17.12	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
 17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 17.12	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
@@ -199,6 +199,32 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createaggregate			3	transition functions	reference	reference	guided	Predict totals for mixed, empty and NULL inputs
 17.12	sql-alteraggregate			3	aggregate signatures	reference	reference	guided	Resolve the renamed aggregate and verify its kind and result
 17.12	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
+17.12	sql-altertrigger			3	row triggers	reference	reference	guided	Verify the new name inside a trigger function
+17.12	sql-droptrigger			3	row suppression	reference	reference	guided	Restore inserts and locate the surviving trigger function
+17.12	sql-createeventtrigger			3	DDL command tags	reference	reference	guided	Record only matching DDL events
+17.12	sql-altereventtrigger			3	event triggers	reference	reference	guided	Compare logged DDL across disabled and enabled intervals
+17.12	sql-dropeventtrigger			3	event triggers	reference	reference	guided	Check that later DDL leaves the event log unchanged
+17.12	sql-createrule			3	INSERT and NEW	reference	reference	guided	Trace an additional write through a rewrite rule
+17.12	sql-alterrule			3	rewrite rules	reference	reference	guided	Rename an insert rule and verify the redirected row
+17.12	sql-droprule			3	rewrite rules	reference	reference	guided	Recover a suppressed deletion
+17.12	sql-createpolicy			3	table grants and row security	reference	reference	guided	Separate visible rows from allowed inserts
+17.12	sql-alterpolicy			3	policy predicates	reference	reference	guided	Compare visible rows before and after reassignment
+17.12	sql-droppolicy			3	row security defaults	reference	reference	guided	Explain an empty result despite a surviving SELECT grant
+17.12	sql-createrole			3	role membership	reference	reference	guided	Check membership and the default login flag
+17.12	sql-alterrole			3	role attributes	reference	reference	guided	Verify a login limit after rejecting a negative value
+17.12	sql-droprole			3	object ownership	reference	reference	guided	Resolve an ownership dependency before removing a role
+17.12	sql-createuser			3	role attributes	reference	reference	guided	Predict login and database creation defaults
+17.12	sql-alteruser			3	role names	reference	reference	guided	Disable login and verify the renamed account
+17.12	sql-dropuser			3	role membership	reference	reference	guided	Check that removing a user preserves the team
+17.12	sql-creategroup			3	role membership	reference	reference	guided	Create a group with an initial member
+17.12	sql-altergroup			3	role membership	reference	reference	guided	Switch membership between shifts
+17.12	sql-dropgroup			3	role membership	reference	reference	guided	Verify member survival after group removal
+17.12	sql-grant			3	column privileges	reference	reference	guided	Read a permitted column and reject a wider projection
+17.12	sql-revoke			3	grant options	reference	reference	guided	Trace dependent access after cascading revocation
+17.12	sql-drop-owned			3	dependencies and grants	reference	reference	guided	Remove owned objects and check lost grants and retained roles
+17.12	sql-reassign-owned			3	table ownership	reference	reference	guided	Transfer ownership and read the preserved row as the new owner
+17.12	sql-set-role			3	role membership	reference	reference	guided	Distinguish session and effective identities after switching roles
+17.12	sql-set-session-authorization			3	session identity	reference	reference	guided	Predict both identities after changing session authorization
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -248,7 +274,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
 17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
-17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
+17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
 17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
 17.12	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
 17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
@@ -369,7 +395,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	auth-pg-hba-conf			2	connections and authentication	hba-order authentication	authentication	guided	Test ordered rules and failed authentication without fallback
 18.7	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access roles	roles	guided	Prove owner and ordinary role behavior under isolation
 18.7	ddl-schemas-path			2	schemas and roles	catalog-shadow roles	roles	guided	Resolve shadowed names under a different role
-18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles	future-access	guided	Compare existing grants with new objects from different owners
+18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles reference	future-access	guided	Compare existing grants with new objects from different owners
 18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
 18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
@@ -539,6 +565,32 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createaggregate			3	transition functions	reference	reference	guided	Predict totals for mixed, empty and NULL inputs
 18.7	sql-alteraggregate			3	aggregate signatures	reference	reference	guided	Resolve the renamed aggregate and verify its kind and result
 18.7	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
+18.7	sql-altertrigger			3	row triggers	reference	reference	guided	Verify the new name inside a trigger function
+18.7	sql-droptrigger			3	row suppression	reference	reference	guided	Restore inserts and locate the surviving trigger function
+18.7	sql-createeventtrigger			3	DDL command tags	reference	reference	guided	Record only matching DDL events
+18.7	sql-altereventtrigger			3	event triggers	reference	reference	guided	Compare logged DDL across disabled and enabled intervals
+18.7	sql-dropeventtrigger			3	event triggers	reference	reference	guided	Check that later DDL leaves the event log unchanged
+18.7	sql-createrule			3	INSERT and NEW	reference	reference	guided	Trace an additional write through a rewrite rule
+18.7	sql-alterrule			3	rewrite rules	reference	reference	guided	Rename an insert rule and verify the redirected row
+18.7	sql-droprule			3	rewrite rules	reference	reference	guided	Recover a suppressed deletion
+18.7	sql-createpolicy			3	table grants and row security	reference	reference	guided	Separate visible rows from allowed inserts
+18.7	sql-alterpolicy			3	policy predicates	reference	reference	guided	Compare visible rows before and after reassignment
+18.7	sql-droppolicy			3	row security defaults	reference	reference	guided	Explain an empty result despite a surviving SELECT grant
+18.7	sql-createrole			3	role membership	reference	reference	guided	Check membership and the default login flag
+18.7	sql-alterrole			3	role attributes	reference	reference	guided	Verify a login limit after rejecting a negative value
+18.7	sql-droprole			3	object ownership	reference	reference	guided	Resolve an ownership dependency before removing a role
+18.7	sql-createuser			3	role attributes	reference	reference	guided	Predict login and database creation defaults
+18.7	sql-alteruser			3	role names	reference	reference	guided	Disable login and verify the renamed account
+18.7	sql-dropuser			3	role membership	reference	reference	guided	Check that removing a user preserves the team
+18.7	sql-creategroup			3	role membership	reference	reference	guided	Create a group with an initial member
+18.7	sql-altergroup			3	role membership	reference	reference	guided	Switch membership between shifts
+18.7	sql-dropgroup			3	role membership	reference	reference	guided	Verify member survival after group removal
+18.7	sql-grant			3	column privileges	reference	reference	guided	Read a permitted column and reject a wider projection
+18.7	sql-revoke			3	grant options	reference	reference	guided	Trace dependent access after cascading revocation
+18.7	sql-drop-owned			3	dependencies and grants	reference	reference	guided	Remove owned objects and check lost grants and retained roles
+18.7	sql-reassign-owned			3	table ownership	reference	reference	guided	Transfer ownership and read the preserved row as the new owner
+18.7	sql-set-role			3	role membership	reference	reference	guided	Distinguish session and effective identities after switching roles
+18.7	sql-set-session-authorization			3	session identity	reference	reference	guided	Predict both identities after changing session authorization
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -588,7 +640,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
 18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
-18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
+18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
 18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
 18.7	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
 18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit

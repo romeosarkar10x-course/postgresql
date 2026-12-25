@@ -97,7 +97,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       DISCARD, LISTEN, NOTIFY and UNLISTEN. Both releases also check CREATE, ALTER and DROP for schemas, tables, views,
       materialized views, sequences and indexes, plus REFRESH MATERIALIZED VIEW, CREATE TABLE AS, SELECT INTO, TRUNCATE
       and COMMENT. Both also check CREATE, ALTER and DROP for domains, types, functions, procedures and aggregates,
-      CREATE and DROP CAST, ALTER and DROP ROUTINE, CALL and DO. This covers 81 of 183 command IDs per release.
+      CREATE and DROP CAST, ALTER and DROP ROUTINE, CALL and DO. Both pins check CREATE, ALTER and DROP for triggers,
+      event triggers, rules, policies, roles, users and groups, plus ALTER DEFAULT PRIVILEGES, GRANT, REVOKE, DROP
+      OWNED, REASSIGN OWNED, SET ROLE and SET SESSION AUTHORIZATION. This covers 109 of 183 command IDs per release.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

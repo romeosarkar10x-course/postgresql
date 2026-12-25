@@ -1,0 +1,11 @@
+sql "CREATE TABLE change_log(tag text);
+    CREATE FUNCTION log_change() RETURNS event_trigger LANGUAGE plpgsql AS \$\$
+    BEGIN INSERT INTO change_log VALUES (TG_TAG); END \$\$;
+    CREATE EVENT TRIGGER changes ON ddl_command_end WHEN TAG IN ('CREATE TABLE','CREATE VIEW') EXECUTE FUNCTION log_change();
+    ALTER EVENT TRIGGER changes DISABLE;
+    CREATE TABLE muted(n integer);
+    ALTER EVENT TRIGGER changes ENABLE;
+    CREATE VIEW audible AS TABLE muted;
+    DROP EVENT TRIGGER changes"
+reject 'enable removed observer' 42704 'ALTER EVENT TRIGGER changes ENABLE'
+expect 'enabled events' 'TABLE change_log' 'CREATE VIEW'

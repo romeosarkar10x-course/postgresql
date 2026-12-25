@@ -1,0 +1,4 @@
+sql 'CREATE ROLE load_team; CREATE ROLE load_clerk IN ROLE load_team'
+reject 'duplicate clerk' 42710 'CREATE ROLE load_clerk'
+expect 'clerk membership' "SELECT rolname,rolcanlogin,pg_has_role(oid,'load_team','MEMBER')
+    FROM pg_roles WHERE rolname='load_clerk'" 'load_clerk,f,t'

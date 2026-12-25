@@ -1,0 +1,6 @@
+sql 'CREATE TABLE arrivals_in(n integer);
+    CREATE TABLE arrivals_copy(n integer);
+    CREATE RULE mirror AS ON INSERT TO arrivals_in DO ALSO INSERT INTO arrivals_copy VALUES (NEW.n)'
+reject 'duplicate mirror' 42710 'CREATE RULE mirror AS ON INSERT TO arrivals_in DO INSTEAD NOTHING'
+sql "INSERT INTO arrivals_in VALUES ($shipment)"
+expect 'mirror copies' 'SELECT * FROM arrivals_in CROSS JOIN arrivals_copy' "$shipment,$shipment"

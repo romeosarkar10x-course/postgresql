@@ -302,6 +302,71 @@ Write each name beside its input types and label its kind in `pg_proc`. Use `f` 
   Predict each dependent view's value after RESTRICT fails (`2BP01`). After CASCADE, verify that both the routine and
   its view are gone.
 
+## Follow a write through triggers and rules
+
+For each case, draw the destination tables and fill in their rows after each write. Which changes depend on a trigger
+function's return value? Which follow from rewriting the original command?
+
+- [CREATE TRIGGER](reference/sql-createtrigger.case) adds a spare to each incoming row. Predict both RETURNING values. A
+  duplicate name raises `42710`. [ALTER TRIGGER](reference/sql-altertrigger.case) renames a stamp. Explain why `TG_NAME`
+  changes without editing the function and why a second rename using the old name fails (`42704`).
+  [DROP TRIGGER](reference/sql-droptrigger.case) removes a function's connection to the table. The function returns NULL
+  to skip a row. Which insert survives? Check that the function remains after a second drop fails (`42704`).
+- [CREATE RULE](reference/sql-createrule.case) mirrors a write with DO ALSO. A duplicate rule raises `42710`.
+  [ALTER RULE](reference/sql-alterrule.case) renames a DO INSTEAD rule. Check `pg_rules` and both tables after
+  inserting. Why is the source empty? Reusing the old name raises `42704`. [DROP RULE](reference/sql-droprule.case)
+  restores DELETE after DO INSTEAD NOTHING suppressed it. Predict the returned quantity. Dropping the rule twice raises
+  `42704`.
+
+Event triggers observe database-wide events. Use only the disposable owner session here. Each case drops its observer in
+the same transaction. List the DDL tags you expect to see before checking the log.
+
+- [CREATE EVENT TRIGGER](reference/sql-createeventtrigger.case) filters `ddl_command_end` to CREATE TABLE. Explain the
+  missing ALTER TABLE entry. An unknown event raises `42601`.
+- [ALTER EVENT TRIGGER](reference/sql-altereventtrigger.case) disables logging during table creation and enables it for
+  the view. Both tags match the filter. Enabling the observer after cleanup raises `42704`.
+- [DROP EVENT TRIGGER](reference/sql-dropeventtrigger.case) separates two table creations. Verify that the second table
+  exists even though the log holds just one entry. Repeating the drop raises `42704`.
+
+## Identify the active role
+
+Each `sql`, `expect` or `reject` call opens a fresh connection. Track `session_user` and `current_user` inside each
+call. Use `pg_roles` for attributes and `pg_has_role` for membership.
+
+- Compare [CREATE ROLE](reference/sql-createrole.case), [CREATE USER](reference/sql-createuser.case) and
+  [CREATE GROUP](reference/sql-creategroup.case). All three create roles and reject duplicate names (`42710`). Which
+  defaults to LOGIN? Draw the membership arrows for the clerk and crane operator.
+- [ALTER ROLE](reference/sql-alterrole.case) enables login and sets the connection limit to the shipment quantity. Check
+  the limit after trying −2 (`22023`). [ALTER USER](reference/sql-alteruser.case) disables login and renames the agent.
+  [ALTER GROUP](reference/sql-altergroup.case) moves membership from day to night. Both reject a missing role (`42704`).
+  Does dropping membership remove the day loader?
+- [DROP ROLE](reference/sql-droprole.case) fails while the lead owns a log (`2BP01`). Transfer the log and try again.
+  Compare [DROP USER](reference/sql-dropuser.case) and [DROP GROUP](reference/sql-dropgroup.case). Each repeated drop
+  raises `42704`. Which endpoint of the membership survives in each case?
+- [SET SESSION AUTHORIZATION](reference/sql-set-session-authorization.case) changes both identities in the owner
+  session. An unknown role raises `22023`. [SET ROLE](reference/sql-set-role.case) starts with the clerk as session
+  user. Predict both identities after switching to the assigned team. Why does the other team raise `42501`?
+
+## Trace access to shipments
+
+Run each read as the named non-owner. First check the table or column grant, then determine which rows a policy lets
+through. Separate an empty result from a permission error.
+
+- [GRANT](reference/sql-grant.case) allows a single column. An absent column raises `42703` and reading the whole table
+  raises `42501`. [ALTER DEFAULT PRIVILEGES](reference/sql-alterdefaultprivileges.case) grants access to future tables
+  created by this owner in one schema. A missing schema raises `3F000`. Why does reading the earlier table still raise
+  `42501`?
+- [REVOKE](reference/sql-revoke.case) removes the issuer's grant option. Draw the chain that stops RESTRICT (`2BP01`).
+  After CASCADE, check the issuer's read and grant option and the recipient's rejected read (`42501`).
+- [CREATE POLICY](reference/sql-createpolicy.case) uses USING for visibility and WITH CHECK for writes. Predict the
+  visible dock and the outcome of inserting at dock 20 (`42501`). A duplicate name raises `42710`.
+  [ALTER POLICY](reference/sql-alterpolicy.case) switches the visible berth. Adding a write check to a SELECT policy
+  fails (`42601`). [DROP POLICY](reference/sql-droppolicy.case) removes the only permissive policy. Explain the zero
+  count with SELECT still granted and row security enabled. Repeating the drop raises `42704`.
+- [REASSIGN OWNED](reference/sql-reassign-owned.case) transfers a table and preserves its row. An unknown successor
+  raises `42704`. [DROP OWNED](reference/sql-drop-owned.case) encounters a dependent report (`2BP01`). After CASCADE,
+  identify the removed objects, the revoked grant on the shared table and the surviving role.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

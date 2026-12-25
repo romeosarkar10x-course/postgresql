@@ -1,0 +1,9 @@
+sql "CREATE TABLE build_log(tag text);
+    CREATE FUNCTION log_build() RETURNS event_trigger LANGUAGE plpgsql AS \$\$
+    BEGIN INSERT INTO build_log VALUES (TG_TAG); END \$\$;
+    CREATE EVENT TRIGGER builds ON ddl_command_end WHEN TAG IN ('CREATE TABLE') EXECUTE FUNCTION log_build();
+    CREATE TABLE manifest_build(n integer);
+    ALTER TABLE manifest_build ADD COLUMN id integer;
+    DROP EVENT TRIGGER builds"
+reject 'unknown event' 42601 'CREATE EVENT TRIGGER builds ON ddl_unknown EXECUTE FUNCTION log_build()'
+expect 'filtered build log' 'TABLE build_log' 'CREATE TABLE'

@@ -1,0 +1,9 @@
+sql "CREATE TABLE observer_log(tag text);
+    CREATE FUNCTION observe_build() RETURNS event_trigger LANGUAGE plpgsql AS \$\$
+    BEGIN INSERT INTO observer_log VALUES (TG_TAG); END \$\$;
+    CREATE EVENT TRIGGER observer ON ddl_command_end WHEN TAG IN ('CREATE TABLE') EXECUTE FUNCTION observe_build();
+    CREATE TABLE observed(n integer);
+    DROP EVENT TRIGGER observer;
+    CREATE TABLE unobserved(n integer)"
+reject 'remove observer twice' 42704 'DROP EVENT TRIGGER observer'
+expect 'observer stopped' "SELECT count(*),to_regclass('unobserved') FROM observer_log" '1,unobserved'

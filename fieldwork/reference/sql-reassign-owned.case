@@ -1,0 +1,6 @@
+sql "CREATE ROLE outgoing; CREATE ROLE incoming; CREATE TABLE handover(n integer);
+    INSERT INTO handover VALUES ($shipment);
+    ALTER TABLE handover OWNER TO outgoing"
+reject 'missing successor' 42704 'REASSIGN OWNED BY outgoing TO missing_successor'
+sql 'REASSIGN OWNED BY outgoing TO incoming'
+expect 'new custodian' "SET ROLE incoming; SELECT tableowner,n FROM pg_tables CROSS JOIN handover WHERE tablename='handover'" "incoming,$shipment"

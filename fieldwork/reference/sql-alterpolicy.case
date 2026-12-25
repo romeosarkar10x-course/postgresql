@@ -1,0 +1,10 @@
+sql "CREATE ROLE berth_reader;
+    CREATE TABLE berths(dock integer,n integer);
+    INSERT INTO berths VALUES (10,99),(20,$shipment);
+    GRANT SELECT ON berths TO berth_reader;
+    ALTER TABLE berths ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY assigned ON berths FOR SELECT TO berth_reader USING (dock=10)"
+expect 'original berth' 'SET ROLE berth_reader; TABLE berths' '10,99'
+reject 'check read policy' 42601 'ALTER POLICY assigned ON berths WITH CHECK (true)'
+sql 'ALTER POLICY assigned ON berths USING (dock=20)'
+expect 'reassigned berth' 'SET ROLE berth_reader; TABLE berths' "20,$shipment"

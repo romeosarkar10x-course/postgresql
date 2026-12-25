@@ -1,0 +1,8 @@
+sql 'CREATE TABLE reroute(n integer);
+    CREATE TABLE rerouted(n integer);
+    CREATE RULE divert AS ON INSERT TO reroute DO INSTEAD INSERT INTO rerouted VALUES (NEW.n);
+    ALTER RULE divert ON reroute RENAME TO redirect'
+reject 'rename old diversion' 42704 'ALTER RULE divert ON reroute RENAME TO diverted'
+sql "INSERT INTO reroute VALUES ($shipment)"
+expect 'renamed diversion' "SELECT rulename,(SELECT count(*) FROM reroute),n FROM pg_rules CROSS JOIN rerouted
+    WHERE tablename='reroute'" "redirect,0,$shipment"

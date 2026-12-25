@@ -1,0 +1,10 @@
+sql "CREATE ROLE bay_reader;
+    CREATE TABLE bays(n integer);
+    INSERT INTO bays VALUES ($shipment);
+    GRANT SELECT ON bays TO bay_reader;
+    ALTER TABLE bays ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY open_bay ON bays FOR SELECT TO bay_reader USING (true)"
+expect 'visible bay' 'SET ROLE bay_reader; TABLE bays' "$shipment"
+sql 'DROP POLICY open_bay ON bays'
+reject 'remove bay access twice' 42704 'DROP POLICY open_bay ON bays'
+expect 'default denial' "SET ROLE bay_reader; SELECT current_user,has_table_privilege('bays','SELECT'),count(*) FROM bays" 'bay_reader,t,0'

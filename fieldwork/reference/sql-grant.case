@@ -1,0 +1,6 @@
+sql "CREATE ROLE tally_reader; CREATE TABLE tally_sheet(n integer,cost integer);
+    INSERT INTO tally_sheet VALUES ($shipment,99);
+    GRANT SELECT(n) ON tally_sheet TO tally_reader"
+reject 'unknown tally column' 42703 'GRANT SELECT(price) ON tally_sheet TO tally_reader'
+reject 'read restricted cost' 42501 'SET ROLE tally_reader; TABLE tally_sheet'
+expect 'allowed column' 'SET ROLE tally_reader; SELECT current_user,n FROM tally_sheet' "tally_reader,$shipment"

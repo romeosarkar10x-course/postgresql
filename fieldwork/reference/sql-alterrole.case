@@ -1,0 +1,3 @@
+sql "CREATE ROLE shift_lead; ALTER ROLE shift_lead LOGIN CONNECTION LIMIT $shipment"
+reject 'invalid shift limit' 22023 'ALTER ROLE shift_lead CONNECTION LIMIT -2'
+expect 'shift access' "SELECT rolname,rolcanlogin,rolconnlimit FROM pg_roles WHERE rolname='shift_lead'" "shift_lead,t,$shipment"

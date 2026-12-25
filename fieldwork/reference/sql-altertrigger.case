@@ -1,0 +1,7 @@
+sql 'CREATE TABLE sorting(stamp text);
+    CREATE FUNCTION stamp_load() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN NEW.stamp := TG_NAME; RETURN NEW; END $$;
+    CREATE TRIGGER intake_stamp BEFORE INSERT ON sorting FOR EACH ROW EXECUTE FUNCTION stamp_load();
+    ALTER TRIGGER intake_stamp ON sorting RENAME TO sorted_stamp'
+reject 'rename old stamp' 42704 'ALTER TRIGGER intake_stamp ON sorting RENAME TO lost_stamp'
+expect 'stamp after rename' 'INSERT INTO sorting DEFAULT VALUES RETURNING stamp' 'sorted_stamp'

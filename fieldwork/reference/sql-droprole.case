@@ -1,0 +1,4 @@
+sql 'CREATE ROLE retired_lead; CREATE TABLE lead_log(n integer); ALTER TABLE lead_log OWNER TO retired_lead'
+reject 'lead owns log' 2BP01 'DROP ROLE retired_lead'
+sql 'ALTER TABLE lead_log OWNER TO postgres; DROP ROLE retired_lead'
+expect 'log retained' "SELECT to_regrole('retired_lead'),tablename,tableowner FROM pg_tables WHERE tablename='lead_log'" 'NULL,lead_log,postgres'

@@ -1,0 +1,3 @@
+sql 'CREATE ROLE dispatch_team; CREATE USER dispatch_agent IN ROLE dispatch_team; DROP USER dispatch_agent'
+reject 'remove agent twice' 42704 'DROP USER dispatch_agent'
+expect 'dispatch team retained' "SELECT to_regrole('dispatch_agent'),to_regrole('dispatch_team')" 'NULL,dispatch_team'

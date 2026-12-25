@@ -1,0 +1,8 @@
+sql 'CREATE TABLE unloading(n integer);
+    CREATE FUNCTION add_spare() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN NEW.n := NEW.n + 1; RETURN NEW; END $$;
+    CREATE TRIGGER spare BEFORE INSERT ON unloading FOR EACH ROW EXECUTE FUNCTION add_spare()'
+reject 'duplicate spare' 42710 'CREATE TRIGGER spare BEFORE INSERT ON unloading FOR EACH ROW EXECUTE FUNCTION add_spare()'
+expect 'spare per row' "WITH unloaded AS (INSERT INTO unloading VALUES ($shipment),(1) RETURNING n)
+    SELECT n FROM unloaded ORDER BY n DESC" "$((shipment + 1))
+2"

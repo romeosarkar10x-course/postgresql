@@ -1,0 +1,3 @@
+sql 'CREATE ROLE pilot; CREATE GROUP pilots WITH USER pilot; DROP GROUP pilots'
+reject 'remove pilots twice' 42704 'DROP GROUP pilots'
+expect 'pilot retained' "SELECT to_regrole('pilots'),to_regrole('pilot')" 'NULL,pilot'

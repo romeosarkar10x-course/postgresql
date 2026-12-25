@@ -1,0 +1,9 @@
+sql 'CREATE ROLE departing; CREATE TABLE scratch_pad(n integer);
+    ALTER TABLE scratch_pad OWNER TO departing;
+    CREATE VIEW pad_report AS TABLE scratch_pad;
+    CREATE TABLE shared_pad(n integer);
+    GRANT SELECT ON shared_pad TO departing'
+reject 'dependent pad report' 2BP01 'DROP OWNED BY departing RESTRICT'
+sql 'DROP OWNED BY departing CASCADE'
+expect 'pad cleanup' "SELECT to_regclass('scratch_pad'),to_regclass('pad_report'),
+    has_table_privilege('departing','shared_pad','SELECT'),to_regrole('departing')" 'NULL,NULL,f,departing'

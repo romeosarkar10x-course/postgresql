@@ -1,0 +1,7 @@
+sql "CREATE TABLE sealed(n integer);
+    INSERT INTO sealed VALUES ($shipment);
+    CREATE RULE keep AS ON DELETE TO sealed DO INSTEAD NOTHING;
+    DELETE FROM sealed;
+    DROP RULE keep ON sealed"
+reject 'remove safeguard twice' 42704 'DROP RULE keep ON sealed'
+expect 'deletion restored' 'DELETE FROM sealed RETURNING n' "$shipment"
