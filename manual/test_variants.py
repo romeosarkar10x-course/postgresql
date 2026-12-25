@@ -9,8 +9,8 @@ import unittest
 class VariantsTest(unittest.TestCase):
     def test_variants(self):
         for version, counts in [
-            ("17.12", dict(synopsis=1193, term=2438, alternative=1532, platform=907)),
-            ("18.7", dict(synopsis=1198, term=2501, alternative=1581, platform=890)),
+            ("17.12", dict(synopsis=1193, term=2438, alternative=1532, platform=926)),
+            ("18.7", dict(synopsis=1198, term=2501, alternative=1581, platform=910)),
         ]:
             with self.subTest(version=version):
                 directory = Path(__file__).parent
@@ -42,7 +42,13 @@ class VariantsTest(unittest.TestCase):
                         synopses.add(pages[parent])
                 self.assertEqual(kinds, counts)
                 self.assertEqual(references - synopses, set())
+                self.assertEqual("platform\tclosed | boolean\tTrue if this connection is closed" in data,
+                                 version == "18.7")
+                self.assertNotIn("platform\tSolaris\tor\t", data)
+                self.assertNotIn("platform\t\t17.6. Supported Platforms\t", data)
                 for excerpt in [
+                    "platform\tmacOS\tSHMMAX can only be set to a multiple of 4096.",
+                    "platform\tOpenBSD\tThe compiler flag to create PIC is -fPIC.",
                     "ALTER TABLE [ IF EXISTS ] name ↵ SET SCHEMA new_schema",
                     "where action is one of: ↵ ADD [ COLUMN ]",
                     "term\t\t-a | --echo-all\tapp-psql.html#APP-PSQL-OPTION-ECHO-ALL",

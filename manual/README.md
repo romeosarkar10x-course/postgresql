@@ -63,8 +63,8 @@ to a named option within the section.
 
 | Snapshot                    | Synopses | Reference terms | Alternative passages | Platform passages |
 | --------------------------- | -------: | --------------: | -------------------: | ----------------: |
-| [17.12](17.12.variants.tsv) |    1,193 |           2,438 |                1,532 |               907 |
-| [18.7](18.7.variants.tsv)   |    1,198 |           2,501 |                1,581 |               890 |
+| [17.12](17.12.variants.tsv) |    1,193 |           2,438 |                1,532 |               926 |
+| [18.7](18.7.variants.tsv)   |    1,198 |           2,501 |                1,581 |               910 |
 
 - `synopsis` covers every HTML synopsis block, including all 237 SQL, ECPG and program reference pages. Repeated
   unindented opening keywords and shared `where` definitions can start separate rows. Read rows for the same parent
@@ -74,9 +74,13 @@ to a named option within the section.
   heading. Search for `--echo-all` to find the short form and option link.
 - `alternative` and `platform` are review candidates from paragraphs throughout the manual. The [patterns](variants.py)
   look for phrases such as “alternative spelling”, operating systems and build requirements. Check the source for
-  surrounding qualifications. The patterns can match unrelated comparisons and miss other wording or restrictions given
-  only in tables, examples or headings. A paragraph ending in a colon can include its following example. `context` keeps
+  surrounding qualifications. A paragraph ending in a colon can include its following example. `context` keeps
   the enclosing term or synopsis qualifier, such as the Windows restriction on `pg_ctl register`.
+- `platform` also includes multiword paragraphs under recognized system names in definition lists and plain table
+  cells matching both platform and qualification patterns. For example, the macOS term identifies the system for the
+  SHMMAX limit. In 18.7 the preceding cells `closed | boolean` identify the field affected by a platform restriction
+  in `postgres_fdw`. Patterns can match unrelated comparisons and miss restrictions in other wording, examples,
+  headings or tables.
 
 Rows sort by `id`, formed from the kind, structural parent and first 16 hex digits of the SHA-256 of the UTF-8
 `context`, one tab and `text`. Repeated identical rows collapse. Compare keys across releases and review wording and

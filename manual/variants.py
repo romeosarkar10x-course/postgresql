@@ -12,13 +12,16 @@ from inventory import SECTIONS, label
 
 HERE = Path(__file__).parent
 REFERENCE = {"command", "ecpg", "client", "server", "program"}
+SYSTEM = (
+    r"(?-i:Windows)|Win32|Win64|Microsoft|MSVC|MinGW|Cygwin|Visual Studio|Unix|Linux|"
+    r"Solaris|AIX|macOS|Darwin|BSD|FreeBSD|OpenBSD|NetBSD|DragonFly|HP-UX|illumos")
 PLATFORM = re.compile(
-    r"\b(?:(?-i:Windows)|Win32|Win64|Microsoft|MSVC|MinGW|Cygwin|Visual Studio|Unix|Linux|"
-    r"Solaris|AIX|macOS|Darwin|BSD|FreeBSD|OpenBSD|NetBSD|DragonFly|HP-UX|illumos|"
+    rf"\b(?:{SYSTEM}|"
     r"POSIX|glibc|musl|x86|ARM64|aarch64|32-bit|64-bit|platforms?|operating systems?|"
     r"compile[- ]time|build[- ]time|(?:built|compiled|configured|linked) (?:with|without|for)|"
     r"(?:build|configure) options?|(?:not |only )?available (?:on|if|when)|"
     r"(?:not |only )supported (?:on|if|when)|requires? .*?support)\b|--with(?:out)?-", re.I)
+QUALIFICATION = re.compile(r"\b(?:(?:available|supported) (?:on|if|when)|requires?|only)\b", re.I)
 ALTERNATIVE = re.compile(
     r"\b(?:synonyms?|alias(?:es)?|alternative(?:ly)?|shorthand|abbreviat\w*|spelling\w*|"
     r"(?:another|other|equivalent|short|long|older|obsolete|nonstandard) (?:form|syntax)|"
@@ -86,11 +89,23 @@ def variants(directory, version):
                 return context, link
             if tag == "p":
                 text = label(node)
-                if PLATFORM.search(text):
+                # Some compiler and kernel instructions name the OS only in the term.
+                if PLATFORM.search(text) or (" " in text and re.fullmatch(SYSTEM, context, re.I)):
                     add(parent, "platform", text + example, context, link)
                 if ALTERNATIVE.search(text):
                     add(parent, "alternative", text + example, context, link)
                 return
+            if tag == "tbody":
+                # Plain data cells can carry restrictions without a paragraph.
+                # Require a qualification to avoid indexing names like Windows CP1252.
+                for row in node.findall("{*}tr"):
+                    cells = []
+                    for cell in row:
+                        text = label(cell)
+                        if (cell.tag.endswith("}td") and not cell.findall(".//{*}p")
+                                and PLATFORM.search(text) and QUALIFICATION.search(text)):
+                            add(parent, "platform", text, " | ".join(cells) or context, link)
+                        cells.append(text)
             target = link
             for i, child in enumerate(node):
                 if child.tag.endswith("}dt"):

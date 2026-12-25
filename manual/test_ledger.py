@@ -14,7 +14,7 @@ class ReleaseTest(unittest.TestCase):
         snapshots, rows, exclusions = ledger.load()
         published = (ledger.ROOT / "manual/coverage.txt").read_text(encoding="utf-8")
         self.assertEqual(ledger.report(snapshots, rows, exclusions), published)
-        self.assertEqual(len(rows), 17224 + 17515)
+        self.assertEqual(len(rows), 17243 + 17535)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 13248 + 13481)
         courses = ledger.course(ledger.ROOT)
         self.assertEqual(len(courses), 558)
