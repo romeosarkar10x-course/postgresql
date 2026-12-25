@@ -101,6 +101,10 @@ Run `sh tests/single.sh` after
 repeatability. The project probes use the same runner. These checks exercise infrastructure and leave the course
 evidence levels unchanged.
 
+Run `sh tests/pair.sh` after [caching both images](../fieldwork/operations.md#two-server-terminal-labs). This checks
+isolation, limits, interruption, timeout and cleanup for the [two-server worker](../fieldwork/pair.sh) under `run.sh`.
+It runs `move`, `transfer`, `physical`, `logical` and `upgrade` twice each with different row counts.
+
 For the terminal-only rows run `./fieldwork/run.sh ID` for `operations`, `contention`, `backfill`, `rescue`, `move` and
 `transfer`. Run `./fieldwork/run.sh programs fieldwork/programs/reference.sql` for the combined till checks. Run
 `docker compose --env-file /dev/null -p ledger-audit run --rm -T ID` for `benchmark` and `recovery`, or use

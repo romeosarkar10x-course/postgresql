@@ -29,6 +29,22 @@ withholding a WAL segment. Rerun the command to rebuild the synthetic baseline. 
 Docker Compose to check runtime configuration, interruption, timeout, removal and a clean repeat. Browser rehearsals,
 mixed-version comparisons, multi-container drills and staged backups use separate launchers.
 
+## Two-server terminal labs
+
+Use Docker Compose and GNU `timeout` on Linux. Cache the 17.12 image above. For `move`, `transfer`, `logical` and
+`upgrade`, also run `docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh 18.7)"`. Then run
+`./fieldwork/run.sh NAME` offline. These drills use a 17.12 source, 18.7 destination and 18.7 client. The `physical`
+drill uses 17.12 throughout.
+
+Each run gets a random Compose project, an internal network without published ports and a fresh password. The
+[base configuration](move.yaml) caps each container at two CPUs, 1280 MiB RAM and 96 processes. Each server has 1 GiB of
+temporary database storage. The client has a 256 MiB workspace and sees only a read-only copy of its scripts. Stopping a
+server discards its cluster. Rerun the command to rebuild both clusters from synthetic data.
+
+`DRILL_TIMEOUT` sets a 1 to 90 second deadline for startup and execution (default 90). Allow extra time for forced
+termination and project cleanup. With Node available, run `sh tests/pair.sh` to inspect the live configuration, test
+interruption and timeout, and verify cleanup after two runs of every drill with different fixture sizes.
+
 ## Practice before the rehearsals
 
 Filter **Operations** by **result** and search for these IDs. Each report grades SQL against visible and hidden incident
@@ -82,13 +98,13 @@ what would make a full sort preferable.
 ## Physical cutover on PostgreSQL 17
 
 Run `./fieldwork/run.sh physical`. The [private Compose project](physical.yaml) gives two PostgreSQL 17 servers
-independent volumes and a third container runs the client. A streaming base backup seeds the standby. Predict what
-happens if a payment commits but the cashier loses the reply just before the move.
+independent temporary data directories and a third container runs the client. A streaming base backup seeds the standby.
+Predict what happens if a payment commits but the cashier loses the reply just before the move.
 
 1. **Measure lag.** The [client script](physical.sh) pauses WAL replay and submits 10,000 payments plus the uncertain
    request. With the only writer idle, record the source flush LSN and the byte gap to standby replay. Why would a
    streaming connection alone be insufficient? Resume replay and verify it reaches the recorded LSN before proceeding.
-2. **Fence and switch.** The [wrapper](run.sh) stops the source and checks its container exited. Expect a failed
+2. **Fence and switch.** The [worker](pair.sh) stops the source and checks its container exited. Expect a failed
    connection through the old checkout service. The client promotes the standby, rewrites its libpq service file and
    checks the cashier's fresh connection against the destination address and recovery state. In production, keep the
    former writer fenced against automatic restart until it has been rebuilt or safely rejoined.
@@ -96,7 +112,7 @@ happens if a payment commits but the cashier loses the reply just before the mov
    same ID and amount must insert zero rows. Verify a fresh write succeeds and every expected ID has exactly one row
    worth seven cents times its ID. Explain what would happen if the cashier retried with a new ID.
 
-Compose removes both volumes and the private network on exit. Repeat independently with
+Compose removes the containers and the private network on exit. Repeat independently with
 `DRILL_ROWS=27500 ./fieldwork/run.sh physical` (1 to 100,000 initial payments). Predict the final count and compare lag
 in bytes across runs.
 
@@ -118,7 +134,7 @@ Predict the first new payment ID on 18 if a cashier cancels the last order on 17
    position, which includes the cancelled sale, then enable the cashier on 18 and verify a fresh insert and read. Keep
    17 fenced after the switch. Reopening it would lose the new payment without reconciliation.
 
-Compose removes both volumes and the network on exit. Repeat independently with
+Compose removes the containers and the network on exit. Repeat independently with
 `DRILL_ROWS=12345 ./fieldwork/run.sh logical` (1,000 to 500,000 seed payments). Record the matched count, last committed
 ID, sequence value and first new ID. Explain which ID a reset to the largest committed key would reuse.
 
@@ -151,8 +167,8 @@ Compare with the live logical cutover above if writes must continue through the 
 ## Moving between servers
 
 From the repository root, run `./fieldwork/run.sh move` with Docker Compose. It starts an isolated PostgreSQL 17 source,
-PostgreSQL 18 destination and PostgreSQL 18 client. The servers have separate disposable volumes and no published ports.
-The wrapper removes the project and volumes on exit. The course stack can keep running.
+PostgreSQL 18 destination and PostgreSQL 18 client. The servers have separate temporary data directories and no
+published ports. The wrapper removes the project on exit. The course stack can keep running.
 
 ### How long should the market close?
 
@@ -395,8 +411,7 @@ cannot reserve it? Save the command and both plans before recording your decisio
 4. This fallback works before the candidate acknowledges any writes. Once it does, fence writers and reconcile those
    changes before reopening 17. See `./fieldwork/run.sh transfer` for that boundary.
 
-Compose removes the project and volumes on exit. Repeat independently with
-`DRILL_ROWS=12345 ./fieldwork/run.sh upgrade`.
+Compose removes the project on exit. Repeat independently with `DRILL_ROWS=12345 ./fieldwork/run.sh upgrade`.
 
 ### Who handles recovery on Amazon RDS for PostgreSQL?
 

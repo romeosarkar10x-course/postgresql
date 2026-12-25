@@ -7,45 +7,64 @@ case "$1" in
         exec docker run --rm --network none --user postgres -e DRILL_ROWS \
             -v "$PWD/fieldwork:/fieldwork:ro" "$image" bash /fieldwork/compare.sh
         ;;
-    physical)
-        project="ledger-physical-$(date +%s)-$$"
-        DRILL_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
-        export DRILL_PASSWORD
-        physical() {
-            docker compose --env-file /dev/null -p "$project" -f fieldwork/physical.yaml "$@"
-        }
-        trap 'physical down --volumes' EXIT
-        trap 'exit 1' HUP INT TERM
-        physical up -d --wait source client
-        physical exec -T -u postgres source sh -ec '
-            echo "host replication postgres samenet scram-sha-256" >> "$PGDATA/pg_hba.conf"
-            pg_ctl -D "$PGDATA" reload'
-        physical up -d --wait destination || {
-            physical logs destination
-            exit 1
-        }
-        physical exec -T client bash /physical.sh drain
-        physical stop source
-        [ "$(physical ps --status exited --services source)" = source ]
-        physical exec -T client bash /physical.sh promote
-        exit 0
-        ;;
     backups) exec sh fieldwork/backups.sh ;;
-    move | transfer | upgrade | logical)
-        # A unique project keeps cleanup separate from the course and other rehearsals.
-        project="ledger-move-$(date +%s)-$$"
+    move | transfer | upgrade | logical | physical)
+        limit=${DRILL_TIMEOUT:-90}
+        case "$limit" in
+            [1-9] | [1-8][0-9] | 90) ;;
+            *) exit 2 ;;
+        esac
+        case "${DRILL_ROWS:-}" in *[!0-9]*) exit 2 ;; esac
+        case "${DRILL_FIRST:-serial}" in serial | parallel) ;; *) exit 2 ;; esac
+
+        SOURCE_IMAGE=$(sh manual/postgres-image.sh 17.12)
+        TARGET_IMAGE=$(sh manual/postgres-image.sh 18.7)
+        TARGET_VOLUME=/var/lib/postgresql
+        if [ "$1" = physical ]; then
+            TARGET_IMAGE=$SOURCE_IMAGE
+            TARGET_VOLUME=/var/lib/postgresql/data
+        fi
+        export SOURCE_IMAGE TARGET_IMAGE TARGET_VOLUME
         DRILL_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
-        export DRILL_PASSWORD
-        overlay=
-        if [ "$1" = logical ]; then overlay="-f fieldwork/logical.yaml"; fi
-        move_compose() {
-            docker compose --env-file /dev/null -p "$project" -f fieldwork/move.yaml $overlay "$@"
+        project=ledger-"$1"-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+        DRILL_SCRIPTS=$(mktemp -d /tmp/ledger-pair.XXXXXXXX)
+        export DRILL_PASSWORD DRILL_SCRIPTS
+        task=$1
+        set -- docker compose --env-file /dev/null -p "$project" -f fieldwork/move.yaml
+        case "$task" in
+            physical | logical) set -- "$@" -f "fieldwork/$task.yaml" ;;
+        esac
+        runner=
+        cleanup() {
+            trap '' HUP INT TERM
+            if [ -n "${runner:-}" ]; then
+                kill -TERM "$runner" 2> /dev/null || true
+                wait "$runner" || true
+            fi
+            status=0
+            "$@" down --volumes || status=1
+            rm -rf "$DRILL_SCRIPTS"
+            [ "$status" = 0 ] || exit 1
         }
-        trap 'move_compose down --volumes' EXIT
-        trap 'exit 1' HUP INT TERM
-        move_compose up -d --wait source destination
-        move_compose run --rm -T client "/fieldwork/$1.sh"
-        exit 0
+        trap 'cleanup "$@"' EXIT
+        trap 'exit 130' INT
+        trap 'exit 143' TERM
+        trap 'exit 129' HUP
+        cp "fieldwork/$task.sh" "$DRILL_SCRIPTS/"
+        case "$task" in
+            move) cp fieldwork/selective.sh "$DRILL_SCRIPTS/" ;;
+            transfer) cp fieldwork/fallback.sh "$DRILL_SCRIPTS/" ;;
+        esac
+        chmod 755 "$DRILL_SCRIPTS"
+        chmod 644 "$DRILL_SCRIPTS"/*.sh
+        echo "Fieldwork project $project" >&2
+        # One deadline covers Compose startup, replication and all client phases.
+        timeout -k 3 "$limit" sh fieldwork/pair.sh "$task" "$@" &
+        runner=$!
+        result=0
+        wait "$runner" || result=$?
+        runner=
+        exit "$result"
         ;;
     *) exec sh fieldwork/single.sh "$@" ;;
 esac

@@ -1,6 +1,3 @@
 services:
     source:
         command: ["postgres", "-c", "wal_level=logical"]
-    client:
-        volumes:
-            - ./logical.sh:/fieldwork/logical.sh:ro

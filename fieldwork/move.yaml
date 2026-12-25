@@ -1,6 +1,23 @@
+x-container: &container
+    platform: linux/amd64
+    pull_policy: never
+    user: postgres
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 2
+    mem_limit: 1280m
+    memswap_limit: 1280m
+    pids_limit: 96
+    shm_size: 32m
+    logging:
+        driver: none
+    stop_grace_period: 3s
+
 x-server: &server
+    <<: *container
     environment:
-        POSTGRES_PASSWORD: ${DRILL_PASSWORD:?Use fieldwork/run.sh move}
+        POSTGRES_PASSWORD: ${DRILL_PASSWORD:?Use fieldwork/run.sh}
         POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
     healthcheck:
         test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
@@ -11,23 +28,29 @@ x-server: &server
 services:
     source:
         <<: *server
-        image: postgres:17
+        image: ${SOURCE_IMAGE:?}
+        tmpfs:
+            - /var/lib/postgresql/data:size=1024m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec
+            - /var/run/postgresql:size=1m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec
+            - /tmp:size=16m,nosuid,nodev,noexec
     destination:
         <<: *server
-        image: postgres:18
+        image: ${TARGET_IMAGE:?}
+        tmpfs:
+            - ${TARGET_VOLUME:?}:size=1024m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec
+            - /var/run/postgresql:size=1m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec
+            - /tmp:size=16m,nosuid,nodev,noexec
     client:
-        image: postgres:18
-        user: postgres
-        entrypoint: ["/bin/bash"]
+        <<: *container
+        image: ${TARGET_IMAGE:?}
+        entrypoint: ["sleep", "infinity"]
         working_dir: /work
         tmpfs:
-            - /work:mode=0700,uid=999,gid=999,size=256m
+            - ${TARGET_VOLUME:?}:size=1m,nosuid,nodev,noexec
+            - /work:mode=0700,uid=999,gid=999,size=256m,nosuid,nodev,noexec
+            - /tmp:size=16m,nosuid,nodev,noexec
         volumes:
-            - ./transfer.sh:/fieldwork/transfer.sh:ro
-            - ./fallback.sh:/fieldwork/fallback.sh:ro
-            - ./move.sh:/fieldwork/move.sh:ro
-            - ./upgrade.sh:/fieldwork/upgrade.sh:ro
-            - ./selective.sh:/fieldwork/selective.sh:ro
+            - ${DRILL_SCRIPTS:?}:/fieldwork:ro
         environment:
             PGUSER: postgres
             PGPASSWORD: ${DRILL_PASSWORD}
