@@ -54,9 +54,36 @@ Modules include the SPI examples. Bundled module availability can depend on buil
   catalog definition. Those pages explain how to identify the object. The exact overload and cast lists come from
   [catalog.sh](catalog.sh). Coverage of syntax described only in prose and extension-specific overloads needs review.
 
+## Syntax variants and platform notes
+
+The **2026-12-25** snapshots use the rendered HTML to preserve optional arguments, alternatives and cross-reference
+text. Join `parent` to the structural inventory and resolve `source` against the same release. A link can point directly
+to a named option within the section.
+
+| Snapshot                    | Synopses | Reference terms | Alternative passages | Platform passages |
+| --------------------------- | -------: | --------------: | -------------------: | ----------------: |
+| [17.12](17.12.variants.tsv) |    1,193 |           2,438 |                1,532 |               907 |
+| [18.7](18.7.variants.tsv)   |    1,198 |           2,501 |                1,581 |               890 |
+
+- `synopsis` covers every HTML synopsis block, including all 237 SQL, ECPG and program reference pages. Repeated
+  unindented opening keywords and shared `where` definitions can start separate rows. Read rows for the same parent
+  together. For example, the `ALTER TABLE` actions apply to the form using `action`. A ↵ marks a nonempty line break.
+  Brackets and alternatives stay together. Counts do not enumerate possible argument combinations.
+- `term` records reference-page definition list headings. A vertical bar separates spellings grouped in the same
+  heading. Search for `--echo-all` to find the short form and option link.
+- `alternative` and `platform` are review candidates from paragraphs throughout the manual. The [patterns](variants.py)
+  look for phrases such as “alternative spelling”, operating systems and build requirements. Check the source for
+  surrounding qualifications. The patterns can match unrelated comparisons and miss other wording or restrictions given
+  only in tables, examples or headings. A paragraph ending in a colon can include its following example. `context` keeps
+  the enclosing term or synopsis qualifier, such as the Windows restriction on `pg_ctl register`.
+
+Rows sort by `id`, formed from the kind, structural parent and first 16 hex digits of the SHA-256 of the UTF-8
+`context`, one tab and `text`. Repeated identical rows collapse. Compare keys across releases and review wording and
+numbering changes as additions and removals. Anchor changes alone leave the key intact.
+
 ## Reproduce and check
 
-Run `python3 -B -m unittest discover manual` from the repository root for offline checks of both tables.
+Run `python3 -B -m unittest discover manual` from the repository root for offline checks of the inventories.
 
 For structural verification, use Python 3.9+, curl, GNU Make, a C compiler, Bison, Flex, Perl, tar with bzip2,
 sha256sum, xmllint, xsltproc, DocBook XML 4.5 and the DocBook XSL stylesheets with local XML catalogs. The
@@ -79,6 +106,7 @@ for version in 17.12 18.7; do
         ./configure --without-icu --without-readline --without-zlib
         make -C doc/src/sgml html
         python3 "$manual/inventory.py" "$version" doc/src/sgml --check
+        python3 -B "$manual/variants.py" "$version" doc/src/sgml --check
     )
 done
 ```
@@ -99,4 +127,4 @@ for version in 17.12 18.7; do
 done
 ```
 
-Manual titles, signatures and identifiers are distributed under the [PostgreSQL licence](COPYRIGHT).
+Manual excerpts, titles, signatures and identifiers are distributed under the [PostgreSQL licence](COPYRIGHT).
