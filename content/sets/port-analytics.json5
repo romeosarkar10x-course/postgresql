@@ -1,0 +1,25 @@
+[
+    [
+        "port-capture-list",
+        "Repair a limited settlement digest",
+        "A MariaDB report used GROUP_CONCAT with ORDER BY and LIMIT 2 inside the aggregate. For each merchant with a captured payment, return merchant_id and digest, a comma-separated string of up to two captured payment IDs. Choose highest amount first, then smaller payment ID on ties, using the same order in the string. Include distinct payments of equal amounts. Sort by merchant_id ascending. The old string size limit never truncated this report.",
+        "WITH ranked AS (SELECT o.merchant_id,p.id,p.amount,row_number() OVER (PARTITION BY o.merchant_id ORDER BY p.amount DESC,p.id) pos FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.status='captured') SELECT merchant_id,string_agg(id::text,',' ORDER BY amount DESC,id) digest FROM ranked WHERE pos<=2 GROUP BY merchant_id ORDER BY merchant_id",
+        "Check the number of merchant rows as well as the number of IDs per row.",
+        "Rank captures within each merchant, filter the ranks before grouping and specify the order again inside string_agg.",
+        "An outer LIMIT restricts the number of merchants returned. MariaDB's aggregate-local LIMIT restricts each merchant's input to the concatenation.",
+        "market",
+        "Debug",
+        "SELECT o.merchant_id,string_agg(p.id::text,',' ORDER BY p.amount DESC,p.id) digest FROM payments p JOIN orders o ON o.id=p.order_id WHERE p.status='captured' GROUP BY o.merchant_id ORDER BY o.merchant_id LIMIT 2",
+    ],
+    [
+        "port-course-leader",
+        "Resolve an ambiguous award report",
+        "With ONLY_FULL_GROUP_BY disabled, the old MariaDB report selected course, id, MAX(score) and COUNT(*) from applicant grouped only by course. The ID was never guaranteed to belong to a winner. Return course, winner_id, best_score and entries for every course. Select the smallest applicant ID tied at the greatest non-NULL score. If no score is known, return NULL for both winner fields. Count every entry including unscored ones and sort by course ascending.",
+        "WITH results AS (SELECT course,id,score,count(*) OVER (PARTITION BY course) entries,row_number() OVER (PARTITION BY course ORDER BY score DESC NULLS LAST,id) pos FROM applicant) SELECT course,CASE WHEN score IS NOT NULL THEN id END winner_id,score best_score,entries FROM results WHERE pos=1 ORDER BY course",
+        "Leave unscored applicants in the population used to count entries.",
+        "Rank within each course with NULL scores last. Suppress the selected ID when the highest score is still NULL.",
+        "Disabling ONLY_FULL_GROUP_BY allows a bare ID but does not tie it to the maximum. Explicit ranking makes the intended association and the tie rule reproducible.",
+        "transfer",
+        "Transfer",
+    ],
+]

@@ -262,3 +262,20 @@ test("follow a modeling path, repair its starter and open an independent retest"
     await expect(page).toHaveURL(/research-observations$/);
     await expect(input).toHaveValue("");
 });
+
+test("find a MariaDB migration pair and repair the PostgreSQL translation", async ({ page }) => {
+    const q = quests.find((q) => q.id === "port-routing-label")!;
+    await page.goto("/#/" + opening.id);
+    await page.getByText(/Filter quests/).click();
+    await page.getByLabel("Search quests").fill("MariaDB migration");
+    await expect(page.locator("#quest-list .quest-link")).toHaveCount(10);
+    await page.getByRole("link", { name: q.title }).click();
+    await expect(editor(page)).toContainText("concat(");
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Visible fixture expected/).first()).toBeVisible();
+    await sql(page, q.solution);
+    await button(page, "Submit").click();
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
+    await page.getByRole("link", { name: quests.find((item) => item.id === "port-plan-order")!.title }).click();
+    await expect(editor(page).locator(".cm-placeholder")).toBeVisible();
+});

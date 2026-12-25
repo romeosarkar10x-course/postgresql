@@ -1,0 +1,25 @@
+[
+    [
+        "port-page-slice",
+        "Repair the second settlement extract",
+        "A MariaDB export aggregated captured payments by order, removed orders whose captured sum was below 30 and paged the remaining groups with LIMIT 4, 7. The PostgreSQL port returns the wrong slice. Return order_id, received (sum of captured amounts) and position (one-based rank in the full qualifying list, with a different position for each order). Rank by received descending then order_id ascending. Keep the original page and its order.",
+        "WITH totals AS (SELECT order_id,sum(amount) received FROM payments WHERE status='captured' GROUP BY order_id HAVING sum(amount)>=30) SELECT order_id,received,row_number() OVER (ORDER BY received DESC,order_id) AS position FROM totals ORDER BY received DESC,order_id LIMIT 7 OFFSET 4",
+        "In the original comma syntax the first number is how many groups to skip.",
+        "Number all qualifying groups before pagination. PostgreSQL puts the row count after LIMIT and the skipped count after OFFSET.",
+        "MariaDB LIMIT 4, 7 skips four rows and returns at most seven. Row numbering before the slice retains positions five through eleven when the page is full.",
+        "market",
+        "Debug",
+        "WITH totals AS (SELECT order_id,sum(amount) received FROM payments WHERE status='captured' GROUP BY order_id HAVING sum(amount)>=30) SELECT order_id,received,row_number() OVER (ORDER BY received DESC,order_id) AS position FROM totals ORDER BY received DESC,order_id LIMIT 4 OFFSET 7",
+    ],
+    [
+        "port-return-network",
+        "Identify round-trip airports",
+        "A recursive MariaDB report used CYCLE origin, airport RESTRICT to avoid revisiting reachable pairs. PostgreSQL uses different CYCLE syntax. Rebuild the report from leg(src,dst,cost), ignoring cost. For each distinct departure airport return origin and partners, the count of other distinct airports reachable from it that can also reach it, directly or through connections. Include zero counts. Ignore self-pairs and repeated routes. Sort by origin ascending.",
+        "WITH RECURSIVE reach(origin,airport) AS (SELECT src,dst FROM leg UNION SELECT r.origin,l.dst FROM reach r JOIN leg l ON l.src=r.airport), pairs AS (SELECT a.origin,a.airport FROM reach a JOIN reach b ON b.origin=a.airport AND b.airport=a.origin WHERE a.origin<>a.airport) SELECT s.src AS origin,count(p.airport) partners FROM (SELECT DISTINCT src FROM leg) s LEFT JOIN pairs p ON p.origin=s.src GROUP BY s.src ORDER BY s.src",
+        "Build a set of reachable ordered pairs, then look for each pair's reverse.",
+        "If the recursive CTE carries only origin and airport, UNION eliminates repeated pairs. Join the mutual pairs back to all distinct starting airports.",
+        "PostgreSQL CYCLE tracks a path and marks cycles. For a report about distinct endpoint pairs, recursively deduplicating just those two columns also stops cycles. Adding a changing depth would defeat that deduplication.",
+        "transfer",
+        "Transfer",
+    ],
+]

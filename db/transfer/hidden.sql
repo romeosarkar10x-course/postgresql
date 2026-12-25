@@ -37,7 +37,8 @@ INSERT INTO
 VALUES
     ('D', 'E', 1),
     ('E', 'A', 1),
-    ('A', 'D', 7);
+    ('A', 'D', 7),
+    ('X', 'A', 2);
 
 INSERT INTO
     component

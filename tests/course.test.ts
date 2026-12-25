@@ -311,3 +311,18 @@ test("every skill links focused practice to a repair, a blank challenge and a di
     }
     assert.deepEqual(covered, new Set(quests.map((q) => q.area)));
 });
+
+test("each MariaDB migration pair includes a runnable repair and a fresh retest", () => {
+    const tasks = loadCourse().filter((q) => q.act.startsWith("MariaDB migration"));
+    for (const area of ["Fundamentals", "Joins", "Analytics", "Advanced", "Types"]) {
+        const pair = tasks.filter((q) => q.area === area);
+        const debug = pair.find((q) => q.difficulty === "Debug")!;
+        const retest = pair.find((q) => q.difficulty === "Transfer")!;
+        assert(debug && retest, area);
+        assert.equal(inspect(debug.starter)[0]?.kind, "SelectStmt");
+        assert.notEqual(debug.starter, debug.solution);
+        assert.equal(retest.starter, "");
+        assert.notEqual(debug.dataset, retest.dataset);
+        for (const q of pair) assert.match(q.task + " " + q.review, /MariaDB/i, q.id);
+    }
+});

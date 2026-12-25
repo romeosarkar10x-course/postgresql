@@ -1,0 +1,25 @@
+[
+    [
+        "port-routing-label",
+        "Repair incomplete routing labels",
+        "The original MariaDB report ran outside Oracle mode and used CONCAT('M', merchant_id, '/C', customer_id). The PostgreSQL starter silently prints incomplete labels. Return id and route for every order, ascending by id. Preserve the original behavior of returning SQL NULL whenever the customer is anonymous. Otherwise print the two numeric IDs in the exact format M3/C8.",
+        "SELECT id,'M'||merchant_id||'/C'||customer_id AS route FROM orders ORDER BY id",
+        "Compare the label for an anonymous order with the one for an identified buyer.",
+        "PostgreSQL concat skips NULL arguments. The text concatenation operator propagates a missing operand.",
+        "Ordinary MariaDB CONCAT returns NULL if any input is NULL. MariaDB Oracle mode changes this behavior, so confirm the source mode before choosing a translation.",
+        "market",
+        "Debug",
+        "SELECT id,concat('M',merchant_id,'/C',customer_id) AS route FROM orders ORDER BY id",
+    ],
+    [
+        "port-plan-order",
+        "Recover a custom clinic queue",
+        "The clinic used MariaDB FIELD(plan,'B','A','B') for visit(id, plan, day_no). Port its first-match position to PostgreSQL. Return id, plan and priority as an integer. Match the uppercase codes exactly, numbering from 1 and returning 0 when no entry matches. Put recognized plans first by priority ascending, then unrecognized plans. Within each priority, sort by day_no then id ascending.",
+        "WITH queue AS (SELECT id,plan,day_no,coalesce(array_position(ARRAY['B','A','B'],plan),0) priority FROM visit) SELECT id,plan,priority FROM queue ORDER BY priority=0,priority,day_no,id",
+        "The repeated B uses its first occurrence. Missing plans still need a row.",
+        "Look up the code in an ordered array, replace a missing position with zero and sort the unrecognized group separately.",
+        "MariaDB FIELD returns zero for a miss. PostgreSQL array_position returns NULL on a miss, and a plain ascending sort of the converted numbers would put the unknown codes first.",
+        "transfer",
+        "Transfer",
+    ],
+]

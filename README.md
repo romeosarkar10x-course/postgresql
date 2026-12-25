@@ -18,7 +18,7 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Notes**, then submit your concluding query. The field guide, progressive hints and worked solution are available at
 any point.
 
-- **Navigation.** The quest log lists 519 exercises across 12 skills. Filter by assessment, skill, difficulty or
+- **Navigation.** The quest log lists 529 exercises across 12 skills. Filter by assessment, skill, difficulty or
   progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
   studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** SQL workbench quests have their own tables and two independent database sessions. Use **Run
@@ -43,6 +43,9 @@ any point.
   They have separate automatic checks and review criteria.
 - **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose
   project. The script uses its own fixtures and checks saved progress after restarting the server.
+
+The 529 exercises include 264 result queries, 31 database changes, 81 executable scripts, 17 investigations, 117
+decisions and 19 matching sets. The six projects and terminal labs are separate.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
 and ten advanced studios alongside Practice, Drills, Workshop, Reports, Decisions, Matching and Programs. Result
@@ -78,6 +81,20 @@ In **Reports**, write SQL from a blank tab or repair a supplied query. The grade
 and hidden fixtures. For example, search for `fk-index-audit` to find foreign keys without a suitable index. Then try
 `receipt-seek` in **Decisions** to choose the index order for a limited lookup. Each decision gives feedback on the
 selected answer. Use the case notes to explain your choice and compare your reasoning with the review.
+
+### Moving from MariaDB
+
+Search for **MariaDB migration** to see ten graded reports. Each pair starts with PostgreSQL that runs but changes the
+original result. Repair it, then solve a blank-editor problem on another dataset. All submissions run on PostgreSQL 17.
+Each brief describes the relevant source behavior or SQL mode.
+
+| Skill        | Repair                                       | Retest                                               |
+| ------------ | -------------------------------------------- | ---------------------------------------------------- |
+| Fundamentals | `port-routing-label` preserves NULL labels   | `port-plan-order` reproduces FIELD priority          |
+| Joins        | `port-guest-pairs` compares nullable keys    | `port-sold-minus-held` removes held events           |
+| Analytics    | `port-capture-list` limits each ordered list | `port-course-leader` resolves tied winners           |
+| Advanced     | `port-page-slice` keeps page boundaries      | `port-return-network` terminates cyclic recursion    |
+| Types        | `port-calendar-age` counts calendar days     | `port-crate-fractions` preserves fractional division |
 
 ### Hands-on database labs
 
@@ -122,9 +139,8 @@ successful attempt used that help. **Retry from blank** opens an empty SQL tab a
 completion. Assistance is a study aid based on what you open, not proctoring.
 
 The roadmap is a reading guide. For example, the alternative DISTINCT ON query in Three seals is optional, while The
-last good seal grades the chosen payment. Index design alternatives in reviews, MariaDB comparisons and source tracing
-remain self-study unless an objective asks for evidence. When moving from MariaDB, try 3 / 2 and compare descending NULL
-placement before attempting Admission split and Priority mail.
+last good seal grades the chosen payment. Index design alternatives in reviews and source tracing remain self-study
+unless an objective asks for evidence.
 
 ## Production skills path
 

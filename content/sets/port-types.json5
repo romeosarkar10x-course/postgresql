@@ -1,0 +1,25 @@
+[
+    [
+        "port-calendar-age",
+        "Recover signed calendar age",
+        "A MariaDB statement used DATEDIFF('2025-02-01 00:00:00', placed_at) in a UTC session. Repair the PostgreSQL version. For every order return id and age_days as a signed integer. Count UTC calendar date boundaries from the order's date to February 1, 2025, regardless of its time of day. Later dates have negative ages. Sort by id ascending.",
+        "SELECT id,date '2025-02-01'-(placed_at AT TIME ZONE 'UTC')::date AS age_days FROM orders ORDER BY id",
+        "An order at noon on January 31 has an age of one calendar day.",
+        "Convert the instant to UTC wall time before extracting its date, then subtract the two dates.",
+        "MariaDB DATEDIFF ignores the time parts. Extracting whole days from an elapsed interval loses partial days that still cross calendar boundaries.",
+        "market",
+        "Debug",
+        "SELECT id,extract(day FROM (timestamptz '2025-02-01 00:00+00'-placed_at))::integer AS age_days FROM orders ORDER BY id",
+    ],
+    [
+        "port-crate-fractions",
+        "Preserve fractional parcel loads",
+        "A MariaDB scale showed each parcel's mass in eight-kilogram crate equivalents. Its integer inputs used / with div_precision_increment set to 4. Port the output to PostgreSQL using parcel(seq,kg). Return seq, equivalents (kg divided by 8 rounded to three decimal places), full_crates (whole groups of 8 kg) and loose_kg (remaining kilograms). All masses are nonnegative integers. Sort by seq ascending.",
+        "SELECT seq,round(kg::numeric/8,3) AS equivalents,kg/8 AS full_crates,kg%8 AS loose_kg FROM parcel ORDER BY seq",
+        "For a six-kilogram parcel, the display reads 0.750 even though no full crate can be packed.",
+        "Promote one operand to numeric for the display. Keep integer division and the remainder operator for packing.",
+        "MariaDB's exact division can retain fractional digits from integer inputs. PostgreSQL divides two integers with truncation, so casting the quotient afterward cannot recover that fraction.",
+        "transfer",
+        "Transfer",
+    ],
+]

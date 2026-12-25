@@ -364,6 +364,19 @@ async function exercise() {
             }
         }
         const s = await session(id);
+        if (q.act.startsWith("MariaDB migration") && q.difficulty === "Transfer") {
+            const mistakes: Record<string, [string, string]> = {
+                "port-plan-order": ["priority=0,priority", "priority"],
+                "port-sold-minus-held": ["EXCEPT SELECT", "EXCEPT ALL SELECT"],
+                "port-course-leader": ["NULLS LAST,id", "NULLS LAST,id DESC"],
+                "port-return-network": ["LEFT JOIN pairs", "JOIN pairs"],
+                "port-crate-fractions": ["kg::numeric/8", "(kg/8)::numeric"],
+            };
+            const [before, after] = mistakes[id]!;
+            const wrong = await s.action("submit", q.solution.replace(before, after));
+            assert(!wrong.passed, id);
+            if (id === "port-return-network") assert.match(wrong.feedback, /Hidden fixture/);
+        }
         if (id === "repair-line-credit") {
             const fixed = await s.action(
                 "submit",

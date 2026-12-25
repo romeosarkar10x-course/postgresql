@@ -1,7 +1,7 @@
 # The Night Market Ledger
 
 A local RPG course for intermediate SQL users who want to build expertise in PostgreSQL. Investigate a merchant ledger
-across 519 exercises in 12 skill areas and six independent projects. The course uses a real PostgreSQL 17 database,
+across 529 exercises in 12 skill areas and six independent projects. The course uses a real PostgreSQL 17 database,
 execution plans, a resettable lab and a persistent casebook.
 
 ```sh
@@ -16,6 +16,9 @@ the [course guide](README.md).
 
 Follow the [four-step practice paths](README.md#practice-and-independent-retests) for worked examples, debugging and
 blank-editor retests.
+
+Search for [MariaDB migration](README.md#moving-from-mariadb) to repair five translated reports and try five independent
+retests.
 
 Select **matching** in any skill to practice distinctions. Select **program** for 14 Modeling, 13 Plans, ten
 Transactions, ten Operations and two Writes scripts. Try _Dispatch around a busy clerk_ for a two-session challenge. In

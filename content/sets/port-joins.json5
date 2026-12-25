@@ -1,0 +1,25 @@
+[
+    [
+        "port-guest-pairs",
+        "Restore anonymous comparison pairs",
+        "An audit paired paid orders using MariaDB's NULL-safe comparison a.customer_id <=> b.customer_id. The migration dropped part of the audit. Return earlier_id and later_id for every pair of distinct paid orders in the same customer bucket, treating all NULL customer IDs as one audit bucket. Here earlier means the smaller order ID. List each pair once, sorted by earlier_id then later_id ascending.",
+        "SELECT a.id earlier_id,b.id later_id FROM orders a JOIN orders b ON a.customer_id IS NOT DISTINCT FROM b.customer_id AND a.id<b.id WHERE a.status='paid' AND b.status='paid' ORDER BY a.id,b.id",
+        "Try comparing two anonymous receipts. An ordinary equality predicate yields unknown for that pair.",
+        "Use a PostgreSQL comparison that treats two NULLs as equal and keep the strict ID ordering.",
+        "IS NOT DISTINCT FROM preserves the NULL-safe join without inventing a customer ID. Sharing an audit bucket does not establish that two guests were the same person.",
+        "market",
+        "Debug",
+        "SELECT a.id earlier_id,b.id later_id FROM orders a JOIN orders b ON a.customer_id=b.customer_id AND a.id<b.id WHERE a.status='paid' AND b.status='paid' ORDER BY a.id,b.id",
+    ],
+    [
+        "port-sold-minus-held",
+        "Port the box-office exclusion list",
+        "A MariaDB installation in Oracle mode used MINUS between two event ID lists from tickets. The first list contains sold tickets and the second contains held tickets. Rebuild the distinct set difference in PostgreSQL, joining the surviving events to their venues. Return event_id and venue_name once per event with at least one sale and no holds. Sort by venue_name then event_id ascending.",
+        "WITH cleared AS (SELECT event_id FROM tickets WHERE state='sold' EXCEPT SELECT event_id FROM tickets WHERE state='held') SELECT e.id event_id,v.name venue_name FROM cleared c JOIN events e ON e.id=c.event_id JOIN venues v ON v.id=e.venue_id ORDER BY v.name,e.id",
+        "The set operation should decide which event IDs survive before you look up display names.",
+        "Use PostgreSQL EXCEPT without ALL. One hold removes an event even if it has several sales.",
+        "MariaDB accepts MINUS as an EXCEPT synonym in Oracle mode. Subtracting ticket multiplicities instead of distinct IDs could leave an event on the list despite an active hold.",
+        "ticketing",
+        "Transfer",
+    ],
+]
