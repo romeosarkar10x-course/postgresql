@@ -155,6 +155,31 @@ overwrite a disputed row. Repeat independently with
 `DRILL_ROWS=19 ./fieldwork/run.sh corruption > corruption-repeat.log 2>&1`. Save both final counts and repair values.
 Docker removes the clusters and backup copies on exit.
 
+## Application migrations
+
+Run `./fieldwork/run.sh rollout > rollout.log 2>&1`. Before opening the [script](rollout.sh), predict when a parcel
+writer can switch from integer grams to kilograms and when a rollback would require another schema change. Save each
+phase's read time in milliseconds and standby lag in WAL bytes. These are single local queries. The standby deliberately
+pauses replay during backfill so you can see a backlog even on a fast machine.
+
+1. **Expand.** A reader forces a 250 ms lock timeout (55P03). Retry after it exits with a one-second lock budget.
+   Separate psql sessions exercise the old grams client and a kilograms client that falls back to grams on older rows.
+   The trigger translates writes in either direction. Record the rejected conflicting weights and fractional gram
+   (23514).
+2. **Resume.** One seven-row batch commits. A statement timeout (57014) interrupts the next transaction before commit.
+   Compare the missing count before and after retry. Explain why `SKIP LOCKED` leaves one row until the old client
+   commits. Verify the backlog drains through the recorded WAL position before proceeding.
+3. **Repair.** Two parcels legitimately weigh 300 g. Capture the failed unique build (23505), the invalid index and the
+   concurrent replacement. Explain why the correct fix preserves both parcels.
+4. **Roll back and contract.** Route reads and writes back to grams. Check that the old client sees the new insert and
+   the returning kilograms client sees the 888 g correction. Require exact IDs and weights on both servers and retire
+   the old client before removing grams. Save the failed legacy query (42703), rejected negative weight and final count
+   after one more kilograms insert.
+
+Docker removes both clusters on exit. Repeat without the walkthrough using
+`DRILL_ROWS=46 ./fieldwork/run.sh rollout > rollout-repeat.log 2>&1` (16 to 10,000 initial parcels). Predict the final
+count and compare lag and latency with the first run.
+
 ## Review
 
 For each exercise require an explicit prediction, a reproducible command, actual numeric or SQLSTATE evidence, an

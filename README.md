@@ -220,11 +220,9 @@ Continue in this order. The app provides two SQL sessions and the casebook. Term
 | Operate and secure a service                  | The port after the storm, then `./fieldwork/run.sh operations`                                               | Verify role denials, connection exhaustion, vacuum behavior, dump restoration, physical backup, lag, catch-up and promotion. |
 | Make a decision without a walkthrough         | [Production incident and multi-tenant projects](fieldwork/projects/README.md)                                | Deliver a tested change, incident report, rollback evidence and independent retest.                                          |
 
-In [the rollout](fieldwork/rollout.sh), a reader blocks the first DDL attempt. Identify SQLSTATE 55P03 before retrying.
-A temporary compatibility trigger keeps kilograms synchronized with grams during four batches. Check the concurrent
-update and insert, validate the new constraint and inspect the concurrent index build. Rehearse reversal while grams are
-still available. For an independent change, halve the batch size and decide how to detect remaining work when locks
-cause a batch to skip rows. Explain when it would be safe to remove the old column.
+In the [application migration](fieldwork/operations.md#application-migrations), a reader blocks the first DDL attempt.
+Identify SQLSTATE 55P03 before retrying. Observe both clients during the backfill and explain why a batch can update
+zero rows while work remains. Record the invalid index repair and the last point where the old client can return.
 
 **Recovery limits.** A committed delete survives normal crash recovery. The point-in-time exercises use an earlier
 physical base backup and archived write-ahead log (WAL) through the chosen target. A replica can replay a bad change.
