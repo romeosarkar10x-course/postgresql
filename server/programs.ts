@@ -1,3 +1,4 @@
+import { programUrl } from "./program-url.ts";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -107,7 +108,7 @@ export function validateProgram(sql: string, kind: keyof typeof allowed = "routi
 
 // Use a dedicated PostgreSQL instance. Admin connections never run learner code.
 export async function gradeProgram(id: string, sql: string) {
-    const url = process.env.PROGRAM_DATABASE_URL;
+    const url = programUrl();
     if (!url) return "The programming lab needs PROGRAM_DATABASE_URL. Start the full Docker Compose stack.";
     if (process.env.DATABASE_URL) {
         const main = new URL(process.env.DATABASE_URL);

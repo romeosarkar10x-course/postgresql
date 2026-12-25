@@ -6,7 +6,8 @@ gives you the brass key to the records office. This is your first shift as its k
 
 ## Play locally
 
-Start in the directory containing `compose.yaml` with Docker Engine and Docker Compose available.
+Start in the directory containing `compose.yaml` with Docker Engine and Docker Compose available. The stack uses Linux
+amd64 PostgreSQL 17.12 images and a Docker local volume backed by tmpfs.
 
 ```sh
 docker compose up -d --build
@@ -368,6 +369,11 @@ For local development, use Node.js 24 and the pnpm version in `package.json`. Ru
 permission to create databases and login roles. Compose provisions the `programs` service automatically with temporary
 storage and no published port. Use this course on a trusted local machine. Set `STATE_DIR` to the casebook directory and
 run `pnpm start`. For live editing, run `pnpm dev` in another terminal. Vite proxies HTTP and WebSockets to port 8000.
+
+Compose gives the course database and program grader separate internal networks. Only the app joins both. The course
+database retains its local development login and volume across restarts. The program server creates a new password each
+time it starts and shares it through a 1 MiB tmpfs volume mounted read-only by the app. The grader discards its
+databases on restart. Use `sh tests/stack.sh` to check both behaviors in a separate Compose project.
 
 Prefer `./tests/verify.sh` for isolated integration checks. For a direct replay, point `DATABASE_URL` at a
 **disposable** database. Both `pnpm test:integration` and `pnpm test:browser` rebuild quest schemas. Run them separately

@@ -6,12 +6,11 @@ teaching, testing and independent demonstration. No independent learner passes o
 
 ## Resume here
 
-1. Review the [remaining isolation checks](audit/README.md#section-1-review-queue). The browser manager now pins
-   PostgreSQL 17.12 and 18.7 and uses bounded temporary backup storage. Test forced rehearsal timeout and abrupt manager
-   restart. Review the main Compose stack separately, preserving existing course data and progress.
-2. Review the inventory gaps and independent variants listed below and in the [audit](audit/README.md). Collect reviewed
-   attempts under the [ledger rules](manual/LEDGER.md#review-an-entry) before recording independent passes. Sections
-   2–15 still need their roadmap review.
+1. Review the manual inventory gaps below, especially prose-only variants, extension overloads and platform
+   restrictions. Check prerequisite and section assignments against each release.
+2. Work through the [independent review queue](audit/README.md#section-1-review-queue). Collect reviewed attempts under
+   the [ledger rules](manual/LEDGER.md#review-an-entry) before recording independent passes. Sections 2–15 still need
+   their roadmap review.
 
 ## Completed work
 
@@ -29,6 +28,10 @@ The terminal comparison uses a pinned two-version build. Terminal and browser ba
 tmpfs volumes for ciphertext and escrow. A helper holds both across source removal. The
 [operations notebook](fieldwork/operations.md) documents the limits. Run `sh tests/staged.sh` with both pinned images
 cached.
+
+The browser manager now pins PostgreSQL 17.12 and 18.7. Commit `8c4c601` added forced timeout and abrupt restart checks.
+The course and grading databases use separate internal networks. Grading storage and credentials are disposable. The
+existing course database and progress volumes persist.
 
 ## Evidence and limits
 
@@ -66,7 +69,8 @@ Python 3.9+, Docker Compose, GNU `timeout` and the cached Linux amd64 images doc
 
 The resumed work reran `sh tests/single.sh`, `sh tests/staged.sh` and `./tests/migration.sh`. Both staged commands
 passed interruption, timeout, cleanup and repeat checks with 7,500 and 12,345 rows. The migration suite also inspects
-live container isolation and stops the manager with an active migration.
+live container isolation, forces a rehearsal deadline and checks cleanup on both SIGKILL followed by restart and
+graceful shutdown. Run `sh tests/stack.sh` to check grading password rotation and persistence in a separate project.
 
 ## Working agreement
 

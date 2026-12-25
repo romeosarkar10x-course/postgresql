@@ -25,7 +25,16 @@ x-fieldwork: &fieldwork
     entrypoint: ["timeout", "-k", "3", "90", "sh"]
 services:
     db:
-        image: postgres:17
+        image: postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        platform: linux/amd64
+        networks: [course]
+        cpus: 2
+        mem_limit: 1280m
+        memswap_limit: 1280m
+        pids_limit: 160
+        logging: &bounded-log
+            driver: local
+            options: { max-size: "2m", max-file: "2" }
         environment:
             POSTGRES_DB: night_market
             POSTGRES_USER: course_admin
@@ -40,11 +49,31 @@ services:
             timeout: 3s
             retries: 20
     programs:
-        image: postgres:17
-        environment:
-            POSTGRES_PASSWORD: local-program-lab
+        image: postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        platform: linux/amd64
+        networks: [grading]
+        user: postgres
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        logging: *bounded-log
+        entrypoint:
+            - sh
+            - -ec
+            - |
+                umask 027
+                openssl rand -hex 32 > /run/grading/password.new
+                mv /run/grading/password.new /run/grading/password
+                export POSTGRES_PASSWORD_FILE=/run/grading/password
+                exec docker-entrypoint.sh postgres
+        volumes:
+            - grading_key:/run/grading
         tmpfs:
-            - /var/lib/postgresql/data:size=512m
+            - /var/lib/postgresql/data:size=512m,uid=999,gid=999,mode=0700,nosuid,nodev,noexec
+            - /var/run/postgresql:size=4m,uid=999,gid=999,mode=0700,nosuid,nodev,noexec
+            - /tmp:size=16m,uid=999,gid=999,mode=0700,nosuid,nodev,noexec
+        pids_limit: 96
+        memswap_limit: 768m
         mem_limit: 768m
         cpus: 1
         healthcheck:
@@ -53,6 +82,8 @@ services:
             timeout: 3s
             retries: 20
     app:
+        networks: [default, course, grading]
+        logging: *bounded-log
         build: .
         depends_on:
             programs:
@@ -62,13 +93,15 @@ services:
         environment:
             TURSO_DATABASE_URL: ${TURSO_DATABASE_URL:-}
             TURSO_AUTH_TOKEN: ${TURSO_AUTH_TOKEN:-}
-            PROGRAM_DATABASE_URL: postgresql://postgres:local-program-lab@programs/postgres
+            PROGRAM_DATABASE_URL: postgresql://postgres@programs/postgres
+            PROGRAM_PASSWORD_FILE: /run/grading/password
             DATABASE_URL: postgresql://course_admin:local-course-only@db/night_market
             PORT: "8000"
         ports:
             - "127.0.0.1:${LEDGER_PORT:-8000}:8000"
         volumes:
             - ledger_progress:/var/lib/ledger
+            - grading_key:/run/grading:ro
     benchmark:
         <<: *fieldwork
         command: ["/fieldwork/benchmark.sh"]
@@ -83,6 +116,17 @@ services:
         volumes:
             - ./fieldwork/cluster.sh:/fieldwork/cluster.sh:ro
             - ./fieldwork/recovery.sh:/fieldwork/recovery.sh:ro
+networks:
+    course:
+        internal: true
+    grading:
+        internal: true
 volumes:
+    grading_key:
+        driver: local
+        driver_opts:
+            type: tmpfs
+            device: tmpfs
+            o: size=1m,uid=999,gid=1000,mode=2750,nosuid,nodev,noexec
     ledger_db:
     ledger_progress:

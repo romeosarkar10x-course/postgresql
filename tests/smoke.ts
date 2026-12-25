@@ -1,3 +1,4 @@
+import { programUrl } from "../server/program-url.ts";
 import { investigationProbes } from "./investigation-probes.ts";
 import { programAnswers } from "./program-probes.ts";
 import { changeAnswers } from "./change-probes.ts";
@@ -511,7 +512,7 @@ async function exercise() {
         console.log("Passed", id);
         close();
     }
-    const admin = new pg.Client({ connectionString: process.env.PROGRAM_DATABASE_URL });
+    const admin = new pg.Client({ connectionString: programUrl() });
     await admin.connect();
     try {
         for (const query of [

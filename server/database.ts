@@ -1,3 +1,4 @@
+import { programUrl } from "./program-url.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import pg from "pg";
@@ -59,7 +60,7 @@ async function admin(work: (client: pg.Client, database: string) => Promise<void
     }
 }
 export async function serverVersion(program: boolean) {
-    const connectionString = program ? process.env.PROGRAM_DATABASE_URL : process.env.DATABASE_URL;
+    const connectionString = program ? programUrl() : process.env.DATABASE_URL;
     if (!connectionString) return null;
     const client = new pg.Client({ connectionString, connectionTimeoutMillis: 4000 });
     try {

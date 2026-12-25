@@ -8,14 +8,14 @@ services:
         image: ${QA_IMAGE:?}
         platform: linux/amd64
         tmpfs: !override
-            - ${QA_ROOT:?}:size=512m
+            - ${QA_ROOT:?}:size=512m,uid=999,gid=999,mode=0700,nosuid,nodev,noexec
+            - /var/run/postgresql:size=4m,uid=999,gid=999,mode=0700,nosuid,nodev,noexec
+            - /tmp:size=16m,uid=999,gid=999,mode=0700,nosuid,nodev,noexec
     app:
-        network_mode: service:db
         ports: !reset []
         environment:
             TURSO_DATABASE_URL: ""
             TURSO_AUTH_TOKEN: ""
-            DATABASE_URL: postgresql://course_admin:local-course-only@127.0.0.1/night_market
 networks:
     default:
         internal: true

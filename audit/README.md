@@ -97,12 +97,15 @@ seed, commands, before and after observations, explanation and cleanup together.
 | 10 rehearsals and 9 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |       6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
-The browser migration test checks pinned images, an internal network, bounded learner containers, idle expiry and
-shutdown with a live lab. Only the opt-in manager needs the Docker socket. Fault injection during a browser rehearsal
-and recovery after an abrupt manager crash still need separate checks. The [main course stack](../compose.yaml) uses
-floating PostgreSQL tags, persistent course data and fixed local credentials. The program service has a temporary
-database and CPU and memory limits. Review that service separately before treating the app as a disposable lab. Do not
-use a learner's persistent stack for destructive tests.
+The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
+kills the manager during an active migration, checks startup removal of the shop and private network, then runs the ten
+rehearsals and the migration with the normal deadline. It also covers idle expiry and graceful shutdown. Only the opt-in
+manager mounts the host Docker socket.
+
+Run `sh tests/stack.sh` to inspect both pinned database containers and their separate internal networks. A disposable
+Compose project checks password rotation, grading after restart, removal of a temporary database and persistence of
+course and progress markers across a full stop and restart. The [course database](../compose.yaml) keeps its existing
+local login and persistent volume. Keep destructive exercises in the disposable labs.
 
 ## Reproduce from the repository root
 
