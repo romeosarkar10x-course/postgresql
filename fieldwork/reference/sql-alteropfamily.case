@@ -1,0 +1,7 @@
+sql 'CREATE OPERATOR FAMILY crate_family USING hash;
+    ALTER OPERATOR FAMILY crate_family USING hash ADD
+        OPERATOR 1 = (integer,integer), FUNCTION 1 hashint4(integer)'
+reject 'repeat crate strategy' 42710 'ALTER OPERATOR FAMILY crate_family USING hash ADD OPERATOR 1 = (integer,integer)'
+expect 'crate strategy and support' "SELECT opfname,amopstrategy,oprcode,amproc FROM pg_opfamily
+    JOIN pg_amop ON amopfamily=pg_opfamily.oid JOIN pg_operator ON amopopr=pg_operator.oid
+    JOIN pg_amproc ON amprocfamily=pg_opfamily.oid WHERE opfname='crate_family'" 'crate_family,1,int4eq,hashint4'

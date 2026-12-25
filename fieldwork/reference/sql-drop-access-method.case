@@ -1,0 +1,8 @@
+sql "CREATE ACCESS METHOD yard_heap TYPE TABLE HANDLER heap_tableam_handler;
+    CREATE TABLE yard_rows(units integer) USING yard_heap;
+    INSERT INTO yard_rows VALUES ($shipment)"
+reject 'yard storage dependency' 2BP01 'DROP ACCESS METHOD yard_heap'
+sql 'ALTER TABLE yard_rows SET ACCESS METHOD heap;
+    DROP ACCESS METHOD yard_heap'
+expect 'moved yard storage' "SELECT amname,units,(SELECT count(*) FROM pg_am WHERE amname='yard_heap')
+    FROM pg_class JOIN pg_am ON relam=pg_am.oid CROSS JOIN yard_rows WHERE relname='yard_rows'" "heap,$shipment,0"

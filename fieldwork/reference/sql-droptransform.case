@@ -1,0 +1,6 @@
+sql 'CREATE LANGUAGE pallet_code HANDLER plpgsql_call_handler;
+    CREATE TRANSFORM FOR bigint LANGUAGE pallet_code (TO SQL WITH FUNCTION int8recv(internal));
+    DROP TRANSFORM FOR bigint LANGUAGE pallet_code'
+reject 'remove pallet transform twice' 42704 'DROP TRANSFORM FOR bigint LANGUAGE pallet_code'
+expect 'remaining pallet language' "SELECT lanname,trftype::regtype FROM pg_language
+    LEFT JOIN pg_transform ON trflang=pg_language.oid WHERE lanname='pallet_code'" 'pallet_code,NULL'

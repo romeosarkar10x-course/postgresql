@@ -79,7 +79,14 @@ class ReleaseTest(unittest.TestCase):
                     "sql-createdatabase", "sql-alterdatabase", "sql-dropdatabase",
                     "sql-createtablespace", "sql-altertablespace", "sql-droptablespace",
                     "sql-altersystem", "sql-alterlargeobject", "sql-analyze", "sql-checkpoint",
-                    "sql-cluster", "sql-reindex", "sql-vacuum"}
+                    "sql-cluster", "sql-reindex", "sql-vacuum",
+                    "sql-createextension", "sql-alterextension", "sql-dropextension",
+                    "sql-createlanguage", "sql-alterlanguage", "sql-droplanguage",
+                    "sql-createoperator", "sql-alteroperator", "sql-dropoperator",
+                    "sql-createopclass", "sql-alteropclass", "sql-dropopclass",
+                    "sql-createopfamily", "sql-alteropfamily", "sql-dropopfamily",
+                    "sql-create-access-method", "sql-drop-access-method",
+                    "sql-createtransform", "sql-droptransform", "sql-load"}
         self.assertTrue(required <= fixtures, required - fixtures)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):

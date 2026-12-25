@@ -1,0 +1,5 @@
+sql "CREATE LANGUAGE yard_code HANDLER plpgsql_call_handler;
+    CREATE FUNCTION yard_open() RETURNS boolean LANGUAGE yard_code AS 'BEGIN RETURN true; END'"
+reject 'yard function dependency' 2BP01 'DROP LANGUAGE yard_code'
+sql 'DROP LANGUAGE yard_code CASCADE'
+expect 'removed yard function' "SELECT count(*),to_regprocedure('yard_open()') FROM pg_language WHERE lanname='yard_code'" '0,NULL'

@@ -13,9 +13,10 @@ development is complete.
    blocks. Both pins also check 28 commands for triggers, rules, policies, roles, privileges, ownership and session
    identities. Foreign data, schema import, publications and offline subscription definitions add 19 commands.
    Collations, conversions and text search configurations, dictionaries, parsers and templates add 18 commands.
-   Statistics, databases, tablespaces, large objects, ALTER SYSTEM and maintenance add 16 commands. The suite covers 162
-   of 183 commands per release with 21 remaining. Continue with CREATE, ALTER and DROP EXTENSION. Keep the SQL reference
-   box open until the inventory and listed topics are covered.
+   Statistics, databases, tablespaces, large objects, ALTER SYSTEM and maintenance add 16 commands. Extensions,
+   languages, operators, operator classes and families, access methods, transforms and LOAD add 20 commands. The suite
+   covers 182 of 183 commands per release. Continue with SECURITY LABEL, the last remaining command. Keep the SQL
+   reference box open until the inventory and listed topics are covered.
 2. Match each new `fieldwork/reference/*.case` filename stem to its manual ID and map both releases in
    `manual/reviews.tsv`. Check exact results and expected SQLSTATEs with `sh tests/reference.sh`. Regenerate with
    `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before updating
@@ -34,8 +35,9 @@ boundaries, savepoints, constraint timing, competing locks and two-phase commit.
 EXPLAIN, session settings and notification delivery. `0aaefb9` covered relational DDL. `853fbf6` covered types, casts,
 routines and anonymous blocks. `4f38f11` covered trigger effects, role membership, grants and row visibility. `8d23d6a`
 covered foreign data, schema import, publication membership and offline subscription definitions. `df093a5` covered
-collations, conversions and text search. The expanded SQL reference suite passed 18 runs across 17.12 and 18.7, checking
-statistics collection, database settings, tablespace relocation, large object ownership, maintenance, alternative
+collations, conversions and text search. `3a00e76` covered statistics, cluster administration and maintenance. The
+expanded SQL reference suite passed 18 runs across 17.12 and 18.7, checking extension relocation, language handlers,
+operator dependencies, hash indexes, table storage, transform registration, session settings after LOAD, alternative
 reports and container cleanup. All 23 manual tests and the ledger check passed.
 
 ## Workspace and working agreement

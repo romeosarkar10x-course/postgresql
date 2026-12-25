@@ -1,0 +1,8 @@
+sql 'CREATE OPERATOR CLASS route_hash FOR TYPE integer USING hash AS
+        OPERATOR 1 = (integer,integer), FUNCTION 1 hashint4(integer);
+    CREATE TABLE hashed_routes(route integer);
+    CREATE INDEX route_lookup ON hashed_routes USING hash(route route_hash);
+    ALTER OPERATOR CLASS route_hash USING hash RENAME TO lane_hash'
+reject 'rename old route class' 42704 'ALTER OPERATOR CLASS route_hash USING hash RENAME TO road_hash'
+expect 'renamed route class' "SELECT opcname,opfname FROM pg_index JOIN pg_opclass ON indclass[0]=pg_opclass.oid
+    JOIN pg_opfamily ON opcfamily=pg_opfamily.oid WHERE indexrelid='route_lookup'::regclass" 'lane_hash,route_hash'

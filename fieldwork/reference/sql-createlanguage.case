@@ -1,0 +1,4 @@
+sql 'CREATE LANGUAGE dock_code HANDLER plpgsql_call_handler'
+reject 'duplicate dock language' 42710 'CREATE LANGUAGE dock_code HANDLER plpgsql_call_handler'
+sql "CREATE FUNCTION dock_double(integer) RETURNS integer LANGUAGE dock_code AS 'BEGIN RETURN \$1 * 2; END'"
+expect 'dock function' "SELECT lanname,dock_double($shipment) FROM pg_language WHERE lanname='dock_code'" "dock_code,$((shipment * 2))"

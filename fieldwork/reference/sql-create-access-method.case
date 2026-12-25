@@ -1,0 +1,6 @@
+sql "CREATE ACCESS METHOD cargo_heap TYPE TABLE HANDLER heap_tableam_handler;
+    CREATE TABLE cargo_rows(units integer) USING cargo_heap;
+    INSERT INTO cargo_rows VALUES ($shipment)"
+reject 'duplicate cargo method' 42710 'CREATE ACCESS METHOD cargo_heap TYPE TABLE HANDLER heap_tableam_handler'
+expect 'cargo storage' "SELECT amname,units FROM pg_class JOIN pg_am ON relam=pg_am.oid CROSS JOIN cargo_rows
+    WHERE relname='cargo_rows'" "cargo_heap,$shipment"

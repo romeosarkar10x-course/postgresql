@@ -1,0 +1,9 @@
+sql 'CREATE OPERATOR FAMILY ramp_family USING hash;
+    CREATE OPERATOR CLASS ramp_hash FOR TYPE integer USING hash FAMILY ramp_family AS
+        OPERATOR 1 = (integer,integer), FUNCTION 1 hashint4(integer);
+    CREATE TABLE hashed_ramps(ramp integer);
+    CREATE INDEX ramp_lookup ON hashed_ramps USING hash(ramp ramp_hash)'
+reject 'ramp index dependency' 2BP01 'DROP OPERATOR FAMILY ramp_family USING hash'
+sql 'DROP OPERATOR FAMILY ramp_family USING hash CASCADE'
+expect 'removed ramp family' "SELECT count(*),(SELECT opcname FROM pg_opclass WHERE opcname='ramp_hash'),
+    to_regclass('ramp_lookup') FROM pg_opfamily WHERE opfname='ramp_family'" '0,NULL,NULL'

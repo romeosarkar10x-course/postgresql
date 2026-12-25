@@ -1,0 +1,7 @@
+sql 'CREATE SCHEMA labels;
+    CREATE EXTENSION citext;
+    ALTER EXTENSION citext SET SCHEMA labels'
+reject 'missing label schema' 3F000 'ALTER EXTENSION citext SET SCHEMA missing_labels'
+expect 'relocated label comparison' "SELECT extnamespace::regnamespace,
+    'BOX$shipment'::labels.citext OPERATOR(labels.=) 'box$shipment'::labels.citext
+    FROM pg_extension WHERE extname='citext'" 'labels,t'

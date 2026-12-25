@@ -1,0 +1,7 @@
+reject 'missing module' 58P01 "LOAD 'absent_cargo_module'"
+expect 'session module' "SELECT current_setting('auto_explain.log_min_duration',true);
+    LOAD 'auto_explain';
+    SET auto_explain.log_min_duration = '$shipment ms';
+    SELECT name,setting,unit FROM pg_settings WHERE name='auto_explain.log_min_duration'" "NULL
+auto_explain.log_min_duration,$shipment,ms"
+expect 'fresh session without module' "SELECT current_setting('auto_explain.log_min_duration',true)" 'NULL'

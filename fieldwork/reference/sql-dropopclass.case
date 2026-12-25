@@ -1,0 +1,9 @@
+sql "CREATE OPERATOR CLASS bay_hash FOR TYPE integer USING hash AS
+        OPERATOR 1 = (integer,integer), FUNCTION 1 hashint4(integer);
+    CREATE TABLE hashed_bays(bay integer);
+    INSERT INTO hashed_bays VALUES ($shipment);
+    CREATE INDEX bay_lookup ON hashed_bays USING hash(bay bay_hash)"
+reject 'bay index dependency' 2BP01 'DROP OPERATOR CLASS bay_hash USING hash'
+sql 'DROP OPERATOR CLASS bay_hash USING hash CASCADE'
+expect 'removed bay index' "SELECT to_regclass('bay_lookup'),bay,(SELECT count(*) FROM pg_opclass WHERE opcname='bay_hash')
+    FROM hashed_bays" "NULL,$shipment,0"

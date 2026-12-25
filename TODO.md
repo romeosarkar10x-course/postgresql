@@ -103,7 +103,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       foreign data wrappers, servers, user mappings, foreign tables, publications and offline subscriptions, plus IMPORT
       FOREIGN SCHEMA. CREATE, ALTER and DROP also cover collations, conversions and text search configurations,
       dictionaries, parsers and templates, statistics, databases and tablespaces. ALTER SYSTEM, ALTER LARGE OBJECT,
-      ANALYZE, CHECKPOINT, CLUSTER, REINDEX and VACUUM bring coverage to 162 of 183 command IDs per release.
+      ANALYZE, CHECKPOINT, CLUSTER, REINDEX and VACUUM cover settings, ownership and maintenance. CREATE, ALTER and DROP
+      for extensions, languages, operators, operator classes and families, CREATE and DROP for access methods and
+      transforms, plus LOAD bring coverage to 182 of 183 command IDs per release. SECURITY LABEL remains open.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

@@ -193,6 +193,24 @@ run() {
             "t,\"{1,$shipment}\"" 'replacement index' 'swept load estimate'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'duplicate hstore rejected 42710' 'missing label schema rejected 3F000' \
+            'route type dependency rejected 2BP01' 'duplicate dock language rejected 42710' \
+            'rename old cargo language rejected 42704' 'yard function dependency rejected 2BP01' \
+            'duplicate sum operator rejected 42723' 'missing weight signature rejected 42883' \
+            'net units dependency rejected 2BP01' 'duplicate cargo method rejected 42710' \
+            'yard storage dependency rejected 2BP01' 'missing module rejected 58P01' \
+            'wrong transform argument rejected 42P17' 'remove pallet transform twice rejected 42704' \
+            'duplicate load class rejected 42710' 'rename old route class rejected 42704' \
+            'bay index dependency rejected 2BP01' 'duplicate dock family rejected 42710' \
+            'repeat crate strategy rejected 42710' 'ramp index dependency rejected 2BP01' \
+            "hstore,$shipment" 'labels,t' 'remaining path columns' "dock_code,$((shipment * 2))" \
+            "arrival_code,$((shipment + 1))" 'removed yard function' "int4pl,$((shipment + 3))" \
+            "weights,$((shipment * 3))" "NULL,NULL,$((shipment - 1))" "cargo_heap,$shipment" \
+            "heap,$shipment,0" "auto_explain.log_min_duration,$shipment,ms" 'fresh session without module' \
+            'integer,parcel_code,int4recv' 'pallet_code,NULL' "load_hash,t,$shipment" 'lane_hash,route_hash' \
+            "NULL,$shipment,0" 'dock_family,hash,0' 'crate_family,1,int4eq,hashint4' 'removed ramp family'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

@@ -1,0 +1,6 @@
+sql "CREATE EXTENSION ltree;
+    CREATE TABLE path_log(units integer,route ltree);
+    INSERT INTO path_log VALUES ($shipment,'port.dock')"
+reject 'route type dependency' 2BP01 'DROP EXTENSION ltree'
+sql 'DROP EXTENSION ltree CASCADE'
+expect 'remaining path columns' "SELECT to_regtype('ltree'),path_log.* FROM path_log" "NULL,$shipment"

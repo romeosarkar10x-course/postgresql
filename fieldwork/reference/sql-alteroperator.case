@@ -1,0 +1,6 @@
+sql 'CREATE SCHEMA weights;
+    CREATE OPERATOR <#> (FUNCTION=int4mul, LEFTARG=integer, RIGHTARG=integer);
+    ALTER OPERATOR <#> (integer,integer) SET SCHEMA weights'
+reject 'missing weight signature' 42883 'ALTER OPERATOR weights.<#> (integer,text) SET SCHEMA public'
+expect 'weighted loads' "SELECT oprnamespace::regnamespace,$shipment OPERATOR(weights.<#>) 3
+    FROM pg_operator WHERE oprnamespace='weights'::regnamespace AND oprname='<#>'" "weights,$((shipment * 3))"

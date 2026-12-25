@@ -1,0 +1,9 @@
+sql "CREATE OPERATOR CLASS load_hash FOR TYPE integer USING hash AS
+        OPERATOR 1 = (integer,integer), FUNCTION 1 hashint4(integer);
+    CREATE TABLE hashed_loads(units integer);
+    INSERT INTO hashed_loads VALUES ($shipment),(99);
+    CREATE INDEX load_lookup ON hashed_loads USING hash(units load_hash)"
+reject 'duplicate load class' 42710 'CREATE OPERATOR CLASS load_hash FOR TYPE integer USING hash AS
+    OPERATOR 1 = (integer,integer), FUNCTION 1 hashint4(integer)'
+expect 'load index class' "SELECT opcname,indisvalid,units FROM pg_index JOIN pg_opclass ON indclass[0]=pg_opclass.oid
+    CROSS JOIN hashed_loads WHERE indexrelid='load_lookup'::regclass AND units=$shipment" "load_hash,t,$shipment"

@@ -1,0 +1,6 @@
+sql "CREATE LANGUAGE cargo_code HANDLER plpgsql_call_handler;
+    CREATE FUNCTION next_cargo(integer) RETURNS integer LANGUAGE cargo_code AS 'BEGIN RETURN \$1 + 1; END';
+    ALTER LANGUAGE cargo_code RENAME TO arrival_code"
+reject 'rename old cargo language' 42704 'ALTER LANGUAGE cargo_code RENAME TO departed_code'
+expect 'renamed language' "SELECT lanname,next_cargo($shipment) FROM pg_proc JOIN pg_language ON prolang=pg_language.oid
+    WHERE proname='next_cargo'" "arrival_code,$((shipment + 1))"

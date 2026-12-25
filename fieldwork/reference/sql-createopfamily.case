@@ -1,0 +1,4 @@
+sql 'CREATE OPERATOR FAMILY dock_family USING hash'
+reject 'duplicate dock family' 42710 'CREATE OPERATOR FAMILY dock_family USING hash'
+expect 'empty dock family' "SELECT opfname,amname,count(amopopr) FROM pg_opfamily JOIN pg_am ON opfmethod=pg_am.oid
+    LEFT JOIN pg_amop ON amopfamily=pg_opfamily.oid WHERE opfname='dock_family' GROUP BY opfname,amname" 'dock_family,hash,0'

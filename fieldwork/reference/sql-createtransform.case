@@ -1,0 +1,6 @@
+# Registration only. This PL/pgSQL handler does not call transform functions.
+sql 'CREATE LANGUAGE parcel_code HANDLER plpgsql_call_handler;
+    CREATE TRANSFORM FOR integer LANGUAGE parcel_code (TO SQL WITH FUNCTION int4recv(internal))'
+reject 'wrong transform argument' 42P17 'CREATE OR REPLACE TRANSFORM FOR integer LANGUAGE parcel_code (TO SQL WITH FUNCTION int4abs(integer))'
+expect 'registered parcel transform' "SELECT trftype::regtype,lanname,trftosql FROM pg_transform
+    JOIN pg_language ON trflang=pg_language.oid WHERE lanname='parcel_code'" 'integer,parcel_code,int4recv'

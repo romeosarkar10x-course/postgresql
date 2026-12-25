@@ -276,6 +276,26 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-cluster			3	index order and tuple locations	reference	reference	guided	Check the physical order after a heap rewrite
 17.12	sql-reindex			3	indexes and relation files	reference	reference	guided	Identify a replacement index file and verify its validity
 17.12	sql-vacuum			3	dead tuples and row estimates	reference	reference	guided	Check the live row estimate after a deletion
+17.12	sql-createextension			3	bundled extension scripts	reference	reference	guided	Extract the shipment quantity from an hstore value
+17.12	sql-alterextension			3	schemas and qualified operators	reference	reference	guided	Resolve a case-insensitive comparison after moving citext
+17.12	sql-dropextension			3	column dependencies	reference	reference	guided	Predict which column survives dropping ltree with CASCADE
+17.12	sql-createlanguage			3	procedural call handlers	reference	reference	guided	Invoke a function through a new language name
+17.12	sql-alterlanguage			3	function language identity	reference	reference	guided	Trace an existing function through a language rename
+17.12	sql-droplanguage			3	function dependencies	reference	reference	guided	Predict the functions lost when dropping a language
+17.12	sql-createoperator			3	binary function signatures	reference	reference	guided	Compute a sum through a user-defined operator
+17.12	sql-alteroperator			3	operand types and schemas	reference	reference	guided	Qualify an operator after moving it to another schema
+17.12	sql-dropoperator			3	view dependencies	reference	reference	guided	Separate a dropped operator and view from built-in subtraction
+17.12	sql-createopclass			3	hash equality and support functions	reference	reference	guided	Trace a hash index to its chosen operator class
+17.12	sql-alteropclass			3	operator families and index links	reference	reference	guided	Distinguish the renamed class from its original family
+17.12	sql-dropopclass			3	index dependencies	reference	reference	guided	Check which data survives a cascading operator class drop
+17.12	sql-createopfamily			3	access methods and strategies	reference	reference	guided	Count the strategies in a newly created hash family
+17.12	sql-alteropfamily			3	hash equality and support functions	reference	reference	guided	Match a hash strategy with its equality and support functions
+17.12	sql-dropopfamily			3	indexes and operator classes	reference	reference	guided	Trace a family drop through a member class to an index
+17.12	sql-create-access-method			3	table access method handlers	reference	reference	guided	Identify the method storing a new table and read its row
+17.12	sql-drop-access-method			3	table rewrite and storage dependencies	reference	reference	guided	Move a table back to heap before dropping its method
+17.12	sql-createtransform			3	internal arguments and language handlers	reference	reference	guided	Check the registered direction and function after an invalid replacement
+17.12	sql-droptransform			3	type and language pairs	reference	reference	guided	Verify that removing a transform preserves its language
+17.12	sql-load			3	session settings and shared libraries	reference	reference	guided	Compare auto_explain settings in the loading session and a fresh one
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -693,6 +713,26 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-cluster			3	index order and tuple locations	reference	reference	guided	Check the physical order after a heap rewrite
 18.7	sql-reindex			3	indexes and relation files	reference	reference	guided	Identify a replacement index file and verify its validity
 18.7	sql-vacuum			3	dead tuples and row estimates	reference	reference	guided	Check the live row estimate after a deletion
+18.7	sql-createextension			3	bundled extension scripts	reference	reference	guided	Extract the shipment quantity from an hstore value
+18.7	sql-alterextension			3	schemas and qualified operators	reference	reference	guided	Resolve a case-insensitive comparison after moving citext
+18.7	sql-dropextension			3	column dependencies	reference	reference	guided	Predict which column survives dropping ltree with CASCADE
+18.7	sql-createlanguage			3	procedural call handlers	reference	reference	guided	Invoke a function through a new language name
+18.7	sql-alterlanguage			3	function language identity	reference	reference	guided	Trace an existing function through a language rename
+18.7	sql-droplanguage			3	function dependencies	reference	reference	guided	Predict the functions lost when dropping a language
+18.7	sql-createoperator			3	binary function signatures	reference	reference	guided	Compute a sum through a user-defined operator
+18.7	sql-alteroperator			3	operand types and schemas	reference	reference	guided	Qualify an operator after moving it to another schema
+18.7	sql-dropoperator			3	view dependencies	reference	reference	guided	Separate a dropped operator and view from built-in subtraction
+18.7	sql-createopclass			3	hash equality and support functions	reference	reference	guided	Trace a hash index to its chosen operator class
+18.7	sql-alteropclass			3	operator families and index links	reference	reference	guided	Distinguish the renamed class from its original family
+18.7	sql-dropopclass			3	index dependencies	reference	reference	guided	Check which data survives a cascading operator class drop
+18.7	sql-createopfamily			3	access methods and strategies	reference	reference	guided	Count the strategies in a newly created hash family
+18.7	sql-alteropfamily			3	hash equality and support functions	reference	reference	guided	Match a hash strategy with its equality and support functions
+18.7	sql-dropopfamily			3	indexes and operator classes	reference	reference	guided	Trace a family drop through a member class to an index
+18.7	sql-create-access-method			3	table access method handlers	reference	reference	guided	Identify the method storing a new table and read its row
+18.7	sql-drop-access-method			3	table rewrite and storage dependencies	reference	reference	guided	Move a table back to heap before dropping its method
+18.7	sql-createtransform			3	internal arguments and language handlers	reference	reference	guided	Check the registered direction and function after an invalid replacement
+18.7	sql-droptransform			3	type and language pairs	reference	reference	guided	Verify that removing a transform preserves its language
+18.7	sql-load			3	session settings and shared libraries	reference	reference	guided	Compare auto_explain settings in the loading session and a fresh one
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback

@@ -1,0 +1,5 @@
+sql "CREATE OPERATOR <-> (FUNCTION=int4mi, LEFTARG=integer, RIGHTARG=integer);
+    CREATE VIEW net_units AS SELECT $shipment <-> 1 AS units"
+reject 'net units dependency' 2BP01 'DROP OPERATOR <-> (integer,integer)'
+sql 'DROP OPERATOR <-> (integer,integer) CASCADE'
+expect 'removed net units' "SELECT to_regoperator('public.<->(integer,integer)'),to_regclass('net_units'),$shipment - 1" "NULL,NULL,$((shipment - 1))"

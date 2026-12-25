@@ -1,0 +1,3 @@
+sql 'CREATE OPERATOR <+> (FUNCTION=int4pl, LEFTARG=integer, RIGHTARG=integer)'
+reject 'duplicate sum operator' 42723 'CREATE OPERATOR <+> (FUNCTION=int4pl, LEFTARG=integer, RIGHTARG=integer)'
+expect 'combined loads' "SELECT oprcode,$shipment <+> 3 FROM pg_operator WHERE oprname='<+>' AND oprleft='integer'::regtype" "int4pl,$((shipment + 3))"

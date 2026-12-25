@@ -1,0 +1,4 @@
+sql 'CREATE EXTENSION hstore'
+reject 'duplicate hstore' 42710 'CREATE EXTENSION hstore'
+expect 'shipment attributes' "SELECT extname,hstore('units','$shipment')->'units' FROM pg_extension
+    WHERE extname='hstore'" "hstore,$shipment"

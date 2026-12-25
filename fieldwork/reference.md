@@ -497,6 +497,52 @@ fresh connection and which operate on a shared catalog.
 - [ALTER LARGE OBJECT](reference/sql-alterlargeobject.case) transfers a label stored as bytes. An unknown owner raises
   `42704`. Switch to the new owner and decode the bytes before the runner unlinks the object and drops the role.
 
+## Extend the disposable database
+
+Use only the handlers and libraries already in the pinned images. The runner has superuser privileges in a temporary
+cluster. Before each drop, list the objects that will disappear and predict which rows will still be readable.
+
+- [CREATE EXTENSION](reference/sql-createextension.case) installs hstore. Extract the shipment quantity by key after the
+  duplicate install fails (`42710`). [ALTER EXTENSION](reference/sql-alterextension.case) moves citext to labels. A
+  second move to a missing schema fails (`3F000`). Why qualify both the type and equality operator when comparing the
+  two box labels? [DROP EXTENSION](reference/sql-dropextension.case) encounters a column of type ltree (`2BP01`).
+  Inspect the entire row after CASCADE.
+- [LOAD](reference/sql-load.case) tries an absent module (`58P01`), then loads auto_explain. Compare the setting before
+  loading, after setting a threshold in milliseconds and on a fresh connection. Which session can see the module's
+  settings? How does this differ from installing hstore in the database?
+- [CREATE LANGUAGE](reference/sql-createlanguage.case) gives the PL/pgSQL call handler another language name. A
+  duplicate raises `42710`. Predict the result of doubling the shipment.
+  [ALTER LANGUAGE](reference/sql-alterlanguage.case) renames a language after creating a function. The old name fails
+  (`42704`). Follow the function's language OID and call the function. [DROP LANGUAGE](reference/sql-droplanguage.case)
+  encounters a dependent function (`2BP01`). Check whether you can still resolve the function after CASCADE.
+- [CREATE TRANSFORM](reference/sql-createtransform.case) registers a TO SQL function for an integer and a language.
+  These cases check registration only. PL/pgSQL does not invoke transforms. The binary receive function has the required
+  signature and serves only as a catalog example. Why does replacing it with int4abs fail (`42P17`)? Check the original
+  entry in pg_transform. [DROP TRANSFORM](reference/sql-droptransform.case) removes a bigint registration. A second drop
+  fails (`42704`). Can you still find the language?
+
+## Trace operators and storage
+
+- [CREATE OPERATOR](reference/sql-createoperator.case) binds a symbol to integer addition. Predict the sum and explain
+  why repeating the same signature raises `42723`. [ALTER OPERATOR](reference/sql-alteroperator.case) moves an integer
+  multiplication operator. Why does a text right operand fail to identify it (`42883`)? Call it with a schema qualifier.
+  [DROP OPERATOR](reference/sql-dropoperator.case) encounters a dependent view (`2BP01`). After CASCADE, check the view,
+  the custom subtraction operator and ordinary subtraction.
+- [CREATE OPERATOR FAMILY](reference/sql-createopfamily.case) creates an empty hash family. A duplicate raises `42710`.
+  Count its strategies. [ALTER OPERATOR FAMILY](reference/sql-alteropfamily.case) adds equality as strategy 1 and
+  hashint4 as support function 1. Explain why both can use 1 and why adding equality again fails (`42710`).
+  [DROP OPERATOR FAMILY](reference/sql-dropopfamily.case) encounters an index through a member class (`2BP01`). Trace
+  the cascade from family to class to index.
+- [CREATE OPERATOR CLASS](reference/sql-createopclass.case) pairs integer equality with hashing. A duplicate raises
+  `42710`. Find the class selected by the index and check index validity. Does a matching row alone prove that the
+  planner used the index? [ALTER OPERATOR CLASS](reference/sql-alteropclass.case) changes the class name. The old name
+  fails (`42704`). Compare the names of the class and its automatically created family through pg_index.
+  [DROP OPERATOR CLASS](reference/sql-dropopclass.case) encounters an index (`2BP01`). Which table row survives CASCADE?
+- [CREATE ACCESS METHOD](reference/sql-create-access-method.case) registers another name for the heap table handler. A
+  duplicate raises `42710`. Trace the stored row to its table's method through pg_class and pg_am.
+  [DROP ACCESS METHOD](reference/sql-drop-access-method.case) encounters a table (`2BP01`). Move it to heap, drop the
+  unused method and verify both the row and the catalog change.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads
