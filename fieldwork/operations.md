@@ -5,6 +5,43 @@ drills use private Docker networks. Containers remove their clusters on exit, in
 terminal output outside the container. Predict the outcome in Notes before each run. A script exit of zero verifies its
 assertions. Review explanations separately.
 
+## Practice before the rehearsals
+
+Filter **Operations** by **result** and search for these IDs. Each report grades SQL against visible and hidden incident
+data. Save the report, then test the same decision in its live rehearsal.
+
+| Rehearsal    | Report ID             | Decision                                           |
+| ------------ | --------------------- | -------------------------------------------------- |
+| Backups      | `recovery-objectives` | Which drills exceeded the loss or downtime budget? |
+| Corruption   | `wal-continuity`      | Where does the readable archive stop?              |
+| Migrations   | `rollout-parity`      | Which rows block cutover?                          |
+| Connections  | `connection-reserve`  | How many connections can each replica use?         |
+| Monitoring   | `alert-duration`      | How long did each incident last?                   |
+| Availability | `promotion-ledger`    | Which requests have missing or duplicate effects?  |
+| Upgrades     | `upgrade-canary`      | Which checks block promotion?                      |
+
+## Browser labs
+
+[Enable the local manager](../README.md#browser-migration-lab) and follow the
+[browser rehearsal guide](../README.md#browser-rehearsals). Each link selects the same rehearsal as
+`./fieldwork/run.sh NAME`. Download the report before each repeat.
+
+| Practice                   | Browser lab and terminal name                                           |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Backup and restore         | [`backups`](http://127.0.0.1:8000/#/migrate-shop?lab=backups)           |
+| Deletion and corruption    | [`corruption`](http://127.0.0.1:8000/#/migrate-shop?lab=corruption)     |
+| Application migration      | [`rollout`](http://127.0.0.1:8000/#/migrate-shop?lab=rollout)           |
+| Connection overload        | [`connections`](http://127.0.0.1:8000/#/migrate-shop?lab=connections)   |
+| Incident response          | [`monitoring`](http://127.0.0.1:8000/#/migrate-shop?lab=monitoring)     |
+| Security and failover      | [`availability`](http://127.0.0.1:8000/#/migrate-shop?lab=availability) |
+| Major upgrade and fallback | [`upgrade`](http://127.0.0.1:8000/#/migrate-shop?lab=upgrade)           |
+| Same-version server move   | [`physical`](http://127.0.0.1:8000/#/migrate-shop?lab=physical)         |
+| Cross-version server move  | [`logical`](http://127.0.0.1:8000/#/migrate-shop?lab=logical)           |
+| Upgrade method comparison  | [`compare`](http://127.0.0.1:8000/#/migrate-shop?lab=compare)           |
+
+For each run, save your prediction, commands, measured outcomes and cleanup status. Repeat independently on changed data
+and explain any difference. Use the [advanced course roadmap](../TODO.md) to plan further practice.
+
 ## Throughput and storage
 
 Run `docker compose --profile fieldwork run --rm benchmark`. Predict whether a partial B-tree helps both a selective

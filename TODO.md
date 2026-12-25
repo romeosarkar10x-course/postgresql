@@ -1,81 +1,262 @@
-# Production PostgreSQL training
+# Advanced PostgreSQL course roadmap
 
-Pick this up after the core course. Start with the existing [production skills path](README.md#production-skills-path)
-and [operations labs](fieldwork/operations.md). They already cover logical restores, point-in-time recovery, a live
-migration, contention, roles and failover. Keep new rehearsals on disposable infrastructure with synthetic data.
+Build on the [production skills path](README.md#production-skills-path), [projects](fieldwork/projects/README.md) and
+[live rehearsals](fieldwork/operations.md#browser-labs). This is a development backlog. Work in order and check a box
+when the capability has been taught, tested and independently demonstrated. Start by finding what already passes.
 
-## Next rehearsals
+## 1. Establish coverage and a definition of done
 
-- [ ] **Backups and restore drills**. Set a recovery point objective (acceptable data loss) and a recovery time
-      objective (acceptable downtime). Automate logical and physical backups, archive WAL, encrypt an off-site copy with
-      separately recoverable keys, and test retention. Restore on a clean host and verify roles, sequences, constraints,
-      row counts and application reads. Record actual loss and elapsed time.
-- [ ] **Accidental deletion and corruption**. Recover to just before a bad transaction in a separate cluster. Reconcile
-      later valid writes before merging recovered rows. Rehearse a missing WAL segment and an unreadable backup.
-      Document which recovery points remain reachable and when to escalate.
-- [ ] **Application migrations**. Run old and new app versions together through an expand, backfill and contract
-      sequence. Enforce lock budgets, resume an interrupted batch, handle an invalid concurrent index and rehearse
-      rollback before dropping old columns. Track latency and replication lag.
-- [ ] **Connections and overload**. Size a pool under a connection budget. Test transaction pooling with session state,
-      cancellation, timeouts and bounded retries. Verify that saturation leaves an administrative connection.
-- [ ] **Monitoring and incident response**. Establish a baseline for query latency, locks, disk and WAL growth, vacuum
-      progress, replication lag and backup age. Trigger each alert, verify the runbook and write a short incident report
-      with measured recovery times.
-- [ ] **Security and availability**. Rotate credentials and TLS certificates, audit least privilege, fence a failed
-      primary before promotion, reconnect clients and rebuild the standby. Check for missing or duplicated writes.
-- [ ] **Upgrades and managed services**. Rehearse a major-version upgrade on a restored copy. Compare plans and
-      application behavior, prove the fallback path and map backup, restore and failover responsibilities to a managed
-      service.
+Use the two versioned manuals below to define core coverage. The numbers below assign work to sections of this roadmap.
+They describe planned coverage. Measure actual coverage at the level of individual manual entries.
 
-For each rehearsal, save the failure scenario, commands, expected invariant, observed evidence and cleanup steps. Repeat
-on changed data without the walkthrough before marking it complete.
+| Manual area                | [PostgreSQL 17](https://www.postgresql.org/docs/17/index.html) | [PostgreSQL 18](https://www.postgresql.org/docs/18/index.html) | Roadmap sections |
+| -------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- | ---------------- |
+| Preface, tutorial          | Preface, 1–3                                                   | Preface, 1–3                                                   | 1–3, 13          |
+| SQL                        | 4–15                                                           | 4–15                                                           | 3–5, 7           |
+| Administration             | 16–31                                                          | 16–31                                                          | 2, 6–7, 9–11, 13 |
+| Client interfaces          | 32–35                                                          | 32–35                                                          | 3, 8             |
+| Server programming         | 36–49                                                          | 36–50                                                          | 5, 10, 13        |
+| Reference                  | VI.I–III                                                       | VI.I–III                                                       | 1–13             |
+| Internals                  | 50–69                                                          | 51–70                                                          | 3–4, 6–10, 13    |
+| Appendices and back matter | A–O, bibliography, index                                       | A–O, bibliography, index                                       | 1–4, 8, 11–13    |
 
-## Practice before the rehearsals
+- [ ] Record a dated inventory for each installed minor release from its matching documentation. Give every chapter,
+      subsection, appendix, SQL command, client and server utility a stable ID and source link. Expand grouped pages
+      into individual types, functions, operators, casts, settings, catalog relations, views, protocol messages, modules
+      and programs. Keep syntax variants and platform restrictions visible.
+- [ ] Audit all 530 exercises, six projects and ten browser rehearsals by ID. Include the offline migration, terminal
+      scripts and source tours. Run existing checks and map each objective to its strongest evidence. Link equivalent
+      browser and terminal runs once. Extend a weak fixture or grader before creating another exercise.
+- [ ] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
+      entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
+      exclusions with sources. Keep optional third-party dependencies separate from bundled features.
+- [ ] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
+      omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
+      the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
+- [ ] Give every practical task a prediction, reproducible fixture, worked example, failure case, hint-free variant,
+      hidden checks and reset. Save version, seed, commands, before/after evidence, explanation and cleanup. Test a
+      valid alternative and a plausible wrong answer. Grade durable state and client behavior. Use reviewed explanations
+      for conceptual material such as history, conventions, terminology and design limits.
+- [ ] Provide a one-command disposable environment per topology with pinned versions, synthetic data, private networks,
+      disposable secrets, bounded CPU, memory, disk and runtime. Keep host sockets, course data and real credentials out
+      of labs. Test interruption, timeout, cleanup and a clean second run. Restrict destructive faults to positively
+      identified, isolated copies with recoverable baselines.
 
-Filter **Operations** by **result** and search for these IDs. Each report grades SQL against visible and hidden incident
-data. Record the live evidence above separately before marking a rehearsal complete.
+## 2. Build and secure a cluster
 
-| Rehearsal    | Report ID             | Decision                                           |
-| ------------ | --------------------- | -------------------------------------------------- |
-| Backups      | `recovery-objectives` | Which drills exceeded the loss or downtime budget? |
-| Corruption   | `wal-continuity`      | Where does the readable archive stop?              |
-| Migrations   | `rollout-parity`      | Which rows block cutover?                          |
-| Connections  | `connection-reserve`  | How many connections can each replica use?         |
-| Monitoring   | `alert-duration`      | How long did each incident last?                   |
-| Availability | `promotion-ledger`    | Which requests have missing or duplicate effects?  |
-| Upgrades     | `upgrade-canary`      | Which checks block promotion?                      |
+- [ ] Install packages and build from source. Initialize clusters with different locales, encodings and checksum
+      choices. Connect with psql, create a database from a template, load a fixture and prove clean restart and
+      shutdown.
+- [ ] Trace settings through configuration includes, command line, ALTER SYSTEM, role, database and session overrides.
+      Diagnose a rejected edit, verify reload versus restart through pg_settings and restore the baseline.
+- [ ] Configure sockets, listeners, TLS and ordered pg_hba.conf rules. Test local peer mapping, SCRAM, certificates,
+      expired credentials and rejected clients. Rotate keys and verify reconnects. Map other authentication methods to
+      isolated test providers and check provider failure.
+- [ ] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
+      schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets.
+- [ ] Exercise psql scripting, variable quoting, error exits, transactions, help and output formats. For every remaining
+      client and server program in Part VI, assign a safe invocation, expected output or exit status and misuse case.
 
-## Database migrations between servers
+## 3. Close SQL, data modeling and portability gaps
 
-Keep this separate from changing an application schema in place. The first browser lab, `migrate-shop`, covers a
-maintenance window with writes stopped, a custom archive and a PostgreSQL 17 → 18 restore in separate containers. Use
-synthetic fixtures and independent storage for every follow-up.
+- [ ] Model orders, refunds and price history from ambiguous requirements. Compare normalized and denormalized designs.
+      Enforce keys, NULL semantics, checks, exclusions, deferred constraints, identity and generated values. Verify
+      invariants under competing writes and trace cascades before dropping a dependency.
+- [ ] Compare ordinary, temporary, unlogged, inherited, partitioned and foreign tables. Test range, list and hash
+      routing, default partitions, attach, detach and pruning. Check view updates, materialized refresh and
+      dependencies.
+- [ ] Turn the SQL reference inventory into executable success and failure cases. Include lexical rules, quoting,
+      precedence, three-valued logic, subqueries, joins, LATERAL, set and bag operations, grouping sets, window frames,
+      recursive queries, cycle detection, data-changing CTEs, MERGE, upserts, RETURNING, cursors and COPY.
+- [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
+      and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
+      ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.
+- [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
+      ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
+      polymorphism and common-type selection. Predict result types and SQLSTATEs.
+- [ ] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
+      zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change.
+- [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. Port
+      a representative workload to a second SQL engine and classify keyword, syntax, behavior and limit differences
+      against appendices A–D and K. Keep minimal failing examples.
 
-- [ ] Move between same-major-version servers using physical replication. Measure lag, fence the old primary, switch the
-      application endpoint, and verify client reconnection and exactly-once effects.
-- [ ] Move across major versions with logical replication while writes continue. Prepare schema and replica identity,
-      account for DDL and sequences, drain writes, prove catch-up, synchronize IDs and cut over.
-- [ ] Compare pg_upgrade with a logical move on restored copies. Check extension compatibility, refresh statistics,
-      compare plans, and preserve a tested old cluster for rollback.
+## 4. Search and access paths
 
-## Browser labs
+- [ ] Compare B-tree, hash, GiST, SP-GiST, GIN and BRIN with suitable operators and data distributions. Test operator
+      classes, multicolumn order, expressions, partial predicates, INCLUDE, uniqueness and index-only visibility.
+      Confirm results against a scan and measure space and write cost.
+- [ ] Build multilingual full text search from parsers, dictionaries, configurations, tsvector and tsquery. Test
+      stemming, stop words, phrases, ranking, highlighting and updates against a labeled corpus. Compare pg_trgm typo
+      matching, precision and index size.
+- [ ] Compare JSON, JSONB, SQL/JSON paths, JSON_TABLE and relational storage. Test missing keys versus JSON null,
+      containment, updates, validation and competing GIN strategies with equivalent queries.
 
-- [x] Extend disposable environments to the other rehearsals above. Add a separate allowlisted template and verification
-      checks for each topology. Keep the course database, host socket and credentials out of learner labs.
+## 5. Transactions and server-side code
 
-[Enable the local manager](README.md#browser-migration-lab) and follow the
-[browser rehearsal guide](README.md#browser-rehearsals). Each link selects the same rehearsal as
-`./fieldwork/run.sh NAME`. Download the report before each repeat.
+- [ ] Script deterministic two-session schedules with barriers. Demonstrate isolation levels, statement and transaction
+      snapshots, lost updates, write skew, predicate locks and serialization failure. Prove the repaired workflow
+      preserves balances under retries.
+- [ ] Reconstruct lock queues and deadlocks. Test table, row and advisory locks, NOWAIT, SKIP LOCKED, timeouts,
+      cancellation, savepoints and stranded two-phase transactions. Resolve prepared work from a decision log.
+- [ ] Compare SQL functions, procedures and PL/pgSQL blocks. Test dynamic identifiers, parameters, records, cursors,
+      exceptions, diagnostics, transaction control, volatility, parallel safety and SECURITY DEFINER privileges.
+- [ ] Trace rewrite rules, row and statement triggers, transition tables, deferred triggers and DDL event triggers.
+      Check ordering, recursion, bulk changes and rollback. Test LISTEN and NOTIFY across commit and disconnect.
+- [ ] Implement one transformation in PL/Tcl, PL/Perl and PL/Python on isolated builds. Compare type conversion, errors,
+      permissions and trusted-language boundaries with PL/pgSQL.
 
-| Practice                   | Browser lab and terminal name                                           |
-| -------------------------- | ----------------------------------------------------------------------- |
-| Backup and restore         | [`backups`](http://127.0.0.1:8000/#/migrate-shop?lab=backups)           |
-| Deletion and corruption    | [`corruption`](http://127.0.0.1:8000/#/migrate-shop?lab=corruption)     |
-| Application migration      | [`rollout`](http://127.0.0.1:8000/#/migrate-shop?lab=rollout)           |
-| Connection overload        | [`connections`](http://127.0.0.1:8000/#/migrate-shop?lab=connections)   |
-| Incident response          | [`monitoring`](http://127.0.0.1:8000/#/migrate-shop?lab=monitoring)     |
-| Security and failover      | [`availability`](http://127.0.0.1:8000/#/migrate-shop?lab=availability) |
-| Major upgrade and fallback | [`upgrade`](http://127.0.0.1:8000/#/migrate-shop?lab=upgrade)           |
-| Same-version server move   | [`physical`](http://127.0.0.1:8000/#/migrate-shop?lab=physical)         |
-| Cross-version server move  | [`logical`](http://127.0.0.1:8000/#/migrate-shop?lab=logical)           |
-| Upgrade method comparison  | [`compare`](http://127.0.0.1:8000/#/migrate-shop?lab=compare)           |
+## 6. Observe storage, processes and durability
+
+- [ ] Follow a query from connection through parse, rewrite, plan and execution using the
+      [executor tour](fieldwork/executor.md). Correlate backend PIDs, background workers, checkpointer, writer, WAL
+      processes and autovacuum with activity, waits, logs and operating-system samples.
+- [ ] Map a relation to tablespace, files, segments and main, free space, visibility and initialization forks where
+      applicable. Compare inline, compressed and external TOAST values. Explain size changes after update and vacuum.
+- [ ] Use pageinspect to follow heap pages, line pointers, tuple headers, ctid, xmin and xmax across MVCC snapshots,
+      rollback, HOT and non-HOT updates, pruning and freezing. Compare visibility map bits with heap fetches.
+- [ ] Force B-tree page splits and deduplication on separate fixtures. Inspect leaf links, posting lists, tree height
+      and fillfactor effects before and after churn. Validate results and structure.
+- [ ] Use pg_buffercache to track shared buffers, dirty pages and eviction. Separate cache observations from OS reads.
+      Observe checkpoints and compare WAL records and full-page images for first and subsequent writes with pg_waldump
+      and pg_walinspect over recorded LSN ranges. Verify recovery after a controlled crash.
+
+## 7. Diagnose performance under load
+
+- [ ] Generate millions of skewed rows and reproducible read, write and mixed pgbench scripts. Sweep 5, 10, 25, 50, 100
+      and 200 concurrent clients. Repeat cold and warm runs with documented cache conditions and warmup. Compute p50,
+      p95 and p99 from transaction logs. Report throughput, errors, retries and the saturation point.
+- [ ] Isolate CPU, disk and lock bottlenecks. Correlate OS counters, wait events, pg_stat_io, pg_stat_statements,
+      sampled auto_explain output and EXPLAIN ANALYZE buffers, WAL, estimates and loops. Reproduce a regression and
+      verify the fix on held-out inputs with equal results and comparable load.
+- [ ] Vary skew, statistics targets and extended statistics. Predict scan and join choices, sort and hash spills,
+      partition pruning, generic versus custom prepared plans, JIT, GEQO and planned versus launched parallel workers.
+      Measure each change independently and reverse it.
+- [ ] Budget shared_buffers, work_mem per operation and worker, maintenance memory and connections. Track peak usage,
+      temporary files, heap and index bloat and vacuum progress during sustained churn. Set regression thresholds from
+      repeated baselines and reject a faster change that loses writes or exceeds resource budgets.
+
+## 8. Test client behavior under failure
+
+Reuse the [physical replication lab](fieldwork/operations.md#physical-cutover-on-postgresql-17) for replica reads until
+section 10.
+
+- [ ] Trace simple and extended protocol messages, startup, authentication, binding, text and binary formats,
+      cancellation, errors, synchronization and COPY. Build libpq blocking, asynchronous and pipeline clients. Compare
+      an ECPG program and exercise large-object streaming, permissions, rollback and orphan cleanup.
+- [ ] Build a running Node.js service with HTTP requests, workers, migrations and a real PostgreSQL driver. Test
+      parameter binding, numeric and timestamp round trips, transaction affinity, pool leaks and N+1 queries. Assert
+      request-level query budgets, bounded queues, timeouts and an administrative connection reserve.
+- [ ] Compare direct connections and PgBouncer session, transaction and statement modes. Test session settings,
+      temporary tables, prepared statements, advisory locks and multi-statement transactions. Record supported behavior
+      by version and configuration. Verify tenant isolation after connection reuse.
+- [ ] Lose a commit acknowledgement and replay a request. Use idempotency keys and reconciliation to prove one durable
+      effect. Bound whole-transaction retries with backoff and jitter. Distinguish transient failures from constraint
+      violations and unknown outcomes.
+- [ ] Crash a transactional outbox publisher and queue consumers before and after delivery. Test competing claims, lease
+      expiration, stale workers, redelivery, poison messages and deduplication. Reconcile every job and effect.
+- [ ] Hold a long transaction, route a read to a stale replica and disconnect a slow streaming COPY consumer. Verify
+      snapshot cleanup, read-after-write policy, backpressure, bounded memory and safe cancellation or resumption.
+- [ ] Deploy old and new app versions together. Expand, dual-write, resume a batched backfill and compare values. Inject
+      lock timeout and invalid concurrent index failures. Roll back the deployment under traffic and verify both
+      versions before contracting the schema.
+
+## 9. Operate and recover a damaged service
+
+- [ ] Tune autovacuum per table. Track dead tuples, oldest snapshots, XID and multixact age, freeze progress and
+      wraparound warnings with safe fixtures. Diagnose a pinned horizon and demonstrate recovery. Compare VACUUM,
+      ANALYZE, CLUSTER, rewrites and concurrent reindexing for lock duration and reclaimed space.
+- [ ] Fill a quota-limited lab volume with table, temporary, log or WAL growth in separate runs. Identify the source,
+      restore headroom safely, move a relation between tablespaces and verify restart. Test log rotation, retention,
+      redaction, alert delivery and recovery of monitoring after an outage.
+- [ ] Define recovery point and time objectives. Automate logical dumps, globals, base backups and continuous WAL
+      archiving. Test encrypted off-site copies, independent key recovery and retention. Restore on clean storage and
+      verify manifest, roles, grants, constraints, sequences, row digests and application reads.
+- [ ] Build a full plus incremental backup chain with WAL summaries. Reconstruct with pg_combinebackup and verify with
+      pg_verifybackup and a real restore. Break a parent, backup file and WAL segment separately. Identify the last
+      reachable target and prove alerts fire before retention removes a required dependency.
+- [ ] Run independent recoveries for a dropped table with dependents, TRUNCATE, bad UPDATE, mass deletion already
+      replayed on replicas and a dropped database. Restore to a separate cluster just before each event. Merge only
+      intended repairs, reconcile later valid writes and measure actual loss and elapsed time against both objectives.
+- [ ] Supply separate index and heap corruption fixtures on offline disposable copies. Compare amcheck, pg_amcheck and
+      checksum evidence. Distinguish when rebuilding an index suffices from when to restore data. Recheck structural
+      integrity and application invariants after repair.
+
+## 10. Replication and high availability
+
+- [ ] Compare asynchronous and synchronous physical replication, quorum choices, commit latency and acknowledged writes
+      after failure. Introduce cascading lag, hot standby query cancellations and feedback-induced bloat. Verify replay
+      positions and route freshness-sensitive reads.
+- [ ] Stall physical and logical slots on capped volumes. Measure WAL retention, catalog horizons and disk forecasts.
+      Test warning thresholds, invalidation and consumer rebuild. Prove continuity or quantify the gap.
+- [ ] Build a logical decoding CDC consumer. Persist offsets and replication origins, restart mid-transaction and
+      reconcile duplicates. Test publications, row filters, column lists, partition routing, replica identity, schema
+      drift, conflicting writes, initial copy and sequence handling. Verify subscriber convergence.
+- [ ] Simulate a network partition with a split-brain risk. Prove fencing before promotion and a single writable
+      endpoint after reconnection. Compare timelines, use pg_rewind when prerequisites hold and rehearse a full reseed
+      otherwise. Reconcile the client ledger.
+- [ ] Repeat with Patroni and a disposable consensus store. Lose a leader, minority and quorum independently. Check
+      routing, fencing, failover time, client retries and clean rejoin against the manual procedure.
+
+## 11. Move and upgrade a live database
+
+- [ ] Extend the [server moves](fieldwork/operations.md#moving-between-servers) with ongoing application traffic.
+      Compare offline restore, same-major physical cutover, cross-major logical migration and pg_upgrade. Include
+      extensions, collations, statistics, sequences and lag. Verify a tested rollback after writes resume.
+- [ ] Apply a minor patch and rehearse a 17 → 18 upgrade on restored copies. Review release notes and obsolete features,
+      compare plans and driver behavior, and prove fallback with application canaries. Test 18-specific behavior such as
+      virtual generated columns against explicit 17 alternatives.
+- [ ] Map each runbook to a managed service. Identify restricted operations, provider responsibilities and escalation
+      points. Demonstrate backup export, monitoring and a recovery decision using a simulated provider incident.
+
+## 12. Explore extensions and specialized workloads
+
+- [ ] Inventory all bundled modules and programs in appendices F and G. Give each an installation or build check,
+      permission test, use case, failure and removal exercise. Classify external projects separately by supported
+      version.
+- [ ] Add optional PostGIS spatial queries and pgvector nearest-neighbor search. Validate distances, coordinate systems
+      and index usage. Measure approximate recall against exact results with latency and storage budgets.
+- [ ] Use postgres_fdw to compare pushed and local joins, remote credentials, transaction behavior and network failures.
+      Test a second foreign source and reconcile partial outcomes.
+- [ ] Build an optional time series workload with late arrivals, partition rotation, gap filling, retention and rollups.
+      Compare pg_cron with an external scheduler after missed and overlapping runs. Verify Unicode input, JSONB metadata
+      and search results survive archive and reload.
+
+## 13. Develop extensions and contribute upstream
+
+- [ ] Build a versioned C extension with PGXS, control files, upgrade scripts and regression tests. Cover memory
+      contexts, SPI, error cleanup, types, operators, casts, aggregates, planner support and privileges. Test upgrade,
+      dependent objects and removal on both majors.
+- [ ] Create separate minimal examples for a procedural language handler, background worker, logical decoding output
+      plugin and archive module. Exercise shutdown and failure paths. Add an OAuth validator module on 18 and test
+      rejection using synthetic identities.
+- [ ] Trace and instrument one callback path each for a foreign data wrapper, table sampler, custom scan provider, table
+      access method and index access method. Compare with built-in implementations. Demonstrate extension WAL logging
+      and replay in a disposable debug build.
+- [ ] Trace catalog declarations through initialization and inspect planner selectivity calculations. Follow a backend
+      with a debugger. Decode a backup manifest and compare findings with a verifier.
+- [ ] Use the source repository, coding conventions, native language support and documentation build. Produce a minimal
+      bug report, failing test, patch, documentation change and review response. Run regression, isolation and TAP tests
+      and explain platform differences. Check glossary, acronyms, color output and reference links.
+
+## 14. Run the Incident Room
+
+- [ ] Author 20–30 blind incidents drawn from the preceding systems. Include slow queries, blocked deploys, stale reads,
+      duplicate jobs, failed restores, disk pressure, access failures and compound faults. Randomize data, timing and
+      symptoms with replayable seeds. Give learners only a service brief, dashboards, logs and permitted tools.
+- [ ] Validate each seed with a known repair, a tempting incomplete fix and a clean control. Grade resulting state,
+      durable writes, availability, latency, permissions and recovery budgets from independent probes. Reject data loss
+      masked by a healthy endpoint. Preserve timelines and replay failures before revealing the diagnosis.
+- [ ] Require triage, containment, recovery, stakeholder updates, a postmortem and a prevention test. Have a human
+      review tradeoffs and escalation decisions. Repeat on an unseen seed without hints.
+
+## 15. Assess independent production readiness
+
+- [ ] Hand over an unfamiliar working application with millions of rows, concurrent traffic, hidden invariants and
+      agreed correctness, latency and recovery budgets. Require a baseline, performance fix, compatible migration,
+      injected outage, recovery and deployment rollback while clients continue writing.
+- [ ] Compare the final database with an independent request ledger. Verify permissions, constraints, duplicate effects,
+      tail latency, throughput, data loss, downtime and rollback compatibility. Repeat from clean infrastructure with a
+      changed workload. Require human evaluation of the diagnosis, runbook, evidence and handoff.
+- [ ] Publish the final coverage report and unresolved gaps for each major. Keep the capstone result separate from
+      manual coverage. Claim complete core coverage only when every applicable entry has independent evidence and all
+      exclusions have been reviewed.

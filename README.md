@@ -120,8 +120,8 @@ needs a second connection.
 
 Under **Reports**, the ten unfamiliar Mixed scenarios now use real tables. A saved solution that reconstructs the old
 visible rows with VALUES can fail on hidden data. Keep the query logic and read from the supplied tables. The seven
-Operations reports in **Production evidence** use synthetic incident records. See [TODO.md](TODO.md) for the
-corresponding infrastructure rehearsals.
+Operations reports in **Production evidence** use synthetic incident records. Match them to
+[the live rehearsals](fieldwork/operations.md#practice-before-the-rehearsals).
 
 ### Server programming
 
@@ -210,14 +210,14 @@ docker build --network none -t ledger-compare:17-18 - < fieldwork/compare.Docker
 
 Open [Production skills → Production rehearsals in the browser](http://127.0.0.1:8000/#/migrate-shop?lab=backups). The
 **Browser lab** menu also switches back to the offline migration. Stop any running shop migration before a drill. Pick a
-[scenario](TODO.md#browser-labs), predict the outcome and choose **Run guided rehearsal**. Compare the observations with
-the expected invariant. **Verified** means the script assertions and the template's evidence checks passed. Inspect
-measured budgets separately, particularly RPO and RTO.
+[scenario](fieldwork/operations.md#browser-labs), predict the outcome and choose **Run guided rehearsal**. Compare the
+observations with the expected invariant. **Verified** means the script assertions and the template's evidence checks
+passed. Inspect measured budgets separately, particularly RPO and RTO.
 
 Download the JSON before the next rehearsal. It includes the scenario, invariant, equivalent terminal command, synthetic
 row count, script output, verification and cleanup status. The manager retains one rehearsal report in memory, separate
 from the migration report. **Repeat on changed data** starts fresh with a different row count and hides the guide in the
-result. Write your own incident analysis and repeat independently before checking off the [practice list](TODO.md).
+result. Write your own incident analysis and repeat independently before moving to the [advanced roadmap](TODO.md).
 These automated runs leave course completion unchanged.
 
 Only a template name and a run mode reach the manager. It executes packaged fieldwork scripts as the postgres user.
