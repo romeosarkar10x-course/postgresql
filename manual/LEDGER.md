@@ -1,8 +1,8 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/13,248** independently passed entries on 17.12 and **0/13,481** on 18.7.
-The [first mappings](reviews.tsv) identify teaching material, including related exercises still needing a run on the
-target release. No learner passes were collected. Mapping and prerequisite review remain incomplete.
+The [mappings](reviews.tsv) link all 558 [course objectives](../audit/course.tsv) to 197 core entries on 17.12 and 199
+on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
 
@@ -12,6 +12,23 @@ python3 manual/ledger.py check
 python3 manual/ledger.py export > /tmp/manual-coverage.tsv
 python3 manual/ledger.py diff 17.12 18.7 > /tmp/manual-changes.tsv
 ```
+
+## Find a course objective
+
+Search the space-separated `existing` column by whole ID. For example, to find the entries for `seat-reservation`, run
+`awk -F '\t' '$7 ~ /(^| )seat-reservation( |$)/' manual/reviews.tsv`. The matching row gives the prerequisites, roadmap
+section, primary exercise, teaching status and next skill to demonstrate for the manual topic. Consult the
+[audit](../audit/README.md) for each individual objective's check and remaining review.
+
+The links group tasks by a skill they exercise. For example, `payment-runs` uses two row numbers to identify runs while
+`price-steps` compares a value with the preceding row using `lag`. Mixed tasks can link to several topics. Operational
+reports over synthetic rows still need practice on a running system. A link may describe just one step of a project or
+migration. The report counts each distinct course ID once per release regardless of how often it occurs.
+
+On 17.12, decision explanations are marked `explained` when they are the primary material. Exercises and walkthroughs
+are generally `guided`. On 18.7, the migration and comparison drills supply guided material for six entries. Other links
+from the 17 course remain `missing` pending verification on 18.7. Neither a mapping nor a scripted run adds a pass. The
+checker requires every audited ID to reach a core entry in both reviewed releases.
 
 ## Counting
 
@@ -72,7 +89,8 @@ and replay. The checker verifies record consistency and files only.
    does not execute labs. New versions always start missing. Never copy passes between releases.
 3. For same-release corrections the checker rejects stale pass fingerprints when row data, mapping, linked audit rows,
    runners or check sources change. Reopen the review as missing, clear the evidence link, record the gap and rerun the
-   checks. Also reopen manually for behavior changes outside these inputs, including fixture or dependency changes.
+   checks. Also reopen manually for behavior changes outside these inputs, including fixture or dependency changes. Once
+   every objective has been mapped on a new release, include it in `validate_mappings` and its release tests.
 4. Review the export, then regenerate with `python3 manual/ledger.py report > manual/coverage.txt`. Inspect the diff and
    rerun the offline suite and the [course audit checks](../audit/README.md). The published inventory digests and
    offline counts catch snapshot drift. Revalidate against the pinned manuals before accepting new baselines.

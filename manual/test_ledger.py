@@ -16,9 +16,25 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(ledger.report(snapshots, rows, exclusions), published)
         self.assertEqual(len(rows), 17224 + 17515)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 13248 + 13481)
+        courses = ledger.course(ledger.ROOT)
+        self.assertEqual(len(courses), 558)
+        for version in ("17.12", "18.7"):
+            self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
+            for row in rows:
+                if row["version"] == version and row["existing"]:
+                    self.assertIn(row["exercise"], row["existing"].split())
+                    self.assertNotEqual(row["prerequisites"], "unassessed")
         for damaged in (rows[1:], [rows[1], *rows[1:]]):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
+
+    def test_links_must_reach_core_in_each_reviewed_release(self):
+        courses = {"one": {}, "two": {}}
+        complete = dict(version="17.12", scope="core", existing="one two")
+        rows = [complete, dict(complete, version="18.7", existing="one")]
+        with self.assertRaisesRegex(ValueError, "18.7: unmapped objectives: two"):
+            ledger.validate_mappings(courses, rows + [dict(complete, version="18.7", scope="form")])
+        ledger.validate_mappings(courses, rows + [dict(complete, version="18.7")])
 
     def test_only_sourced_absences(self):
         inputs = {"old": {}, "new": {"x": {"source": "x.html"}}}

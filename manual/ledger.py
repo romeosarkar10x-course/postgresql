@@ -167,6 +167,18 @@ def validate_exclusions(inventories, items):
     return exclusions
 
 
+def mapped_courses(ledger, version):
+    return {task for row in ledger if row["version"] == version and row["scope"] == "core"
+            for task in row["existing"].split()}
+
+
+def validate_mappings(courses, ledger):
+    # New snapshots start unmapped until the release review is complete.
+    for version in ("17.12", "18.7"):
+        missing = courses.keys() - mapped_courses(ledger, version)
+        require(not missing, f"{version}: unmapped objectives: {', '.join(sorted(missing))}")
+
+
 def load(root=ROOT):
     folder = root / "manual"
     versions = [line.split()[1][len("postgresql-"):-len(".tar.bz2")]
@@ -176,7 +188,9 @@ def load(root=ROOT):
     require(expected == {p.name for p in folder.glob("[0-9]*.tsv")}, "missing or unregistered snapshots")
     inventories = {v: inventory(folder, v) for v in versions}
     exclusions = validate_exclusions(inventories, rows(folder / "exclusions.tsv", "version id present_in source reason"))
-    ledger = list(expand(root, inventories, course(root), rows(folder / "reviews.tsv", REVIEW)))
+    courses = course(root)
+    ledger = list(expand(root, inventories, courses, rows(folder / "reviews.tsv", REVIEW)))
+    validate_mappings(courses, ledger)
     return inventories, ledger, exclusions
 
 
@@ -188,15 +202,19 @@ def report(inventories, ledger, exclusions):
     for v, entries in inventories.items():
         counts = Counter()
         scopes = Counter()
+        linked = 0
         for row in ledger:
             if row["version"] != v:
                 continue
             scopes[row["scope"]] += 1
             if row["scope"] == "core":
+                if row["existing"]:
+                    linked += 1
                 for group in ("total", row["area"], "#" + row["section"]):
                     counts[group, row["status"]] += 1
         digest = sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()
         output.extend([f"{v}  inventory SHA-256 {digest}",
+                       f"{len(mapped_courses(ledger, v))} distinct course objectives linked to {linked} core entries",
                        f"{len(entries)} rows including {scopes['form']} forms and {scopes['candidate']} prose candidates outside counts",
                        "group                  passed/applicable     missing   explained      guided     blocked"])
         areas = dict.fromkeys(e["area"] for e in entries.values())
