@@ -31,7 +31,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [ ] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 559 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 560 objectives on both releases and the review rules.
 - [ ] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -51,7 +51,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
       choices. Connect with psql, create a database from a template, load a fixture and prove clean restart and
       shutdown. See the [initialization lab](fieldwork/operations.md#initialize-a-cluster) for both pinned releases.
 - [ ] Trace settings through configuration includes, command line, ALTER SYSTEM, role, database and session overrides.
-      Diagnose a rejected edit, verify reload versus restart through pg_settings and restore the baseline.
+      Diagnose a rejected edit, verify reload versus restart through pg_settings and restore the baseline. See the
+      [settings lab](fieldwork/operations.md#trace-settings-across-a-restart) for both pinned releases.
 - [ ] Configure sockets, listeners, TLS and ordered pg_hba.conf rules. Test local peer mapping, SCRAM, certificates,
       expired credentials and rejected clients. Rotate keys and verify reconnects. Map other authentication methods to
       isolated test providers and check provider failure.

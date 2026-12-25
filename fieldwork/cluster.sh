@@ -1,7 +1,7 @@
-# Source inside a disposable postgres:17 container running as postgres.
+# Source inside a disposable PostgreSQL container running as postgres.
 set -eu
 # Refuse persistent storage or a network interface beyond private loopback.
-[ "$(id -un)" = postgres ] && [ "$PG_MAJOR" = 17 ] || exit 1
+[ "$(id -un)" = postgres ] && [ "$PG_MAJOR" = "${lab_major:-17}" ] || exit 1
 awk '$2 == "/" && $4 ~ /^ro,/ { root=1 }
      $2 == "/tmp" && $3 == "tmpfs" { scratch=1 }
      END { exit !(root && scratch) }' /proc/self/mounts || {
@@ -27,7 +27,7 @@ sql() { psql -XAtq -v ON_ERROR_STOP=1 -c "$1"; }
 # Prove this session reached the fresh copy before injecting a fault.
 verify_copy() {
     [ "$(sql "SELECT current_setting('data_directory')")" = "$cluster" ] || exit 1
-    [ "$(sql "SELECT inet_server_addr() IS NULL AND current_setting('server_version_num')::int / 10000 = 17")" = t ] || exit 1
+    [ "$(sql "SELECT inet_server_addr() IS NULL AND current_setting('server_version_num')::int / 10000 = $PG_MAJOR")" = t ] || exit 1
 }
 verify_copy
 await_sql() {

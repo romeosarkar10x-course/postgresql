@@ -88,6 +88,93 @@ why these accents survived and whether the harbour's second item would. Compare 
 the two briefs. The [integration tests](../tests/initialize.sh) exercise both briefs. A scripted result alone gives no
 independent credit.
 
+## Trace settings across a restart
+
+Cache [both images](#two-server-terminal-labs). Run `./fieldwork/run.sh settings RELEASE BRIEF FILE` with your own
+trusted psql file. Each run uses a new private cluster. The [runner](settings.sh) reads your file three times. Use
+psql's boolean variables to select the phase. When `apply` is true you administer the cluster from `postgres`. When
+`session` is true you connect as `clerk` to the named database. When both are false you return as administrator to undo
+your changes. Let the runner manage files, reloads, restarts and connections.
+
+**Predict first.** Write the winning value and source of `work_mem` for each login below, after a session change and
+after RESET. Which change needs a restart? If an included file contains an invalid value, what will a fresh client see?
+
+**Worked example.** Harbour wants 8 MB for the cluster and 110 connection slots. Its database requests 10 MB and the
+clerk requests 12 MB. Run one session with 14 MB. The server will also start once with `-c work_mem=7MB`.
+
+```sh
+cat > harbour-settings.sql << 'SQL'
+\if :apply
+ALTER SYSTEM SET work_mem = '8MB';
+ALTER SYSTEM SET max_connections = 110;
+ALTER DATABASE harbour SET work_mem = '10MB';
+ALTER ROLE clerk SET work_mem = '12MB';
+\elif :session
+SET work_mem = '14MB';
+\else
+ALTER ROLE clerk RESET work_mem;
+ALTER DATABASE harbour RESET work_mem;
+ALTER SYSTEM RESET work_mem;
+ALTER SYSTEM RESET max_connections;
+\endif
+SQL
+./fieldwork/run.sh settings 17.12 harbour harbour-settings.sql
+./fieldwork/run.sh settings 18.7 harbour harbour-settings.sql
+```
+
+Read the trace as `login@database setting|source|sourcefile`. PostgreSQL reports `work_mem` in kB. The runner adds
+`include = 'dispatch.conf'` to `postgresql.conf`. The included 5 MB replaces the initial 4 MB. It then writes `bad_unit`
+instead. Compare the file inspection with the live setting using these queries in the [runner](settings.sh).
+
+```sql
+SELECT
+    sourcefile,
+    sourceline,
+    name,
+    setting,
+    error
+FROM
+    pg_file_settings
+WHERE
+    error IS NOT NULL;
+
+SELECT
+    name,
+    setting,
+    unit,
+    source,
+    sourcefile,
+    context,
+    pending_restart
+FROM
+    pg_settings
+WHERE
+    name IN ('work_mem', 'max_connections');
+```
+
+The file view identifies the bad line even before reload. A successful reload request means the signal was sent. The log
+records the rejected value and a new connection still sees 5120. The runner repairs the file before proceeding. ALTER
+SYSTEM writes `postgresql.auto.conf`, read after the main file. On reload, the new 8192 takes effect while
+`max_connections` shows `100|postmaster|t`. Restart changes that to `110|postmaster|f`.
+
+| Login during the command-line override | Expected kB | Source       |
+| -------------------------------------- | ----------: | ------------ |
+| postgres@postgres                      |        7168 | command line |
+| postgres@harbour                       |       10240 | database     |
+| clerk@postgres                         |       12288 | user         |
+| clerk@harbour                          |       12288 | user         |
+
+Login defaults apply on connection. SET takes the clerk to 14336 and RESET returns to 12288. Restart without the
+command-line override exposes the 8192 cluster setting again. Your cleanup must remove the persisted defaults. The
+runner removes its include, restarts and checks both the original slots and memory settings.
+
+**Independent practice.** Close the example and write a new file for brief `depot`. Require 120 connection slots, 6 MB
+cluster-wide, 9 MB for the depot database, 15 MB for the clerk elsewhere and 18 MB for the clerk in depot. Give only the
+test session 20 MB. Restore the baseline. Run both releases. Save your predictions, brief, script, commands, release,
+exit status, trace and the empty result of `docker ps -aq --filter name=NAME` for the printed container name. Explain
+the rejected edit and each change of source. Rerun to reset. The [integration checks](../tests/settings.sh) provide
+scripted evidence only.
+
 ## Two-server terminal labs
 
 Use Docker Compose and GNU `timeout` on Linux. Cache the 17.12 image above. For `move`, `transfer`, `logical` and

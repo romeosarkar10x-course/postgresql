@@ -99,6 +99,10 @@ const terminal = {
         "Initialize a cluster and load a template clone across a clean restart",
         "Locale, encoding, checksums, 22023, template marker, unchanged source, exact CSV and two clean stops on both releases (tests/initialize.sh)",
     ],
+    settings: [
+        "Trace setting precedence and restore a cluster after a rejected edit",
+        "Included file, ALTER SYSTEM, command line, login and session sources, reload, pending restart and restored defaults on both releases (tests/settings.sh)",
+    ],
     backfill: [
         "Backfill around a concurrent writer",
         "Only unlocked ID returned and both labels preserved after rollback",
