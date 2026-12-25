@@ -1,0 +1,5 @@
+sql "CREATE CONVERSION dock_utf FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8;
+    ALTER CONVERSION dock_utf RENAME TO dock_import"
+reject 'rename old dock conversion' 42704 'ALTER CONVERSION dock_utf RENAME TO spare_import'
+expect 'renamed encoding pair' "SELECT conname,pg_encoding_to_char(conforencoding),pg_encoding_to_char(contoencoding)
+    FROM pg_conversion WHERE conname='dock_import'" 'dock_import,LATIN1,UTF8'

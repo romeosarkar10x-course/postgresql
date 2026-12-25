@@ -1,0 +1,6 @@
+sql "CREATE TEXT SEARCH CONFIGURATION bin_search (COPY = pg_catalog.simple);
+    CREATE VIEW bin_words AS SELECT to_tsvector('bin_search','Boxes') AS words"
+reject 'bin words dependency' 2BP01 'DROP TEXT SEARCH CONFIGURATION bin_search'
+sql 'DROP TEXT SEARCH CONFIGURATION bin_search CASCADE'
+expect 'removed bin search' "SELECT (SELECT cfgname FROM pg_ts_config WHERE cfgname='bin_search'),
+    to_regclass('bin_words'),to_tsvector('simple','Boxes')" "NULL,NULL,'boxes':1"

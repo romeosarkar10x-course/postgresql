@@ -1,0 +1,5 @@
+sql "CREATE DEFAULT CONVERSION label_utf FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8"
+reject 'second label default' 42710 "CREATE DEFAULT CONVERSION other_utf FOR 'LATIN1' TO 'UTF8' FROM iso8859_1_to_utf8"
+expect 'encoded label' "SET search_path = public,pg_catalog;
+    SELECT conname,condefault,encode(convert(decode('e9','hex'),'LATIN1','UTF8'),'hex')
+    FROM pg_conversion WHERE conname='label_utf'" 'label_utf,t,c3a9'

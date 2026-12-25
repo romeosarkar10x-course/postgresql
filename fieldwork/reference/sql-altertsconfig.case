@@ -1,0 +1,4 @@
+sql 'CREATE TEXT SEARCH CONFIGURATION dock_search (COPY = pg_catalog.simple);
+    ALTER TEXT SEARCH CONFIGURATION dock_search ALTER MAPPING FOR asciiword WITH english_stem'
+reject 'duplicate word mapping' 23505 'ALTER TEXT SEARCH CONFIGURATION dock_search ADD MAPPING FOR asciiword WITH simple'
+expect 'stemmed word and number' "SELECT to_tsvector('dock_search','Boxes $shipment')" "'$shipment':2 'box':1"

@@ -413,6 +413,46 @@ These cases check catalog definitions only. They transfer no rows. The subscript
   `42704`. [DROP SUBSCRIPTION](reference/sql-dropsubscription.case) removes the local definition. Predict the remaining
   local returns and the result of a repeated drop (`42704`).
 
+## Sort labels and convert their bytes
+
+- [CREATE COLLATION](reference/sql-createcollation.case) copies the C collation. Predict the byte order of the shipment
+  digit, uppercase Z and lowercase a. Reusing the name raises `42710`.
+  [ALTER COLLATION](reference/sql-altercollation.case) renames a collation. Why can the column still report its
+  collation when another rename using the old name raises `42704`? [DROP COLLATION](reference/sql-dropcollation.case)
+  encounters a dependent column (`2BP01`). Which value survives CASCADE in the same row?
+- [CREATE CONVERSION](reference/sql-createconversion.case) registers a default for LATIN1 to UTF8 in public. A second
+  default for that direction in the same schema raises `42710`. The case explicitly places public before pg_catalog for
+  lookup. Predict the UTF8 bytes for LATIN1 hex `e9`. [ALTER CONVERSION](reference/sql-alterconversion.case) renames a
+  conversion. Verify the source and destination encodings and explain the failed rename using the old name (`42704`).
+  [DROP CONVERSION](reference/sql-dropconversion.case) removes a nondefault conversion in the reverse direction. Why
+  does a second drop fail (`42704`) while the built-in default still converts the bytes?
+
+## Follow a label through text search
+
+A parser splits input into typed tokens. A configuration maps each token type to an ordered list of dictionaries. Each
+dictionary uses a template's functions to interpret its options and return lexemes. Follow `Boxes 5` through these
+steps, then substitute the depot quantity. The CREATE cases also try a duplicate name in the same schema (`23505`).
+Before each DROP, draw the dependencies and predict why the first attempt raises `2BP01`.
+
+- [CREATE TEXT SEARCH PARSER](reference/sql-createtsparser.case) reuses the default parser's support functions. Match
+  each nonblank token to its type in input order. After [ALTER TEXT SEARCH PARSER](reference/sql-altertsparser.case),
+  the old name fails (`42704`). How many tokens does the renamed parser emit for a dock code with no space?
+  [DROP TEXT SEARCH PARSER](reference/sql-droptsparser.case) uses CASCADE. Check for the configuration that selected it.
+- [CREATE TEXT SEARCH TEMPLATE](reference/sql-createtstemplate.case) uses the simple dictionary's initialization and
+  lexeme functions. Predict the normalized label. [ALTER TEXT SEARCH TEMPLATE](reference/sql-altertstemplate.case)
+  changes the name. Why does the existing dictionary still work after the old name stops resolving (`42704`)?
+  [DROP TEXT SEARCH TEMPLATE](reference/sql-droptstemplate.case) uses CASCADE. Check for the dependent dictionary.
+- [CREATE TEXT SEARCH DICTIONARY](reference/sql-createtsdictionary.case) filters English stop words and lowercases other
+  words. Compare `The` and `Boxes` after [ALTER TEXT SEARCH DICTIONARY](reference/sql-altertsdictionary.case) sets
+  ACCEPT to false. An empty array discards a stop word. NULL lets another dictionary try the token. What remains in
+  effect after an unknown option raises `22023`? [DROP TEXT SEARCH DICTIONARY](reference/sql-droptsdictionary.case)
+  follows the dependency through the mapping. Does its configuration survive CASCADE?
+- [CREATE TEXT SEARCH CONFIGURATION](reference/sql-createtsconfig.case) copies simple. Compare searches for `boxes` and
+  `box`. [ALTER TEXT SEARCH CONFIGURATION](reference/sql-altertsconfig.case) sends ASCII words to the English stemmer.
+  Predict the lexemes and their positions. Why does ADD for the same word mapping raise `23505`?
+  [DROP TEXT SEARCH CONFIGURATION](reference/sql-droptsconfig.case) removes a copy and its dependent view with CASCADE.
+  Verify that the original simple configuration still works.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

@@ -1,0 +1,4 @@
+sql 'CREATE TEXT SEARCH CONFIGURATION label_search (COPY = pg_catalog.simple)'
+reject 'duplicate label search' 23505 'CREATE TEXT SEARCH CONFIGURATION label_search (COPY = pg_catalog.simple)'
+expect 'copied mappings' "SELECT to_tsvector('label_search','Boxes $shipment') @@ to_tsquery('label_search','boxes & $shipment'),
+    to_tsvector('label_search','Boxes') @@ to_tsquery('label_search','box')" 't,f'

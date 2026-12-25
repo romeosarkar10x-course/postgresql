@@ -1,0 +1,4 @@
+sql 'CREATE TEXT SEARCH TEMPLATE label_template (INIT = dsimple_init, LEXIZE = dsimple_lexize);
+    CREATE TEXT SEARCH DICTIONARY label_terms (TEMPLATE = label_template)'
+reject 'duplicate label template' 23505 'CREATE TEXT SEARCH TEMPLATE label_template (INIT = dsimple_init, LEXIZE = dsimple_lexize)'
+expect 'template output' "SELECT ts_lexize('label_terms','Label$shipment')" "{label$shipment}"

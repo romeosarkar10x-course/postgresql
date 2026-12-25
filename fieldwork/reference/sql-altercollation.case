@@ -1,0 +1,6 @@
+sql 'CREATE COLLATION dock_order FROM "C";
+    CREATE TABLE dock_codes (code text COLLATE dock_order);
+    ALTER COLLATION dock_order RENAME TO scan_order'
+reject 'rename old dock order' 42704 'ALTER COLLATION dock_order RENAME TO spare_order'
+sql "INSERT INTO dock_codes VALUES ('Dock$shipment')"
+expect 'column follows rename' "SELECT pg_collation_for(code),code FROM dock_codes" "scan_order,Dock$shipment"

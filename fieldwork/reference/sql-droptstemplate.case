@@ -1,0 +1,6 @@
+sql 'CREATE TEXT SEARCH TEMPLATE bin_template (INIT = dsimple_init, LEXIZE = dsimple_lexize);
+    CREATE TEXT SEARCH DICTIONARY parsed_terms (TEMPLATE = bin_template)'
+reject 'parsed terms dependency' 2BP01 'DROP TEXT SEARCH TEMPLATE bin_template'
+sql 'DROP TEXT SEARCH TEMPLATE bin_template CASCADE'
+expect 'removed bin template' "SELECT count(*),(SELECT dictname FROM pg_ts_dict WHERE dictname='parsed_terms')
+    FROM pg_ts_template WHERE tmplname='bin_template'" '0,NULL'

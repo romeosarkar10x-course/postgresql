@@ -1,0 +1,3 @@
+sql 'CREATE TEXT SEARCH DICTIONARY label_words (TEMPLATE = simple, STOPWORDS = english)'
+reject 'duplicate label words' 23505 'CREATE TEXT SEARCH DICTIONARY label_words (TEMPLATE = simple)'
+expect 'discard stop word' "SELECT ts_lexize('label_words','The'),ts_lexize('label_words','Boxes')" '{},{boxes}'

@@ -1,0 +1,4 @@
+sql 'CREATE COLLATION label_order FROM "C"'
+reject 'duplicate label order' 42710 'CREATE COLLATION label_order FROM "C"'
+expect 'byte order' "SELECT string_agg(label,'/' ORDER BY label COLLATE label_order)
+    FROM (VALUES ('a'),('Z'),('$shipment')) AS labels(label)" "$shipment/Z/a"

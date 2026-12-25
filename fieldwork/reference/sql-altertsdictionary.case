@@ -1,0 +1,4 @@
+sql 'CREATE TEXT SEARCH DICTIONARY dock_words (TEMPLATE = simple, STOPWORDS = english);
+    ALTER TEXT SEARCH DICTIONARY dock_words (ACCEPT = false)'
+reject 'unknown dictionary option' 22023 'ALTER TEXT SEARCH DICTIONARY dock_words (UNKNOWN = true)'
+expect 'defer ordinary word' "SELECT ts_lexize('dock_words','The'),ts_lexize('dock_words','Boxes')" '{},NULL'

@@ -1,0 +1,7 @@
+sql 'CREATE TEXT SEARCH TEMPLATE dock_template (INIT = dsimple_init, LEXIZE = dsimple_lexize);
+    CREATE TEXT SEARCH DICTIONARY dock_terms (TEMPLATE = dock_template);
+    ALTER TEXT SEARCH TEMPLATE dock_template RENAME TO scan_template'
+reject 'rename old dock template' 42704 'ALTER TEXT SEARCH TEMPLATE dock_template RENAME TO spare_template'
+expect 'dictionary follows rename' "SELECT tmplname,ts_lexize('dock_terms','Dock$shipment')
+    FROM pg_ts_dict JOIN pg_ts_template ON dicttemplate=pg_ts_template.oid
+    WHERE dictname='dock_terms'" "scan_template,{dock$shipment}"

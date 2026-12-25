@@ -1,0 +1,5 @@
+sql "CREATE CONVERSION bin_utf FOR 'UTF8' TO 'LATIN1' FROM utf8_to_iso8859_1;
+    DROP CONVERSION bin_utf"
+reject 'remove bin conversion twice' 42704 'DROP CONVERSION bin_utf'
+expect 'built-in conversion remains' "SELECT count(*),encode(convert(decode('c3a9','hex'),'UTF8','LATIN1'),'hex')
+    FROM pg_conversion WHERE conname='bin_utf'" '0,e9'

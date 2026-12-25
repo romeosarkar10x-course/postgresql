@@ -243,6 +243,24 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createsubscription			3	publication names and replication slots	reference	reference	guided	Define a disabled subscription without connecting or allocating a slot
 17.12	sql-altersubscription			3	subscription refresh behavior	reference	reference	guided	Replace the publication list without contacting the publisher
 17.12	sql-dropsubscription			3	subscription slots and local tables	reference	reference	guided	Remove a slotless subscription and check local data
+17.12	sql-createcollation			3	ORDER BY and COLLATE	reference	reference	guided	Predict digit and letter order under a copy of C
+17.12	sql-altercollation			3	column collations	reference	reference	guided	Trace a column to its renamed collation
+17.12	sql-dropcollation			3	column dependencies	reference	reference	guided	Identify which fields survive a cascading collation drop
+17.12	sql-createconversion			3	bytea and encoding pairs	reference	reference	guided	Choose a schema default and verify the converted bytes
+17.12	sql-alterconversion			3	encoding pairs	reference	reference	guided	Check source and destination encodings after a rename
+17.12	sql-dropconversion			3	default conversion lookup	reference	reference	guided	Explain why a built-in conversion remains usable
+17.12	sql-createtsconfig			3	tsvector and tsquery	reference	reference	guided	Predict which queries match a copied simple configuration
+17.12	sql-altertsconfig			3	token classes and stemming	reference	reference	guided	Change one mapping and preserve numeric terms
+17.12	sql-droptsconfig			3	view dependencies	reference	reference	guided	Identify the view that depends on a search configuration
+17.12	sql-createtsdictionary			3	stop words and lexemes	reference	reference	guided	Predict normalization and discarded words
+17.12	sql-altertsdictionary			3	dictionary chains	reference	reference	guided	Distinguish an unrecognized word from a stop word
+17.12	sql-droptsdictionary			3	configuration mappings	reference	reference	guided	Trace a dictionary dependency through a mapping
+17.12	sql-createtsparser			3	parser support functions	reference	reference	guided	Identify token classes in document order
+17.12	sql-altertsparser			3	tokenization	reference	reference	guided	Check mixed tokens after a parser rename
+17.12	sql-droptsparser			3	parser dependencies	reference	reference	guided	Identify configurations removed with a parser
+17.12	sql-createtstemplate			3	dictionary initialization and lexemes	reference	reference	guided	Use a new template to normalize a label
+17.12	sql-altertstemplate			3	dictionary dependencies	reference	reference	guided	Verify dictionary output after a template rename
+17.12	sql-droptstemplate			3	template dependencies	reference	reference	guided	Predict which dictionaries disappear under CASCADE
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -627,6 +645,24 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createsubscription			3	publication names and replication slots	reference	reference	guided	Define a disabled subscription without connecting or allocating a slot
 18.7	sql-altersubscription			3	subscription refresh behavior	reference	reference	guided	Replace the publication list without contacting the publisher
 18.7	sql-dropsubscription			3	subscription slots and local tables	reference	reference	guided	Remove a slotless subscription and check local data
+18.7	sql-createcollation			3	ORDER BY and COLLATE	reference	reference	guided	Predict digit and letter order under a copy of C
+18.7	sql-altercollation			3	column collations	reference	reference	guided	Trace a column to its renamed collation
+18.7	sql-dropcollation			3	column dependencies	reference	reference	guided	Identify which fields survive a cascading collation drop
+18.7	sql-createconversion			3	bytea and encoding pairs	reference	reference	guided	Choose a schema default and verify the converted bytes
+18.7	sql-alterconversion			3	encoding pairs	reference	reference	guided	Check source and destination encodings after a rename
+18.7	sql-dropconversion			3	default conversion lookup	reference	reference	guided	Explain why a built-in conversion remains usable
+18.7	sql-createtsconfig			3	tsvector and tsquery	reference	reference	guided	Predict which queries match a copied simple configuration
+18.7	sql-altertsconfig			3	token classes and stemming	reference	reference	guided	Change one mapping and preserve numeric terms
+18.7	sql-droptsconfig			3	view dependencies	reference	reference	guided	Identify the view that depends on a search configuration
+18.7	sql-createtsdictionary			3	stop words and lexemes	reference	reference	guided	Predict normalization and discarded words
+18.7	sql-altertsdictionary			3	dictionary chains	reference	reference	guided	Distinguish an unrecognized word from a stop word
+18.7	sql-droptsdictionary			3	configuration mappings	reference	reference	guided	Trace a dictionary dependency through a mapping
+18.7	sql-createtsparser			3	parser support functions	reference	reference	guided	Identify token classes in document order
+18.7	sql-altertsparser			3	tokenization	reference	reference	guided	Check mixed tokens after a parser rename
+18.7	sql-droptsparser			3	parser dependencies	reference	reference	guided	Identify configurations removed with a parser
+18.7	sql-createtstemplate			3	dictionary initialization and lexemes	reference	reference	guided	Use a new template to normalize a label
+18.7	sql-altertstemplate			3	dictionary dependencies	reference	reference	guided	Verify dictionary output after a template rename
+18.7	sql-droptstemplate			3	template dependencies	reference	reference	guided	Predict which dictionaries disappear under CASCADE
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback

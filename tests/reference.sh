@@ -162,6 +162,22 @@ run() {
             "imported.customs_source,NULL,$((shipment + 1))"; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'duplicate label order rejected 42710' 'rename old dock order rejected 42704' \
+            'bin code dependency rejected 2BP01' 'second label default rejected 42710' \
+            'rename old dock conversion rejected 42704' 'remove bin conversion twice rejected 42704' \
+            'duplicate label search rejected 23505' 'duplicate word mapping rejected 23505' \
+            'bin words dependency rejected 2BP01' 'duplicate label words rejected 23505' \
+            'unknown dictionary option rejected 22023' 'bin mapping dependency rejected 2BP01' \
+            'duplicate label parser rejected 23505' 'rename old dock parser rejected 42704' \
+            'parsed bins dependency rejected 2BP01' 'duplicate label template rejected 23505' \
+            'rename old dock template rejected 42704' 'parsed terms dependency rejected 2BP01' \
+            "$shipment/Z/a" "scan_order,Dock$shipment" "NULL,$shipment" 'label_utf,t,c3a9' \
+            'dock_import,LATIN1,UTF8' '0,e9' 'copied mappings' 't,f' "'$shipment':2 'box':1" \
+            "NULL,NULL,'boxes':1" '{},{boxes}' '{},NULL' 'dictionary cascade' 'asciiword,Boxes' \
+            "uint,$shipment" "scan_parser,Dock$shipment" 'removed bin parser' "{label$shipment}" \
+            "scan_template,{dock$shipment}" 'removed bin template'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

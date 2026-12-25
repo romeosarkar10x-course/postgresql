@@ -1,0 +1,7 @@
+sql 'CREATE TEXT SEARCH PARSER bin_parser (START = prsd_start, GETTOKEN = prsd_nexttoken, END = prsd_end, LEXTYPES = prsd_lextype);
+    CREATE TEXT SEARCH CONFIGURATION parsed_bins (PARSER = bin_parser)'
+reject 'parsed bins dependency' 2BP01 'DROP TEXT SEARCH PARSER bin_parser'
+sql 'DROP TEXT SEARCH PARSER bin_parser CASCADE'
+expect 'removed bin parser' "SELECT count(*),
+    (SELECT cfgname FROM pg_ts_config WHERE cfgname='parsed_bins')
+    FROM pg_ts_parser WHERE prsname='bin_parser'" '0,NULL'

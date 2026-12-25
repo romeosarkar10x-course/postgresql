@@ -1,0 +1,5 @@
+sql 'CREATE TEXT SEARCH PARSER label_parser (START = prsd_start, GETTOKEN = prsd_nexttoken, END = prsd_end, LEXTYPES = prsd_lextype)'
+reject 'duplicate label parser' 23505 'CREATE TEXT SEARCH PARSER label_parser (START = prsd_start, GETTOKEN = prsd_nexttoken, END = prsd_end, LEXTYPES = prsd_lextype)'
+expect 'label tokens' "SELECT alias,token FROM ts_parse('label_parser','Boxes $shipment') WITH ORDINALITY AS p
+    JOIN ts_token_type('label_parser') USING (tokid) WHERE alias <> 'blank' ORDER BY ordinality" "asciiword,Boxes
+uint,$shipment"

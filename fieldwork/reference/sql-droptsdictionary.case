@@ -1,0 +1,7 @@
+sql 'CREATE TEXT SEARCH DICTIONARY bin_terms (TEMPLATE = simple);
+    CREATE TEXT SEARCH CONFIGURATION bin_terms_search (PARSER = pg_catalog."default");
+    ALTER TEXT SEARCH CONFIGURATION bin_terms_search ADD MAPPING FOR asciiword WITH bin_terms'
+reject 'bin mapping dependency' 2BP01 'DROP TEXT SEARCH DICTIONARY bin_terms'
+sql 'DROP TEXT SEARCH DICTIONARY bin_terms CASCADE'
+expect 'dictionary cascade' "SELECT (SELECT dictname FROM pg_ts_dict WHERE dictname='bin_terms'),
+    (SELECT cfgname FROM pg_ts_config WHERE cfgname='bin_terms_search')" 'NULL,NULL'

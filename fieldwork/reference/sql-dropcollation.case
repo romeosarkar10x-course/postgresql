@@ -1,0 +1,6 @@
+sql 'CREATE COLLATION bin_order FROM "C";
+    CREATE TABLE bin_codes (units integer, code text COLLATE bin_order)'
+sql "INSERT INTO bin_codes VALUES ($shipment,'X')"
+reject 'bin code dependency' 2BP01 'DROP COLLATION bin_order'
+sql 'DROP COLLATION bin_order CASCADE'
+expect 'units survive column removal' "SELECT to_regcollation('bin_order'),* FROM bin_codes" "NULL,$shipment"
