@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 558 [course objectives](../audit/course.tsv) to 197 core entries on 17.12 and 199
+The [mappings](reviews.tsv) link all 559 [course objectives](../audit/course.tsv) to 201 core entries on 17.12 and 203
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -37,9 +37,11 @@ cascading delete.
 
 For 18.7, the primary exercise supplied guided material for 154 entries and decision explanations for 28. The
 `optional-code` question explicitly asks about PostgreSQL 17 and remains unverified for 18.7. Six other guided entries
-come from earlier migration and comparison drills. Ten more entries still need their primary project, rehearsal,
-terminal or source material reviewed on 18.7. Secondary links do not change these statuses. Neither a mapping nor a
-scripted run adds a pass. The checker requires every audited ID to reach a core entry in both reviewed releases.
+come from earlier migration and comparison drills. Four guided entries cover
+[cluster initialization](../fieldwork/operations.md#initialize-a-cluster) on both releases. Ten more entries still need
+their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links do not change these
+statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to reach a core entry
+in both reviewed releases.
 
 ## Counting
 
@@ -110,7 +112,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 191 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 195 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

@@ -31,6 +31,63 @@ Docker Compose to check runtime configuration, interruption, timeout, removal an
 images below, run `sh tests/staged.sh` to check interruption, timeout, cleanup and two row counts for each of those
 commands.
 
+## Initialize a cluster
+
+Cache both [pinned images](#two-server-terminal-labs). Run from the repository root. The runner accepts
+`./fieldwork/run.sh initialize RELEASE LOCALE ENCODING CHECKSUMS FILE`. Each invocation builds a new offline cluster.
+Your file runs as the cluster administrator in psql. Use only your own trusted scripts and synthetic data.
+
+**Predict first.** Which database will contain cargo after loading the clone? What survives a clean restart? Predict
+whether a UTF8 template can produce a LATIN1 database and whether omitting the checksum flag gives the same result on
+17.12 and 18.7.
+
+**Worked example.** A harbour receives `1,café` and `2,茶`. Use a UTF8 cluster with libc locale `C.utf8` and page
+checksums enabled. The [runner](initialize.sh) creates database `manifest` with an empty
+`cargo(id int primary key, item text not null)` and a per-run marker. psql starts in `postgres`. Copy the template from
+there, switch into the new database, then have the client read the UTF8 CSV in the container.
+
+```sh
+cat > harbour.sql << 'SQL'
+CREATE DATABASE harbour TEMPLATE manifest;
+\connect harbour
+\copy cargo FROM '/tmp/cargo.csv' WITH CSV
+SQL
+./fieldwork/run.sh initialize 17.12 C.utf8 UTF8 on harbour.sql
+./fieldwork/run.sh initialize 18.7 C.utf8 UTF8 on harbour.sql
+```
+
+Read the printed `initdb` options. Locale sets the default sort and character classification rules. Encoding determines
+which characters the server can store. Checksums help detect damaged pages on read. PostgreSQL 17 defaults to off, 18 to
+on. The runner requests `--data-checksums` for on and uses `--no-data-checksums` for off on 18. Compare the live
+database locale, encoding and `data_checksums` to the requested values.
+
+**Diagnose the error.** Before your file runs, the runner attempts to clone `manifest` with the other encoding and
+locale `C`. Expect SQLSTATE `22023`, psql exit 1 and no `bad_copy`. An ordinary template may already contain text or
+indexes that depend on those settings. Use `template0` for a pristine database with different settings. Try substituting
+`template0` for `manifest` in a copy of the example. Explain why the load fails even though database creation succeeds.
+
+A successful run shows only the clone receiving rows. The runner checks both copies of the marker and the exact cargo,
+then uses `pg_ctl -m fast -w stop`. Fast shutdown aborts open transactions and completes a clean shutdown.
+`pg_controldata` must report `shut down` before the runner starts the same data directory again. It reconnects, checks
+settings and rows, and verifies a second clean shutdown. Rerunning the command resets everything except your host file.
+
+**Independent practice.** Start a new file without the example. The depot requires the plain C locale, ISO-8859-1 server
+encoding and checksums disabled. Use the same template to create `depot`. Load the entire UTF8 file at `/tmp/cargo.csv`,
+leaving the original empty. Its contents are
+
+```csv
+item,id
+crème,8
+café,3
+piñata,5
+```
+
+Submit on both releases. Save your prediction, release, brief, commands, script, exit status, before and after output
+and cleanup evidence. Check that `docker ps -a --filter name=NAME` has no row for the printed container name. Explain
+why these accents survived and whether the harbour's second item would. Compare the server byte count for `café` across
+the two briefs. The [integration tests](../tests/initialize.sh) exercise both briefs. A scripted result alone gives no
+independent credit.
+
 ## Two-server terminal labs
 
 Use Docker Compose and GNU `timeout` on Linux. Cache the 17.12 image above. For `move`, `transfer`, `logical` and

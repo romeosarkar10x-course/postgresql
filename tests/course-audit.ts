@@ -95,6 +95,10 @@ const projects = {
 } as const;
 
 const terminal = {
+    initialize: [
+        "Initialize a cluster and load a template clone across a clean restart",
+        "Locale, encoding, checksums, 22023, template marker, unchanged source, exact CSV and two clean stops on both releases (tests/initialize.sh)",
+    ],
     backfill: [
         "Backfill around a concurrent writer",
         "Only unlocked ID returned and both labels preserved after rollback",
