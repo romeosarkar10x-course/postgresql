@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 566)
+        self.assertEqual(len(courses), 567)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -111,6 +111,17 @@ class ReleaseTest(unittest.TestCase):
                 expected = "explained" if key in designs else "guided"
                 self.assertIn(row["status"], (expected, "passed"), (version, key))
 
+    def test_order_model_scope(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            topics = {r["id"]: r for r in reviews if r["version"] == version and r["exercise"] == "orders"}
+            self.assertEqual(set(topics), {"ddl-constraints-not-null", "ddl-constraints-unique-constraints",
+                                           "ddl-depend", "ddl-identity-columns", "rangetypes-constraint",
+                                           "sql-set-constraints"})
+            for row in topics.values():
+                self.assertEqual(row["section"], "3")
+                self.assertIn(row["status"], ("guided", "passed"))
+
     def test_release_smoke_review_scope(self):
         courses = ledger.course(ledger.ROOT)
         exercises = {key for key, item in courses.items() if item["runner"] == "tests/smoke.ts"}
@@ -118,15 +129,13 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 180)
+        self.assertEqual(len(primary), 177)
         self.assertEqual(reviewed["app-psql"]["exercise"], "psql")
         for row in primary:
             if row["status"] == "passed":  # Independent evidence checked by ledger.load().
                 continue
             exercise = row["exercise"]
-            if exercise == "optional-code":  # Explicitly asks about PostgreSQL 17.
-                self.assertEqual(row["status"], "missing")
-            elif courses[exercise]["kind"] == "decision":
+            if courses[exercise]["kind"] == "decision":
                 self.assertEqual(row["status"], "explained")
             else:
                 self.assertEqual(row["status"], "guided")

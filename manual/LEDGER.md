@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 566 [course objectives](../audit/course.tsv) to 263 core entries on 17.12 and 264
+The [mappings](reviews.tsv) link all 567 [course objectives](../audit/course.tsv) to 266 core entries on 17.12 and 267
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -35,9 +35,9 @@ counts in text plans and still requires the same counts across plan modes.
 `restrict_violation` on parent deletion. It verifies that the item and its two assignments survive and rejects a
 cascading delete.
 
-For 18.7, the primary exercise supplied guided material for 154 entries and decision explanations for 25. The
-`optional-code` question explicitly asks about PostgreSQL 17 and remains unverified for 18.7. Six other guided entries
-come from earlier migration and comparison drills. Four guided entries cover
+For 18.7, the initial review found guided material for 154 entries and decision explanations for 25. The `optional-code`
+question explicitly asks about PostgreSQL 17 and remains unverified for 18.7. Six other guided entries come from earlier
+migration and comparison drills. Four guided entries cover
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) on both releases. Five more on each release
 cover [settings precedence](../fieldwork/operations.md#trace-settings-across-a-restart). The
 [psql lab](../fieldwork/operations.md#script-a-transfer-with-psql) guides five entries, including the client overview
@@ -50,9 +50,14 @@ authentication rules from explained to guided on each pin. The [provider exercis
 guided entries and four explained designs on both releases, plus one explained OAuth design on 18.7. The
 [source build](../fieldwork/operations.md#build-postgresql-from-source) adds three guided entries on each pin for Make,
 installation paths and shared libraries. The [package lab](../fieldwork/operations.md#install-postgresql-packages) adds
-a guided entry for binary installation on each release. Nine more entries still need their primary project, rehearsal,
-terminal or source material reviewed on 18.7. Secondary links do not change these statuses. Neither a mapping nor a
-scripted run adds a pass. The checker requires every audited ID to reach a core entry in both reviewed releases.
+a guided entry for binary installation on each release.
+
+The [order design lab](../fieldwork/orders.md) adds guided checks for NOT NULL, range constraints and SET CONSTRAINTS on
+both releases. It moves identity and dependency tracking from explained to guided. Both releases now exercise NULLS NOT
+DISTINCT through this lab, moving that entry from explained on 17.12 and missing on 18.7 to guided. Nine more entries
+still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links do not change
+these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to reach a core
+entry in both reviewed releases.
 
 ## Counting
 
@@ -123,7 +128,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 252 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 255 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

@@ -32,6 +32,7 @@ review. Resetting the fixture keeps your history but starts a new set of observa
 - **Local operation.** The first launch downloads the images and Node.js dependencies. The learner interface and
   database then run locally. Use `docker compose logs app` for diagnostics and `docker compose down` to stop while
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
+- **Order design.** [Submit a schema](fieldwork/orders.md) for sales, refunds and historical prices on both releases.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

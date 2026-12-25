@@ -119,6 +119,10 @@ const terminal = {
         "Choose safe client and server commands and diagnose rejected invocations",
         "Success and diagnostic checks for all 34 Part VI utilities beyond psql, two fixtures per release (tests/utilities.sh)",
     ],
+    orders: [
+        "Design order snapshots, partial refunds and price history and trace a cascading drop",
+        "DDL, valid and rejected writes, deferred checks, view dependencies and rollback on both releases with changed NULL and pricing rules (tests/orders.sh)",
+    ],
     roles: [
         "Separate deployment, tenant and monitoring rights and audit bound values",
         "Membership options, effective grants, future objects, shadowing, owner bypass, tenant isolation and log canaries on both releases (tests/roles.sh)",
