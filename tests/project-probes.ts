@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 type Probe = {
     reference: string;
@@ -135,38 +134,11 @@ export const projectProbes: Record<string, Probe> = {
 
 function check(id: string, round: string, file: string, answer: string, failure?: string) {
     writeFileSync(file, answer, { mode: 0o644 });
-    const name = "ledger-project-" + randomUUID();
-    const result = spawnSync(
-        "docker",
-        [
-            "run",
-            "--rm",
-            "--name",
-            name,
-            "--network",
-            "none",
-            "--user",
-            "postgres",
-            "--memory",
-            "512m",
-            "--cpus",
-            "2",
-            "-v",
-            resolve("fieldwork") + ":/fieldwork:ro",
-            "-v",
-            file + ":/answer.sql:ro",
-            "postgres:17",
-            "timeout",
-            "90",
-            "sh",
-            "/fieldwork/projects/assess.sh",
-            id,
-            round,
-        ],
-        { encoding: "utf8" },
-    );
+    const result = spawnSync("sh", ["fieldwork/single.sh", "project", file, id, round], { encoding: "utf8" });
     if (result.error) throw result.error;
     const output = result.stdout + result.stderr;
+    const name = result.stderr.match(/^Fieldwork container (ledger-single-[a-f0-9]+)$/m)?.[1];
+    assert(name, output);
     assert.equal(
         execFileSync("docker", ["ps", "-aq", "--filter", "name=^/" + name + "$"], { encoding: "utf8" }).trim(),
         "",

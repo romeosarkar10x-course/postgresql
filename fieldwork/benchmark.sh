@@ -2,16 +2,7 @@
 # Run as postgres in the fieldwork container. All measurements use a private cluster.
 set -eu
 export LC_ALL=C
-work=$(mktemp -d)
-export PGHOST="$work" PGDATABASE=postgres PGUSER=postgres
-cluster="$work/cluster"
-trap 'pg_ctl -D "$cluster" -m immediate -w stop >/dev/null 2>&1 || true' EXIT
-initdb -D "$cluster" -A trust --no-locale > /dev/null
-cat >> "$cluster/postgresql.conf" << CONFIG
-listen_addresses = ''
-unix_socket_directories = '$work'
-CONFIG
-pg_ctl -D "$cluster" -l "$work/server.log" -w start > /dev/null
+. /fieldwork/cluster.sh
 compare_workloads() {
     size=$1
     lookup="SELECT id,placed_at FROM orders WHERE merchant_id=2 AND status='paid' ORDER BY placed_at DESC,id DESC LIMIT 5"

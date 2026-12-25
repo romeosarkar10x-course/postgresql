@@ -5,6 +5,30 @@ drills use private Docker networks. Containers remove their clusters on exit, in
 terminal output outside the container. Predict the outcome in Notes before each run. A script exit of zero verifies its
 assertions. Review explanations separately.
 
+## Disposable PostgreSQL 17 terminal labs
+
+Cache the [Linux amd64 image](../manual/postgres-image.sh) once with
+`docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh 17.12)"`. Then run a drill offline from the
+repository root, for example `./fieldwork/run.sh rescue`. A missing digest fails the run. The same [runner](single.sh)
+handles `availability`, `backfill`, `benchmark`, `connections`, `contention`, `corruption`, `monitoring`, `operations`,
+`programs`, `recovery`, `rollout` and [project submissions](projects/README.md). Use
+`TARGET=late_boat ./fieldwork/run.sh recovery` for the second recovery point. The Compose commands below remain
+available for benchmark and recovery with the same image and resource limits.
+
+Each run gets two CPUs, 1280 MiB RAM including a 1 GiB temporary workspace, 32 MiB shared memory, 96 processes and 90
+seconds. The runner accepts `DRILL_TIMEOUT` from 1 to 90 seconds, with three seconds for forced termination. PostgreSQL
+runs as an unprivileged OS user on a read-only root with no external network. Only required scripts and synthetic
+fixtures or a snapshot of your SQL file (under 128 KiB) are mounted read-only. Keep credentials and real data out of
+submissions. Local connections use a private socket. Availability also uses loopback with newly generated certificates
+and passwords.
+
+The [cluster setup](cluster.sh) checks for temporary storage, read-only root and loopback isolation before
+initialization. It verifies the connected server's data directory against the new cluster before the exercise starts.
+Recovery verifies a base backup before the crash. Corruption retains the verified original while damaging a copy and
+withholding a WAL segment. Rerun the command to rebuild the synthetic baseline. Use `sh tests/single.sh` with Node and
+Docker Compose to check runtime configuration, interruption, timeout, removal and a clean repeat. Browser rehearsals,
+mixed-version comparisons, multi-container drills and staged backups use separate launchers.
+
 ## Practice before the rehearsals
 
 Filter **Operations** by **result** and search for these IDs. Each report grades SQL against visible and hidden incident

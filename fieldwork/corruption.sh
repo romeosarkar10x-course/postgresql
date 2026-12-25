@@ -38,6 +38,7 @@ seal_segment
 gap=$segment
 
 # In this fresh cluster the transaction ID fits in 32 bits.
+verify_copy
 bad=$(sql "BEGIN; SELECT pg_current_xact_id(); DELETE FROM receipts WHERE id IN (2,$rows);
 UPDATE receipts SET coins=0 WHERE id=3; COMMIT")
 echo "rows=$rows bad_xid=$bad missing_segment=$gap"

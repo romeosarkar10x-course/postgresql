@@ -4,7 +4,8 @@ Pick one commission and start with a blank SQL file. Choose your schema behind t
 identifiers and amounts unless specified. The checker creates a fresh PostgreSQL 17 cluster without network access, a
 login named builder owning the empty lab schema, and two other logins named red and blue. All use lab first. Use SQL,
 including routines, without psql commands. Your file runs as builder. Each statement has six seconds. Run from the
-repository root, replacing bank and your file path as needed.
+repository root, replacing bank and your file path as needed. First cache the
+[pinned image](../operations.md#disposable-postgresql-17-terminal-labs). Keep your SQL file under 128 KiB.
 
 ```sh
 ./fieldwork/projects/submit.sh bank ./answer.sql first independent

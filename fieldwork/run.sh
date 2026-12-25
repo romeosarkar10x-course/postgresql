@@ -47,11 +47,5 @@ case "$1" in
         move_compose run --rm -T client "/fieldwork/$1.sh"
         exit 0
         ;;
-    availability | connections | corruption | monitoring | rollout) set -- "$1" -e DRILL_ROWS ;;
-    programs) set -- programs/check -v "$(realpath "$2"):/answer.sql:ro" ;;
-    operations | contention | backfill | rescue) set -- "$1" ;;
-    *) exit 2 ;;
+    *) exec sh fieldwork/single.sh "$@" ;;
 esac
-script=$1
-shift
-docker run --rm --network none --user postgres -v "$PWD/fieldwork:/fieldwork:ro" "$@" postgres:17 sh "/fieldwork/$script.sh"

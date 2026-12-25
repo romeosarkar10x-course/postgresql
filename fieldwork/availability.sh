@@ -100,6 +100,7 @@ standby "$work/standby" 5433
 charge="INSERT INTO charges VALUES ($((rows + 1)),$(((rows + 1) * 7))) ON CONFLICT DO NOTHING"
 client "$charge"
 catch_up 5433
+verify_copy
 pg_ctl -D "$cluster" -m immediate -w stop
 mv "$cluster" "$work/quarantined"
 reject "$charge" 'Connection refused'

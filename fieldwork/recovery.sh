@@ -1,26 +1,21 @@
 #!/bin/sh
 # A fresh, throwaway server. The course database and its volumes are never mounted here.
-set -eu
-work=$(mktemp -d)
-export PGHOST="$work" PGDATABASE=postgres PGUSER=postgres
-live="$work/live"
-base="$work/backup"
+. /fieldwork/cluster.sh
+live=$cluster
+base="$work/standby"
 archive="$work/archive"
 mkdir "$archive"
-trap 'pg_ctl -D "$live" -m immediate stop >/dev/null 2>&1 || true; pg_ctl -D "$base" -m immediate stop >/dev/null 2>&1 || true' EXIT
-initdb -D "$live" -A trust --no-locale > /dev/null
 cat >> "$live/postgresql.conf" << CONFIG
-listen_addresses = ''
-unix_socket_directories = '$work'
 archive_mode = on
 archive_command = 'test -f "$archive/%f" || cp "%p" "$archive/%f"'
 synchronous_commit = on
 CONFIG
-pg_ctl -D "$live" -l "$work/live.log" -w start > /dev/null
-run_sql() { psql -X -v ON_ERROR_STOP=1 -Atq -c "$1"; }
-run_sql "CREATE TABLE receipts (id integer PRIMARY KEY, merchant text NOT NULL)"
+pg_ctl -D "$live" -l "$work/live.log" -w restart > /dev/null
+verify_copy
+sql "CREATE TABLE receipts (id integer PRIMARY KEY, merchant text NOT NULL)"
 pg_basebackup -h "$PGHOST" -D "$base" -X stream --checkpoint=fast
-run_sql "INSERT INTO receipts VALUES (1,'Paper Moon')"
+pg_verifybackup "$base"
+sql "INSERT INTO receipts VALUES (1,'Paper Moon')"
 
 echo 'Receipt 1 committed. Receipt 2 is being entered. Predict the ledger after restart.'
 PGAPPNAME=unfinished_receipt psql -X -q -v ON_ERROR_STOP=1 \
@@ -28,7 +23,7 @@ PGAPPNAME=unfinished_receipt psql -X -q -v ON_ERROR_STOP=1 \
     > "$work/clerk.log" 2>&1 &
 clerk=$!
 attempt=0
-until [ "$(run_sql "SELECT count(*) FROM pg_stat_activity WHERE application_name='unfinished_receipt' AND wait_event='PgSleep'")" = 1 ]; do
+until [ "$(sql "SELECT count(*) FROM pg_stat_activity WHERE application_name='unfinished_receipt' AND wait_event='PgSleep'")" = 1 ]; do
     attempt=$((attempt + 1))
     [ "$attempt" -lt 30 ] || {
         echo 'The second clerk did not reach the open transaction.' >&2
@@ -41,21 +36,21 @@ pg_ctl -D "$live" -m immediate -w stop > /dev/null
 wait "$clerk" || true
 pg_ctl -D "$live" -l "$work/live.log" -w start > /dev/null
 psql -X -c 'TABLE receipts'
-[ "$(run_sql 'SELECT array_agg(id ORDER BY id) FROM receipts')" = '{1}' ]
+[ "$(sql 'SELECT array_agg(id ORDER BY id) FROM receipts')" = '{1}' ]
 grep -E 'redo starts|redo done|database system was interrupted|automatic recovery' "$work/live.log" || true
 
-run_sql "SELECT pg_create_restore_point('market_closed')"
+sql "SELECT pg_create_restore_point('market_closed')"
 echo 'Receipt 3 arrives after closing. Predict the ledger at the named restore point.'
-run_sql "INSERT INTO receipts VALUES (3,'Copper Kettle')"
-run_sql "SELECT pg_create_restore_point('late_boat')"
-run_sql "INSERT INTO receipts VALUES (4,'Glass Gull')"
+sql "INSERT INTO receipts VALUES (3,'Copper Kettle')"
+sql "SELECT pg_create_restore_point('late_boat')"
+sql "INSERT INTO receipts VALUES (4,'Glass Gull')"
 case "${TARGET:-market_closed}" in
     market_closed) expected='{1}' ;;
     late_boat) expected='{1,3}' ;;
     *) exit 2 ;;
 esac
-segment=$(run_sql 'SELECT pg_walfile_name(pg_current_wal_insert_lsn())')
-run_sql 'SELECT pg_switch_wal()'
+segment=$(sql 'SELECT pg_walfile_name(pg_current_wal_insert_lsn())')
+sql 'SELECT pg_switch_wal()'
 attempt=0
 while [ ! -f "$live/pg_wal/archive_status/$segment.done" ]; do
     attempt=$((attempt + 1))
@@ -77,7 +72,7 @@ pg_ctl -D "$base" -l "$work/restore.log" -w start > /dev/null || {
     exit 1
 }
 attempt=0
-until [ "$(run_sql 'SELECT pg_is_in_recovery()')" = f ]; do
+until [ "$(sql 'SELECT pg_is_in_recovery()')" = f ]; do
     attempt=$((attempt + 1))
     [ "$attempt" -lt 60 ] || {
         cat "$work/restore.log"
@@ -86,5 +81,5 @@ until [ "$(run_sql 'SELECT pg_is_in_recovery()')" = f ]; do
     sleep 1
 done
 psql -X -c 'TABLE receipts'
-[ "$(run_sql 'SELECT array_agg(id ORDER BY id) FROM receipts')" = "$expected" ]
+[ "$(sql 'SELECT array_agg(id ORDER BY id) FROM receipts')" = "$expected" ]
 echo "Verified ${TARGET:-market_closed} with $expected. Explain which transactions survived."

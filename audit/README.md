@@ -95,8 +95,15 @@ The baseline also passed 18 unit tests, 16 browser tests, lint and build. Rerun 
 `pnpm lint`, `pnpm build`, `./tests/verify.sh` and `./tests/migration.sh`. The last two require Docker. The migration
 suite uses the opt-in lab manager with Docker socket access and accepts a Chromium executable via `CHROMIUM`.
 
+Run `sh tests/single.sh` after
+[caching PostgreSQL 17.12](../fieldwork/operations.md#disposable-postgresql-17-terminal-labs). This checks the
+[shared terminal runner](../fieldwork/single.sh) for resource limits, isolation, interruption, timeout, cleanup and
+repeatability. The project probes use the same runner. These checks exercise infrastructure and leave the course
+evidence levels unchanged.
+
 For the terminal-only rows run `./fieldwork/run.sh ID` for `operations`, `contention`, `backfill`, `rescue`, `move` and
 `transfer`. Run `./fieldwork/run.sh programs fieldwork/programs/reference.sql` for the combined till checks. Run
-`docker compose --env-file /dev/null -p ledger-audit run --rm -T ID` for `benchmark` and `recovery`. The shared cluster
-setup, backup stage, selective restore and fallback scripts belong to their calling drills (`cluster.sh` is shared,
-`backup-stage.sh` belongs to `backups`, `selective.sh` to `move`, and `fallback.sh` to `transfer`).
+`docker compose --env-file /dev/null -p ledger-audit run --rm -T ID` for `benchmark` and `recovery`, or use
+`./fieldwork/run.sh ID`. The shared cluster setup, backup stage, selective restore and fallback scripts belong to their
+calling drills (`cluster.sh` is shared, `backup-stage.sh` belongs to `backups`, `selective.sh` to `move`, and
+`fallback.sh` to `transfer`).

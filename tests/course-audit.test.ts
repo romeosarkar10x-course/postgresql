@@ -55,7 +55,7 @@ test("every fieldwork script has a mapping or a documented parent", () => {
             .flatMap((row) => row.slice(3, 5))
             .filter((path) => path.endsWith(".sh")),
     );
-    for (const helper of ["cluster", "backup-stage", "selective", "fallback"])
+    for (const helper of ["single", "cluster", "backup-stage", "selective", "fallback"])
         scripts.add("fieldwork/" + helper + ".sh");
     assert.deepEqual([...scripts].sort(), globSync("fieldwork/**/*.sh").sort());
 });
