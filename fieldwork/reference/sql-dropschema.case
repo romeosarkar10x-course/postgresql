@@ -1,0 +1,6 @@
+sql "CREATE SCHEMA overflow;
+    CREATE TABLE overflow.extra AS SELECT $shipment AS units"
+reject 'nonempty namespace' 2BP01 'DROP SCHEMA overflow RESTRICT'
+expect 'protected overflow' 'TABLE overflow.extra' "$shipment"
+sql 'DROP SCHEMA overflow CASCADE'
+expect 'removed namespace' "SELECT to_regnamespace('overflow'),to_regclass('overflow.extra')" 'NULL,NULL'

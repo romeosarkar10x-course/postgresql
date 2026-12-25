@@ -1,0 +1,9 @@
+sql "CREATE TABLE freight(units int PRIMARY KEY);
+    INSERT INTO freight VALUES ($shipment);
+    CREATE TABLE copied AS TABLE freight;
+    CREATE TABLE shape AS TABLE freight WITH NO DATA;
+    UPDATE freight SET units=99"
+reject 'repeat copy' 42P07 'CREATE TABLE copied AS TABLE freight'
+expect 'detached copy' "SELECT copied.units,freight.units,(SELECT count(*) FROM shape),
+    (SELECT count(*) FROM pg_constraint WHERE conrelid='copied'::regclass)
+    FROM copied CROSS JOIN freight" "$shipment,99,0,0"

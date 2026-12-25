@@ -1,0 +1,7 @@
+sql "CREATE TABLE racks(units int PRIMARY KEY);
+    INSERT INTO racks VALUES ($shipment);
+    CREATE INDEX rack_lookup ON racks(units DESC)"
+reject 'primary key index' 2BP01 'DROP INDEX racks_pkey'
+sql 'DROP INDEX rack_lookup'
+expect 'remaining rack key' "SELECT to_regclass('rack_lookup'),to_regclass('racks_pkey'),units
+    FROM racks" "NULL,racks_pkey,$shipment"

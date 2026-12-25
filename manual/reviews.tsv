@@ -123,19 +123,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	rangetypes-inclusivity			3	timestamp ranges	range-boundary temporal-contracts berth-clash	range-boundary	guided	Check adjacency and overlap at equal endpoints
 17.12	row-wise-comparison			3	tuple ordering	next-ferry next-page eligible-pairs	next-ferry	guided	Test keyset boundaries with equal timestamps and missing cursor values
 17.12	rowtypes-accessing			3	composite types	composite-directory	composite-directory	guided	Disambiguate field selection from table references
-17.12	sql-altertable			3	constraint enforcement	legacy-check rollout	legacy-check	guided	Stage validation while both application versions write
+17.12	sql-altertable			3	constraint enforcement	legacy-check rollout reference	legacy-check	guided	Stage validation while both application versions write
 17.12	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
-17.12	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
+17.12	sql-createsequence			3	column defaults	number-lifetime reference	number-lifetime	guided	Prove ownership and cleanup after a drop
 17.12	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Verify deferred constraints, session lifetime and persistence after failure
 17.12	rules-views-update			3	simple views and base table writes	views	views	guided	Trace inserts, updates and deletes through two filtered views
-17.12	sql-creatematerializedview			3	view definitions and unique indexes	views	views	guided	Distinguish unpopulated, stale and refreshed states
-17.12	sql-dropview			3	object dependencies and transactions	views	views	guided	Predict direct and transitive drops and verify rollback
-17.12	sql-createview			3	views and predicates	guarded-counter view-boundary views	guarded-counter	guided	Prove check options prevent out-of-scope writes
+17.12	sql-creatematerializedview			3	view definitions and unique indexes	views reference	views	guided	Distinguish unpopulated, stale and refreshed states
+17.12	sql-dropview			3	object dependencies and transactions	views reference	views	guided	Predict direct and transitive drops and verify rollback
+17.12	sql-createview			3	views and predicates	guarded-counter view-boundary views reference	guarded-counter	guided	Prove check options prevent out-of-scope writes
 17.12	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs reference	revision-prune	guided	Prove removal is scoped to the intended revisions
 17.12	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
 17.12	sql-merge			3	join predicates and DML	merge-retire authoritative-stock reference	merge-retire	guided	Exercise absent sources and repeated matches safely
 17.12	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes reference	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
-17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
+17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views reference	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 17.12	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 17.12	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
 17.12	sql-insert			3	unique keys and VALUES	reference	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
@@ -163,6 +163,23 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-reset			3	session settings	reference	reference	guided	Recover the startup value of an overridden timeout
 17.12	sql-discard			3	session settings and prepared statements	reference	reference	guided	Clear session state outside a transaction
 17.12	sql-unlisten			3	LISTEN and commit	reference	reference	guided	Roll back a cancellation and remove one or all subscriptions
+17.12	sql-createschema			3	qualified names	reference	reference	guided	Create a schema and verify its embedded table and default
+17.12	sql-alterschema			3	schema qualification	reference	reference	guided	Rename a schema and locate its table under the new name
+17.12	sql-dropschema			3	schema contents	reference	reference	guided	Contrast RESTRICT with removing the namespace and its contents
+17.12	sql-createtable			3	defaults and expressions	reference	reference	guided	Check stored generated values and reject duplicate columns
+17.12	sql-createtableas			3	query results and keys	reference	reference	guided	Compare a populated copy with an empty one and check constraints
+17.12	sql-selectinto			3	query results	reference	reference	guided	Inspect the persistence and contents of a query destination
+17.12	sql-droptable			3	view dependencies	reference	reference	guided	Remove a table and its dependent report
+17.12	sql-truncate			3	foreign keys and identity	reference	reference	guided	Predict which tables empty and where the identity restarts
+17.12	sql-comment			3	column names	reference	reference	guided	Set and remove a column description and inspect both states
+17.12	sql-alterview			3	view columns	reference	reference	guided	Rename a view column and resolve a name conflict
+17.12	sql-altermaterializedview			3	stored query results	reference	reference	guided	Verify stored rows after renaming a materialized view
+17.12	sql-dropmaterializedview			3	view dependencies	reference	reference	guided	Test restricted and cascading removal of a snapshot
+17.12	sql-altersequence			3	sequence bounds	reference	reference	guided	Predict the next two values after restart and a rejected change
+17.12	sql-dropsequence			3	column defaults	reference	reference	guided	Check the remaining table and default after a cascading drop
+17.12	sql-createindex			3	unique keys and predicates	reference	reference	guided	Compare partial and full uniqueness on the same rows
+17.12	sql-alterindex			3	primary keys	reference	reference	guided	Trace a renamed index to its constraint and reject invalid fillfactor
+17.12	sql-dropindex			3	constraint ownership	reference	reference	guided	Distinguish a removable index from one backing a primary key
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -427,19 +444,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	rangetypes-inclusivity			3	timestamp ranges	range-boundary temporal-contracts berth-clash	range-boundary	guided	Check adjacency and overlap at equal endpoints
 18.7	row-wise-comparison			3	tuple ordering	next-ferry next-page eligible-pairs	next-ferry	guided	Test keyset boundaries with equal timestamps and missing cursor values
 18.7	rowtypes-accessing			3	composite types	composite-directory	composite-directory	guided	Disambiguate field selection from table references
-18.7	sql-altertable			3	constraint enforcement	legacy-check rollout	legacy-check	guided	Stage validation while both application versions write
+18.7	sql-altertable			3	constraint enforcement	legacy-check rollout reference	legacy-check	guided	Stage validation while both application versions write
 18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
-18.7	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
+18.7	sql-createsequence			3	column defaults	number-lifetime reference	number-lifetime	guided	Prove ownership and cleanup after a drop
 18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
 18.7	rules-views-update			3	simple views and base table writes	views	views	guided	Trace inserts, updates and deletes through two filtered views
-18.7	sql-creatematerializedview			3	view definitions and unique indexes	views	views	guided	Distinguish unpopulated, stale and refreshed states
-18.7	sql-dropview			3	object dependencies and transactions	views	views	guided	Predict direct and transitive drops and verify rollback
-18.7	sql-createview			3	views and predicates	guarded-counter view-boundary views	guarded-counter	guided	Prove check options prevent out-of-scope writes
+18.7	sql-creatematerializedview			3	view definitions and unique indexes	views reference	views	guided	Distinguish unpopulated, stale and refreshed states
+18.7	sql-dropview			3	object dependencies and transactions	views reference	views	guided	Predict direct and transitive drops and verify rollback
+18.7	sql-createview			3	views and predicates	guarded-counter view-boundary views reference	guarded-counter	guided	Prove check options prevent out-of-scope writes
 18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs reference	revision-prune	guided	Prove removal is scoped to the intended revisions
 18.7	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
 18.7	sql-merge			3	join predicates and DML	merge-retire authoritative-stock reference	merge-retire	guided	Exercise absent sources and repeated matches safely
 18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes reference	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
-18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
+18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views reference	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
 18.7	sql-insert			3	unique keys and VALUES	reference	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
@@ -467,6 +484,23 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-reset			3	session settings	reference	reference	guided	Recover the startup value of an overridden timeout
 18.7	sql-discard			3	session settings and prepared statements	reference	reference	guided	Clear session state outside a transaction
 18.7	sql-unlisten			3	LISTEN and commit	reference	reference	guided	Roll back a cancellation and remove one or all subscriptions
+18.7	sql-createschema			3	qualified names	reference	reference	guided	Create a schema and verify its embedded table and default
+18.7	sql-alterschema			3	schema qualification	reference	reference	guided	Rename a schema and locate its table under the new name
+18.7	sql-dropschema			3	schema contents	reference	reference	guided	Contrast RESTRICT with removing the namespace and its contents
+18.7	sql-createtable			3	defaults and expressions	reference	reference	guided	Check stored generated values and reject duplicate columns
+18.7	sql-createtableas			3	query results and keys	reference	reference	guided	Compare a populated copy with an empty one and check constraints
+18.7	sql-selectinto			3	query results	reference	reference	guided	Inspect the persistence and contents of a query destination
+18.7	sql-droptable			3	view dependencies	reference	reference	guided	Remove a table and its dependent report
+18.7	sql-truncate			3	foreign keys and identity	reference	reference	guided	Predict which tables empty and where the identity restarts
+18.7	sql-comment			3	column names	reference	reference	guided	Set and remove a column description and inspect both states
+18.7	sql-alterview			3	view columns	reference	reference	guided	Rename a view column and resolve a name conflict
+18.7	sql-altermaterializedview			3	stored query results	reference	reference	guided	Verify stored rows after renaming a materialized view
+18.7	sql-dropmaterializedview			3	view dependencies	reference	reference	guided	Test restricted and cascading removal of a snapshot
+18.7	sql-altersequence			3	sequence bounds	reference	reference	guided	Predict the next two values after restart and a rejected change
+18.7	sql-dropsequence			3	column defaults	reference	reference	guided	Check the remaining table and default after a cascading drop
+18.7	sql-createindex			3	unique keys and predicates	reference	reference	guided	Compare partial and full uniqueness on the same rows
+18.7	sql-alterindex			3	primary keys	reference	reference	guided	Trace a renamed index to its constraint and reject invalid fillfactor
+18.7	sql-dropindex			3	constraint ownership	reference	reference	guided	Distinguish a removable index from one backing a primary key
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback

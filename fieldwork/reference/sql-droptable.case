@@ -1,0 +1,6 @@
+sql "CREATE TABLE bins AS SELECT $shipment AS units;
+    CREATE VIEW bin_totals AS SELECT sum(units) FROM bins"
+reject 'bins in use' 2BP01 'DROP TABLE bins RESTRICT'
+expect 'protected bins' 'TABLE bin_totals' "$shipment"
+sql 'DROP TABLE bins CASCADE'
+expect 'removed bins' "SELECT to_regclass('bins'),to_regclass('bin_totals')" 'NULL,NULL'

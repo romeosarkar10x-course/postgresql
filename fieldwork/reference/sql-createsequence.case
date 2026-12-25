@@ -1,0 +1,4 @@
+sql "CREATE SEQUENCE parcel_number START $shipment INCREMENT 2"
+reject 'zero step' 22023 'CREATE SEQUENCE stuck INCREMENT 0'
+expect 'parcel numbers' "SELECT nextval('parcel_number'); SELECT nextval('parcel_number')" "$shipment
+$((shipment + 2))"

@@ -1,0 +1,9 @@
+sql "CREATE TABLE lots(id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY, units int);
+    CREATE TABLE lot_tags(lot integer REFERENCES lots);
+    INSERT INTO lots(units) VALUES ($shipment);
+    INSERT INTO lot_tags VALUES (1)"
+reject 'referenced lots' 0A000 'TRUNCATE lots RESTRICT'
+expect 'protected lots' 'SELECT id,units FROM lots JOIN lot_tags ON lot=id' "1,$shipment"
+sql 'TRUNCATE lots RESTART IDENTITY CASCADE;
+    INSERT INTO lots(units) VALUES (99)'
+expect 'reused lot number' 'SELECT id,units,(SELECT count(*) FROM lot_tags) FROM lots' '1,99,0'

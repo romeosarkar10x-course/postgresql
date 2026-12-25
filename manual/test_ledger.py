@@ -30,6 +30,15 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
 
+    def test_published_retest_count(self):
+        snapshots, rows, _ = ledger.load()
+        before, after = "17.12", "18.7"
+        by_id = [{row["id"]: row for row in rows if row["version"] == version} for version in (before, after)]
+        changes = ledger.changes(snapshots[before], snapshots[after], *by_id)
+        count = sum(change["action"] == "retest" for change in changes)
+        guide = (ledger.ROOT / "manual/LEDGER.md").read_text(encoding="utf-8")
+        self.assertIn(f" {count} unchanged mapped rows to retest", " ".join(guide.split()))
+
     def test_part_vi_commands(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/reference").glob("*.case")}
         required = {"sql-select", "sql-values", "sql-insert", "sql-update", "sql-delete", "sql-merge",
@@ -38,7 +47,13 @@ class ReleaseTest(unittest.TestCase):
                     "sql-savepoint", "sql-release-savepoint", "sql-rollback-to", "sql-set-transaction",
                     "sql-set-constraints", "sql-lock", "sql-prepare-transaction", "sql-commit-prepared",
                     "sql-rollback-prepared", "sql-prepare", "sql-execute", "sql-deallocate", "sql-explain",
-                    "sql-set", "sql-show", "sql-reset", "sql-discard", "sql-listen", "sql-notify", "sql-unlisten"}
+                    "sql-set", "sql-show", "sql-reset", "sql-discard", "sql-listen", "sql-notify", "sql-unlisten",
+                    "sql-createschema", "sql-alterschema", "sql-dropschema", "sql-createtable", "sql-altertable",
+                    "sql-droptable", "sql-createtableas", "sql-selectinto", "sql-truncate", "sql-comment",
+                    "sql-createview", "sql-alterview", "sql-dropview", "sql-creatematerializedview",
+                    "sql-altermaterializedview", "sql-dropmaterializedview", "sql-refreshmaterializedview",
+                    "sql-createsequence", "sql-altersequence", "sql-dropsequence", "sql-createindex",
+                    "sql-alterindex", "sql-dropindex"}
         self.assertTrue(required <= fixtures, required - fixtures)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):

@@ -1,0 +1,6 @@
+sql "CREATE TABLE scales(units int);
+    INSERT INTO scales VALUES ($shipment);
+    ALTER TABLE scales ADD COLUMN tare integer NOT NULL DEFAULT 1"
+reject 'invalid weight limit' 23514 'ALTER TABLE scales ADD CONSTRAINT light CHECK (units<5)'
+expect 'existing scale' "SELECT units,tare,(SELECT count(*) FROM pg_constraint
+    WHERE conrelid='scales'::regclass AND conname='light') FROM scales" "$shipment,1,0"

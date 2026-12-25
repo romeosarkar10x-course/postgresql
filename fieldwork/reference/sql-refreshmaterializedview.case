@@ -1,0 +1,10 @@
+sql "CREATE TABLE packed_units AS SELECT $shipment AS units;
+    CREATE MATERIALIZED VIEW pack_count AS TABLE packed_units WITH NO DATA"
+reject 'concurrent first refresh' 0A000 'REFRESH MATERIALIZED VIEW CONCURRENTLY pack_count'
+expect 'unpopulated count' "SELECT relispopulated FROM pg_class WHERE oid='pack_count'::regclass" 'f'
+sql 'REFRESH MATERIALIZED VIEW pack_count;
+    CREATE UNIQUE INDEX pack_key ON pack_count(units);
+    UPDATE packed_units SET units=units+1'
+expect 'before refresh' 'TABLE pack_count' "$shipment"
+sql 'REFRESH MATERIALIZED VIEW CONCURRENTLY pack_count'
+expect 'after refresh' 'TABLE pack_count' "$((shipment + 1))"

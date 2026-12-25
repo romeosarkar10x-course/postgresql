@@ -1,0 +1,5 @@
+sql "CREATE TABLE readings AS SELECT $shipment AS units;
+    CREATE VIEW live_readings AS SELECT units FROM readings;
+    UPDATE readings SET units=units+1"
+reject 'change view type' 42P16 'CREATE OR REPLACE VIEW live_readings AS SELECT units::text FROM readings'
+expect 'live integer' 'SELECT pg_typeof(units),units FROM live_readings' "integer,$((shipment + 1))"

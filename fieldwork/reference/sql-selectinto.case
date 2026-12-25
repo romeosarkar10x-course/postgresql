@@ -1,0 +1,4 @@
+sql "SELECT $shipment AS units INTO UNLOGGED scan_staging"
+reject 'repeat staging' 42P07 'SELECT 99 INTO scan_staging'
+expect 'unlogged result' "SELECT relkind,relpersistence,units FROM scan_staging
+    JOIN pg_class ON pg_class.oid=scan_staging.tableoid" "r,u,$shipment"

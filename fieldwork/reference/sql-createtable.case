@@ -1,0 +1,8 @@
+sql "CREATE TABLE pallets(units integer NOT NULL DEFAULT $shipment,
+    doubled integer GENERATED ALWAYS AS (units*2) STORED);
+    INSERT INTO pallets DEFAULT VALUES"
+reject 'duplicate pallet column' 42701 'CREATE TABLE bad_pallets(units integer,units text)'
+expect 'pallet columns' "SELECT attname,attgenerated='s',attnotnull FROM pg_attribute
+    WHERE attrelid='pallets'::regclass AND attnum>0 ORDER BY attnum" 'units,f,t
+doubled,t,f'
+expect 'generated weight' 'TABLE pallets' "$shipment,$((shipment * 2))"

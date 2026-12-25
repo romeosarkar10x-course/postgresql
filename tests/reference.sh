@@ -81,6 +81,23 @@ run() {
             "Asynchronous notification \"$1\" with payload \"$shipment units\" received"; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'invalid index fill rejected 22023' 'unknown snapshot column rejected 42703' \
+            'occupied namespace rejected 42P06' 'restart below minimum rejected 22023' \
+            'invalid weight limit rejected 23514' 'occupied view column rejected 42701' \
+            'unknown label column rejected 42703' 'duplicate batch keys rejected 23505' \
+            'duplicate snapshot rejected 42P07' 'duplicate intake rejected 42P06' 'zero step rejected 22023' \
+            'duplicate pallet column rejected 42701' 'repeat copy rejected 42P07' \
+            'change view type rejected 42P16' 'primary key index rejected 2BP01' \
+            'dependent closing report rejected 2BP01' 'nonempty namespace rejected 2BP01' \
+            'receipt default dependency rejected 2BP01' 'bins in use rejected 2BP01' \
+            'dependent scans rejected 2BP01' 'concurrent first refresh rejected 0A000' \
+            'repeat staging rejected 42P07' 'referenced lots rejected 0A000' "intake,parcels,$shipment" \
+            "NULL,checked.crates,$shipment" "$shipment,99,0,0" "r,u,$shipment" "$shipment per box" \
+            "integer,$((shipment + 1))" "m,t,$shipment,99" "t,t,active,NULL,$shipment" \
+            "cargo_number,cargo_number,$shipment" "NULL,racks_pkey,$shipment" 'reused lot number' \
+            'after refresh' 'waybill numbers' 'parcel numbers'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

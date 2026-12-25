@@ -1,0 +1,6 @@
+sql "CREATE MATERIALIZED VIEW closing_count AS SELECT $shipment AS units;
+    CREATE VIEW closing_report AS TABLE closing_count"
+reject 'dependent closing report' 2BP01 'DROP MATERIALIZED VIEW closing_count RESTRICT'
+expect 'protected closing report' 'TABLE closing_report' "$shipment"
+sql 'DROP MATERIALIZED VIEW closing_count CASCADE'
+expect 'removed closing report' "SELECT to_regclass('closing_count'),to_regclass('closing_report')" 'NULL,NULL'

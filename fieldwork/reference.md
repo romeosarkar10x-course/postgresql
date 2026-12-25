@@ -195,6 +195,58 @@ connection can see. Use five units for the harbour and eight for the depot.
 - [UNLISTEN](reference/sql-unlisten.case) cancels the site subscription, then rolls back that change. Trace the
   remaining names after committing UNLISTEN arrivals and then UNLISTEN *. A comma-separated list raises `42601`.
 
+## Follow objects through schema changes
+
+For each independent case, draw an arrow from a dependent object to the object it needs. Before a drop, cross out
+everything you expect CASCADE to remove. RESTRICT raises `2BP01` when a dependency blocks these drops. Compare your
+drawing with the surviving rows and catalog lookups. A missing name gives SQL NULL through `to_regclass` or
+`to_regnamespace`. Use five units at the harbour and eight at the depot.
+
+- [CREATE SCHEMA](reference/sql-createschema.case) includes a table definition. Check its namespace and default.
+  [ALTER SCHEMA](reference/sql-alterschema.case) renames the namespace. What qualified name does `tableoid` now resolve
+  to? Creating or renaming to an existing schema raises `42P06`. [DROP SCHEMA](reference/sql-dropschema.case) removes
+  the overflow table along with its schema under CASCADE.
+- [CREATE TABLE](reference/sql-createtable.case) stores twice the default units in a generated column. Compare the
+  generation and nullability flags in `pg_attribute`. Duplicate column names raise `42701`.
+  [ALTER TABLE](reference/sql-altertable.case) adds a default tare to an existing row. Does the check requiring fewer
+  than five units survive validation against that row (`23514`)? [DROP TABLE](reference/sql-droptable.case) takes the
+  dependent totals view with it under CASCADE.
+- [CREATE TABLE AS](reference/sql-createtableas.case) copies query output. Predict the copy after the source changes
+  to 99. Check whether the primary key followed it and how many rows WITH NO DATA copied.
+  [SELECT INTO](reference/sql-selectinto.case) creates an unlogged table. Find its relation kind `r` and persistence `u`
+  in `pg_class`. Both commands reject an existing destination with `42P07`.
+- [TRUNCATE](reference/sql-truncate.case) rejects the referenced table alone (`0A000`). CASCADE empties the referencing
+  table too. Which ID does the next lot receive with RESTART IDENTITY? [COMMENT](reference/sql-comment.case) writes a
+  column description. An unknown column raises `42703`. Compare `col_description` before and after removing the note
+  with IS NULL.
+
+## Compare live and stored results
+
+- [CREATE VIEW](reference/sql-createview.case) exposes the updated reading immediately. Replacing the view with a text
+  column in place of the integer raises `42P16`. [ALTER VIEW](reference/sql-alterview.case) renames a column, but
+  reusing another column's name raises `42701`. After [DROP VIEW](reference/sql-dropview.case) cascades, which direction
+  do the dependency arrows point? Explain why the raw scans remain.
+- [CREATE MATERIALIZED VIEW](reference/sql-creatematerializedview.case) stores the original count even when the source
+  changes to 99. A duplicate name raises `42P07`. [ALTER MATERIALIZED VIEW](reference/sql-altermaterializedview.case)
+  renames the snapshot while keeping its rows. Renaming a missing column raises `42703`.
+  [DROP MATERIALIZED VIEW](reference/sql-dropmaterializedview.case) removes the dependent closing report under CASCADE.
+- [REFRESH MATERIALIZED VIEW](reference/sql-refreshmaterializedview.case) starts with an unpopulated snapshot.
+  CONCURRENTLY fails at this point (`0A000`). Check `relispopulated`, populate it normally and add a unique index
+  covering all rows. After increasing the source by one, predict the two counts either side of the concurrent refresh.
+
+## Trace numbers and indexes
+
+- [CREATE SEQUENCE](reference/sql-createsequence.case) starts at the shipment quantity and steps by two. A zero
+  increment raises `22023`. [ALTER SEQUENCE](reference/sql-altersequence.case) restarts at the shipment quantity and
+  steps by three. A restart below the minimum raises `22023`. Use `is_called` to predict the first nextval.
+  [DROP SEQUENCE](reference/sql-dropsequence.case) fails while a column default depends on it (`2BP01`). After CASCADE,
+  compare receipts inserted with DEFAULT VALUES before and after the drop. Which one has a NULL ID?
+- [CREATE INDEX](reference/sql-createindex.case) enforces uniqueness only for active batches. Building a full unique
+  index fails with `23505`. Find the surviving predicate in `pg_index`. [ALTER INDEX](reference/sql-alterindex.case)
+  renames the primary key index. Check the constraint name too. A fillfactor of one raises `22023`.
+  [DROP INDEX](reference/sql-dropindex.case) can remove the separate lookup index. Why does dropping the primary key
+  index directly raise `2BP01`?
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

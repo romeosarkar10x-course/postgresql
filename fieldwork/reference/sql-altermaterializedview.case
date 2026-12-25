@@ -1,0 +1,4 @@
+sql "CREATE MATERIALIZED VIEW initial_count AS SELECT $shipment AS units;
+    ALTER MATERIALIZED VIEW initial_count RENAME TO opening_count"
+reject 'unknown snapshot column' 42703 'ALTER MATERIALIZED VIEW opening_count RENAME COLUMN price TO cost'
+expect 'renamed snapshot' "SELECT to_regclass('initial_count'),units FROM opening_count" "NULL,$shipment"

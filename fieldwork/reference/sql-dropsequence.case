@@ -1,0 +1,8 @@
+sql "CREATE SEQUENCE receipt_number START $shipment;
+    CREATE TABLE receipts_to_keep(id bigint DEFAULT nextval('receipt_number'))"
+reject 'receipt default dependency' 2BP01 'DROP SEQUENCE receipt_number RESTRICT'
+sql 'INSERT INTO receipts_to_keep DEFAULT VALUES;
+    DROP SEQUENCE receipt_number CASCADE;
+    INSERT INTO receipts_to_keep DEFAULT VALUES'
+expect 'remaining receipts' "SELECT to_regclass('receipt_number'),id FROM receipts_to_keep ORDER BY id" "NULL,$shipment
+NULL,NULL"

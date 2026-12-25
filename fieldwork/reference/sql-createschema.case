@@ -1,0 +1,7 @@
+sql "CREATE SCHEMA intake
+    CREATE TABLE parcels(units int DEFAULT $shipment);
+    INSERT INTO intake.parcels DEFAULT VALUES"
+reject 'duplicate intake' 42P06 'CREATE SCHEMA intake'
+expect 'intake namespace' "SELECT n.nspname,c.relname,p.units FROM pg_class c
+    JOIN pg_namespace n ON n.oid=c.relnamespace CROSS JOIN intake.parcels p
+    WHERE c.oid='intake.parcels'::regclass" "intake,parcels,$shipment"

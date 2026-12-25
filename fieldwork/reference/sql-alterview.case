@@ -1,0 +1,4 @@
+sql "CREATE VIEW invoice AS SELECT $shipment AS units,1 AS boxes;
+    ALTER VIEW invoice RENAME COLUMN units TO weight"
+reject 'occupied view column' 42701 'ALTER VIEW invoice RENAME COLUMN weight TO boxes'
+expect 'invoice columns' 'SELECT weight,boxes FROM invoice' "$shipment,1"

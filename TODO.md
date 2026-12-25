@@ -94,7 +94,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       recursive queries, cycle detection, data-changing CTEs, MERGE, upserts, RETURNING, cursors and COPY. The
       [SQL reference lab](fieldwork/reference.md) checks SELECT, VALUES, INSERT, UPDATE, DELETE, MERGE, DECLARE, FETCH,
       MOVE, CLOSE, COPY, 15 transaction control commands, PREPARE, EXECUTE, DEALLOCATE, EXPLAIN, SET, SHOW, RESET,
-      DISCARD, LISTEN, NOTIFY and UNLISTEN on both releases, covering 37 of 183 command IDs per release.
+      DISCARD, LISTEN, NOTIFY and UNLISTEN. Both releases also check CREATE, ALTER and DROP for schemas, tables, views,
+      materialized views, sequences and indexes, plus REFRESH MATERIALIZED VIEW, CREATE TABLE AS, SELECT INTO, TRUNCATE
+      and COMMENT. This covers 60 of 183 command IDs per release.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

@@ -1,0 +1,8 @@
+sql "CREATE TABLE raw_scans AS SELECT $shipment AS units;
+    CREATE VIEW scans AS TABLE raw_scans;
+    CREATE VIEW visible_scans AS TABLE scans"
+reject 'dependent scans' 2BP01 'DROP VIEW scans RESTRICT'
+expect 'protected scans' 'TABLE visible_scans' "$shipment"
+sql 'DROP VIEW scans CASCADE'
+expect 'remaining scans' "SELECT to_regclass('scans'),to_regclass('visible_scans'),units
+    FROM raw_scans" "NULL,NULL,$shipment"

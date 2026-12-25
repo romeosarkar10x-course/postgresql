@@ -1,0 +1,6 @@
+sql "CREATE SEQUENCE waybill;
+    ALTER SEQUENCE waybill RESTART WITH $shipment INCREMENT BY 3"
+reject 'restart below minimum' 22023 'ALTER SEQUENCE waybill RESTART WITH 0'
+expect 'waybill restart' 'SELECT last_value,is_called FROM waybill' "$shipment,f"
+expect 'waybill numbers' "SELECT nextval('waybill'); SELECT nextval('waybill')" "$shipment
+$((shipment + 3))"

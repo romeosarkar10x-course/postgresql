@@ -1,0 +1,6 @@
+sql "CREATE TABLE labels_to_print(units int);
+    COMMENT ON COLUMN labels_to_print.units IS '$shipment per box'"
+reject 'unknown label column' 42703 "COMMENT ON COLUMN labels_to_print.price IS 'retail'"
+expect 'column note' "SELECT col_description('labels_to_print'::regclass,1)" "$shipment per box"
+sql 'COMMENT ON COLUMN labels_to_print.units IS NULL'
+expect 'cleared note' "SELECT col_description('labels_to_print'::regclass,1)" 'NULL'

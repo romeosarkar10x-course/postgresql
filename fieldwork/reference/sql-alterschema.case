@@ -1,0 +1,6 @@
+sql "CREATE SCHEMA inbound;
+    CREATE TABLE inbound.crates AS SELECT $shipment AS units;
+    ALTER SCHEMA inbound RENAME TO checked"
+reject 'occupied namespace' 42P06 'ALTER SCHEMA checked RENAME TO public'
+expect 'renamed namespace' "SELECT to_regnamespace('inbound'),tableoid::regclass,units
+    FROM checked.crates" "NULL,checked.crates,$shipment"

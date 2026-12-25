@@ -1,0 +1,6 @@
+sql "CREATE TABLE counted AS SELECT $shipment AS units;
+    CREATE MATERIALIZED VIEW counted_snapshot AS TABLE counted;
+    UPDATE counted SET units=99"
+reject 'duplicate snapshot' 42P07 'CREATE MATERIALIZED VIEW counted_snapshot AS TABLE counted'
+expect 'stale counts' "SELECT relkind,relispopulated,s.units,c.units FROM pg_class
+    CROSS JOIN counted_snapshot s CROSS JOIN counted c WHERE oid='counted_snapshot'::regclass" "m,t,$shipment,99"

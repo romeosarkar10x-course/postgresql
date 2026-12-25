@@ -1,0 +1,7 @@
+sql "CREATE TABLE batches(units int, active bool);
+    INSERT INTO batches VALUES ($shipment,true),($shipment,false);
+    CREATE UNIQUE INDEX active_batch ON batches(units) WHERE active"
+reject 'duplicate batch keys' 23505 'CREATE UNIQUE INDEX all_batches ON batches(units)'
+expect 'partial batch key' "SELECT indisunique,indisvalid,pg_get_expr(indpred,indrelid),
+    to_regclass('all_batches'),(SELECT units FROM batches WHERE active)
+    FROM pg_index WHERE indexrelid='active_batch'::regclass" "t,t,active,NULL,$shipment"

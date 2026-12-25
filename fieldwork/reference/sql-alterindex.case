@@ -1,0 +1,6 @@
+sql "CREATE TABLE cargo_key(units int PRIMARY KEY);
+    INSERT INTO cargo_key VALUES ($shipment);
+    ALTER INDEX cargo_key_pkey RENAME TO cargo_number"
+reject 'invalid index fill' 22023 'ALTER INDEX cargo_number SET (fillfactor=1)'
+expect 'renamed primary key' "SELECT conname,conindid::regclass,units FROM pg_constraint CROSS JOIN cargo_key
+    WHERE conrelid='cargo_key'::regclass AND contype='p'" "cargo_number,cargo_number,$shipment"
