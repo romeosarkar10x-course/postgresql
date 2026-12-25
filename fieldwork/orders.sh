@@ -126,4 +126,85 @@ expect 'cascade preview' "BEGIN; DROP VIEW line_values CASCADE;
         (SELECT count(*) FROM prices); ROLLBACK" "t|t|$counts"
 expect 'restored totals' "$totals" "$a|$((qty * 75 + 5))
 $b|3500000000"
+
+# Send BEGIN and the write in one request (psql \;) so idle-in-transaction
+# means the first write has returned. The contender must wait on that PID.
+race() {
+    label=$1 decision=$4
+    open_writer "BEGIN ISOLATION LEVEL READ COMMITTED \; $2;"
+    rm -f "$work/done"
+    (
+        status=0
+        PGAPPNAME=contender psql -XAtq -v ON_ERROR_STOP=1 -v VERBOSITY=verbose \
+            -c "BEGIN ISOLATION LEVEL READ COMMITTED; $3; COMMIT" > "$work/other" 2>&1 || status=$?
+        touch "$work/done"
+        exit "$status"
+    ) 3>&- &
+    contender=$!
+    blocked=f
+    for attempt in $(seq 1 100); do
+        blocked=$(sql "SELECT EXISTS (SELECT FROM pg_stat_activity w, pg_stat_activity c
+            WHERE w.application_name='writer' AND c.application_name='contender'
+              AND w.pid=ANY(pg_blocking_pids(c.pid)))")
+        if [ "$blocked" = t ] || [ -f "$work/done" ]; then break; fi
+        sleep .1
+    done
+    finish_writer "$decision;"
+    status=0
+    wait "$contender" || status=$?
+    echo "$label blocked=$blocked first=$decision contender_exit=$status"
+}
+check_race() {
+    code=$1
+    if [ "$code" = success ]; then
+        [ "$status" = 0 ] || {
+            cat "$work/other"
+            exit 1
+        }
+    elif [ "$status" = 1 ] && grep -q "^ERROR:  $code:" "$work/other"; then
+        echo "$label rejected $code"
+    else
+        cat "$work/other"
+        echo "Expected $code for $label" >&2
+        exit 1
+    fi
+    [ "$blocked" = t ] || {
+        echo "No observed wait for $label" >&2
+        exit 1
+    }
+}
+
+for decision in COMMIT ROLLBACK; do
+    product="$sku-$decision"
+    left="daterange(date '$day'-1,date '$day'+1)"
+    right="daterange(date '$day',date '$day'+2)"
+    code=23P01 winner="$left,70"
+    if [ "$decision" = ROLLBACK ]; then code=success winner="$right,90"; fi
+    race prices "$price ('$product',$left,70)" "$price ('$product',$right,90)" "$decision"
+    expect "prices after $decision" "SELECT during,unit_cents FROM prices WHERE sku='$product'" "$(sql "SELECT $winner")"
+    check_race "$code"
+done
+
+post="SELECT post_refund($a::bigint,"
+events="SELECT event_no,line_no,amount_cents FROM refunds WHERE order_id=$a ORDER BY event_no"
+remaining=$((qty * 75 - 15))
+reject 'single excess' 23514 "$post 5,1,$((remaining + 1)))"
+# Inspect committed rows even when an unlocked answer let both clients succeed.
+race refunds "$post 5,1,$((remaining - 1)))" "$post 6,1,2)" COMMIT
+expect 'refunds after COMMIT' "$events" "1|1|10
+2|1|5
+5|1|$((remaining - 1))"
+check_race 23514
+race refunds "$post 3,2,4)" "$post 4,2,5)" ROLLBACK
+kept="1|1|10
+2|1|5
+4|2|5"
+expect 'refunds after ROLLBACK' "$events" "$kept
+5|1|$((remaining - 1))"
+check_race success
+sql "$post 7,1,1)"
+reject 'past gross' 23514 "$post 8,1,1)"
+expect 'refunds at gross' "$events" "$kept
+5|1|$((remaining - 1))
+7|1|1"
 echo "Verified $release $site order model."

@@ -54,10 +54,11 @@ a guided entry for binary installation on each release.
 
 The [order design lab](../fieldwork/orders.md) adds guided checks for NOT NULL, range constraints and SET CONSTRAINTS on
 both releases. It moves identity and dependency tracking from explained to guided. Both releases now exercise NULLS NOT
-DISTINCT through this lab, moving that entry from explained on 17.12 and missing on 18.7 to guided. Nine more entries
-still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links do not change
-these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to reach a core
-entry in both reviewed releases.
+DISTINCT through this lab, moving that entry from explained on 17.12 and missing on 18.7 to guided. Two-client runs on
+both releases also test exclusion conflicts and a volatile function that locks a line before reading its refund sum at
+Read Committed. Nine more entries still need their primary project, rehearsal, terminal or source material reviewed on
+18.7. Secondary links do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker
+requires every audited ID to reach a core entry in both reviewed releases.
 
 ## Counting
 

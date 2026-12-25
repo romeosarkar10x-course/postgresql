@@ -23,14 +23,30 @@ empty. The runner installs btree_gist. Use ordinary constraints and two ordinary
   quantities and amounts throughout, with the depot exception below.
 - Key refunds by order_id and event_no (integer scoped to the order). Include line_no and amount_cents (integers).
   Require the exact line by commit, allowing a refund before its line within a transaction. Protect referenced orders
-  and lines from deletion. Multiple partial refunds are valid. An aggregate refund ceiling needs separate coordination
-  across writes and is outside this exercise.
+  and lines from deletion. Multiple partial refunds are valid. For posted lines, coordinate new refunds through the
+  function below.
 - In prices, give each sku (text) nonempty daterange periods called during and integer unit_cents. Reject overlapping
   periods for the same SKU. Allow neighbors, open ends and identical dates across SKUs. All inputs except receipt are
   required.
 - Expose order_id, line_no and gross_cents in line_values and sum gross_cents per order as numeric total_cents in
   order_totals through line_values. Predict which objects survive DROP VIEW line_values RESTRICT, then CASCADE, then a
   rollback. Distinguish a DDL cascade from deleting rows.
+
+## Two clerks at checkout
+
+Provide a volatile function post_refund(bigint, integer, integer, integer) returning void. At Read Committed, accept an
+existing order ID, fresh event number, existing line number and positive amount in cents, in that order. Insert one
+event if the line's cumulative refunds would stay at or below its gross. Raise 23514 otherwise. Serialize competing
+calls on that line until transaction end. Include earlier imports when adding up refunds.
+
+This contract applies to clerks using the function on settled lines. The deferred import above uses trusted direct
+inserts. A deployment would also need to validate imports, restrict direct writes and prevent subsequent reductions of
+the agreed gross. A row CHECK alone cannot enforce a sum over other rows.
+
+Predict both outcomes before running. For one SKU, two clerks insert different periods sharing one day. For an order
+with 15 cents refunded on line 1, one clerk requests all but one remaining cent and another requests two. Who waits?
+What survives if the first commits? Repeat with a fresh SKU and with requests for four and five cents on a separate
+five-cent line, this time rolling the first clerk back.
 
 ## Guided submission
 
@@ -64,6 +80,22 @@ CREATE TABLE refunds (
     PRIMARY KEY (order_id, event_no),
     FOREIGN KEY (order_id, line_no) REFERENCES lines DEFERRABLE INITIALLY DEFERRED
 );
+CREATE FUNCTION post_refund(bigint, integer, integer, integer) RETURNS void
+LANGUAGE plpgsql VOLATILE AS $$
+DECLARE
+    gross bigint;
+    paid bigint;
+BEGIN
+    SELECT gross_cents INTO STRICT gross FROM lines
+        WHERE order_id = $1 AND line_no = $3 FOR UPDATE;
+    SELECT coalesce(sum(amount_cents), 0) INTO paid FROM refunds
+        WHERE order_id = $1 AND line_no = $3;
+    IF paid + $4 > gross THEN
+        RAISE EXCEPTION 'refund exceeds line gross' USING ERRCODE = '23514';
+    END IF;
+    INSERT INTO refunds(order_id, event_no, line_no, amount_cents) VALUES ($1, $2, $3, $4);
+END;
+$$;
 CREATE TABLE prices (
     sku text NOT NULL,
     during daterange NOT NULL CHECK (NOT isempty(during)),
@@ -90,6 +122,19 @@ depends on the underlying relation. RESTRICT fails with 2BP01. CASCADE removes b
 Rollback restores the views. Keep that trace and explain why selecting directly from lines in order_totals would change
 it.
 
+## Read the wait trace
+
+The runner holds the first write open and checks that pg_blocking_pids lists the first clerk as a blocker of the second.
+A committed conflicting period causes 23P01. A rolled-back period leaves the second free to commit. Check the surviving
+range and price in each fresh read.
+
+For refunds, both event numbers are unique. Without coordination both clerks can read the same old sum and overpay by
+one cent. Lock the shared line first. At Read Committed the volatile function's **next SQL command** gets a fresh
+snapshot after the wait, so it counts the winner's committed event and raises 23514. Combining the sum and lock in one
+command risks a stale snapshot. After rollback the waiter can use the full five cents. The runner reads event numbers,
+lines and amounts from a new session, fills the last cent on line 1 and tries one more cent. Predict why this approach
+would need reconsideration under Repeatable Read, where later commands retain the transaction snapshot.
+
 ## Changed practice
 
 Close the example and write depot-orders.sql from the contract. Depot reserves exactly one anonymous slot (at most one
@@ -108,8 +153,9 @@ the printed container name with `docker ps -a --filter name=NAME` after each exi
 scratch. For review, explain when UNIQUE NULLS NOT DISTINCT changes the outcome and why a missing endpoint differs from
 a missing range. A reviewer should look for a concrete backdated correction in the design comparison, a counterexample
 to summing after a many-to-one join and a dependency prediction supported by the logged relation names. Scripted checks
-sample behavior. They do not assess the explanation or competing transactions.
+sample behavior. Keep both wait traces and reconstruct the balance after each transaction. Explain how removing the lock
+permits two individually valid refunds to exceed the cap and why rollback releases capacity.
 
 Consult the pinned [manual sources](../manual/README.md) for both releases, particularly ddl.sgml (identity, generation,
 constraints and dependency tracking), rangetypes.sgml (constraints on ranges) and ref/set_constraints.sgml (retroactive
-checks).
+checks), mvcc.sgml (Read Committed and row locks) and xfunc.sgml (function volatility and snapshots).

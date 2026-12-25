@@ -78,9 +78,11 @@ They describe planned coverage. Measure actual coverage at the level of individu
 
 ## 3. Close SQL, data modeling and portability gaps
 
-- [ ] Model orders, refunds and price history from ambiguous requirements. Compare normalized and denormalized designs.
+- [x] Model orders, refunds and price history from ambiguous requirements. Compare normalized and denormalized designs.
       Enforce keys, NULL semantics, checks, exclusions, deferred constraints, identity and generated values. Verify
-      invariants under competing writes and trace cascades before dropping a dependency.
+      invariants under competing writes and trace cascades before dropping a dependency. The
+      [order lab](fieldwork/orders.md) checks competing prices and refund caps after both commit and rollback on both
+      releases.
 - [ ] Compare ordinary, temporary, unlogged, inherited, partitioned and foreign tables. Test range, list and hash
       routing, default partitions, attach, detach and pruning. Check view updates, materialized refresh and
       dependencies.

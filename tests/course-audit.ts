@@ -120,8 +120,8 @@ const terminal = {
         "Success and diagnostic checks for all 34 Part VI utilities beyond psql, two fixtures per release (tests/utilities.sh)",
     ],
     orders: [
-        "Design order snapshots, partial refunds and price history and trace a cascading drop",
-        "DDL, valid and rejected writes, deferred checks, view dependencies and rollback on both releases with changed NULL and pricing rules (tests/orders.sh)",
+        "Design order snapshots, cap competing refunds, exclude overlapping prices and trace a cascading drop",
+        "DDL, changed NULL and price rules, deferred checks, view dependencies and two-client price and refund races with commit and rollback on both releases (tests/orders.sh)",
     ],
     roles: [
         "Separate deployment, tenant and monitoring rights and audit bound values",

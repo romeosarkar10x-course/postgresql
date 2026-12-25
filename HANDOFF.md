@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26, 9 of 71 [engineering tasks](TODO.md) are complete. Learning and human assessment come after course
+As of 2026-12-26, 10 of 71 [engineering tasks](TODO.md) are complete. Learning and human assessment come after course
 development. No independent passes have been recorded.
 
 ## Resume here
 
 1. Continue [§3, SQL and data modeling](TODO.md#3-close-sql-data-modeling-and-portability-gaps). The
-   [order model](fieldwork/orders.md) now covers snapshots, refunds, price periods and reversible dependency checks. Add
-   competing writes on 17.12 and 18.7. Verify what happens when two refunds together exceed a line's gross and when
-   overlapping price periods race. Keep the first box open until those invariants have been exercised.
+   [order model](fieldwork/orders.md) now checks competing refunds and overlapping price periods after commit and
+   rollback on both releases. Next compare table kinds and test partition routing, attachment, detachment and pruning,
+   view updates, materialized refresh and dependencies.
 2. Apply [§1](TODO.md#1-establish-coverage-and-a-definition-of-done) throughout. Confirm prose-only syntax, platform
    limits, section assignments and prerequisites against each pinned manual as topics come up. Extend prediction,
    evidence, reset and changed-data checks beyond the 393 SQL tasks with [attempt export](README.md#save-a-sql-attempt).
