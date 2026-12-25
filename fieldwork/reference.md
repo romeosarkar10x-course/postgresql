@@ -14,15 +14,30 @@ Write the exact three rows. What would an inner join lose? What would change if 
 predict each result or SQLSTATE. Trace the peers in each window and mark the first repeated node in the recursive walk.
 Explain what happens to the count of duplicates when you add ALL.
 
-## Harbour walkthrough
+## Prepare once
 
-From the repository root, cache both images. Supply a trusted SQL file containing one read-only query. The runner
-invokes psql as the disposable cluster owner with read-only transactions by default.
+Cache both images and put the two [pinned source archives](../manual/README.md#structure) in one directory. Replace
+`/tmp/course-manual` below with that directory. On Linux amd64 use a C compiler, GNU make, Bison, Flex, Perl, tar,
+bzip2, GNU coreutils and a glibc compatible with the images (for example, Debian 13 amd64).
 
 ```sh
 for pin in 17.12 18.7; do
     docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh "$pin")"
 done
+sh fieldwork/build-seclabel.sh /tmp/course-manual
+```
+
+The [builder](build-seclabel.sh) checks both archives against [SHA256SUMS](../manual/SHA256SUMS) before extracting them
+and builds PostgreSQL's regression module `dummy_seclabel` under ignored `.seclabel/`. Rebuild after changing pins. The
+isolated runner mounts only the matching module read-only. Only sessions that set or clear a label load it. The provider
+validates label names and gives no access protection.
+
+## Harbour walkthrough
+
+From the repository root, supply a trusted SQL file containing one read-only query. The runner invokes psql as the
+disposable cluster owner with read-only transactions by default.
+
+```sh
 cat > harbour-reference.sql << 'SQL'
 SELECT d.dock, winner.id, winner.units
 FROM docks d
@@ -499,8 +514,9 @@ fresh connection and which operate on a shared catalog.
 
 ## Extend the disposable database
 
-Use only the handlers and libraries already in the pinned images. The runner has superuser privileges in a temporary
-cluster. Before each drop, list the objects that will disappear and predict which rows will still be readable.
+Use only the libraries in the pinned images and the verified regression module from setup. The runner has superuser
+privileges in a temporary cluster. Before each drop, list the objects that will disappear and predict which rows will
+still be readable.
 
 - [CREATE EXTENSION](reference/sql-createextension.case) installs hstore. Extract the shipment quantity by key after the
   duplicate install fails (`42710`). [ALTER EXTENSION](reference/sql-alterextension.case) moves citext to labels. A
@@ -510,6 +526,9 @@ cluster. Before each drop, list the objects that will disappear and predict whic
 - [LOAD](reference/sql-load.case) tries an absent module (`58P01`), then loads auto_explain. Compare the setting before
   loading, after setting a threshold in milliseconds and on a fresh connection. Which session can see the module's
   settings? How does this differ from installing hstore in the database?
+- [SECURITY LABEL](reference/sql-security-label.case) marks the manifest `classified` using provider `dummy`. Predict
+  the row in `pg_seclabel` after the provider rejects `fragile` (`42602`). Why can a fresh session read that row without
+  loading the module? Clear the label with `IS NULL` and check that the shipment survives.
 - [CREATE LANGUAGE](reference/sql-createlanguage.case) gives the PL/pgSQL call handler another language name. A
   duplicate raises `42710`. Predict the result of doubling the shipment.
   [ALTER LANGUAGE](reference/sql-alterlanguage.case) renames a language after creating a function. The old name fails

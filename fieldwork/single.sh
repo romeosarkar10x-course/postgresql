@@ -30,6 +30,13 @@ case "$script" in
         image=$(sh manual/postgres-image.sh "$1")
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$2" in harbour | depot) ;; *) exit 2 ;; esac
+        if [ "$script" = reference ]; then
+            provider=$PWD/.seclabel/$1.so
+            [ -f "$provider" ] || {
+                echo 'First run sh fieldwork/build-seclabel.sh ARCHIVE_DIRECTORY' >&2
+                exit 2
+            }
+        fi
         answer=$3
         set -- "$1" "$2"
         ;;
@@ -141,7 +148,8 @@ case "$script" in
         ;;
     programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | reference | authentication | psql)
         if [ "$script" = reference ]; then
-            set -- --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
+            set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
+                --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
         fi
         if [ "$script" = authentication ]; then
             set -- --mount "type=bind,src=$PWD/fieldwork/provider.pl,dst=/fieldwork/provider.pl,readonly" "$@"

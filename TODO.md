@@ -89,23 +89,12 @@ They describe planned coverage. Measure actual coverage at the level of individu
       pins. The [partition lab](fieldwork/partitions.md) checks routing, cutover and pruning on both pins. The
       [view lab](fieldwork/views.md) verifies filtered writes, refresh with readers and reversible dependency cascades
       on both pins.
-- [ ] Turn the SQL reference inventory into executable success and failure cases. Include lexical rules, quoting,
+- [x] Turn the SQL reference inventory into executable success and failure cases. Include lexical rules, quoting,
       precedence, three-valued logic, subqueries, joins, LATERAL, set and bag operations, grouping sets, window frames,
       recursive queries, cycle detection, data-changing CTEs, MERGE, upserts, RETURNING, cursors and COPY. The
-      [SQL reference lab](fieldwork/reference.md) checks SELECT, VALUES, INSERT, UPDATE, DELETE, MERGE, DECLARE, FETCH,
-      MOVE, CLOSE, COPY, 15 transaction control commands, PREPARE, EXECUTE, DEALLOCATE, EXPLAIN, SET, SHOW, RESET,
-      DISCARD, LISTEN, NOTIFY and UNLISTEN. Both releases also check CREATE, ALTER and DROP for schemas, tables, views,
-      materialized views, sequences and indexes, plus REFRESH MATERIALIZED VIEW, CREATE TABLE AS, SELECT INTO, TRUNCATE
-      and COMMENT. Both also check CREATE, ALTER and DROP for domains, types, functions, procedures and aggregates,
-      CREATE and DROP CAST, ALTER and DROP ROUTINE, CALL and DO. Both pins check CREATE, ALTER and DROP for triggers,
-      event triggers, rules, policies, roles, users and groups, plus ALTER DEFAULT PRIVILEGES, GRANT, REVOKE, DROP
-      OWNED, REASSIGN OWNED, SET ROLE and SET SESSION AUTHORIZATION. Both pins also check CREATE, ALTER and DROP for
-      foreign data wrappers, servers, user mappings, foreign tables, publications and offline subscriptions, plus IMPORT
-      FOREIGN SCHEMA. CREATE, ALTER and DROP also cover collations, conversions and text search configurations,
-      dictionaries, parsers and templates, statistics, databases and tablespaces. ALTER SYSTEM, ALTER LARGE OBJECT,
-      ANALYZE, CHECKPOINT, CLUSTER, REINDEX and VACUUM cover settings, ownership and maintenance. CREATE, ALTER and DROP
-      for extensions, languages, operators, operator classes and families, CREATE and DROP for access methods and
-      transforms, plus LOAD bring coverage to 182 of 183 command IDs per release. SECURITY LABEL remains open.
+      [SQL reference lab](fieldwork/reference.md) checks results and SQLSTATEs for all 183 command IDs on both pins.
+      Coverage is per command. Individual forms still need review. Subscriptions stay offline and SECURITY LABEL uses a
+      test provider without an access policy.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

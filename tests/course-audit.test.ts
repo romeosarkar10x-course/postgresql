@@ -57,6 +57,7 @@ test("every fieldwork script has a mapping or a documented parent", () => {
     );
     for (const helper of [
         "build-ecpg",
+        "build-seclabel",
         "offline",
         "single",
         "pair",

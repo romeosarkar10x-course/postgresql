@@ -211,6 +211,10 @@ run() {
             "NULL,$shipment,0" 'dock_family,hash,0' 'crate_family,1,int4eq,hashint4' 'removed ramp family'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'dummy,classified' 'unknown manifest label rejected 42602' 'label after rejection' \
+            'clear manifest label' "0,$shipment"; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

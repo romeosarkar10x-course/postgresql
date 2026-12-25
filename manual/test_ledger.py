@@ -41,59 +41,15 @@ class ReleaseTest(unittest.TestCase):
 
     def test_part_vi_commands(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/reference").glob("*.case")}
-        required = {"sql-select", "sql-values", "sql-insert", "sql-update", "sql-delete", "sql-merge",
-                    "sql-declare", "sql-fetch", "sql-move", "sql-close", "sql-copy",
-                    "sql-begin", "sql-start-transaction", "sql-end", "sql-abort", "sql-commit", "sql-rollback",
-                    "sql-savepoint", "sql-release-savepoint", "sql-rollback-to", "sql-set-transaction",
-                    "sql-set-constraints", "sql-lock", "sql-prepare-transaction", "sql-commit-prepared",
-                    "sql-rollback-prepared", "sql-prepare", "sql-execute", "sql-deallocate", "sql-explain",
-                    "sql-set", "sql-show", "sql-reset", "sql-discard", "sql-listen", "sql-notify", "sql-unlisten",
-                    "sql-createschema", "sql-alterschema", "sql-dropschema", "sql-createtable", "sql-altertable",
-                    "sql-droptable", "sql-createtableas", "sql-selectinto", "sql-truncate", "sql-comment",
-                    "sql-createview", "sql-alterview", "sql-dropview", "sql-creatematerializedview",
-                    "sql-altermaterializedview", "sql-dropmaterializedview", "sql-refreshmaterializedview",
-                    "sql-createsequence", "sql-altersequence", "sql-dropsequence", "sql-createindex",
-                    "sql-alterindex", "sql-dropindex", "sql-createdomain", "sql-alterdomain", "sql-dropdomain",
-                    "sql-createtype", "sql-altertype", "sql-droptype", "sql-createcast", "sql-dropcast",
-                    "sql-createfunction", "sql-alterfunction", "sql-dropfunction", "sql-createprocedure",
-                    "sql-alterprocedure", "sql-dropprocedure", "sql-alterroutine", "sql-droproutine",
-                    "sql-call", "sql-do", "sql-createaggregate", "sql-alteraggregate", "sql-dropaggregate",
-                    "sql-alterdefaultprivileges", "sql-altereventtrigger", "sql-altergroup", "sql-alterpolicy",
-                    "sql-alterrole", "sql-alterrule", "sql-altertrigger", "sql-alteruser", "sql-createeventtrigger",
-                    "sql-creategroup", "sql-createpolicy", "sql-createrole", "sql-createrule", "sql-createtrigger",
-                    "sql-createuser", "sql-drop-owned", "sql-dropeventtrigger", "sql-dropgroup", "sql-droppolicy",
-                    "sql-droprole", "sql-droprule", "sql-droptrigger", "sql-dropuser", "sql-grant",
-                    "sql-reassign-owned", "sql-revoke", "sql-set-role", "sql-set-session-authorization",
-                    "sql-createforeigndatawrapper", "sql-alterforeigndatawrapper", "sql-dropforeigndatawrapper",
-                    "sql-createserver", "sql-alterserver", "sql-dropserver", "sql-createusermapping",
-                    "sql-alterusermapping", "sql-dropusermapping", "sql-createforeigntable", "sql-alterforeigntable",
-                    "sql-dropforeigntable", "sql-importforeignschema", "sql-createpublication", "sql-alterpublication",
-                    "sql-droppublication", "sql-createsubscription", "sql-altersubscription", "sql-dropsubscription",
-                    "sql-createcollation", "sql-altercollation", "sql-dropcollation",
-                    "sql-createconversion", "sql-alterconversion", "sql-dropconversion",
-                    "sql-createtsconfig", "sql-altertsconfig", "sql-droptsconfig",
-                    "sql-createtsdictionary", "sql-altertsdictionary", "sql-droptsdictionary",
-                    "sql-createtsparser", "sql-altertsparser", "sql-droptsparser",
-                    "sql-createtstemplate", "sql-altertstemplate", "sql-droptstemplate",
-                    "sql-createstatistics", "sql-alterstatistics", "sql-dropstatistics",
-                    "sql-createdatabase", "sql-alterdatabase", "sql-dropdatabase",
-                    "sql-createtablespace", "sql-altertablespace", "sql-droptablespace",
-                    "sql-altersystem", "sql-alterlargeobject", "sql-analyze", "sql-checkpoint",
-                    "sql-cluster", "sql-reindex", "sql-vacuum",
-                    "sql-createextension", "sql-alterextension", "sql-dropextension",
-                    "sql-createlanguage", "sql-alterlanguage", "sql-droplanguage",
-                    "sql-createoperator", "sql-alteroperator", "sql-dropoperator",
-                    "sql-createopclass", "sql-alteropclass", "sql-dropopclass",
-                    "sql-createopfamily", "sql-alteropfamily", "sql-dropopfamily",
-                    "sql-create-access-method", "sql-drop-access-method",
-                    "sql-createtransform", "sql-droptransform", "sql-load"}
-        self.assertTrue(required <= fixtures, required - fixtures)
+        guide = (ledger.ROOT / "fieldwork/reference.md").read_text(encoding="utf-8")
+        for command in fixtures:
+            self.assertIn(f"](reference/{command}.case)", guide)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
             entries = ledger.inventory(ledger.ROOT / "manual", version)
             commands = {key for key, entry in entries.items() if entry["kind"] == "command"}
             self.assertEqual(len(commands), 183)
-            self.assertTrue(fixtures <= commands, fixtures - commands)
+            self.assertEqual(fixtures, commands, version)
             mapped = {r["id"] for r in reviews if r["version"] == version and r["id"] in commands
                       and "reference" in r["existing"].split() and r["status"] in ("guided", "passed")}
             self.assertEqual(fixtures, mapped)

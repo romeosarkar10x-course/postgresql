@@ -124,8 +124,8 @@ const terminal = {
         "Two sessions, clean restart, crash recovery, inherited and partitioned scans and socket-based foreign reads and writes on both releases (tests/tables.sh)",
     ],
     reference: [
-        "Predict SELECT and VALUES results and report the largest load per dock",
-        "Exact CSV, DML receipts and stored rows, cursor positions and lifetime, COPY round trip and rollback, transaction boundaries, savepoints, deferred checks, lock contention, two-phase commit, prepared statements, EXPLAIN effects, session settings, notification delivery, relational DDL, domains, composite and enum types, casts, routine overloads, anonymous blocks, aggregates, row and event triggers, rewrite rules, non-owner row security, role membership, session identities, grants and ownership, foreign reads and writes over a private socket, schema import, publication membership and offline subscription definitions, collation order, encoding conversion, text search tokens, lexemes and mappings, extended statistics, database defaults, tablespace placement, persistent settings, large object ownership, column sampling, checkpoint advancement, heap order, index replacement, vacuum estimates, extension relocation, language handlers, operator signatures, hash classes and families, table access methods, transform registration, session module settings, catalog state, dependencies, sequence and identity values, SQLSTATEs, changed data, alternative and rejected reports on both releases (tests/reference.sh)",
+        "Predict SQL results and errors and report the largest load per dock",
+        "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",

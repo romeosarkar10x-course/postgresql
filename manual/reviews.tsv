@@ -296,6 +296,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createtransform			3	internal arguments and language handlers	reference	reference	guided	Check the registered direction and function after an invalid replacement
 17.12	sql-droptransform			3	type and language pairs	reference	reference	guided	Verify that removing a transform preserves its language
 17.12	sql-load			3	session settings and shared libraries	reference	reference	guided	Compare auto_explain settings in the loading session and a fresh one
+17.12	sql-security-label			3	LOAD and catalog queries	reference	reference	guided	Trace label assignment, rejection and removal with a test provider
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -733,6 +734,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createtransform			3	internal arguments and language handlers	reference	reference	guided	Check the registered direction and function after an invalid replacement
 18.7	sql-droptransform			3	type and language pairs	reference	reference	guided	Verify that removing a transform preserves its language
 18.7	sql-load			3	session settings and shared libraries	reference	reference	guided	Compare auto_explain settings in the loading session and a fresh one
+18.7	sql-security-label			3	LOAD and catalog queries	reference	reference	guided	Trace label assignment, rejection and removal with a test provider
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback

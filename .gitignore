@@ -12,3 +12,4 @@ project-attempts.tsv
 !.env.example
 
 .ecpg/
+.seclabel/

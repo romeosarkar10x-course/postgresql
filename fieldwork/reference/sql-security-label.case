@@ -1,0 +1,14 @@
+sql "CREATE TABLE sealed_manifest(units integer);
+    INSERT INTO sealed_manifest VALUES ($shipment)"
+provider="LOAD '/fieldwork/dummy_seclabel.so'"
+labels="SELECT provider,label FROM pg_seclabel
+    WHERE classoid='pg_class'::regclass AND objoid='sealed_manifest'::regclass AND objsubid=0"
+expect 'mark manifest' "$provider;
+    SECURITY LABEL FOR dummy ON TABLE sealed_manifest IS 'classified';
+    $labels" 'dummy,classified'
+reject 'unknown manifest label' 42602 "$provider;
+    SECURITY LABEL FOR dummy ON TABLE sealed_manifest IS 'fragile'"
+expect 'label after rejection' "$labels" 'dummy,classified'
+expect 'clear manifest label' "$provider;
+    SECURITY LABEL FOR dummy ON TABLE sealed_manifest IS NULL;
+    SELECT count(*),(SELECT units FROM sealed_manifest) FROM ($labels) AS remaining" "0,$shipment"
