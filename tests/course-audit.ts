@@ -95,6 +95,10 @@ const projects = {
 } as const;
 
 const terminal = {
+    "source-build": [
+        "Build PostgreSQL from a verified archive, stage it and validate the running server",
+        "Checksum refusal, wrong release and block size, staged tools, 8 and 16 KiB blocks and durable fixture on both pins (tests/source-build.sh)",
+    ],
     authentication: [
         "Configure ordered peer, SCRAM and certificate access and diagnose key rotation and provider failures",
         "Socket mapping, TLS identity, explicit denials, password expiry and stale credentials after rotation, LDAP binds and outage, Ident refusal, RADIUS timeout and SCRAM controls on both releases (tests/authentication.sh)",
@@ -199,7 +203,11 @@ export function inventory() {
             id,
             "terminal",
             goal,
-            ["benchmark", "recovery"].includes(id) ? "compose.yaml" : "fieldwork/run.sh",
+            id === "source-build"
+                ? "fieldwork/build-source.sh"
+                : ["benchmark", "recovery"].includes(id)
+                  ? "compose.yaml"
+                  : "fieldwork/run.sh",
             "fieldwork/" + (id === "programs" ? "programs/check" : id) + ".sh",
             check,
             "scripted",

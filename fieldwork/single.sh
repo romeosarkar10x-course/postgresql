@@ -33,6 +33,16 @@ case "$script" in
         answer=$3
         set -- "$1" "$2"
         ;;
+    source-build)
+        [ "$#" = 3 ] || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in 8 | 16) ;; *) exit 2 ;; esac
+        prefix=$(realpath -e "$3/opt/course")
+        case "$prefix" in *,* | *'"'*) exit 2 ;; esac
+        [ -x "$prefix/bin/postgres" ] || exit 2
+        set -- "$1" "$2"
+        ;;
     initialize)
         [ "$#" = 5 ] && [ -f "$5" ] || {
             echo 'Usage: initialize RELEASE LOCALE ENCODING on|off FILE' >&2
@@ -90,6 +100,9 @@ set -- "$image" timeout -k 3 "$limit" "$shell" "/fieldwork/$script.sh" "$@"
 case "$script" in
     utilities)
         set -- --mount "type=bind,src=$ecpg,dst=/fieldwork/ecpg,readonly" "$@"
+        ;;
+    source-build)
+        set -- --mount "type=bind,src=$prefix,dst=/opt/course,readonly" "$@"
         ;;
     benchmark)
         for fixture in seed scale; do

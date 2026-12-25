@@ -518,3 +518,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	pgwaldump			6	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
 18.7	app-pgwalsummary			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_walsummary invocation and diagnose a new failure
 18.7	app-postgres			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe postgres invocation and diagnose a new failure
+17.12	install-procedure-make			2	shell commands and release checksums	source-build	source-build	guided	Build the requested release and prove the running binary came from the archive
+17.12	configure-options-locations			2	filesystem paths and make variables	source-build	source-build	guided	Distinguish the runtime prefix from the staging root and locate the installed tools
+17.12	install-post-shlibs			2	shared libraries and environment variables	source-build	source-build	guided	Diagnose a loader failure and isolate the staged client library
+18.7	install-procedure-make			2	shell commands and release checksums	source-build	source-build	guided	Build the requested release and prove the running binary came from the archive
+18.7	configure-options-locations			2	filesystem paths and make variables	source-build	source-build	guided	Distinguish the runtime prefix from the staging root and locate the installed tools
+18.7	install-post-shlibs			2	shared libraries and environment variables	source-build	source-build	guided	Diagnose a loader failure and isolate the staged client library

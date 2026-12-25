@@ -31,6 +31,63 @@ Docker Compose to check runtime configuration, interruption, timeout, removal an
 images below, run `sh tests/staged.sh` to check interruption, timeout, cleanup and two row counts for each of those
 commands.
 
+## Build PostgreSQL from source
+
+A depot needs a server with 8 KiB pages. Prove that the new process runs your build, even though the runtime image
+already contains PostgreSQL. Predict the executable path, release suffix, `block_size` in bytes and the two totals after
+restart. Refer to the Make instructions for [17](https://www.postgresql.org/docs/17/install-make.html) and
+[18](https://www.postgresql.org/docs/18/install-make.html).
+
+Use an unprivileged Linux amd64 build account with GCC, GNU Make, Bison, Flex, Perl, GNU coreutils, tar, bzip2, an
+executable `/tmp` with at least 2 GiB free and a local Docker daemon. Use a glibc toolchain compatible with the Debian
+runtime. Download the two `.tar.bz2` files from the [archive links](../manual/README.md#structure) into
+`/tmp/course-manual`. Cache both [runtime images](#two-server-terminal-labs). Start in the repository root. Only run
+trusted builds. The smoke test executes programs and loads libraries from the supplied stage.
+
+```sh
+stages=$(mktemp -d)
+for release in 17.12 18.7; do
+    sh fieldwork/build-source.sh /tmp/course-manual "$release" 8 "$stages/$release" \
+        && ./fieldwork/run.sh source-build "$release" 8 "$stages/$release" || break
+done
+```
+
+Read the [builder](build-source.sh) alongside the output. It snapshots the selected archive and verifies the
+[course checksum](../manual/SHA256SUMS) before extraction. On failure replace the archive from the release directory and
+verify again. Keep the trusted checksum unchanged. The host runs these steps, outside the server time limit.
+
+1. `./configure` probes the toolchain and writes Makefiles. The lab disables ICU, readline and zlib to reduce
+   dependencies, and uses `-O0` for quick compilation. This build lacks ICU collations, readline editing and gzip
+   support. Use a separate optimized build for performance comparisons.
+2. `make -j6` compiles the server and clients. `--prefix=/opt/course` describes their runtime location.
+   `make install DESTDIR=...` prepends a private staging directory to installation paths. The builder moves that tree
+   into a fresh destination and checks `opt/course/bin/postgres --version`. A pre-existing destination stops the build.
+   No privileged installation is needed.
+3. The [runner](single.sh) mounts only the installation subtree at `/opt/course` read-only alongside the lab scripts.
+   The [smoke test](source-build.sh) selects the staged binaries via `PATH` and libraries via `LD_LIBRARY_PATH`. Inspect
+   `pg_config --configure` for build options and `ldd` for the resolved `libpq.so.5` under `/opt/course/lib`. If the
+   loader reports a missing GLIBC version, compare the build and runtime toolchains. The builder links against the
+   image's math library to avoid newer host math symbols. Other ABI differences can still require rebuilding on a
+   matching Debian host.
+4. Compare the six tool versions with the live SQL settings. Expect `Running 17.12-course|8192` or
+   `Running 18.7-course|8192`. The suffix distinguishes this server from the packaged copy. Two loads of 11 and 13 units
+   must survive a fast restart. After a clean stop, compare the control file's block size with SQL. The offline
+   container and its private cluster disappear on exit. Keep the stage for the next step.
+
+### Diagnose a mismatched build
+
+Run `./fieldwork/run.sh source-build 17.12 16 "$stages/17.12"`. Explain why startup succeeds but the check exits with
+status 1. The second argument describes the expected page size. PostgreSQL fixes it at compile time and writes it into
+the cluster at initialization. A reload cannot change it.
+
+For a fresh attempt, deliver a 16 KiB build for each release in a new stage. Choose the configure option yourself before
+consulting the helper. Predict the byte count and repeat the checks. Explain why an existing 8 KiB data directory would
+need a logical migration. Save the checksums, build options, loader result, failure diagnostic, running settings and
+restart totals. Remove only your own staging tree with `rm -rf -- "${stages:?}"` when done. The
+[integration suite](../tests/source-build.sh) runs with `sh tests/source-build.sh /tmp/course-manual`. It builds four
+times and checks wrong pins, corrupt input, both profiles, container removal and a clean repeat. It records no
+independent learner evidence.
+
 ## Initialize a cluster
 
 Cache both [pinned images](#two-server-terminal-labs). Run from the repository root. The runner accepts

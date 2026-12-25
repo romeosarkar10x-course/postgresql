@@ -262,8 +262,9 @@ inspection database, stages only the missing row and checks every value before c
 first pass, zero on retry and four final rows totaling 140. Try a conflicting value for receipt 2 in a copy. Explain why
 silently overwriting it would be dangerous.
 
-Continue in this order. The app provides two SQL sessions and the casebook. Terminal exercises run in fresh PostgreSQL
-17 containers and leave the course database alone.
+Continue in this order. The app provides two SQL sessions and the casebook. Terminal exercises use disposable PostgreSQL
+containers and leave the course database alone. To start from a release archive,
+[build and verify both servers](fieldwork/operations.md#build-postgresql-from-source).
 
 | Skill                                         | Where to practise                                                                                            | Evidence to keep                                                                                                             |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
