@@ -1,0 +1,55 @@
+{
+    kind: "modeling",
+    difficulty: "Transfer",
+    title: "Model telescope observations",
+    task: "An observatory stores targets(id integer PRIMARY KEY) with IDs 3 and 8. Design observations(target_id integer, exposure_no integer, photons bigint, rejection text). Identify each exposure by its target and positive exposure number. Enforce a foreign key to targets that prevents deleting an observed target. Exactly one outcome is required, either a nonnegative photon count (including zero), or a rejection reason with at least one character left after trimming spaces. Do not assign a default outcome.",
+    hints: [
+        "Write down both valid combinations before describing the invalid ones.",
+        "Each branch of the outcome CHECK needs explicit NULL tests. An unknown check result can pass.",
+    ],
+    solution: "CREATE TABLE observations (\n    target_id integer REFERENCES targets(id),\n    exposure_no integer CHECK (exposure_no>0),\n    photons bigint,\n    rejection text,\n    PRIMARY KEY(target_id, exposure_no),\n    CHECK ((photons IS NOT NULL AND photons>=0 AND rejection IS NULL)\n        OR (photons IS NULL AND rejection IS NOT NULL AND btrim(rejection)<>''))\n);",
+    review: "A zero count is still an observation. Keeping it distinct from a rejected exposure protects later aggregates, while the compound key lets each target use its own numbering.",
+    setup: "CREATE TABLE targets(id integer PRIMARY KEY); INSERT INTO targets VALUES (3),(8);",
+    checks: [
+        {
+            label: "Independent sequences, zero photons and a large exposure",
+            sql: "INSERT INTO observations(target_id,exposure_no,photons,rejection) VALUES (3,1,0,NULL),(8,1,NULL,'cloud'),(3,2,4000000000,NULL); SELECT count(*)=3 AND sum(photons)=4000000000 FROM observations;",
+        },
+        {
+            label: "Duplicate exposure",
+            sql: "DO $$ BEGIN INSERT INTO observations(target_id,exposure_no,photons) VALUES (3,1,7); RAISE EXCEPTION 'Expected 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unregistered target",
+            sql: "DO $$ BEGIN INSERT INTO observations(target_id,exposure_no,photons) VALUES (9,1,4); RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Preserve referenced target",
+            sql: "DO $$ BEGIN DELETE FROM targets WHERE id=8; RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Both outcomes present",
+            sql: "DO $$ BEGIN UPDATE observations SET rejection='noise' WHERE target_id=3 AND exposure_no=1; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Neither outcome present",
+            sql: "DO $$ BEGIN INSERT INTO observations(target_id,exposure_no) VALUES (8,2); RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Blank rejection",
+            sql: "DO $$ BEGIN UPDATE observations SET rejection='    ' WHERE target_id=8; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Negative count",
+            sql: "DO $$ BEGIN UPDATE observations SET photons=-1 WHERE target_id=3; RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Numbering starts above zero",
+            sql: "DO $$ BEGIN INSERT INTO observations(target_id,exposure_no,photons) VALUES (8,0,2); RAISE EXCEPTION 'Expected 23514'; EXCEPTION WHEN SQLSTATE '23514' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Paired primary key",
+            sql: "SELECT count(*)=1 FROM pg_constraint WHERE conrelid='observations'::regclass AND contype='p' AND cardinality(conkey)=2;",
+        },
+    ],
+}

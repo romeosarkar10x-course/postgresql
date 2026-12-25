@@ -21,6 +21,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
     const [step, setStep] = useState<{ session: Session; sql: string }>();
     const settings = useRef<HTMLDialogElement>(null);
 
+    const pathNext = course.quests.find((item) => item.prerequisites.includes(q.id));
     const activeSession = useRef(session);
     useEffect(() => {
         store("quest", q.id);
@@ -34,7 +35,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
     const key = q.id + ":" + session;
 
     const done = course.progress[q.id]?.completed;
-    const next = course.quests[course.quests.indexOf(q) + 1];
+    const next = pathNext ?? course.quests[course.quests.indexOf(q) + 1];
     function message(text: string) {
         course.messages.set(key, text);
         course.refresh();
@@ -73,11 +74,20 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                 {q.skill} · {q.difficulty} · {!standalone && q.dataset + " · "}
                 {q.mode}
             </p>
-            {q.prerequisites.map((id) => (
-                <Link key={id} to={"/" + id}>
-                    Suggested first · {course.quests.find((x) => x.id === id)?.title}
-                </Link>
-            ))}
+            {(q.prerequisites.length > 0 || pathNext) && (
+                <nav className="practice-path" aria-label="Practice path">
+                    {q.prerequisites.map((id) => (
+                        <Link key={id} to={"/" + id}>
+                            Suggested first · {course.quests.find((x) => x.id === id)?.title}
+                        </Link>
+                    ))}
+                    {pathNext && (
+                        <Link to={"/" + pathNext.id}>
+                            Next · {pathNext.difficulty} · {pathNext.title}
+                        </Link>
+                    )}
+                </nav>
+            )}
             <div className="desk">
                 <article className="brief">
                     <div className="panel-heading">

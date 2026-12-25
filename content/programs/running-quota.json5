@@ -1,0 +1,37 @@
+{
+    kind: "routine",
+    difficulty: "Debug",
+    title: "Repair a cumulative allowance",
+    task: "Repair the SQL function billed_units(p_route text, free_units bigint) RETURNS TABLE(seq integer, charged bigint). scans(route text, seq integer, units integer) holds ('A',1,4),('A',2,6),('A',3,3),('B',1,9). Each route gets a single nonnegative allowance. Consume it in seq order. Return the billable units of each scan, including zero charges, sorted by seq. The sum of earlier consumption reduces the free amount still available. Return no rows for an unknown route.",
+    hints: [
+        "Find how many units exceed the allowance by the end of each scan.",
+        "Cap the cumulative excess at the size of the current scan so that previous billed units are not charged twice.",
+    ],
+    solution: "CREATE FUNCTION billed_units(p_route text, free_units bigint)\nRETURNS TABLE(seq integer, charged bigint) LANGUAGE sql AS $$\n    SELECT s.seq, least(s.units::bigint,\n        greatest(sum(s.units) OVER (ORDER BY s.seq) - free_units, 0))\n    FROM scans s WHERE s.route=p_route ORDER BY s.seq\n$$;",
+    review: "An allowance belongs to the trip. Applying it independently to every row repeatedly gives away the first few units.",
+    setup: "CREATE TABLE scans(route text,seq integer,units integer,PRIMARY KEY(route,seq)); INSERT INTO scans VALUES ('A',1,4),('A',2,6),('A',3,3),('B',1,9);",
+    checks: [
+        {
+            label: "A scan partially consumes the remaining allowance",
+            sql: "SELECT array_agg(seq||':'||charged ORDER BY ordinality)=ARRAY['1:0','2:3','3:3'] FROM billed_units('A',7) WITH ORDINALITY;",
+        },
+        {
+            label: "Exact boundary",
+            sql: "SELECT array_agg(charged ORDER BY ordinality)=ARRAY[0,0,3]::bigint[] FROM billed_units('A',10) WITH ORDINALITY;",
+        },
+        {
+            label: "Each route has its own allowance",
+            sql: "SELECT count(*)=1 AND min(charged)=2 FROM billed_units('B',7);",
+        },
+        { label: "No matching route", sql: "SELECT NOT EXISTS (SELECT FROM billed_units('unknown',5));" },
+        {
+            label: "Additional scan and zero allowance",
+            sql: "INSERT INTO scans VALUES ('A',5,12); SELECT array_agg(charged ORDER BY ordinality)=ARRAY[4,6,3,12]::bigint[] FROM billed_units('A',0) WITH ORDINALITY;",
+        },
+        {
+            label: "Updated cumulative charge",
+            sql: "SELECT array_agg(charged ORDER BY ordinality)=ARRAY[0,0,0,10]::bigint[] FROM billed_units('A',15) WITH ORDINALITY;",
+        },
+    ],
+    starter: "CREATE FUNCTION billed_units(p_route text, free_units bigint)\nRETURNS TABLE(seq integer, charged bigint) LANGUAGE sql AS $$\n    SELECT s.seq, greatest(s.units-free_units,0)\n    FROM scans s WHERE s.route=p_route ORDER BY s.seq\n$$;",
+}

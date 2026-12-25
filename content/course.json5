@@ -378,4 +378,29 @@
         act: "Production evidence",
         guide: "Query the supplied rehearsal records. Return exact evidence for the operator and consider how missing observations affect the decision.",
     },
+    {
+        track: "Reports",
+        area: "Mixed",
+        set: "reconciliation",
+        format: "result",
+        act: "Receipt reconciliation",
+        guide: "Decide where each amount can be counted once. Keep order and payment states separate.",
+    },
+    {
+        track: "Programs",
+        act: "Repair the implementation",
+        include: ["paired-address", "prefix-repair", "lock-strength", "grant-repair", "running-quota", "refund-repair"],
+    },
+    {
+        track: "Programs",
+        act: "Independent retests",
+        include: [
+            "research-observations",
+            "telemetry-deltas",
+            "specimen-snapshot",
+            "journal-access",
+            "flight-connection",
+            "library-amnesty",
+        ],
+    },
 ]

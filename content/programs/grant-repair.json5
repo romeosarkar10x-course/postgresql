@@ -1,0 +1,36 @@
+{
+    kind: "operations",
+    difficulty: "Debug",
+    title: "Remove a sequence privilege leak",
+    task: "Repair the starter grants for dispatch_no, a sequence starting at 100. PUBLIC already has schema USAGE on counter and ALL privileges on this sequence. Allow PUBLIC to obtain a new number and call currval, but deny direct reads of the sequence relation and administrative setval calls. Leave the unrelated sequence audit_no private and maintain the owner's administrative access to both sequences.",
+    hints: [
+        "Sequence privileges overlap. Check which privilege permits changing the sequence position and which permits reading the underlying relation.",
+        "Remove the initial broad grant before granting the one privilege needed for nextval and currval.",
+    ],
+    solution: "REVOKE ALL ON SEQUENCE dispatch_no FROM PUBLIC;\nGRANT USAGE ON SEQUENCE dispatch_no TO PUBLIC;",
+    review: "UPDATE allows setval, and SELECT allows reading sequence state directly. USAGE alone permits allocation and session-local current values.",
+    setup: "GRANT USAGE ON SCHEMA counter TO PUBLIC; CREATE SEQUENCE dispatch_no START 100; CREATE SEQUENCE audit_no START 900; GRANT ALL ON SEQUENCE dispatch_no TO PUBLIC;",
+    checks: [
+        {
+            label: "Allow allocation without changing other objects",
+            sql: "SELECT EXISTS (SELECT FROM aclexplode(coalesce(relacl,acldefault('S',relowner))) WHERE grantee=0 AND privilege_type='USAGE') FROM pg_class WHERE oid='dispatch_no'::regclass;",
+        },
+        {
+            label: "No public state reads or resets",
+            sql: "SELECT NOT EXISTS (SELECT FROM aclexplode(coalesce(relacl,acldefault('S',relowner))) WHERE grantee=0 AND privilege_type IN ('SELECT','UPDATE')) FROM pg_class WHERE oid='dispatch_no'::regclass;",
+        },
+        {
+            label: "Private audit sequence",
+            sql: "SELECT NOT EXISTS (SELECT FROM aclexplode(coalesce(relacl,acldefault('S',relowner))) WHERE grantee=0) FROM pg_class WHERE oid='audit_no'::regclass;",
+        },
+        {
+            label: "Owner can administer both sequences",
+            sql: "SELECT setval('dispatch_no',402,true)=402 AND setval('audit_no',902,true)=902;",
+        },
+        {
+            label: "Both sequences continue from the owner's settings",
+            sql: "SELECT nextval('dispatch_no')=403 AND nextval('audit_no')=903;",
+        },
+    ],
+    starter: "REVOKE UPDATE ON SEQUENCE dispatch_no FROM PUBLIC; GRANT USAGE ON SEQUENCE dispatch_no TO PUBLIC;",
+}

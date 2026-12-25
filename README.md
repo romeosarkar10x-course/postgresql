@@ -18,7 +18,7 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Notes**, then submit your concluding query. The field guide, progressive hints and worked solution are available at
 any point.
 
-- **Navigation.** The quest log lists 505 exercises across 12 skills. Filter by assessment, skill, difficulty or
+- **Navigation.** The quest log lists 519 exercises across 12 skills. Filter by assessment, skill, difficulty or
   progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
   studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** SQL workbench quests have their own tables and two independent database sessions. Use **Run
@@ -52,10 +52,27 @@ review. The worked review lets you evaluate the reasoning in your notes.
 
 ### Practice and independent retests
 
-Practice adds ten market audits. Drills adds four sets of five reports. Filter the quest log by skill, difficulty or
-progress. Read the worked example in a focused drill's field guide, repair the debugging starter, then try the
-independent desk and return later for the theatre retest. Suggested prerequisites never lock the editor. Ticketing uses
-venues, events and tickets. Rebuilding a large theatre lab adds 60,000 tickets to that quest alone.
+Each skill has a four-step path. Search for an ID below. Start with a **Focused** exercise and open its **Field guide**
+for a worked example. Follow the link above the brief to **Debug** a broken starter. Try **Independent** from a blank
+editor. Come back later to **Transfer** the skill to a different schema. You can enter at any step.
+
+| Skill              | Focused            | Debug                | Independent          | Transfer                |
+| ------------------ | ------------------ | -------------------- | -------------------- | ----------------------- |
+| Fundamentals       | `guest-label`      | `null-audit`         | `priority-list`      | `ticket-fees`           |
+| Joins              | `neighbors`        | `event-union`        | `both-events`        | `vacant-shows`          |
+| Analytics          | `ordered-bag`      | `paid-median`        | `price-steps`        | `seat-revenue`          |
+| Advanced           | `next-page`        | `first-event`        | `top-two`            | `venue-tree`            |
+| Types              | `ferry-list`       | `berth-clash`        | `local-days`         | `guest-tags`            |
+| Mixed              | `match-mixed`      | `repair-line-credit` | `district-exposure`  | `venue-statements`      |
+| Modeling           | `paired-reference` | `paired-address`     | `vendor-links`       | `research-observations` |
+| Plans              | `folded-lookup`    | `prefix-repair`      | `normalized-address` | `telemetry-deltas`      |
+| Transactions       | `key-share`        | `lock-strength`      | `hold-dispatch`      | `specimen-snapshot`     |
+| Operations         | `writer-grants`    | `grant-repair`       | `public-projection`  | `journal-access`        |
+| Server programming | `table-output`     | `running-quota`      | `rate-calendar`      | `flight-connection`     |
+| Writes             | `match-writes`     | `refund-repair`      | `replay-credit`      | `library-amnesty`       |
+
+The first five paths use the ticketing database for their retests. Other retests include an astronomy log, satellite
+telemetry, museum specimens and a library amnesty. Each executable script runs against its own starting schema.
 
 In **Reports**, write SQL from a blank tab or repair a supplied query. The grader runs your query against the visible
 and hidden fixtures. For example, search for `fk-index-audit` to find foreign keys without a suitable index. Then try
@@ -70,10 +87,11 @@ needs a second connection.
 
 | Skill        | Scripts | Try first          | What the grader checks                                                               |
 | ------------ | ------: | ------------------ | ------------------------------------------------------------------------------------ |
-| Modeling     |      12 | `shift-swap`       | A duplicate must fail by default and a deferred swap must succeed.                   |
-| Plans        |      11 | `ordered-receipts` | Inspect the actual index definition and test whether it supports a sort-free lookup. |
-| Transactions |       8 | `busy-dispatch`    | A competing clerk locks a different job on the second run.                           |
-| Operations   |       8 | `restore-serial`   | Resume generated IDs after two separate imports.                                     |
+| Modeling     |      14 | `shift-swap`       | A duplicate must fail by default and a deferred swap must succeed.                   |
+| Plans        |      13 | `ordered-receipts` | Inspect the actual index definition and test whether it supports a sort-free lookup. |
+| Transactions |      10 | `busy-dispatch`    | A competing clerk locks a different job on the second run.                           |
+| Operations   |      10 | `restore-serial`   | Resume generated IDs after two separate imports.                                     |
+| Writes       |       2 | `refund-repair`    | Equal refunds apply once each, and a replay handles new arrivals.                    |
 
 Under **Reports**, the ten unfamiliar Mixed scenarios now use real tables. A saved solution that reconstructs the old
 visible rows with VALUES can fail on hidden data. Keep the query logic and read from the supplied tables. The seven
@@ -87,7 +105,7 @@ Filter **Skill** by **Server programming**. Switch **Assessment** to choose a le
 - **decision** offers 30 multiple-choice cases. Start with `fee-overflow` to predict how integer arithmetic can fail.
 - **matching** offers eight sets. Try `match-contracts` to connect a function’s behavior to its declaration. Use each
   option once. Checking a partial solution is disabled, and choosing an option again moves it to the new row.
-- **program** offers 30 hands-on assignments. Start with `freight-brackets`. Inspect **Starting schema and data**, write
+- **program** offers 32 hands-on assignments. Start with `freight-brackets`. Inspect **Starting schema and data**, write
   the full routine in **SQL definitions**, then choose **Submit program**. Try a load of 49 kg on paper before checking
   your answer. A failed check identifies the behavior to revisit.
 
@@ -245,6 +263,11 @@ To add a topic, copy a similar file, give it a unique lowercase hyphenated name 
 `include` list. The index supplies the track and act. Walkthrough steps default to session A and action `run`, so
 `{ sql: "BEGIN;" }` is enough. JSON5 allows comments, unquoted keys and trailing commas. Run `pnpm test` to validate the
 course, then restart the server or rebuild the Compose app to load changes.
+
+For a practice path that spans several tracks, add four IDs in [paths.json5](content/paths.json5) in Focused, Debug,
+Independent and Transfer order. Supply the worked example for the first field guide. The original Drills files declare
+their prerequisites directly. A Debug script needs a runnable `starter` that fails a behavioral check. Independent and
+Transfer scripts start blank.
 
 For programming exercises, copy [freight-brackets](content/programs/freight-brackets.json5). Each check ends with one
 boolean row. The optional `notifications` list specifies channel and payload strings in delivery order, with an empty

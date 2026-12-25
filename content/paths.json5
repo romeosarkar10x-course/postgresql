@@ -1,0 +1,30 @@
+[
+    {
+        steps: ["paired-reference", "paired-address", "vendor-links", "research-observations"],
+        example: "For a parent keyed by (shop, slip), FOREIGN KEY (shop, slip) REFERENCES receipt(shop, slip) checks (2,9) against one parent row. Separate checks for shop 2 and slip 9 could pass even when that pair never occurred.",
+    },
+    {
+        steps: ["match-writes", "refund-repair", "replay-credit", "library-amnesty"],
+        example: "INSERT INTO claims(id) VALUES (7) ON CONFLICT DO NOTHING RETURNING id returns 7 once when id is a fresh primary key. It returns no rows on a retry. A following update can consume only the returned keys.",
+    },
+    {
+        steps: ["folded-lookup", "prefix-repair", "normalized-address", "telemetry-deltas"],
+        example: "An index on (shop, tick) orders ticks separately within each shop. WHERE shop = 3 ORDER BY tick can read one ordered slice. ORDER BY tick across all shops can still need a sort.",
+    },
+    {
+        steps: ["key-share", "lock-strength", "hold-dispatch", "specimen-snapshot"],
+        example: "If A runs BEGIN and SELECT * FROM jobs WHERE id=7 FOR UPDATE, B can still read job 7 with plain SELECT. A conflicting UPDATE waits until A ends its transaction. NOWAIT on a conflicting locking read instead reports 55P03.",
+    },
+    {
+        steps: ["writer-grants", "grant-repair", "public-projection", "journal-access"],
+        example: "GRANT USAGE ON SCHEMA shop TO reader allows name lookup. GRANT SELECT (id) ON shop.sales TO reader then permits SELECT id. Selecting price still fails unless another grant supplies that privilege.",
+    },
+    {
+        steps: ["table-output", "running-quota", "rate-calendar", "flight-connection"],
+        example: "CREATE FUNCTION steps(n int) RETURNS TABLE(k int) LANGUAGE sql AS $$ SELECT generate_series(1,n) $$ produces two rows for SELECT * FROM steps(2). A scalar SQL function with the same final query returns just the first row.",
+    },
+    {
+        steps: ["match-mixed", "repair-line-credit", "district-exposure", "venue-statements"],
+        example: "A receipt worth 12 with two payments of 5 and 7 produces two joined rows. Summing the repeated receipt amount gives 24. Grouping payments by receipt first yields one row with 12 booked and 12 captured.",
+    },
+]

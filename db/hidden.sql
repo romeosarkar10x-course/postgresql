@@ -64,7 +64,9 @@ INSERT INTO
 VALUES
     (905, 906, 'captured', 12),
     (906, 906, 'captured', 5),
-    (907, 906, 'failed', 10);
+    (907, 906, 'failed', 10),
+    (908, 907, 'captured', 4),
+    (909, 907, 'captured', 4);
 
 INSERT INTO
     order_items

@@ -393,6 +393,18 @@ main {
     font-size: 0.93rem;
     margin: 0.25rem 0 1.35rem;
 }
+.practice-path {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    font-size: 0.875rem;
+    margin: -0.4rem 0 1rem;
+}
+.practice-path a {
+    color: #386449;
+    text-underline-offset: 0.2em;
+}
 .desk {
     display: grid;
     grid-template-columns: minmax(245px, 0.65fr) minmax(0, 1.5fr);

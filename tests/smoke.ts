@@ -296,7 +296,17 @@ async function exercise() {
                     "CREATE FUNCTION unrelated() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;",
                 );
                 assert(!wrong.passed, id);
+                if (q.difficulty === "Debug") {
+                    const broken = await submit(q.starter);
+                    assert(!broken.passed && !broken.feedback.startsWith("Submit up to"), id + " " + broken.feedback);
+                }
                 const mistakes: Record<string, string> = {
+                    "research-observations": q.solution.replace("photons>=0", "photons>0"),
+                    "telemetry-deltas": q.solution.replace("seq ASC", "seq DESC"),
+                    "specimen-snapshot": q.solution.replace("REPEATABLE READ", "READ COMMITTED"),
+                    "journal-access": q.solution.replace("FORCE ROW LEVEL SECURITY", "NO FORCE ROW LEVEL SECURITY"),
+                    "flight-connection": q.solution.replace("departs>=", "departs>"),
+                    "library-amnesty": q.solution.replace("returned<date", "returned<=date"),
                     "busy-dispatch": "UPDATE job SET taken=true WHERE id=2",
                     "snapshot-ledger": "BEGIN ISOLATION LEVEL REPEATABLE READ",
                     "single-settler": "BEGIN; SELECT pg_advisory_lock(710)",
@@ -354,6 +364,13 @@ async function exercise() {
             }
         }
         const s = await session(id);
+        if (id === "repair-line-credit") {
+            const fixed = await s.action(
+                "submit",
+                "SELECT id merchant_id,0 partial_orders,0 shortfall FROM merchants ORDER BY id",
+            );
+            assert(!fixed.passed && fixed.feedback.includes("Hidden fixture"), fixed.feedback);
+        }
         if (id === "meter-rollover") {
             const fixed = await s.action(
                 "submit",

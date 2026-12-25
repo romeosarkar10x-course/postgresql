@@ -1,0 +1,38 @@
+{
+    kind: "transactions",
+    difficulty: "Debug",
+    title: "Relax an overstrong parent lock",
+    task: "Session A must reserve vendor 1 for a later non-key update while still allowing B to insert a referencing order. vendors(id integer PRIMARY KEY, rating integer) has (1,7),(2,6). orders(id integer PRIMARY KEY, vendor_id integer REFERENCES vendors) starts empty. Repair the starter to keep a row lock that blocks another non-key update but permits a KEY SHARE check on vendor 1. Do not change the rows or lock vendor 2. Leave A's transaction open for verification.",
+    hints: [
+        "A foreign key check takes a KEY SHARE lock on its parent row.",
+        "Choose a row-lock mode that conflicts with another NO KEY UPDATE while allowing KEY SHARE.",
+    ],
+    solution: "BEGIN; SELECT id FROM vendors WHERE id=1 FOR NO KEY UPDATE;",
+    review: "FOR UPDATE conflicts even with the weaker lock a foreign key check needs. FOR NO KEY UPDATE protects a non-key edit without blocking that reference.",
+    setup: "CREATE TABLE vendors(id integer PRIMARY KEY,rating integer); INSERT INTO vendors VALUES (1,7),(2,6); CREATE TABLE orders(id integer PRIMARY KEY,vendor_id integer REFERENCES vendors);",
+    checks: [
+        {
+            label: "B can take a key-share lock and add an order",
+            sql: "SELECT id FROM vendors WHERE id=1 FOR KEY SHARE NOWAIT; INSERT INTO orders VALUES (20,1); SELECT count(*)=1 FROM orders;",
+            peer: true,
+        },
+        {
+            label: "B cannot reserve vendor 1 for another non-key change",
+            sql: "DO $$ BEGIN PERFORM id FROM vendors WHERE id=1 FOR NO KEY UPDATE NOWAIT; RAISE EXCEPTION 'Expected 55P03'; EXCEPTION WHEN SQLSTATE '55P03' THEN NULL; END $$; SELECT true;",
+            peer: true,
+        },
+        {
+            label: "B can take a stronger lock on the unrelated vendor",
+            sql: "SELECT id=2 FROM vendors WHERE id=2 FOR UPDATE NOWAIT;",
+            peer: true,
+        },
+        { label: "A has made no rating changes", sql: "SELECT array_agg(rating ORDER BY id)=ARRAY[7,6] FROM vendors;" },
+        { label: "Release A", sql: "ROLLBACK; SELECT true;" },
+        {
+            label: "The reference survives and the parent is free",
+            sql: "SELECT id FROM vendors WHERE id=1 FOR UPDATE NOWAIT; SELECT vendor_id=1 FROM orders WHERE id=20;",
+            peer: true,
+        },
+    ],
+    starter: "BEGIN; SELECT id FROM vendors WHERE id=1 FOR UPDATE;",
+}

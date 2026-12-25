@@ -1,0 +1,25 @@
+[
+    [
+        "repair-line-credit",
+        "Repair the partial capture count",
+        "For each merchant return merchant_id, partial_orders and shortfall. Count paid orders whose captured payments total more than zero but less than the order total. Sum the unpaid differences for those orders only. Return zeros when none qualify. Sort by merchant_id. Repair the starter, which classifies individual instalments.",
+        "WITH c AS (SELECT order_id,sum(amount) paid FROM payments WHERE status='captured' GROUP BY order_id), p AS (SELECT merchant_id,total-paid gap FROM orders JOIN c ON c.order_id=orders.id WHERE status='paid' AND paid>0 AND paid<total) SELECT m.id merchant_id,count(p.gap) partial_orders,coalesce(sum(p.gap),0) shortfall FROM merchants m LEFT JOIN p ON p.merchant_id=m.id GROUP BY m.id ORDER BY m.id",
+        "Consider two equal captures that together pay a receipt in full.",
+        "Compare the sum of captured payments for one order with its total before grouping by merchant.",
+        "The starter treats every small instalment as a separate shortfall. Counting distinct orders alone still leaves the sum inflated.",
+        "market",
+        "Debug",
+        "SELECT m.id merchant_id,count(p.id) partial_orders,coalesce(sum(o.total-p.amount) FILTER (WHERE p.id IS NOT NULL),0) shortfall FROM merchants m LEFT JOIN orders o ON o.merchant_id=m.id AND o.status='paid' LEFT JOIN payments p ON p.order_id=o.id AND p.status='captured' AND p.amount>0 AND p.amount<o.total GROUP BY m.id ORDER BY m.id",
+    ],
+    [
+        "district-exposure",
+        "Locate the largest outstanding balance",
+        "Return district, merchant_id and exposure for the merchant with the largest positive exposure in each district. For each paid order subtract the sum of its captured payments from its total, then treat a negative difference as zero. A missing payment counts as zero captured. Sum these amounts per merchant. Break ties by the smallest merchant ID, omit districts with no exposure and order by district.",
+        "WITH c AS (SELECT order_id,sum(amount) captured FROM payments WHERE status='captured' GROUP BY order_id), b AS (SELECT m.district,m.id merchant_id,sum(greatest(o.total-coalesce(c.captured,0),0)) exposure FROM merchants m JOIN orders o ON o.merchant_id=m.id LEFT JOIN c ON c.order_id=o.id WHERE o.status='paid' GROUP BY m.district,m.id) SELECT DISTINCT ON (district) district,merchant_id,exposure FROM b WHERE exposure>0 ORDER BY district,exposure DESC,merchant_id",
+        "An overpayment on one receipt must not erase another receipt’s shortfall.",
+        "Clamp the difference before summing by merchant. Rank merchants only after that sum.",
+        "A district-wide net total can conceal exposure. Selecting a winner also needs a stable tie-breaker.",
+        "market",
+        "Independent",
+    ],
+]

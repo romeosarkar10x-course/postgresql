@@ -1,0 +1,43 @@
+{
+    kind: "operations",
+    difficulty: "Transfer",
+    title: "Separate published papers from drafts",
+    task: "A journal runs as the ordinary table owner. papers(id integer PRIMARY KEY, status text NOT NULL, body text NOT NULL) contains (1,'published','Atlas'),(2,'draft','Orbit'),(3,'withdrawn','Tides'). Enable and force row security. Allow reads of published and draft papers only. Allow inserts only as drafts. Allow updates to drafts only, keeping them drafts. Disallow all deletes, even for drafts. Preserve every existing paper. The verifier uses the current owner and inspects the full table at the end.",
+    hints: [
+        "Build a permission matrix for each command. A readable published row must still be protected from edits.",
+        "Use command-specific policies, check both old and new states for updates, and leave DELETE without an applicable policy.",
+    ],
+    solution: "ALTER TABLE papers ENABLE ROW LEVEL SECURITY;\nALTER TABLE papers FORCE ROW LEVEL SECURITY;\nCREATE POLICY readers ON papers FOR SELECT USING (status IN ('draft','published'));\nCREATE POLICY submissions ON papers FOR INSERT WITH CHECK (status='draft');\nCREATE POLICY revisions ON papers FOR UPDATE USING (status='draft') WITH CHECK (status='draft');",
+    review: "Permissive policies combine with OR for each command. Reusing a broad read policy for every command could accidentally authorize changes to published work.",
+    setup: "CREATE TABLE papers(id integer PRIMARY KEY,status text NOT NULL,body text NOT NULL); INSERT INTO papers VALUES (1,'published','Atlas'),(2,'draft','Orbit'),(3,'withdrawn','Tides');",
+    checks: [
+        {
+            label: "Forced owner policies and visible titles",
+            sql: "SELECT relrowsecurity AND relforcerowsecurity AND (SELECT array_agg(body ORDER BY id)=ARRAY['Atlas','Orbit'] FROM papers) FROM pg_class WHERE oid='papers'::regclass;",
+        },
+        {
+            label: "New draft and valid edits",
+            sql: "INSERT INTO papers VALUES (4,'draft','Frost'); UPDATE papers SET body=body||'!' WHERE id IN (1,2,3,4); SELECT array_agg(body ORDER BY id)=ARRAY['Atlas','Orbit!','Frost!'] FROM papers;",
+        },
+        {
+            label: "Refuse direct publication",
+            sql: "DO $$ BEGIN INSERT INTO papers VALUES (5,'published','Wind'); RAISE EXCEPTION 'Expected 42501'; EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Refuse a draft-to-publication change",
+            sql: "DO $$ BEGIN UPDATE papers SET status='published' WHERE id=2; RAISE EXCEPTION 'Expected 42501'; EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Refuse hidden inserts",
+            sql: "DO $$ BEGIN INSERT INTO papers VALUES (6,'withdrawn','Ash'); RAISE EXCEPTION 'Expected 42501'; EXCEPTION WHEN SQLSTATE '42501' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "No permitted deletes",
+            sql: "WITH gone AS (DELETE FROM papers RETURNING id) SELECT count(*)=0 FROM gone;",
+        },
+        {
+            label: "Original hidden data and all authorized edits survive",
+            sql: "ALTER TABLE papers DISABLE ROW LEVEL SECURITY; SELECT array_agg(id||':'||status||':'||body ORDER BY id)=ARRAY['1:published:Atlas','2:draft:Orbit!','3:withdrawn:Tides','4:draft:Frost!'] FROM papers;",
+        },
+    ],
+}

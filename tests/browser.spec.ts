@@ -243,3 +243,22 @@ test("a competing transaction changes the correct claim on replay", async ({ pag
     await button(page, "Submit script").click();
     await expect(page.locator("#quest-state")).toHaveText("Completed");
 });
+
+test("follow a modeling path, repair its starter and open an independent retest", async ({ page }) => {
+    const q = quests.find((q) => q.id === "paired-address")!;
+    await page.goto("/#/paired-reference");
+    const path = page.getByRole("navigation", { name: "Practice path" });
+    await path.getByText(/Next · Debug/).click();
+    const input = page.getByLabel("SQL script");
+    await expect(input).toHaveValue(q.starter);
+    await button(page, "Submit script").click();
+    await expect(page.locator(".decision [role=status]")).not.toBeEmpty();
+    await input.fill(q.solution);
+    await button(page, "Submit script").click();
+    await expect(page.locator("#quest-state")).toHaveText("Completed");
+    await path.getByText(/Next · Independent/).click();
+    await expect(input).toHaveValue("");
+    await path.getByText(/Next · Transfer/).click();
+    await expect(page).toHaveURL(/research-observations$/);
+    await expect(input).toHaveValue("");
+});

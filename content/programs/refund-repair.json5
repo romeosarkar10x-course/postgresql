@@ -1,0 +1,38 @@
+{
+    kind: "writes",
+    difficulty: "Debug",
+    title: "Correct a double-counted refund import",
+    task: "Repair the script. wallets(id integer PRIMARY KEY, cents integer) contains (1,100),(2,80),(3,5). refunds(id integer PRIMARY KEY, wallet_id integer, cents integer, applied boolean) holds two equal unapplied credits of 15 for wallet 1, an already applied 40 for wallet 2 and an unapplied 9 for missing wallet 4. Credit each unapplied refund exactly once if its wallet exists and mark only those refunds applied. Keep every row and all original amounts. Reruns must be safe when more refunds and wallets appear.",
+    hints: [
+        "Multiple refund rows can correspond to one target wallet. Equal amounts still represent different credits.",
+        "Use a data-modifying CTE to mark eligible rows, then group its RETURNING rows by wallet before applying the credits.",
+    ],
+    solution: "WITH posted AS (\n    UPDATE refunds r SET applied=true\n    WHERE NOT applied AND EXISTS (SELECT FROM wallets w WHERE w.id=r.wallet_id)\n    RETURNING wallet_id,cents\n), credits AS (\n    SELECT wallet_id,sum(cents) total FROM posted GROUP BY wallet_id\n)\nUPDATE wallets w SET cents=w.cents+c.total FROM credits c WHERE w.id=c.wallet_id;",
+    review: "UPDATE FROM changes a target row only once even if several source rows join to it. Aggregate by wallet while keeping every refund in the sum.",
+    setup: "CREATE TABLE wallets(id integer PRIMARY KEY,cents integer);\nINSERT INTO wallets VALUES (1,100),(2,80),(3,5);\nCREATE TABLE refunds(id integer PRIMARY KEY,wallet_id integer,cents integer,applied boolean);\nINSERT INTO refunds VALUES (11,1,15,false),(12,1,15,false),(13,2,40,true),(14,4,9,false);",
+    checks: [
+        {
+            label: "Both equal credits apply and unrelated balances survive",
+            sql: "SELECT array_agg(id||':'||cents ORDER BY id)=ARRAY['1:130','2:80','3:5'] FROM wallets;",
+        },
+        {
+            label: "Missing wallet remains pending",
+            sql: "SELECT array_agg(id||':'||wallet_id||':'||cents||':'||applied::text ORDER BY id)=ARRAY['11:1:15:true','12:1:15:true','13:2:40:true','14:4:9:false'] FROM refunds;",
+        },
+        {
+            label: "Replay cannot pay twice",
+            sql: "SELECT array_agg(cents ORDER BY id)=ARRAY[130,80,5] FROM wallets;",
+            rerun: true,
+        },
+        {
+            label: "A new wallet and several new credits",
+            sql: "INSERT INTO wallets VALUES (4,20); INSERT INTO refunds VALUES (15,2,7,false),(16,2,13,false),(17,1,5,false); SELECT true;",
+        },
+        {
+            label: "Rerun processes only newly eligible refunds",
+            sql: "SELECT array_agg(cents ORDER BY id)=ARRAY[135,100,5,29] AND (SELECT count(*)=7 AND bool_and(applied) FROM refunds) FROM wallets;",
+            rerun: true,
+        },
+    ],
+    starter: "UPDATE wallets w SET cents=w.cents+r.cents\nFROM refunds r WHERE r.wallet_id=w.id AND NOT r.applied;\nUPDATE refunds r SET applied=true\nWHERE NOT applied AND EXISTS (SELECT FROM wallets w WHERE w.id=r.wallet_id);",
+}

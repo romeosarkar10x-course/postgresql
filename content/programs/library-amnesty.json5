@@ -1,0 +1,41 @@
+{
+    kind: "writes",
+    difficulty: "Transfer",
+    title: "Archive a library amnesty",
+    task: "loans(id integer PRIMARY KEY, patron text, returned date, fine integer) contains (1,'M','2025-04-30',8),(2,'M','2025-05-01',9),(3,'N',NULL,6),(4,'P','2025-04-02',0),(5,'P','2025-03-11',7). Empty waivers(loan_id integer PRIMARY KEY, patron text, original_fine integer) is the audit log. For each positive fine returned strictly before May 1, 2025, record its original amount and patron once, then set that fine to zero. Preserve all other fields and rows. On replay skip any loan ID already in waivers, even if a new fine was assessed on it. The verifier adds more loans and replays your script.",
+    hints: [
+        "Find a way to distinguish an audit row created by this run from a waiver recorded earlier.",
+        "The set of IDs returned from an INSERT with conflict handling can drive the update.",
+    ],
+    solution: "WITH waived AS (\n    INSERT INTO waivers(loan_id,patron,original_fine)\n    SELECT id,patron,fine FROM loans\n    WHERE returned<date '2025-05-01' AND fine>0\n    ON CONFLICT (loan_id) DO NOTHING\n    RETURNING loan_id\n)\nUPDATE loans SET fine=0 FROM waived WHERE loans.id=waived.loan_id;",
+    review: "Reading from the entire audit table would also erase later fines on previously waived loans. Restrict the change to the identifiers just recorded.",
+    setup: "CREATE TABLE loans(id integer PRIMARY KEY,patron text,returned date,fine integer);\nINSERT INTO loans VALUES (1,'M','2025-04-30',8),(2,'M','2025-05-01',9),(3,'N',NULL,6),(4,'P','2025-04-02',0),(5,'P','2025-03-11',7);\nCREATE TABLE waivers(loan_id integer PRIMARY KEY,patron text,original_fine integer);",
+    checks: [
+        {
+            label: "Archive only eligible original charges",
+            sql: "SELECT array_agg(loan_id||':'||patron||':'||original_fine ORDER BY loan_id)=ARRAY['1:M:8','5:P:7'] FROM waivers;",
+        },
+        {
+            label: "Keep dates, patrons, boundary and outstanding loans",
+            sql: "SELECT array_agg(id||':'||patron||':'||coalesce(to_char(returned,'YYYYMMDD'),'-')||':'||fine ORDER BY id)=ARRAY['1:M:20250430:0','2:M:20250501:9','3:N:-:6','4:P:20250402:0','5:P:20250311:0'] FROM loans;",
+        },
+        {
+            label: "No extra waiver on direct replay",
+            sql: "SELECT count(*)=2 AND sum(original_fine)=15 FROM waivers;",
+            rerun: true,
+        },
+        {
+            label: "New fines and a newly returned book",
+            sql: "UPDATE loans SET fine=11 WHERE id=1; UPDATE loans SET returned='2025-04-29' WHERE id=3; INSERT INTO loans VALUES (6,'P','2025-04-30',7),(7,'Q','2025-05-10',8); SELECT true;",
+        },
+        {
+            label: "Previously waived loan keeps a later charge",
+            sql: "SELECT array_agg(fine ORDER BY id)=ARRAY[11,9,0,0,0,0,8] FROM loans;",
+            rerun: true,
+        },
+        {
+            label: "History survives and two new waivers are recorded",
+            sql: "SELECT array_agg(loan_id||':'||patron||':'||original_fine ORDER BY loan_id)=ARRAY['1:M:8','3:N:6','5:P:7','6:P:7'] FROM waivers;",
+        },
+    ],
+}

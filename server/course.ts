@@ -1,5 +1,5 @@
 import { readProgram } from "./programs.ts";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import JSON5 from "json5";
 import { z } from "zod";
@@ -137,7 +137,8 @@ export function loadCourse(root = "content"): Quest[] {
         const { track, act, include } = entry;
         return include.map((id) => {
             if (track === "Programs") {
-                const { title, task, setup, solution, review, hints, kind, peerSetup } = readProgram(root, id);
+                const { title, task, setup, solution, review, hints, kind, peerSetup, difficulty, starter } =
+                    readProgram(root, id);
                 return questsSchema.element.parse({
                     id,
                     track,
@@ -155,10 +156,11 @@ export function loadCourse(root = "content"): Quest[] {
                         plans: "Plans",
                         transactions: "Transactions",
                         operations: "Operations",
+                        writes: "Writes",
                     }[kind],
                     skill: act,
-                    difficulty: "Independent",
-                    starter: "",
+                    difficulty,
+                    starter: starter ?? "",
                     scene: "Submit SQL for a fresh PostgreSQL 17 database.",
                     lesson: [
                         kind === "routine"
@@ -175,6 +177,24 @@ export function loadCourse(root = "content"): Quest[] {
     for (const { id } of quests) {
         if (ids.has(id)) throw new Error(`Duplicate quest ID in course.json5: ${id}`);
         ids.add(id);
+    }
+    const paths = join(root, "paths.json5");
+    if (existsSync(paths)) {
+        const pathSchema = z.object({ steps: z.tuple([slug, slug, slug, slug]), example: text });
+        const byId = new Map(quests.map((q) => [q.id, q]));
+        for (const { steps, example } of read(paths, pathSchema.array())) {
+            for (const [i, id] of steps.entries()) {
+                const quest = byId.get(id);
+                if (
+                    !quest ||
+                    quest.area !== byId.get(steps[0])?.area ||
+                    quest.difficulty !== ["Focused", "Debug", "Independent", "Transfer"][i]
+                )
+                    throw Error("Invalid practice path at " + id);
+                if (i === 0) quest.lesson.unshift(example);
+                else quest.prerequisites.push(steps[i - 1]!);
+            }
+        }
     }
     return quests;
 }

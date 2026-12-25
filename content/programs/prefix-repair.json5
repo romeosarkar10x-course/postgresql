@@ -1,0 +1,32 @@
+{
+    kind: "plans",
+    difficulty: "Debug",
+    title: "Restore folded prefix search",
+    task: "Repair the B-tree label_prefix on labels(id integer, name text). The search is WHERE lower(name) LIKE 'box-002%'. Use the text_pattern_ops operator class to retain bytewise prefix ordering regardless of database locale. Index the exact search expression on all rows. Labels 1 through 3000 are named 'Box-' followed by their four-digit zero-padded ID. Checks discourage sequential scans to test whether a prefix can bound an index scan.",
+    hints: [
+        "The planner compares the indexed expression with the expression on the left of LIKE.",
+        "Apply the pattern operator class to the folded value, keeping the original stored name intact.",
+    ],
+    solution: "CREATE INDEX label_prefix ON labels (lower(name) text_pattern_ops);",
+    review: "An index ordered by the raw name cannot directly limit the search on lower(name). A compatible operator class lets the planner derive prefix bounds.",
+    setup: "CREATE TABLE labels(id integer,name text); INSERT INTO labels SELECT n,'Box-'||lpad(n::text,4,'0') FROM generate_series(1,3000) n; ANALYZE labels;",
+    checks: [
+        {
+            label: "Full single-key B-tree with the pattern class",
+            sql: "SELECT i.indisvalid AND i.indpred IS NULL AND i.indnkeyatts=1 AND a.amname='btree' AND o.opcname='text_pattern_ops' FROM pg_index i JOIN pg_opclass o ON o.oid=i.indclass[0] JOIN pg_am a ON a.oid=o.opcmethod WHERE i.indexrelid='label_prefix'::regclass AND i.indrelid='labels'::regclass;",
+        },
+        {
+            label: "Prefix produces an index condition",
+            sql: "DO $$ DECLARE plan_doc jsonb; BEGIN\n    SET LOCAL enable_seqscan=off;\n    EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT id FROM labels WHERE lower(name) LIKE 'box-002%'$query$ INTO plan_doc;\n    IF NOT (plan_doc @? '$.**.\"Index Name\" ? (@ == \"label_prefix\")' AND (plan_doc @? '$.**.\"Index Cond\"')) THEN\n        RAISE EXCEPTION 'Expected a usable index path';\n    END IF;\nEND $$; SELECT true;",
+        },
+        {
+            label: "Exact initial matches",
+            sql: "SELECT count(*)=10 AND min(id)=20 AND max(id)=29 FROM labels WHERE lower(name) LIKE 'box-002%';",
+        },
+        {
+            label: "Mixed-case addition and a non-prefix",
+            sql: "INSERT INTO labels VALUES (3001,'bOX-002x'),(3002,'aBox-002x'); SELECT count(*)=11 AND max(id)=3001 FROM labels WHERE lower(name) LIKE 'box-002%';",
+        },
+    ],
+    starter: "CREATE INDEX label_prefix ON labels (name text_pattern_ops);",
+}

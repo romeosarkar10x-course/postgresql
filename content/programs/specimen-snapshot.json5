@@ -1,0 +1,48 @@
+{
+    kind: "transactions",
+    difficulty: "Transfer",
+    title: "Publish a reproducible specimen count",
+    task: "A museum's specimens(id integer PRIMARY KEY, room text) contains (1,'A'),(2,'A'),(3,'B'). census(room text PRIMARY KEY, specimens_seen bigint) is empty. Start a REPEATABLE READ transaction in A, write one census row per represented room using the current counts, and leave it open. B will move specimen 2 and add a room before the verifier checks whether the source snapshot in A still matches the unpublished census. The verifier commits A and repeats the assignment after clearing the census against a changed collection.",
+    hints: [
+        "Keep the source read and the publication in a single open transaction that can write.",
+        "Populate the census with one grouped INSERT from the live source. The verifier supplies the commit.",
+    ],
+    solution: "BEGIN ISOLATION LEVEL REPEATABLE READ;\nINSERT INTO census(room,specimens_seen)\nSELECT room,count(*) FROM specimens GROUP BY room;",
+    review: "An uncommitted report is private to its writer. A stable snapshot keeps the source and report consistent as other curators commit new work.",
+    setup: "CREATE TABLE specimens(id integer PRIMARY KEY,room text NOT NULL); INSERT INTO specimens VALUES (1,'A'),(2,'A'),(3,'B'); CREATE TABLE census(room text PRIMARY KEY,specimens_seen bigint);",
+    checks: [
+        {
+            label: "B revises the source but cannot see unpublished counts",
+            sql: "UPDATE specimens SET room='B' WHERE id=2; INSERT INTO specimens VALUES (4,'C'); SELECT NOT EXISTS (SELECT FROM census);",
+            peer: true,
+        },
+        {
+            label: "A still sees the original collection",
+            sql: "SELECT current_setting('transaction_isolation')='repeatable read' AND array_agg(room ORDER BY id)=ARRAY['A','A','B'] FROM specimens;",
+        },
+        {
+            label: "A sees its own complete census",
+            sql: "SELECT array_agg(room||':'||specimens_seen ORDER BY room)=ARRAY['A:2','B:1'] FROM census;",
+        },
+        {
+            label: "Publishing exposes later specimen edits to A",
+            sql: "COMMIT; SELECT array_agg(room ORDER BY id)=ARRAY['A','B','B','C'] FROM specimens;",
+        },
+        {
+            label: "B sees the published historical counts",
+            sql: "SELECT array_agg(room||':'||specimens_seen ORDER BY room)=ARRAY['A:2','B:1'] FROM census;",
+            peer: true,
+        },
+        {
+            label: "Prepare a different collection",
+            sql: "DELETE FROM census; INSERT INTO specimens VALUES (5,'C'),(6,'D'); SELECT true;",
+            peer: true,
+        },
+        {
+            label: "Recount all rooms from changed inputs",
+            sql: "SELECT array_agg(room||':'||specimens_seen ORDER BY room)=ARRAY['A:1','B:2','C:2','D:1'] FROM census;",
+            rerun: true,
+        },
+        { label: "End the second run", sql: "ROLLBACK; SELECT NOT EXISTS (SELECT FROM census);" },
+    ],
+}

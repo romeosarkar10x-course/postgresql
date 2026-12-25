@@ -286,3 +286,28 @@ test("every skill offers matching and the four expanded areas run SQL", () => {
     }
     assert.equal(quests.filter((q) => q.dataset === "transfer" && q.area === "Mixed").length, 10);
 });
+
+test("every skill links focused practice to a repair, a blank challenge and a different retest", () => {
+    const quests = loadCourse();
+    const byId = new Map(quests.map((q) => [q.id, q]));
+    const covered = new Set<string>();
+    for (const transfer of quests.filter((q) => q.difficulty === "Transfer" && q.prerequisites.length)) {
+        const independent = byId.get(transfer.prerequisites[0]!)!;
+        const debug = byId.get(independent.prerequisites[0]!)!;
+        const focused = byId.get(debug.prerequisites[0]!)!;
+        assert.equal(focused.difficulty, "Focused");
+        assert(focused.lesson[0]?.length);
+        assert.equal(debug.difficulty, "Debug");
+        assert(debug.starter && debug.starter !== debug.solution);
+        assert.equal(independent.difficulty, "Independent");
+        assert.equal(independent.starter, "");
+        assert.equal(transfer.starter, "");
+        if (transfer.mode === "program") {
+            assert(transfer.setup && transfer.setup !== independent.setup);
+            validateProgram(transfer.solution, readProgram("content", transfer.id).kind);
+        } else assert.notEqual(independent.dataset, transfer.dataset);
+        if (debug.mode === "program") validateProgram(debug.starter, readProgram("content", debug.id).kind);
+        covered.add(transfer.area);
+    }
+    assert.deepEqual(covered, new Set(quests.map((q) => q.area)));
+});

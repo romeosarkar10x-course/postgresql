@@ -10,7 +10,9 @@ await loadModule();
 const text = z.string().min(1);
 const program = z
     .object({
-        kind: z.enum(["routine", "modeling", "plans", "transactions", "operations"]).default("routine"),
+        kind: z.enum(["routine", "modeling", "plans", "transactions", "operations", "writes"]).default("routine"),
+        difficulty: z.enum(["Debug", "Independent", "Transfer"]).default("Independent"),
+        starter: text.optional(),
         peerSetup: text.optional(),
         title: text,
         task: text,
@@ -53,6 +55,7 @@ const ddl = new Set([
 ]);
 const allowed = {
     routine: declarations,
+    writes: new Set(["InsertStmt", "UpdateStmt", "DeleteStmt", "MergeStmt", "SelectStmt"]),
     modeling: ddl,
     plans: new Set(["IndexStmt", "CreateStatsStmt", "VacuumStmt", "AlterTableStmt"]),
     transactions: new Set([

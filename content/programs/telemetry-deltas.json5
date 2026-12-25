@@ -1,0 +1,31 @@
+{
+    kind: "plans",
+    difficulty: "Transfer",
+    title: "Index the largest calibration errors",
+    task: "A satellite sends telemetry(seq integer, expected integer, actual integer, verified boolean). For seq 1 through 4000, expected is 500, actual is 500 + seq%101 - 50 and every fifth sample is verified. Create a partial two-key B-tree called drift_rank to return the eight largest absolute errors among verified samples. The query is SELECT seq FROM telemetry WHERE verified ORDER BY abs(actual-expected) DESC, seq ASC LIMIT 8. It must support an ordered index path without a sort and omit unverified entries. The verifier discourages sequential scans.",
+    hints: [
+        "An error can be large in either direction. Store the magnitude as the first sort key.",
+        "Represent eligibility as the partial predicate. Resolve ties using the second ordered key.",
+    ],
+    solution: "CREATE INDEX drift_rank ON telemetry (abs(actual-expected) DESC,seq ASC) WHERE verified;",
+    review: "A raw measurement cannot represent deviation from a varying expectation. The expression key serves that ordering directly and the partial predicate keeps provisional samples out.",
+    setup: "CREATE TABLE telemetry(seq integer,expected integer,actual integer,verified boolean); INSERT INTO telemetry SELECT n,500,500+n%101-50,n%5=0 FROM generate_series(1,4000) n; ANALYZE telemetry;",
+    checks: [
+        {
+            label: "Valid partial expression index",
+            sql: "SELECT i.indisvalid AND i.indpred IS NOT NULL AND i.indexprs IS NOT NULL AND i.indnkeyatts=2 AND i.indkey[1]=1 AND a.amname='btree' FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid JOIN pg_am a ON a.oid=c.relam WHERE i.indexrelid='drift_rank'::regclass AND i.indrelid='telemetry'::regclass;",
+        },
+        {
+            label: "Top errors need no separate sort",
+            sql: 'DO $$ DECLARE plan_doc jsonb; BEGIN\n    SET LOCAL enable_seqscan=off;\n    EXECUTE $query$EXPLAIN (FORMAT JSON, COSTS OFF) SELECT seq FROM telemetry WHERE verified ORDER BY abs(actual-expected) DESC, seq ASC LIMIT 8$query$ INTO plan_doc;\n    IF NOT (plan_doc @? \'$.**."Index Name" ? (@ == "drift_rank")\' AND (NOT (plan_doc @? \'$.**."Node Type" ? (@ == "Sort" || @ == "Incremental Sort")\'))) THEN\n        RAISE EXCEPTION \'Expected a usable index path\';\n    END IF;\nEND $$; SELECT true;',
+        },
+        {
+            label: "Unverified and unknown rows stay out of the index",
+            sql: "INSERT INTO telemetry VALUES (5001,0,9999,false),(5002,500,900,true),(5003,900,500,true),(5004,1,20000,NULL); ANALYZE telemetry; SELECT reltuples=802 FROM pg_class WHERE oid='drift_rank'::regclass;",
+        },
+        {
+            label: "Opposite errors share a tie broken by sequence",
+            sql: "SELECT array_agg(seq ORDER BY seq)=ARRAY[5002,5003] FROM (SELECT seq FROM telemetry WHERE verified ORDER BY abs(actual-expected) DESC,seq LIMIT 2) top_errors;",
+        },
+    ],
+}

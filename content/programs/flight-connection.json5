@@ -1,0 +1,39 @@
+{
+    kind: "routine",
+    difficulty: "Transfer",
+    title: "Choose a feasible onward flight",
+    task: "Write a PL/pgSQL function onward(inbound integer, destination text, min_layover interval) returning integer. flights(id integer PRIMARY KEY, origin text, dest text, departs timestamptz, arrives timestamptz) contains inbound 10 (A to B arriving 2025-06-01 23:40 UTC), connections 20 and 21 from B to C departing 00:20 UTC next day, 22 at 00:19, and 23 from A to C at 00:20. Return the earliest different flight from the inbound destination to the requested destination departing at least min_layover after arrival, smaller ID on ties. Return NULL for no connection. Raise P0002 for missing inbound and 22023 for a NULL or negative interval.",
+    hints: [
+        "An invalid inbound ID is different from a valid arrival without a connection.",
+        "Use a strict lookup for the inbound row and a separate ordered, non-strict lookup for a qualifying departure.",
+    ],
+    solution: "CREATE FUNCTION onward(inbound integer,destination text,min_layover interval)\nRETURNS integer LANGUAGE plpgsql AS $$\nDECLARE\n    incoming flights%ROWTYPE;\n    next_id integer;\nBEGIN\n    IF min_layover IS NULL OR min_layover<interval '0' THEN\n        RAISE EXCEPTION 'Invalid layover' USING ERRCODE='22023';\n    END IF;\n    SELECT * INTO STRICT incoming FROM flights WHERE id=inbound;\n    SELECT f.id INTO next_id FROM flights f\n    WHERE f.id<>inbound AND f.origin=incoming.dest AND f.dest=destination\n      AND f.departs>=incoming.arrives+min_layover\n    ORDER BY f.departs,f.id LIMIT 1;\n    RETURN next_id;\nEND\n$$;",
+    review: "Adding the interval to the arrival timestamp handles overnight departures. Filtering before ordering avoids a missed flight when the earliest departure is too close.",
+    setup: "CREATE TABLE flights(id integer PRIMARY KEY,origin text,dest text,departs timestamptz,arrives timestamptz);\nINSERT INTO flights VALUES\n(10,'A','B','2025-06-01 20:00+00','2025-06-01 23:40+00'),\n(21,'B','C','2025-06-02 00:20+00','2025-06-02 03:00+00'),\n(20,'B','C','2025-06-02 00:20+00','2025-06-02 03:30+00'),\n(22,'B','C','2025-06-02 00:19+00','2025-06-02 04:00+00'),\n(23,'A','C','2025-06-02 00:20+00','2025-06-02 03:30+00');",
+    checks: [
+        {
+            label: "Overnight equality and ID tie",
+            sql: "SELECT onward(10,'C',interval '40 minutes')=20 AND onward(10,'C',interval '39 minutes')=22;",
+        },
+        {
+            label: "No connection or wrong destination",
+            sql: "SELECT onward(10,'C',interval '41 minutes') IS NULL AND onward(10,'X',interval '0') IS NULL;",
+        },
+        {
+            label: "Missing inbound flight",
+            sql: "DO $$ BEGIN PERFORM onward(99,'C',interval '1 hour'); RAISE EXCEPTION 'Expected P0002'; EXCEPTION WHEN SQLSTATE 'P0002' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Negative connection time",
+            sql: "DO $$ BEGIN PERFORM onward(10,'C',interval '-1 minute'); RAISE EXCEPTION 'Expected 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Unknown layover",
+            sql: "DO $$ BEGIN PERFORM onward(10,'C',NULL); RAISE EXCEPTION 'Expected 22023'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Follow a different inbound and timezone",
+            sql: "INSERT INTO flights VALUES (31,'C','D','2025-06-02 06:45+02','2025-06-02 08:00+02'),(30,'B','D','2025-06-02 04:00+00','2025-06-02 06:00+00'); SELECT onward(20,'D',interval '75 minutes')=31 AND onward(20,'D',interval '76 minutes') IS NULL;",
+        },
+    ],
+}

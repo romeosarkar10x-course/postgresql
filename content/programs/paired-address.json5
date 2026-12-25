@@ -1,0 +1,40 @@
+{
+    kind: "modeling",
+    difficulty: "Debug",
+    title: "Repair an optional address reference",
+    task: "Repair the starter constraint on shipments(id integer PRIMARY KEY, district text, door integer). addresses(district text, door integer) has primary key (district,door) and rows ('N',1),('S',2). Shipment 10 points to ('N',1) and 11 has two NULLs. An address may be completely unknown or a registered pair. Reject partial pairs, preserve existing rows, and clear both address columns when the referenced address is removed. Use a single composite foreign key named shipment_address.",
+    hints: [
+        "Test the case where exactly one part of an address is unknown.",
+        "Choose the composite foreign key match rule that accepts only all-null or fully matched keys.",
+    ],
+    solution: "ALTER TABLE shipments ADD CONSTRAINT shipment_address\nFOREIGN KEY (district,door) REFERENCES addresses(district,door)\nMATCH FULL ON DELETE SET NULL;",
+    review: "MATCH SIMPLE skips the reference check as soon as any key part is NULL. MATCH FULL keeps the unknown pair available without admitting half an address.",
+    setup: "CREATE TABLE addresses(district text,door integer,PRIMARY KEY(district,door));\nINSERT INTO addresses VALUES ('N',1),('S',2);\nCREATE TABLE shipments(id integer PRIMARY KEY,district text,door integer);\nINSERT INTO shipments VALUES (10,'N',1),(11,NULL,NULL);",
+    checks: [
+        {
+            label: "Preserve initial shipments and accept both valid cases",
+            sql: "INSERT INTO shipments VALUES (12,'S',2),(13,NULL,NULL); SELECT array_agg(id ORDER BY id)=ARRAY[10,11,12,13] AND count(*) FILTER (WHERE district IS NULL AND door IS NULL)=2 AND count(*) FILTER (WHERE id=10 AND district='N' AND door=1)=1 FROM shipments;",
+        },
+        {
+            label: "Missing door",
+            sql: "DO $$ BEGIN INSERT INTO shipments VALUES (14,'N',NULL); RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Missing district",
+            sql: "DO $$ BEGIN UPDATE shipments SET district=NULL WHERE id=10; RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Two existing values from different pairs",
+            sql: "DO $$ BEGIN INSERT INTO shipments VALUES (15,'N',2); RAISE EXCEPTION 'Expected 23503'; EXCEPTION WHEN SQLSTATE '23503' THEN NULL; END $$; SELECT true;",
+        },
+        {
+            label: "Parent removal clears both fields without deleting shipments",
+            sql: "DELETE FROM addresses WHERE district='N'; SELECT count(*)=4 AND count(*) FILTER (WHERE id=10 AND district IS NULL AND door IS NULL)=1 AND count(*) FILTER (WHERE id=12 AND district='S' AND door=2)=1 FROM shipments;",
+        },
+        {
+            label: "Validated composite foreign key",
+            sql: "SELECT contype='f' AND convalidated AND cardinality(conkey)=2 AND confrelid='addresses'::regclass FROM pg_constraint WHERE conrelid='shipments'::regclass AND conname='shipment_address';",
+        },
+    ],
+    starter: "ALTER TABLE shipments ADD CONSTRAINT shipment_address\nFOREIGN KEY (district,door) REFERENCES addresses(district,door)\nON DELETE SET NULL;",
+}
