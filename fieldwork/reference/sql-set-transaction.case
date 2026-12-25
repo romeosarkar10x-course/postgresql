@@ -1,0 +1,9 @@
+expect 'safe snapshot settings' 'BEGIN;
+    SET TRANSACTION ISOLATION LEVEL SERIALIZABLE READ ONLY DEFERRABLE;
+    SHOW transaction_isolation;
+    SHOW transaction_read_only;
+    SHOW transaction_deferrable;
+    COMMIT' 'serializable
+on
+on'
+reject 'late isolation change' 25001 'BEGIN; SELECT 1; SET TRANSACTION ISOLATION LEVEL REPEATABLE READ'

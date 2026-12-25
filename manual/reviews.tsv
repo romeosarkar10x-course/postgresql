@@ -52,7 +52,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-constraints-unique-constraints			3	NULL comparisons	optional-code orders	orders	guided	Compare anonymous receipts with and without NULLS NOT DISTINCT
 17.12	ddl-constraints-not-null			3	NULL comparisons	orders	orders	guided	Reject missing quantities even when a check would accept unknown
 17.12	rangetypes-constraint			3	daterange and GiST	orders	orders	guided	Reject overlaps per SKU while accepting neighboring periods
-17.12	sql-set-constraints			3	transactions and composite foreign keys	orders	orders	guided	Force a pending violation and distinguish it from commit failure
+17.12	sql-set-constraints			3	transactions and composite foreign keys	orders reference	orders	guided	Force a pending violation and distinguish it from commit failure
 17.12	ddl-depend			3	foreign keys and views	drop-chain orders views	orders	guided	Trace view dependencies and demonstrate a reversible cascade
 17.12	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 17.12	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
@@ -147,6 +147,16 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-move			3	cursor positions and fetch directions	reference	reference	guided	Predict the next row after repositioning on a new route
 17.12	sql-close			3	cursor lifetime	reference	reference	guided	Verify which cursors remain after individual and collective closure
 17.12	sql-copy			3	CSV quoting and SQL NULL	reference	reference	guided	Round trip a new dataset and diagnose a failed import
+17.12	sql-begin			3	transaction scope	reference	reference	guided	Predict how a late transaction mode change behaves
+17.12	sql-start-transaction			3	isolation levels	reference	reference	guided	Choose transaction modes and verify their lifetime
+17.12	sql-end			3	transaction boundaries	reference	reference	guided	Verify committed rows from a fresh session
+17.12	sql-abort			3	transaction boundaries	reference	reference	guided	Explain which writes ABORT discards
+17.12	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
+17.12	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
+17.12	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
+17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
+17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
+17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
 17.12	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
 17.12	sql-precedence			3	arithmetic and Boolean expressions	reference	reference	guided	Parenthesize arithmetic and Boolean operators to change the result
 17.12	sql-syntax-strings			3	SELECT expressions	clerks-stamp reference	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
@@ -197,9 +207,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
 17.12	sql-listen			5	session transactions	listen-start match-events	listen-start	explained	Close the subscription race with an initial snapshot
 17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell	regional-refresh	guided	Check folding, rollback and delivery after commit
-17.12	sql-release-savepoint			5	nested savepoints	release-effect	release-effect	explained	Show the effect of an outer rollback
-17.12	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
-17.12	sql-set-transaction			5	serializable snapshots	safe-read-window	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
+17.12	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
+17.12	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
+17.12	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 17.12	transaction-iso			5	transactions and two sessions	two-counts contention	two-counts	guided	Explain both snapshots and handle a serialization failure
 17.12	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
 17.12	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders	backfill	guided	Trace predicate rechecks after a writer commits
@@ -236,7 +246,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
 17.12	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
 17.12	setting/max_connections			8	connection roles	connections connection-reserve	connections	guided	Demonstrate reserved access under saturated pools
-17.12	sql-commit			8	transaction lifecycle	unknown-commit	unknown-commit	explained	Reconcile a lost acknowledgment without double submission
+17.12	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
 17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 17.12	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
 17.12	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster
@@ -337,7 +347,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-constraints-unique-constraints			3	NULL comparisons	optional-code orders	orders	guided	Compare anonymous receipts with and without NULLS NOT DISTINCT
 18.7	ddl-constraints-not-null			3	NULL comparisons	orders	orders	guided	Reject missing quantities even when a check would accept unknown
 18.7	rangetypes-constraint			3	daterange and GiST	orders	orders	guided	Reject overlaps per SKU while accepting neighboring periods
-18.7	sql-set-constraints			3	transactions and composite foreign keys	orders	orders	guided	Force a pending violation and distinguish it from commit failure
+18.7	sql-set-constraints			3	transactions and composite foreign keys	orders reference	orders	guided	Force a pending violation and distinguish it from commit failure
 18.7	ddl-depend			3	foreign keys and views	drop-chain orders views	orders	guided	Trace view dependencies and demonstrate a reversible cascade
 18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 18.7	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
@@ -432,6 +442,16 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-move			3	cursor positions and fetch directions	reference	reference	guided	Predict the next row after repositioning on a new route
 18.7	sql-close			3	cursor lifetime	reference	reference	guided	Verify which cursors remain after individual and collective closure
 18.7	sql-copy			3	CSV quoting and SQL NULL	reference	reference	guided	Round trip a new dataset and diagnose a failed import
+18.7	sql-begin			3	transaction scope	reference	reference	guided	Predict how a late transaction mode change behaves
+18.7	sql-start-transaction			3	isolation levels	reference	reference	guided	Choose transaction modes and verify their lifetime
+18.7	sql-end			3	transaction boundaries	reference	reference	guided	Verify committed rows from a fresh session
+18.7	sql-abort			3	transaction boundaries	reference	reference	guided	Explain which writes ABORT discards
+18.7	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
+18.7	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
+18.7	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
+18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
+18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
+18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
 18.7	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
 18.7	sql-precedence			3	arithmetic and Boolean expressions	reference	reference	guided	Parenthesize arithmetic and Boolean operators to change the result
 18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp reference	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
@@ -482,9 +502,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
 18.7	sql-listen			5	session transactions	listen-start match-events	listen-start	explained	Close the subscription race with an initial snapshot
 18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell	regional-refresh	guided	Check folding, rollback and delivery after commit
-18.7	sql-release-savepoint			5	nested savepoints	release-effect	release-effect	explained	Show the effect of an outer rollback
-18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
-18.7	sql-set-transaction			5	serializable snapshots	safe-read-window	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
+18.7	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
+18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
+18.7	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 18.7	transaction-iso			5	transactions and two sessions	two-counts contention	two-counts	guided	Explain both snapshots and handle a serialization failure
 18.7	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
 18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders	backfill	missing	Verify on 18.7 — Trace predicate rechecks after a writer commits
@@ -521,7 +541,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
 18.7	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
 18.7	setting/max_connections			8	connection roles	connections connection-reserve	connections	missing	Verify on 18.7 — Demonstrate reserved access under saturated pools
-18.7	sql-commit			8	transaction lifecycle	unknown-commit	unknown-commit	explained	Reconcile a lost acknowledgment without double submission
+18.7	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
 18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
 18.7	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster

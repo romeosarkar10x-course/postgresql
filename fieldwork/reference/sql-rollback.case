@@ -1,0 +1,9 @@
+sql 'CREATE TABLE retries(units int)'
+expect 'rollback keeps isolation with chain' "BEGIN ISOLATION LEVEL REPEATABLE READ;
+    INSERT INTO retries VALUES (99);
+    ROLLBACK AND CHAIN;
+    SHOW transaction_isolation;
+    INSERT INTO retries VALUES ($shipment);
+    COMMIT" 'repeatable read'
+reject 'rollback chain without transaction' 25P01 'ROLLBACK AND CHAIN'
+expect 'retry after rollback' 'TABLE retries' "$shipment"

@@ -1,0 +1,6 @@
+sql 'CREATE TABLE receipts(id int UNIQUE DEFERRABLE INITIALLY DEFERRED)'
+sql "BEGIN; INSERT INTO receipts VALUES ($shipment); COMMIT"
+reject 'deferred duplicate at commit' 23505 "BEGIN;
+    INSERT INTO receipts VALUES (99),($shipment);
+    COMMIT"
+expect 'receipts after failed commit' 'TABLE receipts' "$shipment"

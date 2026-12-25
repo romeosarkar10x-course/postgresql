@@ -1,0 +1,6 @@
+expect 'begin read only' 'BEGIN READ ONLY;
+    SHOW transaction_read_only;
+    COMMIT;
+    SHOW transaction_read_only' 'on
+off'
+reject 'late begin isolation' 25001 'BEGIN; SELECT 1; BEGIN ISOLATION LEVEL SERIALIZABLE'

@@ -1,0 +1,6 @@
+expect 'start snapshot' 'START TRANSACTION ISOLATION LEVEL REPEATABLE READ;
+    SHOW transaction_isolation;
+    ROLLBACK;
+    SHOW transaction_isolation' 'repeatable read
+read committed'
+reject 'late start write' 25001 'BEGIN READ ONLY; SELECT 1; START TRANSACTION READ WRITE'

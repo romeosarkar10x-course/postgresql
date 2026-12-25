@@ -4,6 +4,14 @@ release=$1
 site=$2
 lab_major=${release%%.*}
 . /fieldwork/cluster.sh
+# Enable two-phase commit only in this disposable reference cluster.
+echo "max_prepared_transactions = 2" >> "$cluster/postgresql.conf"
+pg_ctl -D "$cluster" -l "$work/log" -w restart > /dev/null
+verify_copy
+case "$site" in
+    harbour) shipment=5 ;;
+    depot) shipment=8 ;;
+esac
 [ "$(sql "SELECT split_part(current_setting('server_version'),' ',1)")" = "$release" ] || exit 1
 export PGOPTIONS='-c statement_timeout=3s'
 
@@ -43,4 +51,5 @@ for fixture in /fieldwork/reference/*.case; do
     [ "$succeeded" = yes ] && [ "$rejected" = yes ] || exit 1
     echo "Checked $command_id"
 done
+expect "no prepared transactions remain" "SELECT count(*) FROM pg_prepared_xacts" "0"
 echo "Verified $release $site reference."

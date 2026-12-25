@@ -122,6 +122,46 @@ the export, accounting for psql displaying NULL as `NULL`. A second import start
 `oops` as an integer. Predict which IDs a new session sees after `22P02`. The failed COPY rolls back its first row too,
 leaving the earlier import intact.
 
+## Trace transaction boundaries
+
+Use five units for a harbour shipment and eight for a depot shipment. In each case, mark transaction boundaries and
+predict which rows another session can read. Each call to `sql`, `expect` or `reject` opens a fresh connection.
+
+- [BEGIN](reference/sql-begin.case) makes this transaction read-only.
+  [START TRANSACTION](reference/sql-start-transaction.case) chooses Repeatable Read. Compare SHOW inside and after each
+  transaction. Issuing another start command inside an open transaction does not nest it. After the first SELECT, trying
+  to change isolation or switch from read-only to read-write this way fails with `25001`.
+  [SET TRANSACTION](reference/sql-set-transaction.case) sets Serializable, read-only and deferrable together before the
+  first query. Changing isolation after a query also raises `25001`.
+- [END](reference/sql-end.case) commits a delivery and [ABORT](reference/sql-abort.case) rolls back a cancellation.
+  [ROLLBACK AND CHAIN](reference/sql-rollback.case) discards 99 units and immediately begins a new transaction with the
+  same isolation level. Which amount survives its COMMIT? Adding AND CHAIN to any of these three commands outside a
+  transaction raises `25P01`.
+- [COMMIT](reference/sql-commit.case) checks a deferred unique constraint. The second batch contains 99 and an existing
+  receipt. A duplicate at commit (`23505`) loses the entire batch. [SET CONSTRAINTS](reference/sql-set-constraints.case)
+  lets the transaction repair duplicate tickets before switching to IMMEDIATE. Leaving a duplicate pending raises
+  `23505` at the switch. Explain why 99 is absent in both tables.
+- [SAVEPOINT](reference/sql-savepoint.case) requires a transaction (`25P01`). Reusing a name hides the earlier mark.
+  Which insert survives a rollback to the newer one? [ROLLBACK TO](reference/sql-rollback-to.case) keeps the target, so
+  the same mark can undo two successive weighing mistakes. A missing target raises `3B001`.
+  [RELEASE SAVEPOINT](reference/sql-release-savepoint.case) removes the named mark and any nested marks, so releasing
+  the child next raises `3B001`. An outer rollback still discards the packed parcel.
+- [LOCK](reference/sql-lock.case) holds an Access Exclusive table lock in one session. A competing SHARE request with
+  NOWAIT fails immediately with `55P03`. Repeat after the writer commits and predict the units visible to the reader.
+
+## Resolve prepared transactions
+
+The runner enables two prepared transactions in the disposable cluster. Track the transaction identifier separately from
+the rows. A prepared transaction survives its session and can keep locks until another session resolves it.
+
+- [PREPARE TRANSACTION](reference/sql-prepare-transaction.case) leaves `stage` in `pg_prepared_xacts`. Why does a new
+  reader see zero rows? Reusing the pending identifier raises `42710`. Verify that committing the original shipment
+  excludes the attempted 99 units.
+- [COMMIT PREPARED](reference/sql-commit-prepared.case) publishes the accepted shipment.
+  [ROLLBACK PREPARED](reference/sql-rollback-prepared.case) discards the withdrawn shipment. Repeat either resolution
+  and the identifier is gone (`42704`). Can this error alone tell you which outcome occurred? Check the destination rows
+  and confirm that no prepared transactions remain.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

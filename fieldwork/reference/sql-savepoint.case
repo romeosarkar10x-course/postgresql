@@ -1,0 +1,10 @@
+sql 'CREATE TABLE checkpoints(units int)'
+sql "BEGIN;
+    SAVEPOINT scan;
+    INSERT INTO checkpoints VALUES ($shipment);
+    SAVEPOINT scan;
+    INSERT INTO checkpoints VALUES (99);
+    ROLLBACK TO scan;
+    COMMIT"
+reject 'savepoint without transaction' 25P01 'SAVEPOINT scan'
+expect 'newest checkpoint' 'TABLE checkpoints' "$shipment"

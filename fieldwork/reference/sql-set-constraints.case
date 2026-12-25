@@ -1,0 +1,13 @@
+sql 'CREATE TABLE tickets(id int CONSTRAINT unique_ticket UNIQUE DEFERRABLE)'
+sql "BEGIN;
+    SET CONSTRAINTS unique_ticket DEFERRED;
+    INSERT INTO tickets VALUES ($shipment),($shipment);
+    DELETE FROM tickets;
+    INSERT INTO tickets VALUES ($shipment);
+    SET CONSTRAINTS unique_ticket IMMEDIATE;
+    COMMIT"
+reject 'pending duplicate ticket' 23505 "BEGIN;
+    SET CONSTRAINTS unique_ticket DEFERRED;
+    INSERT INTO tickets VALUES (99),($shipment);
+    SET CONSTRAINTS unique_ticket IMMEDIATE"
+expect 'tickets after immediate check' 'TABLE tickets' "$shipment"

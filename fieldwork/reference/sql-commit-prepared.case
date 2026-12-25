@@ -1,0 +1,5 @@
+sql 'CREATE TABLE accepted(units int)'
+sql "BEGIN; INSERT INTO accepted VALUES ($shipment); PREPARE TRANSACTION 'accept'"
+sql "COMMIT PREPARED 'accept'"
+reject 'commit prepared twice' 42704 "COMMIT PREPARED 'accept'"
+expect 'accepted after resolution' "SELECT 'accepted',units FROM accepted" "accepted,$shipment"

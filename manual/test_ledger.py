@@ -33,7 +33,11 @@ class ReleaseTest(unittest.TestCase):
     def test_part_vi_commands(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/reference").glob("*.case")}
         required = {"sql-select", "sql-values", "sql-insert", "sql-update", "sql-delete", "sql-merge",
-                    "sql-declare", "sql-fetch", "sql-move", "sql-close", "sql-copy"}
+                    "sql-declare", "sql-fetch", "sql-move", "sql-close", "sql-copy",
+                    "sql-begin", "sql-start-transaction", "sql-end", "sql-abort", "sql-commit", "sql-rollback",
+                    "sql-savepoint", "sql-release-savepoint", "sql-rollback-to", "sql-set-transaction",
+                    "sql-set-constraints", "sql-lock", "sql-prepare-transaction", "sql-commit-prepared",
+                    "sql-rollback-prepared"}
         self.assertTrue(required <= fixtures, required - fixtures)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
@@ -176,7 +180,9 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 176)
+        self.assertEqual(len(primary), 174)
+        for key in ("sql-commit", "sql-release-savepoint"):
+            self.assertEqual(reviewed[key]["exercise"], "reference")
         self.assertEqual(reviewed["app-psql"]["exercise"], "psql")
         for row in primary:
             if row["status"] == "passed":  # Independent evidence checked by ledger.load().

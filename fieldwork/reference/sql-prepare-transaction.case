@@ -1,0 +1,7 @@
+sql 'CREATE TABLE staging(units int)'
+sql "BEGIN; INSERT INTO staging VALUES ($shipment); PREPARE TRANSACTION 'stage'"
+expect 'prepared but invisible' "SELECT gid,(SELECT count(*) FROM staging)
+    FROM pg_prepared_xacts" 'stage,0'
+reject 'duplicate prepared id' 42710 "BEGIN; INSERT INTO staging VALUES (99); PREPARE TRANSACTION 'stage'"
+sql "COMMIT PREPARED 'stage'"
+expect 'original stage committed' 'TABLE staging' "$shipment"

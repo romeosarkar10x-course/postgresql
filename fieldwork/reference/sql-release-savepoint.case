@@ -1,0 +1,12 @@
+sql 'CREATE TABLE parcels(units int)'
+sql "BEGIN;
+    SAVEPOINT pack;
+    INSERT INTO parcels VALUES ($shipment);
+    RELEASE SAVEPOINT pack;
+    ROLLBACK"
+reject 'release lost child' 3B001 'BEGIN;
+    SAVEPOINT pack;
+    SAVEPOINT label;
+    RELEASE SAVEPOINT pack;
+    RELEASE SAVEPOINT label'
+expect 'released parcels after rollback' 'SELECT count(*) FROM parcels' '0'

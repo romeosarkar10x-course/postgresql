@@ -1,0 +1,7 @@
+sql 'CREATE TABLE gates(units int)'
+open_writer "BEGIN; LOCK TABLE gates IN ACCESS EXCLUSIVE MODE; INSERT INTO gates VALUES ($shipment);"
+reject 'busy gate' 55P03 'BEGIN; LOCK TABLE gates IN SHARE MODE NOWAIT'
+finish_writer 'COMMIT;'
+expect 'gate after unlock' 'BEGIN; LOCK TABLE gates IN SHARE MODE NOWAIT;
+    TABLE gates;
+    COMMIT' "$shipment"

@@ -1,0 +1,4 @@
+sql 'CREATE TABLE delivered(units int)'
+sql "BEGIN; INSERT INTO delivered VALUES ($shipment); END WORK"
+reject 'end chain without transaction' 25P01 'END AND CHAIN'
+expect 'delivered after end' 'TABLE delivered' "$shipment"

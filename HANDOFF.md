@@ -8,9 +8,9 @@ development is complete.
 
 1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps). The
    [SQL reference lab](fieldwork/reference.md) checks SELECT, VALUES, INSERT, UPDATE, DELETE, MERGE, DECLARE, FETCH,
-   MOVE, CLOSE and COPY on both pinned releases. Each manual lists 183 commands, leaving 172 per release to cover in
-   this suite. Continue with transaction control. Keep the SQL reference box open until the inventory and listed topics
-   are covered.
+   MOVE, CLOSE, COPY and 15 transaction control commands on both pinned releases. Each manual lists 183 commands,
+   leaving 157 per release to cover in this suite. Continue with PREPARE, EXECUTE, DEALLOCATE and EXPLAIN. Keep the SQL
+   reference box open until the inventory and listed topics are covered.
 2. Match each new `fieldwork/reference/*.case` filename stem to its manual ID and map both releases in
    `manual/reviews.tsv`. Check exact results and expected SQLSTATEs with `sh tests/reference.sh`. Regenerate with
    `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before updating
@@ -24,9 +24,9 @@ development is complete.
 Commits `fa6f17f` and `dba0d87` covered order modeling, dependencies and competing writes. `cfc70f6` covered table
 visibility, foreign writes and restart durability. `7aca096` covered partition routing, attachment and pruning.
 `ee827c6` covered view updates, concurrent refresh and dependency rollback. `a31a679` added SELECT and VALUES. `f87c10b`
-covered data-changing CTEs, upserts and MERGE. The expanded SQL reference suite passed 18 runs across 17.12 and 18.7,
-checking returned and stored rows, rejected writes, cursor movement and lifetime, CSV round trips, failed imports,
-alternative reports and container cleanup. All 22 manual tests and the ledger check passed.
+covered data-changing CTEs, upserts and MERGE. `313c70df` covered cursors and COPY. The expanded SQL reference suite
+passed 18 runs across 17.12 and 18.7, checking transaction boundaries, savepoints, constraint timing, competing locks,
+two-phase commit, alternative reports and container cleanup. All 22 manual tests and the ledger check passed.
 
 ## Workspace and working agreement
 

@@ -36,6 +36,17 @@ run() {
             'move after commit rejected 34000' 'held,t' 'outbound' '4,"say ""hi"""' 'labels after failed import'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'abort chain without transaction rejected 25P01' 'late begin isolation rejected 25001' \
+            'deferred duplicate at commit rejected 23505' 'commit prepared twice rejected 42704' \
+            'end chain without transaction rejected 25P01' 'busy gate rejected 55P03' \
+            'duplicate prepared id rejected 42710' 'release lost child rejected 3B001' \
+            'rollback chain without transaction rejected 25P01' 'rollback prepared twice rejected 42704' \
+            'undo absent checkpoint rejected 3B001' 'savepoint without transaction rejected 25P01' \
+            'pending duplicate ticket rejected 23505' 'late isolation change rejected 25001' \
+            'late start write rejected 25001' 'stage,0' 'no prepared transactions remain' \
+            'gate after unlock' 'reuse checkpoint' 'rollback keeps isolation with chain'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         grep -Fxq 'duplicate arrival rejected 23505' "$scratch/log"
         grep -Fxq 'repeated upsert rejected 21000' "$scratch/log"
         grep -Fxq 'overdrawn reserve rejected 23514' "$scratch/log"
@@ -44,6 +55,7 @@ run() {
         case "$1" in
             harbour)
                 grep -Fxq '1,"pier, west"' "$scratch/log"
+                shipment=5
                 update='1,9,7'
                 deleted='DELETE,2,4'
                 sent='dispatched,1'
@@ -51,13 +63,14 @@ run() {
                 ;;
             depot)
                 grep -Fxq '1,"bay, east"' "$scratch/log"
+                shipment=8
                 update='1,9,3'
                 deleted='DELETE,1,5'
                 sent='dispatched,2'
                 total='1,12'
                 ;;
         esac
-        for row in "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
+        for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done
         grep -Fxq 'multiple scalar rows rejected 21000' "$scratch/log"

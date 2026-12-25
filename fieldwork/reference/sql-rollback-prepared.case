@@ -1,0 +1,5 @@
+sql 'CREATE TABLE withdrawn(units int)'
+sql "BEGIN; INSERT INTO withdrawn VALUES ($shipment); PREPARE TRANSACTION 'withdraw'"
+sql "ROLLBACK PREPARED 'withdraw'"
+reject 'rollback prepared twice' 42704 "ROLLBACK PREPARED 'withdraw'"
+expect 'withdrawn after resolution' 'SELECT count(*) FROM withdrawn' '0'

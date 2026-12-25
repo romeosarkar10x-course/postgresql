@@ -1,0 +1,11 @@
+sql 'CREATE TABLE corrected(units int)'
+sql "BEGIN;
+    INSERT INTO corrected VALUES ($shipment);
+    SAVEPOINT weigh;
+    UPDATE corrected SET units=99;
+    ROLLBACK TO SAVEPOINT weigh;
+    UPDATE corrected SET units=0;
+    ROLLBACK TO weigh;
+    COMMIT"
+reject 'undo absent checkpoint' 3B001 'BEGIN; ROLLBACK TO weigh'
+expect 'reuse checkpoint' 'TABLE corrected' "$shipment"

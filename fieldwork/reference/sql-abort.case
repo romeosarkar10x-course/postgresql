@@ -1,0 +1,4 @@
+sql 'CREATE TABLE cancelled(units int)'
+sql "BEGIN; INSERT INTO cancelled VALUES ($shipment); ABORT WORK"
+reject 'abort chain without transaction' 25P01 'ABORT AND CHAIN'
+expect 'cancelled after abort' 'SELECT count(*) FROM cancelled' '0'
