@@ -103,6 +103,10 @@ const terminal = {
         "Script an atomic transfer and produce a machine-readable report with psql",
         "UPDATE help, quoted variables, error exit, rollback, committed balances and exact CSV or unaligned output on both releases (tests/psql.sh)",
     ],
+    utilities: [
+        "Choose safe client and server commands and diagnose rejected invocations",
+        "Success and diagnostic checks for all 34 Part VI utilities beyond psql, two fixtures per release (tests/utilities.sh)",
+    ],
     settings: [
         "Trace setting precedence and restore a cluster after a rejected edit",
         "Included file, ALTER SYSTEM, command line, login and session sources, reload, pending restart and restored defaults on both releases (tests/settings.sh)",

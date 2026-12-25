@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 561)
+        self.assertEqual(len(courses), 562)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -29,6 +29,22 @@ class ReleaseTest(unittest.TestCase):
         for damaged in (rows[1:], [rows[1], *rows[1:]]):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
+
+    def test_part_vi_programs(self):
+        reviews = {(r["version"], r["id"]): r for r in
+                   ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW)}
+        guide = (ledger.ROOT / "fieldwork/utilities.md").read_text(encoding="utf-8")
+        for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            programs = [r for r in entries.values() if r["kind"] in ("client", "server")]
+            self.assertEqual(len(programs), 35)
+            for entry in programs:
+                review = reviews[version, entry["id"]]
+                expected = "psql" if entry["title"] == "psql" else "utilities"
+                self.assertIn(expected, review["existing"].split())
+                self.assertIn(review["status"], ("guided", "passed"))
+                if expected == "utilities":
+                    self.assertEqual(guide.count("| " + entry["title"] + " "), 1, entry["title"])
 
     def test_starting_skills(self):
         anchors = [key for keys, skill in ledger.STARTING_SKILLS for key in keys.split()]

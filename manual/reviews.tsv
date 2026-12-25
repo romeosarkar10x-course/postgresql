@@ -4,8 +4,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-altersystem			2	administrator privileges	settings	settings	guided	Restore persistent overrides and verify after restart
 17.12	view-pg-file-settings			2	configuration file syntax	settings	settings	guided	Identify the rejected line and compare with live settings
 17.12	view-pg-settings			2	setting units and server lifecycle	settings	settings	guided	Explain changes in source and pending_restart independently
-17.12	app-initdb			2	locale names and character encodings	initialize	initialize	guided	Choose checksum flags and encoding for a new deployment
-17.12	app-pg-ctl			2	server processes and data directories	initialize	initialize	guided	Explain clean shutdown and verify a restart independently
+17.12	app-initdb			2	locale names and character encodings	initialize utilities	initialize	guided	Choose checksum flags and encoding for a new deployment
+17.12	app-pg-ctl			2	server processes and data directories	initialize utilities	initialize	guided	Explain clean shutdown and verify a restart independently
 17.12	creating-cluster			2	local sockets and directory ownership	initialize	initialize	guided	Validate initial locale and encoding against the deployment brief
 17.12	manage-ag-templatedbs			2	CREATE DATABASE and psql connections	initialize	initialize	guided	Diagnose an incompatible clone and prove the template remains unchanged
 17.12	auth-pg-hba-conf			2	connections and authentication	hba-order	hba-order	explained	Test ordered rules and failed authentication without fallback
@@ -204,18 +204,49 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog	standby-backlog	explained	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	guided	Fence the former writer and reconcile acknowledged requests
-17.12	app-pgdump			11	logical backups	migrate-shop move transfer	migrate-shop	missing	Retest on 17.12 — Verify source selection and compatibility with the target
+17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
 17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
 17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
 17.12	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	guided	Record and explain the executor call chain
 17.12	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
+17.12	app-clusterdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe clusterdb invocation and diagnose a new failure
+17.12	app-createdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createdb invocation and diagnose a new failure
+17.12	app-createuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createuser invocation and diagnose a new failure
+17.12	app-dropdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropdb invocation and diagnose a new failure
+17.12	app-dropuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropuser invocation and diagnose a new failure
+17.12	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
+17.12	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
+17.12	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
+17.12	pgbench			7	connection options and transaction counts	utilities	utilities	guided	Choose and justify a safe pgbench invocation and diagnose a new failure
+17.12	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
+17.12	app-pgconfig			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_config invocation and diagnose a new failure
+17.12	app-pg-dumpall			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_dumpall invocation and diagnose a new failure
+17.12	app-pg-isready			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_isready invocation and diagnose a new failure
+17.12	app-pgreceivewal			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_receivewal invocation and diagnose a new failure
+17.12	app-pgrecvlogical			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_recvlogical invocation and diagnose a new failure
+17.12	app-pgrestore			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_restore invocation and diagnose a new failure
+17.12	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
+17.12	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
+17.12	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
+17.12	pgarchivecleanup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_archivecleanup invocation and diagnose a new failure
+17.12	app-pgchecksums			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_checksums invocation and diagnose a new failure
+17.12	app-pgcontroldata			6	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_controldata invocation and diagnose a new failure
+17.12	app-pgcreatesubscriber			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_createsubscriber invocation and diagnose a new failure
+17.12	app-pgresetwal			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_resetwal invocation and diagnose a new failure
+17.12	app-pgrewind			10	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_rewind invocation and diagnose a new failure
+17.12	pgtestfsync			6	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_fsync invocation and diagnose a new failure
+17.12	pgtesttiming			7	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_timing invocation and diagnose a new failure
+17.12	pgupgrade			11	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_upgrade invocation and diagnose a new failure
+17.12	pgwaldump			6	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
+17.12	app-pgwalsummary			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_walsummary invocation and diagnose a new failure
+17.12	app-postgres			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe postgres invocation and diagnose a new failure
 18.7	config-setting-configuration-file			2	cluster initialization and file paths	settings	settings	guided	Trace includes and overrides through a rejected change
 18.7	config-setting-sql			2	roles and database connections	settings	settings	guided	Resolve login scopes and session resets on a new brief
 18.7	sql-altersystem			2	administrator privileges	settings	settings	guided	Restore persistent overrides and verify after restart
 18.7	view-pg-file-settings			2	configuration file syntax	settings	settings	guided	Identify the rejected line and compare with live settings
 18.7	view-pg-settings			2	setting units and server lifecycle	settings	settings	guided	Explain changes in source and pending_restart independently
-18.7	app-initdb			2	locale names and character encodings	initialize	initialize	guided	Choose checksum flags and encoding for a new deployment
-18.7	app-pg-ctl			2	server processes and data directories	initialize	initialize	guided	Explain clean shutdown and verify a restart independently
+18.7	app-initdb			2	locale names and character encodings	initialize utilities	initialize	guided	Choose checksum flags and encoding for a new deployment
+18.7	app-pg-ctl			2	server processes and data directories	initialize utilities	initialize	guided	Explain clean shutdown and verify a restart independently
 18.7	creating-cluster			2	local sockets and directory ownership	initialize	initialize	guided	Validate initial locale and encoding against the deployment brief
 18.7	manage-ag-templatedbs			2	CREATE DATABASE and psql connections	initialize	initialize	guided	Diagnose an incompatible clone and prove the template remains unchanged
 18.7	auth-pg-hba-conf			2	connections and authentication	hba-order	hba-order	explained	Test ordered rules and failed authentication without fallback
@@ -414,10 +445,39 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog	standby-backlog	explained	Isolate send, receive and replay backlog
 18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	missing	Verify on 18.7 — Fence the former writer and reconcile acknowledged requests
-18.7	app-pgdump			11	logical backups	migrate-shop move transfer	migrate-shop	guided	Verify source selection and compatibility with the target
-18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade	migrate-shop	guided	Verify selective restore dependencies and ownership
-18.7	pgupgrade			11	cluster backups	compare	compare	guided	Demonstrate extension compatibility and rollback
+18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
+18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
+18.7	pgupgrade			11	cluster backups	compare utilities	compare	guided	Demonstrate extension compatibility and rollback
 18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
 18.7	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
 18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	missing	Verify on 18.7 — Record and explain the executor call chain
 18.7	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
+18.7	app-clusterdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe clusterdb invocation and diagnose a new failure
+18.7	app-createdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createdb invocation and diagnose a new failure
+18.7	app-createuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createuser invocation and diagnose a new failure
+18.7	app-dropdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropdb invocation and diagnose a new failure
+18.7	app-dropuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropuser invocation and diagnose a new failure
+18.7	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
+18.7	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
+18.7	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
+18.7	pgbench			7	connection options and transaction counts	utilities	utilities	guided	Choose and justify a safe pgbench invocation and diagnose a new failure
+18.7	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
+18.7	app-pgconfig			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_config invocation and diagnose a new failure
+18.7	app-pg-dumpall			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_dumpall invocation and diagnose a new failure
+18.7	app-pg-isready			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_isready invocation and diagnose a new failure
+18.7	app-pgreceivewal			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_receivewal invocation and diagnose a new failure
+18.7	app-pgrecvlogical			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_recvlogical invocation and diagnose a new failure
+18.7	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
+18.7	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
+18.7	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
+18.7	pgarchivecleanup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_archivecleanup invocation and diagnose a new failure
+18.7	app-pgchecksums			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_checksums invocation and diagnose a new failure
+18.7	app-pgcontroldata			6	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_controldata invocation and diagnose a new failure
+18.7	app-pgcreatesubscriber			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_createsubscriber invocation and diagnose a new failure
+18.7	app-pgresetwal			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_resetwal invocation and diagnose a new failure
+18.7	app-pgrewind			10	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_rewind invocation and diagnose a new failure
+18.7	pgtestfsync			6	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_fsync invocation and diagnose a new failure
+18.7	pgtesttiming			7	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_timing invocation and diagnose a new failure
+18.7	pgwaldump			6	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
+18.7	app-pgwalsummary			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_walsummary invocation and diagnose a new failure
+18.7	app-postgres			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe postgres invocation and diagnose a new failure

@@ -1,8 +1,8 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 561 [course objectives](../audit/course.tsv) to 210 core entries on 17.12 and 212
-on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
+The [mappings](reviews.tsv) link all 562 [course objectives](../audit/course.tsv) to 241 core entries on each release.
+No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
 
@@ -41,9 +41,11 @@ come from earlier migration and comparison drills. Four guided entries cover
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) on both releases. Five more on each release
 cover [settings precedence](../fieldwork/operations.md#trace-settings-across-a-restart). The
 [psql lab](../fieldwork/operations.md#script-a-transfer-with-psql) guides five entries, including the client overview
-previously linked only to a rollback question. Ten more entries still need their primary project, rehearsal, terminal or
-source material reviewed on 18.7. Secondary links do not change these statuses. Neither a mapping nor a scripted run
-adds a pass. The checker requires every audited ID to reach a core entry in both reviewed releases.
+previously linked only to a rollback question. The [utility lab](../fieldwork/utilities.md) covers the other 34 Part VI
+applications on each pin. It adds 32 guided entries on 17.12, including a local pg_dump exercise that leaves migration
+compatibility open. It adds 29 on 18.7. Ten more entries still need their primary project, rehearsal, terminal or source
+material reviewed on 18.7. Secondary links do not change these statuses. Neither a mapping nor a scripted run adds a
+pass. The checker requires every audited ID to reach a core entry in both reviewed releases.
 
 ## Counting
 
@@ -59,7 +61,7 @@ Subtopics, objects and variants inherit the nearest assignment, with §1 reserve
 example, system catalogs and views fall under schema inspection in §3, while catalog declarations belong to §13. The
 logical decoding chapter defaults to §10 and its output plugin section to §13. Utilities follow their main exercise,
 including pgbench in §7, pg_combinebackup in §9 and pg_rewind in §10. An individual review overrides only its own row.
-For example, the psql reference defaults to §2, while its reviewed entry links to §8.
+The psql overview and its scripting lab both use §2.
 
 When adding snapshots, assign new chapters, appendices, reference divisions and utilities in `SECTIONS`. Each anchor
 must exist in at least one registered snapshot. The pinned 18.7 inventory adds OAuth validator modules in §13 and a
@@ -114,7 +116,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 202 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 231 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

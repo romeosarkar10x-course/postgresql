@@ -238,6 +238,11 @@ separate session after each call. Save the release, brief, fixture, predictions,
 exit traces, explanation and empty `docker ps -aq --filter name=NAME` result for the printed container name. Rerun to
 reset. [Integration tests](../tests/psql.sh) are scripted checks only.
 
+## Exercise the other Part VI utilities
+
+Use the [utility guide](utilities.md) to prepare the two preprocessors and run the 34 other client and server programs
+on each release. Predict ownership failures and distinguish backup formats before running the examples.
+
 ## Two-server terminal labs
 
 Use Docker Compose and GNU `timeout` on Linux. Cache the 17.12 image above. For `move`, `transfer`, `logical` and

@@ -10,3 +10,5 @@ project-attempts.tsv
 .env
 .env.*
 !.env.example
+
+.ecpg/

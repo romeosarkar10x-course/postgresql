@@ -11,6 +11,17 @@ case "$script" in
     availability | connections | corruption | monitoring | rollout | operations | contention | backfill | rescue | benchmark | recovery)
         set --
         ;;
+    utilities)
+        [ "$#" = 2 ] || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in harbour | depot) ;; *) exit 2 ;; esac
+        ecpg=$PWD/.ecpg/$1
+        [ -x "$ecpg" ] || {
+            echo 'First run sh fieldwork/build-ecpg.sh ARCHIVE_DIRECTORY' >&2
+            exit 2
+        }
+        ;;
     settings | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
@@ -77,6 +88,9 @@ trap 'exit 129' HUP
 
 set -- "$image" timeout -k 3 "$limit" "$shell" "/fieldwork/$script.sh" "$@"
 case "$script" in
+    utilities)
+        set -- --mount "type=bind,src=$ecpg,dst=/fieldwork/ecpg,readonly" "$@"
+        ;;
     benchmark)
         for fixture in seed scale; do
             set -- --mount "type=bind,src=$PWD/db/$fixture.sql,dst=/fixtures/$fixture.sql,readonly" "$@"
