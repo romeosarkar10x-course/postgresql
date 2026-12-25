@@ -2,6 +2,29 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
+    physical)
+        project="ledger-physical-$(date +%s)-$$"
+        DRILL_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
+        export DRILL_PASSWORD
+        physical() {
+            docker compose --env-file /dev/null -p "$project" -f fieldwork/physical.yaml "$@"
+        }
+        trap 'physical down --volumes' EXIT
+        trap 'exit 1' HUP INT TERM
+        physical up -d --wait source client
+        physical exec -T -u postgres source sh -ec '
+            echo "host replication postgres samenet scram-sha-256" >> "$PGDATA/pg_hba.conf"
+            pg_ctl -D "$PGDATA" reload'
+        physical up -d --wait destination || {
+            physical logs destination
+            exit 1
+        }
+        physical exec -T client bash /physical.sh drain
+        physical stop source
+        [ "$(physical ps --status exited --services source)" = source ]
+        physical exec -T client bash /physical.sh promote
+        exit 0
+        ;;
     backups) exec sh fieldwork/backups.sh ;;
     move | transfer | upgrade)
         # A unique project keeps cleanup separate from the course and other rehearsals.

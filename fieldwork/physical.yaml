@@ -1,0 +1,52 @@
+x-server: &server
+    image: postgres:17
+    healthcheck:
+        test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+        interval: 1s
+        timeout: 3s
+        retries: 60
+
+services:
+    source:
+        <<: *server
+        environment:
+            POSTGRES_PASSWORD: ${DRILL_PASSWORD:?Use fieldwork/run.sh physical}
+            POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+        volumes:
+            - original:/var/lib/postgresql/data
+    destination:
+        <<: *server
+        user: postgres
+        environment:
+            PGPASSWORD: ${DRILL_PASSWORD}
+        volumes:
+            - replica:/var/lib/postgresql/data
+        entrypoint:
+            - /bin/sh
+            - -ec
+            - |
+                chmod 0700 "$$PGDATA"
+                pg_basebackup -w -h source -U postgres -D "$$PGDATA" -X stream -R --checkpoint=fast
+                exec postgres -D "$$PGDATA"
+    client:
+        image: postgres:17
+        user: postgres
+        command: ["sleep", "infinity"]
+        stop_grace_period: 1s
+        working_dir: /tmp
+        volumes:
+            - ./physical.sh:/physical.sh:ro
+        environment:
+            PGUSER: postgres
+            PGDATABASE: postgres
+            PGPASSWORD: ${DRILL_PASSWORD}
+            PGCONNECT_TIMEOUT: "3"
+            PGSERVICEFILE: /tmp/pg_service.conf
+            DRILL_ROWS: ${DRILL_ROWS:-10000}
+            MIGRATION_DRILL: disposable
+volumes:
+    original:
+    replica:
+networks:
+    default:
+        internal: true

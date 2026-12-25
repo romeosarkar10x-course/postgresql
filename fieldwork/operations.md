@@ -18,6 +18,27 @@ For the [executor investigation](executor.md), change the sort key to the unique
 and repeat the ordered plan without disabling any scan. Predict and record the child row count for LIMIT 30. Explain
 what would make a full sort preferable.
 
+## Physical cutover on PostgreSQL 17
+
+Run `./fieldwork/run.sh physical`. The [private Compose project](physical.yaml) gives two PostgreSQL 17 servers
+independent volumes and a third container runs the client. A streaming base backup seeds the standby. Predict what
+happens if a payment commits but the cashier loses the reply just before the move.
+
+1. **Measure lag.** The [client script](physical.sh) pauses WAL replay and submits 10,000 payments plus the uncertain
+   request. With the only writer idle, record the source flush LSN and the byte gap to standby replay. Why would a
+   streaming connection alone be insufficient? Resume replay and verify it reaches the recorded LSN before proceeding.
+2. **Fence and switch.** The [wrapper](run.sh) stops the source and checks its container exited. Expect a failed
+   connection through the old checkout service. The client promotes the standby, rewrites its libpq service file and
+   checks the cashier's fresh connection against the destination address and recovery state. In production, keep the
+   former writer fenced against automatic restart until it has been rebuilt or safely rejoined.
+3. **Reconcile.** Locate the uncertain payment before retry. Its request ID is the primary key, so retrying with the
+   same ID and amount must insert zero rows. Verify a fresh write succeeds and every expected ID has exactly one row
+   worth seven cents times its ID. Explain what would happen if the cashier retried with a new ID.
+
+Compose removes both volumes and the private network on exit. Repeat independently with
+`DRILL_ROWS=27500 ./fieldwork/run.sh physical` (1 to 100,000 initial payments). Predict the final count and compare lag
+in bytes across runs.
+
 ## Moving between servers
 
 From the repository root, run `./fieldwork/run.sh move` with Docker Compose. It starts an isolated PostgreSQL 17 source,
