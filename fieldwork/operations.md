@@ -39,6 +39,28 @@ Compose removes both volumes and the private network on exit. Repeat independent
 `DRILL_ROWS=27500 ./fieldwork/run.sh physical` (1 to 100,000 initial payments). Predict the final count and compare lag
 in bytes across runs.
 
+## Logical cutover from PostgreSQL 17 to 18
+
+Run `./fieldwork/run.sh logical`. The [Compose override](logical.yaml) enables logical WAL on the private source.
+Predict the first new payment ID on 18 if a cashier cancels the last order on 17.
+
+1. The [script](logical.sh) publishes payments and attempts an update. The identity column generates IDs, but the
+   publisher needs a key to identify the old row. Verify the rejection, then find the primary key in the schema copied
+   to 18. A new sale enters on 17 while the subscription starts. Wait for table readiness and the sale on 18.
+2. Apply the nullable counter column on 18 first and then 17. Logical replication carries the subsequent update and
+   delete. DDL needs its own deployment plan.
+3. Keep one sale open. A second sale rolls back after allocating its ID. Block new cashier logins on 17, prove a fresh
+   connection fails, let the open sale commit and wait for the session to exit. The cashier is the only application
+   writer here. In production account for every writer, including jobs and existing pool connections.
+4. Record the final committed sale on 18 and compare every row in ID order. Stop on a mismatch. After agreement, remove
+   the subscription and verify slot removal. The destination sequence is still unused. Copy the source sequence
+   position, which includes the cancelled sale, then enable the cashier on 18 and verify a fresh insert and read. Keep
+   17 fenced after the switch. Reopening it would lose the new payment without reconciliation.
+
+Compose removes both volumes and the network on exit. Repeat independently with
+`DRILL_ROWS=12345 ./fieldwork/run.sh logical` (1,000 to 500,000 seed payments). Record the matched count, last committed
+ID, sequence value and first new ID. Explain which ID a reset to the largest committed key would reuse.
+
 ## Moving between servers
 
 From the repository root, run `./fieldwork/run.sh move` with Docker Compose. It starts an isolated PostgreSQL 17 source,

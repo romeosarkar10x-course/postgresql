@@ -26,13 +26,15 @@ case "$1" in
         exit 0
         ;;
     backups) exec sh fieldwork/backups.sh ;;
-    move | transfer | upgrade)
+    move | transfer | upgrade | logical)
         # A unique project keeps cleanup separate from the course and other rehearsals.
         project="ledger-move-$(date +%s)-$$"
         DRILL_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
         export DRILL_PASSWORD
+        overlay=
+        if [ "$1" = logical ]; then overlay="-f fieldwork/logical.yaml"; fi
         move_compose() {
-            docker compose --env-file /dev/null -p "$project" -f fieldwork/move.yaml "$@"
+            docker compose --env-file /dev/null -p "$project" -f fieldwork/move.yaml $overlay "$@"
         }
         trap 'move_compose down --volumes' EXIT
         trap 'exit 1' HUP INT TERM
