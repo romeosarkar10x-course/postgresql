@@ -1,0 +1,16 @@
+case "$site" in
+    harbour) skip=1 ;;
+    depot) skip=2 ;;
+esac
+expect 'position without returning rows' "BEGIN;
+    DECLARE route SCROLL CURSOR FOR SELECT generate_series(10,40,10);
+    MOVE FORWARD $skip FROM route;
+    FETCH NEXT FROM route;
+    MOVE BACKWARD 1 FROM route;
+    FETCH RELATIVE 0 FROM route;
+    COMMIT" "$(((skip + 1) * 10))
+$((skip * 10))"
+reject 'move after commit' 34000 'BEGIN;
+    DECLARE route CURSOR FOR SELECT 1;
+    COMMIT;
+    MOVE NEXT FROM route'

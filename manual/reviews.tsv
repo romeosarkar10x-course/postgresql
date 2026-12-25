@@ -142,6 +142,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-update			3	CHECK constraints and predicates	reference	reference	guided	Compare a statement snapshot with updated rows and verify rollback
 17.12	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
 17.12	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
+17.12	sql-declare			3	transaction boundaries and sessions	reference	reference	guided	Predict which cursor survives a commit and which rows it retains
+17.12	sql-fetch			3	cursor declaration and row order	reference	reference	guided	Trace backward and absolute reads across both ends of a result
+17.12	sql-move			3	cursor positions and fetch directions	reference	reference	guided	Predict the next row after repositioning on a new route
+17.12	sql-close			3	cursor lifetime	reference	reference	guided	Verify which cursors remain after individual and collective closure
+17.12	sql-copy			3	CSV quoting and SQL NULL	reference	reference	guided	Round trip a new dataset and diagnose a failed import
 17.12	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
 17.12	sql-precedence			3	arithmetic and Boolean expressions	reference	reference	guided	Parenthesize arithmetic and Boolean operators to change the result
 17.12	sql-syntax-strings			3	SELECT expressions	clerks-stamp reference	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
@@ -422,6 +427,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-update			3	CHECK constraints and predicates	reference	reference	guided	Compare a statement snapshot with updated rows and verify rollback
 18.7	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
 18.7	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
+18.7	sql-declare			3	transaction boundaries and sessions	reference	reference	guided	Predict which cursor survives a commit and which rows it retains
+18.7	sql-fetch			3	cursor declaration and row order	reference	reference	guided	Trace backward and absolute reads across both ends of a result
+18.7	sql-move			3	cursor positions and fetch directions	reference	reference	guided	Predict the next row after repositioning on a new route
+18.7	sql-close			3	cursor lifetime	reference	reference	guided	Verify which cursors remain after individual and collective closure
+18.7	sql-copy			3	CSV quoting and SQL NULL	reference	reference	guided	Round trip a new dataset and diagnose a failed import
 18.7	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
 18.7	sql-precedence			3	arithmetic and Boolean expressions	reference	reference	guided	Parenthesize arithmetic and Boolean operators to change the result
 18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp reference	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text

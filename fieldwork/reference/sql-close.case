@@ -1,0 +1,13 @@
+expect 'close one then all' "BEGIN;
+    DECLARE inbound CURSOR FOR SELECT 1;
+    DECLARE outbound CURSOR FOR SELECT 2;
+    CLOSE inbound;
+    SELECT name FROM pg_cursors WHERE name IN ('inbound','outbound');
+    CLOSE ALL;
+    SELECT count(*) FROM pg_cursors WHERE name IN ('inbound','outbound');
+    COMMIT" 'outbound
+0'
+reject 'close twice' 34000 'BEGIN;
+    DECLARE inbound CURSOR FOR SELECT 1;
+    CLOSE inbound;
+    CLOSE inbound'

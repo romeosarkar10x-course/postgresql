@@ -1,0 +1,17 @@
+case "$site" in
+    harbour) opening=5 ;;
+    depot) opening=8 ;;
+esac
+expect 'held manifest after commit' "BEGIN;
+    CREATE TEMP TABLE manifest(units int);
+    INSERT INTO manifest VALUES ($opening);
+    DECLARE held CURSOR WITH HOLD FOR SELECT units FROM manifest;
+    DECLARE ordinary CURSOR FOR SELECT units FROM manifest;
+    COMMIT;
+    UPDATE manifest SET units=units+1;
+    SELECT name,is_holdable FROM pg_cursors WHERE name IN ('held','ordinary');
+    FETCH NEXT FROM held;
+    SELECT units FROM manifest" "held,t
+$opening
+$((opening + 1))"
+reject 'ordinary cursor outside transaction' 25P01 'DECLARE ordinary CURSOR FOR SELECT 1'

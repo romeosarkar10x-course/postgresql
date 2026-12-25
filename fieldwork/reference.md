@@ -93,6 +93,35 @@ read. The outer queries sort multirow results because RETURNING alone gives no o
   `merge_action()` with the returned units. DELETE returns the removed units, UPDATE and INSERT return new units and DO
   NOTHING has no receipt. Which actions trade places at the depot? Two source rows updating ID 3 raise `21000`.
 
+## Follow a cursor across statements
+
+Each cursor check uses one psql session. Before reading its expected output, sketch the ordered rows and mark the cursor
+just before the first one. Move the mark after each statement and write down only the rows returned.
+
+- [DECLARE](reference/sql-declare.case) opens two cursors on a manifest with five units at the harbour or eight at the
+  depot. COMMIT closes the ordinary cursor. The one declared WITH HOLD keeps its result in this session. Compare its
+  first fetch with the table after adding one unit. Why does the ordinary declaration alone raise `25P01` outside a
+  transaction?
+- [FETCH](reference/sql-fetch.case) reads docks in steps of ten through 30 at the harbour or 40 at the depot. FORWARD 2
+  ends on 20 and PRIOR returns 10. ABSOLUTE -1 reads the last row. NEXT then returns no rows and leaves the cursor
+  beyond the end. Which dock does PRIOR return now? Going backwards on a NO SCROLL cursor raises `55000`.
+- [MOVE](reference/sql-move.case) advances one dock at the harbour or two at the depot without returning the skipped
+  rows. FETCH NEXT reads the following dock. After moving back one, RELATIVE 0 reads the current dock. Trying to move an
+  ordinary cursor after commit raises `34000`.
+- [CLOSE](reference/sql-close.case) removes just inbound. Check the remaining name in `pg_cursors`, then predict the
+  count after CLOSE ALL. Closing the same cursor twice raises `34000`.
+
+## Round trip CSV
+
+In the [COPY case](reference/sql-copy.case), write the exact header and four data records before running either site.
+The first label contains a comma, so CSV quotes it. The second is SQL NULL, an unquoted empty field. The third is empty
+text, written as `""`. The fourth contains double quotes, each doubled inside the quoted field.
+
+The runner feeds the bytes from COPY TO STDOUT into COPY FROM STDIN with HEADER MATCH. Compare the imported rows with
+the export, accounting for psql displaying NULL as `NULL`. A second import starts with ID 5 and then tries to read
+`oops` as an integer. Predict which IDs a new session sees after `22P02`. The failed COPY rolls back its first row too,
+leaving the earlier import intact.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

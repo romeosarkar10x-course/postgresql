@@ -32,7 +32,9 @@ class ReleaseTest(unittest.TestCase):
 
     def test_part_vi_commands(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/reference").glob("*.case")}
-        self.assertTrue({"sql-select", "sql-values", "sql-insert", "sql-update", "sql-delete", "sql-merge"} <= fixtures)
+        required = {"sql-select", "sql-values", "sql-insert", "sql-update", "sql-delete", "sql-merge",
+                    "sql-declare", "sql-fetch", "sql-move", "sql-close", "sql-copy"}
+        self.assertTrue(required <= fixtures, required - fixtures)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
             entries = ledger.inventory(ledger.ROOT / "manual", version)

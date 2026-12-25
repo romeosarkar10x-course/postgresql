@@ -1,0 +1,23 @@
+case "$site" in
+    harbour) label='pier, west' ;;
+    depot) label='bay, east' ;;
+esac
+sql 'CREATE TABLE labels(id int PRIMARY KEY, note text)'
+expect 'export labels' "COPY (SELECT * FROM (VALUES
+    (1,'$label'),(2,NULL),(3,''),(4,'say \"hi\"')) AS t(id,note) ORDER BY id)
+    TO STDOUT WITH (FORMAT csv, HEADER)" "id,note
+1,\"$label\"
+2,
+3,\"\"
+4,\"say \"\"hi\"\"\""
+sql 'COPY labels FROM STDIN WITH (FORMAT csv, HEADER MATCH)' < "$work/actual"
+stored="1,\"$label\"
+2,NULL
+3,
+4,\"say \"\"hi\"\"\""
+expect 'imported labels' 'TABLE labels ORDER BY id' "$stored"
+reject 'invalid label id' 22P02 'COPY labels FROM STDIN WITH (FORMAT csv)' <<'CSV'
+5,valid
+oops,invalid
+CSV
+expect 'labels after failed import' 'TABLE labels ORDER BY id' "$stored"
