@@ -1,0 +1,6 @@
+sql "CREATE SUBSCRIPTION arrivals CONNECTION 'host=$work dbname=postgres' PUBLICATION ${site}_arrivals
+    WITH (connect=false, slot_name=NONE)"
+reject 'duplicate arrivals subscription' 42710 "CREATE SUBSCRIPTION arrivals CONNECTION 'host=$work dbname=postgres'
+    PUBLICATION ${site}_arrivals WITH (connect=false, slot_name=NONE)"
+expect 'offline arrivals' "SELECT subname,subenabled,subslotname,subpublications FROM pg_subscription
+    WHERE subname='arrivals'" "arrivals,f,NULL,{${site}_arrivals}"

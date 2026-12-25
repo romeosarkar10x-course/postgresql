@@ -143,6 +143,25 @@ run() {
             'desk_agent,desk_agent' 'spare per row'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'unknown wrapper handler rejected 42883' 'missing rail column rejected 42703' \
+            'repeat route membership rejected 42710' 'duplicate fetch size rejected 42710' \
+            'rename missing subscription rejected 42704' 'duplicate mapped user rejected 42710' \
+            'duplicate cargo wrapper rejected 42710' 'duplicate wagon link rejected 42P07' \
+            'duplicate load publication rejected 42710' 'duplicate ferry server rejected 42710' \
+            'duplicate arrivals subscription rejected 42710' 'duplicate inbound mapping rejected 42710' \
+            'stock server dependency rejected 2BP01' 'berth report dependency rejected 2BP01' \
+            'remove fare publication twice rejected 42704' 'launch link dependency rejected 2BP01' \
+            'remove returns subscription twice rejected 42704' 'remove crane mapping twice rejected 42704' \
+            'unmapped crane read rejected 42704' 'repeat customs import rejected 42P07' \
+            "postgres_fdw_handler,$shipment" "rail_link,$shipment" "new_routes,$shipment" \
+            "fetch_size,$shipment,$shipment" "departures,f,NULL,{${1}_departures}" "{user=postgres},$shipment" \
+            "cargo_fdw,$shipment" "wagon_source,$((shipment + 1))" "published_loads,t,f,f,f,$shipment" \
+            "ferry,$shipment" "arrivals,f,NULL,{${1}_arrivals}" "inbound_feed,postgres,$shipment" \
+            "0,NULL,$shipment" "NULL,NULL,berth_feed_source,$shipment" "0,retained_fares,$shipment" \
+            "NULL,launch_source,$shipment" "0,local_returns,$shipment" "crane_feed_link,$shipment" \
+            "imported.customs_source,NULL,$((shipment + 1))"; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

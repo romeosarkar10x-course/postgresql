@@ -44,7 +44,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	term/sql-altertable/description/b9bb8ae903f9d037			3	range bounds and default partitions	partitions	partitions	guided	Clear conflicting default rows before attaching a staged range
 17.12	term/sql-altertable/description/fa1defdad3eabff1			3	parent scans and table identity	partitions	partitions	guided	Detach a range without losing the original archive or its rows
 17.12	ddl-partitioning-declarative			3	parent scans and partition keys	tables partitions	tables	guided	Locate rows after inserting through a partitioned root
-17.12	sql-createforeigntable			3	foreign servers and column types	tables	tables	guided	Map the requested source and verify reads and writes
+17.12	sql-createforeigntable			3	foreign servers and column types	tables reference	tables	guided	Map the requested source and verify reads and writes
 17.12	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null orders	stock-floor	guided	Show how a nullable expression affects enforcement
 17.12	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling orders	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
 17.12	ddl-constraints-fk			3	primary keys	paired-address supplier-facts rescue-address paired-reference one-owner vendor-links research-observations orders	paired-address	guided	Test optional composite references and delete actions while preserving history
@@ -225,6 +225,24 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-reassign-owned			3	table ownership	reference	reference	guided	Transfer ownership and read the preserved row as the new owner
 17.12	sql-set-role			3	role membership	reference	reference	guided	Distinguish session and effective identities after switching roles
 17.12	sql-set-session-authorization			3	session identity	reference	reference	guided	Predict both identities after changing session authorization
+17.12	sql-createforeigndatawrapper			3	wrapper handlers and validators	reference	reference	guided	Read through a second wrapper using the PostgreSQL handler
+17.12	sql-alterforeigndatawrapper			3	wrapper handlers	reference	reference	guided	Install a handler and check which one survives a rejected change
+17.12	sql-dropforeigndatawrapper			3	foreign server dependencies	reference	reference	guided	Trace a cascade from wrapper to server and foreign table
+17.12	sql-createserver			3	wrapper options and socket paths	reference	reference	guided	Connect a named server to a private socket
+17.12	sql-alterserver			3	server option syntax	reference	reference	guided	Distinguish adding an option from setting its value
+17.12	sql-dropserver			3	foreign table dependencies	reference	reference	guided	Separate the local link from its source after a server cascade
+17.12	sql-createusermapping			3	local and remote roles	reference	reference	guided	Match the local user to a remote login and query its data
+17.12	sql-alterusermapping			3	user mapping options	reference	reference	guided	Correct an obsolete remote login and verify the new mapping
+17.12	sql-dropusermapping			3	foreign table access	reference	reference	guided	Explain a failed read while the foreign table still exists
+17.12	sql-alterforeigntable			3	column mapping options	reference	reference	guided	Rename a local column while preserving its remote name
+17.12	sql-dropforeigntable			3	view dependencies	reference	reference	guided	Identify the affected view and the surviving source
+17.12	sql-importforeignschema			3	schema names and foreign servers	reference	reference	guided	Import one table and observe a later source update
+17.12	sql-createpublication			3	publication membership and operations	reference	reference	guided	Identify exactly which changes the publication selects
+17.12	sql-alterpublication			3	publication membership	reference	reference	guided	Replace the table list and reject a repeated member
+17.12	sql-droppublication			3	publication catalogs	reference	reference	guided	Verify the source table after removing its publication
+17.12	sql-createsubscription			3	publication names and replication slots	reference	reference	guided	Define a disabled subscription without connecting or allocating a slot
+17.12	sql-altersubscription			3	subscription refresh behavior	reference	reference	guided	Replace the publication list without contacting the publisher
+17.12	sql-dropsubscription			3	subscription slots and local tables	reference	reference	guided	Remove a slotless subscription and check local data
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -410,7 +428,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	term/sql-altertable/description/b9bb8ae903f9d037			3	range bounds and default partitions	partitions	partitions	guided	Clear conflicting default rows before attaching a staged range
 18.7	term/sql-altertable/description/fa1defdad3eabff1			3	parent scans and table identity	partitions	partitions	guided	Detach a range without losing the original archive or its rows
 18.7	ddl-partitioning-declarative			3	parent scans and partition keys	tables partitions	tables	guided	Locate rows after inserting through a partitioned root
-18.7	sql-createforeigntable			3	foreign servers and column types	tables	tables	guided	Map the requested source and verify reads and writes
+18.7	sql-createforeigntable			3	foreign servers and column types	tables reference	tables	guided	Map the requested source and verify reads and writes
 18.7	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null orders	stock-floor	guided	Show how a nullable expression affects enforcement
 18.7	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling orders	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
 18.7	ddl-constraints-fk			3	primary keys	paired-address supplier-facts rescue-address paired-reference one-owner vendor-links research-observations orders	paired-address	guided	Test optional composite references and delete actions while preserving history
@@ -591,6 +609,24 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-reassign-owned			3	table ownership	reference	reference	guided	Transfer ownership and read the preserved row as the new owner
 18.7	sql-set-role			3	role membership	reference	reference	guided	Distinguish session and effective identities after switching roles
 18.7	sql-set-session-authorization			3	session identity	reference	reference	guided	Predict both identities after changing session authorization
+18.7	sql-createforeigndatawrapper			3	wrapper handlers and validators	reference	reference	guided	Read through a second wrapper using the PostgreSQL handler
+18.7	sql-alterforeigndatawrapper			3	wrapper handlers	reference	reference	guided	Install a handler and check which one survives a rejected change
+18.7	sql-dropforeigndatawrapper			3	foreign server dependencies	reference	reference	guided	Trace a cascade from wrapper to server and foreign table
+18.7	sql-createserver			3	wrapper options and socket paths	reference	reference	guided	Connect a named server to a private socket
+18.7	sql-alterserver			3	server option syntax	reference	reference	guided	Distinguish adding an option from setting its value
+18.7	sql-dropserver			3	foreign table dependencies	reference	reference	guided	Separate the local link from its source after a server cascade
+18.7	sql-createusermapping			3	local and remote roles	reference	reference	guided	Match the local user to a remote login and query its data
+18.7	sql-alterusermapping			3	user mapping options	reference	reference	guided	Correct an obsolete remote login and verify the new mapping
+18.7	sql-dropusermapping			3	foreign table access	reference	reference	guided	Explain a failed read while the foreign table still exists
+18.7	sql-alterforeigntable			3	column mapping options	reference	reference	guided	Rename a local column while preserving its remote name
+18.7	sql-dropforeigntable			3	view dependencies	reference	reference	guided	Identify the affected view and the surviving source
+18.7	sql-importforeignschema			3	schema names and foreign servers	reference	reference	guided	Import one table and observe a later source update
+18.7	sql-createpublication			3	publication membership and operations	reference	reference	guided	Identify exactly which changes the publication selects
+18.7	sql-alterpublication			3	publication membership	reference	reference	guided	Replace the table list and reject a repeated member
+18.7	sql-droppublication			3	publication catalogs	reference	reference	guided	Verify the source table after removing its publication
+18.7	sql-createsubscription			3	publication names and replication slots	reference	reference	guided	Define a disabled subscription without connecting or allocating a slot
+18.7	sql-altersubscription			3	subscription refresh behavior	reference	reference	guided	Replace the publication list without contacting the publisher
+18.7	sql-dropsubscription			3	subscription slots and local tables	reference	reference	guided	Remove a slotless subscription and check local data
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback

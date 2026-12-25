@@ -1,0 +1,6 @@
+sql "CREATE SUBSCRIPTION departures CONNECTION 'host=$work dbname=postgres' PUBLICATION old_departures
+    WITH (connect=false, slot_name=NONE)"
+sql "ALTER SUBSCRIPTION departures SET PUBLICATION ${site}_departures WITH (refresh=false)"
+reject 'rename missing subscription' 42704 'ALTER SUBSCRIPTION unknown_departures RENAME TO late_departures'
+expect 'offline departures' "SELECT subname,subenabled,subslotname,subpublications FROM pg_subscription
+    WHERE subname='departures'" "departures,f,NULL,{${site}_departures}"

@@ -1,0 +1,7 @@
+sql "CREATE TABLE old_routes(units integer); CREATE TABLE new_routes(units integer);
+    INSERT INTO new_routes VALUES ($shipment);
+    CREATE PUBLICATION route_events FOR TABLE old_routes;
+    ALTER PUBLICATION route_events SET TABLE new_routes"
+reject 'repeat route membership' 42710 'ALTER PUBLICATION route_events ADD TABLE new_routes'
+expect 'replacement publication member' "SELECT tablename,units FROM pg_publication_tables CROSS JOIN new_routes
+    WHERE pubname='route_events'" "new_routes,$shipment"

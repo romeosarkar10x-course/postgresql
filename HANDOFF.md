@@ -11,8 +11,9 @@ development is complete.
    MOVE, CLOSE, COPY, 15 transaction control commands, 11 commands for prepared statements, EXPLAIN, settings and
    notifications, 23 commands for relational DDL and related operations and 21 for types, casts, routines and anonymous
    blocks. Both pins also check 28 commands for triggers, rules, policies, roles, privileges, ownership and session
-   identities. The suite covers 109 of 183 commands per release with 74 remaining. Continue with CREATE, ALTER and DROP
-   FOREIGN DATA WRAPPER. Keep the SQL reference box open until the inventory and listed topics are covered.
+   identities. Foreign data, schema import, publications and offline subscription definitions add 19 commands. The suite
+   covers 128 of 183 commands per release with 55 remaining. Continue with CREATE, ALTER and DROP COLLATION. Keep the
+   SQL reference box open until the inventory and listed topics are covered.
 2. Match each new `fieldwork/reference/*.case` filename stem to its manual ID and map both releases in
    `manual/reviews.tsv`. Check exact results and expected SQLSTATEs with `sh tests/reference.sh`. Regenerate with
    `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before updating
@@ -29,9 +30,10 @@ visibility, foreign writes and restart durability. `7aca096` covered partition r
 covered data-changing CTEs, upserts and MERGE. `313c70df` covered cursors and COPY. `dad3b2d` covered transaction
 boundaries, savepoints, constraint timing, competing locks and two-phase commit. `8012795` covered prepared statements,
 EXPLAIN, session settings and notification delivery. `0aaefb9` covered relational DDL. `853fbf6` covered types, casts,
-routines and anonymous blocks. The expanded SQL reference suite passed 18 runs across 17.12 and 18.7, checking triggers,
-rules, non-owner row security, session identities, grants, ownership, alternative reports and container cleanup. All 23
-manual tests and the ledger check passed.
+routines and anonymous blocks. `4f38f11` covered trigger effects, role membership, grants and row visibility. The
+expanded SQL reference suite passed 18 runs across 17.12 and 18.7, checking foreign reads and writes over a private
+socket, schema import, publication membership, offline subscription definitions, alternative reports and container
+cleanup. All 23 manual tests and the ledger check passed.
 
 ## Workspace and working agreement
 

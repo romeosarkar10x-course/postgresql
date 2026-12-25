@@ -1,0 +1,7 @@
+sql "CREATE TABLE local_returns(units integer); INSERT INTO local_returns VALUES ($shipment)"
+sql "CREATE SUBSCRIPTION returns_feed CONNECTION 'host=$work dbname=postgres' PUBLICATION ${site}_returns
+    WITH (connect=false, slot_name=NONE)"
+sql 'DROP SUBSCRIPTION returns_feed'
+reject 'remove returns subscription twice' 42704 'DROP SUBSCRIPTION returns_feed'
+expect 'local returns retained' "SELECT (SELECT count(*) FROM pg_subscription WHERE subname='returns_feed'),
+    tableoid::regclass,units FROM local_returns" "0,local_returns,$shipment"

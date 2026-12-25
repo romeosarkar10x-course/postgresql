@@ -1,0 +1,5 @@
+sql "CREATE TABLE retained_fares(units integer); INSERT INTO retained_fares VALUES ($shipment);
+    CREATE PUBLICATION fare_events FOR TABLE retained_fares; DROP PUBLICATION fare_events"
+reject 'remove fare publication twice' 42704 'DROP PUBLICATION fare_events'
+expect 'fares retained' "SELECT (SELECT count(*) FROM pg_publication WHERE pubname='fare_events'),
+    tableoid::regclass,units FROM retained_fares" "0,retained_fares,$shipment"

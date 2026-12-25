@@ -1,0 +1,7 @@
+sql "CREATE TABLE published_loads(units integer);
+    INSERT INTO published_loads VALUES ($shipment);
+    CREATE PUBLICATION load_events FOR TABLE published_loads WITH (publish='insert')"
+reject 'duplicate load publication' 42710 'CREATE PUBLICATION load_events'
+expect 'insert publication' "SELECT tablename,pubinsert,pubupdate,pubdelete,pubtruncate,units
+    FROM pg_publication JOIN pg_publication_tables USING (pubname) CROSS JOIN published_loads
+    WHERE pubname='load_events'" "published_loads,t,f,f,f,$shipment"

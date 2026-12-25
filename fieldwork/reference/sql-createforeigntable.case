@@ -1,0 +1,6 @@
+foreign_source wagon
+sql "CREATE USER MAPPING FOR CURRENT_USER SERVER wagon;
+    CREATE FOREIGN TABLE wagon_link(quantity integer OPTIONS (column_name 'units')) SERVER wagon OPTIONS (table_name 'wagon_source')"
+reject 'duplicate wagon link' 42P07 'CREATE FOREIGN TABLE wagon_link(units integer) SERVER wagon'
+expect 'wagon write through' 'UPDATE wagon_link SET quantity=quantity+1 RETURNING quantity' "$((shipment + 1))"
+expect 'wagon source updated' 'SELECT tableoid::regclass,units FROM wagon_source' "wagon_source,$((shipment + 1))"

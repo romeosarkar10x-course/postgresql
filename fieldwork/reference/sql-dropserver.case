@@ -1,0 +1,5 @@
+foreign_source launch
+foreign_link launch
+reject 'launch link dependency' 2BP01 'DROP SERVER launch'
+sql 'DROP SERVER launch CASCADE'
+expect 'launch source survives' "SELECT to_regclass('launch_link'),tableoid::regclass,units FROM launch_source" "NULL,launch_source,$shipment"

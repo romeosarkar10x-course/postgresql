@@ -99,7 +99,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       and COMMENT. Both also check CREATE, ALTER and DROP for domains, types, functions, procedures and aggregates,
       CREATE and DROP CAST, ALTER and DROP ROUTINE, CALL and DO. Both pins check CREATE, ALTER and DROP for triggers,
       event triggers, rules, policies, roles, users and groups, plus ALTER DEFAULT PRIVILEGES, GRANT, REVOKE, DROP
-      OWNED, REASSIGN OWNED, SET ROLE and SET SESSION AUTHORIZATION. This covers 109 of 183 command IDs per release.
+      OWNED, REASSIGN OWNED, SET ROLE and SET SESSION AUTHORIZATION. Both pins also check CREATE, ALTER and DROP for
+      foreign data wrappers, servers, user mappings, foreign tables, publications and offline subscriptions, plus IMPORT
+      FOREIGN SCHEMA. This covers 128 of 183 command IDs per release.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

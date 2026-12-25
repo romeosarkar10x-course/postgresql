@@ -1,0 +1,6 @@
+foreign_source freight
+foreign_link freight
+sql "ALTER SERVER freight OPTIONS (ADD fetch_size '$shipment')"
+reject 'duplicate fetch size' 42710 "ALTER SERVER freight OPTIONS (ADD fetch_size '99')"
+expect 'freight fetch size' "SELECT option_name,option_value,units FROM pg_foreign_server,
+    pg_options_to_table(srvoptions),freight_link WHERE srvname='freight' AND option_name='fetch_size'" "fetch_size,$shipment,$shipment"

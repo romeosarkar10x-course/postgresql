@@ -1,0 +1,6 @@
+foreign_source inbound_feed
+sql "CREATE USER MAPPING FOR CURRENT_USER SERVER inbound_feed OPTIONS (user 'postgres');
+    CREATE FOREIGN TABLE inbound_link(units integer) SERVER inbound_feed OPTIONS (table_name 'inbound_feed_source')"
+reject 'duplicate inbound mapping' 42710 'CREATE USER MAPPING FOR CURRENT_USER SERVER inbound_feed'
+expect 'mapped inbound read' "SELECT srvname,usename,units FROM pg_user_mappings CROSS JOIN inbound_link
+    WHERE srvname='inbound_feed'" "inbound_feed,postgres,$shipment"

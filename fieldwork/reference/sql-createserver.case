@@ -1,0 +1,5 @@
+sql "CREATE TABLE ferry_source(units integer); INSERT INTO ferry_source VALUES ($shipment);
+    CREATE SERVER ferry FOREIGN DATA WRAPPER postgres_fdw OPTIONS (host '$work', dbname 'postgres')"
+reject 'duplicate ferry server' 42710 'CREATE SERVER ferry FOREIGN DATA WRAPPER postgres_fdw'
+foreign_link ferry
+expect 'ferry connection' "SELECT srvname,units FROM pg_foreign_server CROSS JOIN ferry_link WHERE srvname='ferry'" "ferry,$shipment"

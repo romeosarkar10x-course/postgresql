@@ -1,0 +1,7 @@
+sql 'CREATE FOREIGN DATA WRAPPER tally_fdw NO HANDLER;
+    ALTER FOREIGN DATA WRAPPER tally_fdw HANDLER postgres_fdw_handler VALIDATOR postgres_fdw_validator'
+reject 'unknown wrapper handler' 42883 'ALTER FOREIGN DATA WRAPPER tally_fdw HANDLER missing_handler'
+foreign_source tally_feed tally_fdw
+foreign_link tally_feed
+expect 'installed handler' "SELECT fdwhandler::regproc,units FROM pg_foreign_data_wrapper CROSS JOIN tally_feed_link
+    WHERE fdwname='tally_fdw'" "postgres_fdw_handler,$shipment"

@@ -367,6 +367,52 @@ through. Separate an empty result from a permission error.
   raises `42704`. [DROP OWNED](reference/sql-drop-owned.case) encounters a dependent report (`2BP01`). After CASCADE,
   identify the removed objects, the revoked grant on the shared table and the surviving role.
 
+## Trace a foreign read back to its source
+
+Each case starts with its own source in the disposable database. The [runner](reference.sh) installs postgres_fdw.
+`foreign_source` commits five or eight units and creates a server pointing to the cluster's private Unix socket.
+`foreign_link` adds a user mapping and a foreign table. A second connection reads the source, so it needs the first
+connection's setup to commit. Draw the dependencies before predicting each failure.
+
+- [CREATE FOREIGN DATA WRAPPER](reference/sql-createforeigndatawrapper.case) gives a new wrapper the extension's handler
+  and validator. A duplicate name raises `42710`.
+  [ALTER FOREIGN DATA WRAPPER](reference/sql-alterforeigndatawrapper.case) starts with no handler. Which function serves
+  the read after a missing replacement raises `42883`?
+  [DROP FOREIGN DATA WRAPPER](reference/sql-dropforeigndatawrapper.case) encounters a dependent server (`2BP01`). Follow
+  CASCADE through the server to its link. Where are the units still stored?
+- [CREATE SERVER](reference/sql-createserver.case) supplies the socket directory and database. A second definition
+  raises `42710`. [ALTER SERVER](reference/sql-alterserver.case) adds fetch_size. Why does ADD again fail (`42710`)? How
+  would you change the existing option? [DROP SERVER](reference/sql-dropserver.case) needs CASCADE here (`2BP01`). Check
+  the source after losing the local link.
+- [CREATE USER MAPPING](reference/sql-createusermapping.case) associates the current local role with a remote login. The
+  same user and server cannot have two mappings (`42710`). [ALTER USER MAPPING](reference/sql-alterusermapping.case)
+  corrects the login with SET. Compare the failed ADD (`42710`) with the stored options. After
+  [DROP USER MAPPING](reference/sql-dropusermapping.case), why do both a second drop and a read raise `42704` even
+  though the foreign table remains?
+- [CREATE FOREIGN TABLE](reference/sql-createforeigntable.case) maps quantity to units. A duplicate relation name raises
+  `42P07`. Predict the source row after updating quantity. [ALTER FOREIGN TABLE](reference/sql-alterforeigntable.case)
+  pins the remote column name before renaming the local one. Reusing the old local name raises `42703`.
+  [DROP FOREIGN TABLE](reference/sql-dropforeigntable.case) encounters a dependent view (`2BP01`). Which two names
+  disappear under CASCADE?
+- [IMPORT FOREIGN SCHEMA](reference/sql-importforeignschema.case) limits the import to one table. Repeating it raises
+  `42P07`. Check for the excluded notes and predict what a later source update does to the imported reading.
+
+## Inspect logical replication definitions
+
+These cases check catalog definitions only. They transfer no rows. The subscriptions use `connect=false` and
+`slot_name=NONE` so they stay disabled, skip initial synchronization and have no associated replication slot. Use the
+[logical replication drill](logical.sh) to investigate actual delivery.
+
+- [CREATE PUBLICATION](reference/sql-createpublication.case) selects inserts only. Predict all four operation flags. A
+  duplicate raises `42710`. [ALTER PUBLICATION](reference/sql-alterpublication.case) uses SET TABLE to replace the
+  membership. Why does ADD TABLE now raise `42710`? [DROP PUBLICATION](reference/sql-droppublication.case) leaves the
+  fare table intact. A second drop raises `42704`.
+- [CREATE SUBSCRIPTION](reference/sql-createsubscription.case) records a site-specific publication name without checking
+  that it exists. A duplicate subscription raises `42710`. [ALTER SUBSCRIPTION](reference/sql-altersubscription.case)
+  replaces that list with `refresh=false`. Check the enabled flag and slot name. Renaming an unknown subscription raises
+  `42704`. [DROP SUBSCRIPTION](reference/sql-dropsubscription.case) removes the local definition. Predict the remaining
+  local returns and the result of a repeated drop (`42704`).
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

@@ -1,0 +1,10 @@
+foreign_source customs
+sql 'CREATE USER MAPPING FOR CURRENT_USER SERVER customs;
+    CREATE SCHEMA clearance; CREATE SCHEMA imported;
+    ALTER TABLE customs_source SET SCHEMA clearance;
+    CREATE TABLE clearance.private_notes(note text)'
+sql 'IMPORT FOREIGN SCHEMA clearance LIMIT TO (customs_source) FROM SERVER customs INTO imported'
+reject 'repeat customs import' 42P07 'IMPORT FOREIGN SCHEMA clearance LIMIT TO (customs_source) FROM SERVER customs INTO imported'
+sql 'UPDATE clearance.customs_source SET units=units+1'
+expect 'limited customs import' "SELECT tableoid::regclass,to_regclass('imported.private_notes'),units
+    FROM imported.customs_source" "imported.customs_source,NULL,$((shipment + 1))"

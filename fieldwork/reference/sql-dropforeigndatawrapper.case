@@ -1,0 +1,7 @@
+sql 'CREATE FOREIGN DATA WRAPPER stock_fdw HANDLER postgres_fdw_handler'
+foreign_source stock_feed stock_fdw
+foreign_link stock_feed
+reject 'stock server dependency' 2BP01 'DROP FOREIGN DATA WRAPPER stock_fdw'
+sql 'DROP FOREIGN DATA WRAPPER stock_fdw CASCADE'
+expect 'stock source survives' "SELECT (SELECT count(*) FROM pg_foreign_server WHERE srvname='stock_feed'),
+    to_regclass('stock_feed_link'),units FROM stock_feed_source" "0,NULL,$shipment"

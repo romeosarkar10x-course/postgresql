@@ -1,0 +1,6 @@
+sql 'CREATE FOREIGN DATA WRAPPER cargo_fdw HANDLER postgres_fdw_handler VALIDATOR postgres_fdw_validator'
+reject 'duplicate cargo wrapper' 42710 'CREATE FOREIGN DATA WRAPPER cargo_fdw'
+foreign_source cargo_feed cargo_fdw
+foreign_link cargo_feed
+expect 'cargo wrapper read' "SELECT fdwname,units FROM pg_foreign_data_wrapper CROSS JOIN cargo_feed_link
+    WHERE fdwname='cargo_fdw'" "cargo_fdw,$shipment"

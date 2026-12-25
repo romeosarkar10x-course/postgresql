@@ -1,0 +1,7 @@
+foreign_source crane_feed
+foreign_link crane_feed
+expect 'before mapping removal' 'SELECT units FROM crane_feed_link' "$shipment"
+sql 'DROP USER MAPPING FOR CURRENT_USER SERVER crane_feed'
+reject 'remove crane mapping twice' 42704 'DROP USER MAPPING FOR CURRENT_USER SERVER crane_feed'
+reject 'unmapped crane read' 42704 'SELECT * FROM crane_feed_link'
+expect 'unmapped link retained' "SELECT to_regclass('crane_feed_link'),units FROM crane_feed_source" "crane_feed_link,$shipment"

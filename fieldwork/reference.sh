@@ -44,6 +44,19 @@ reject() {
     echo "$1 rejected $2"
     rejected=yes
 }
+# Each foreign case gets its own committed source row and server. The second
+# connection uses the same private socket and database as the first.
+sql 'CREATE EXTENSION postgres_fdw'
+foreign_source() {
+    sql "CREATE TABLE ${1}_source(units integer);
+        INSERT INTO ${1}_source VALUES ($shipment);
+        CREATE SERVER $1 FOREIGN DATA WRAPPER ${2:-postgres_fdw} OPTIONS (host '$work', dbname 'postgres')"
+}
+foreign_link() {
+    sql "CREATE USER MAPPING FOR CURRENT_USER SERVER $1;
+        CREATE FOREIGN TABLE ${1}_link(units integer) SERVER $1 OPTIONS (table_name '${1}_source')"
+}
+
 for fixture in /fieldwork/reference/*.case; do
     command_id=$(basename "$fixture" .case)
     succeeded=no rejected=no

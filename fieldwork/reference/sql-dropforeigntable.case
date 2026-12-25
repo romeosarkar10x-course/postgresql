@@ -1,0 +1,7 @@
+foreign_source berth_feed
+foreign_link berth_feed
+sql 'CREATE VIEW berth_report AS SELECT * FROM berth_feed_link'
+reject 'berth report dependency' 2BP01 'DROP FOREIGN TABLE berth_feed_link'
+sql 'DROP FOREIGN TABLE berth_feed_link CASCADE'
+expect 'berth source survives' "SELECT to_regclass('berth_feed_link'),to_regclass('berth_report'),tableoid::regclass,units
+    FROM berth_feed_source" "NULL,NULL,berth_feed_source,$shipment"

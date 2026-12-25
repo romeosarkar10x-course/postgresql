@@ -1,0 +1,7 @@
+foreign_source outbound_feed
+sql "CREATE USER MAPPING FOR CURRENT_USER SERVER outbound_feed OPTIONS (user 'old_loader');
+    CREATE FOREIGN TABLE outbound_link(units integer) SERVER outbound_feed OPTIONS (table_name 'outbound_feed_source');
+    ALTER USER MAPPING FOR CURRENT_USER SERVER outbound_feed OPTIONS (SET user 'postgres')"
+reject 'duplicate mapped user' 42710 "ALTER USER MAPPING FOR CURRENT_USER SERVER outbound_feed OPTIONS (ADD user 'old_loader')"
+expect 'corrected outbound login' "SELECT umoptions,units FROM pg_user_mappings CROSS JOIN outbound_link
+    WHERE srvname='outbound_feed'" "{user=postgres},$shipment"

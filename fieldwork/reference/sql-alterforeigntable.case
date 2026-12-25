@@ -1,0 +1,6 @@
+foreign_source rail
+foreign_link rail
+sql "ALTER FOREIGN TABLE rail_link ALTER COLUMN units OPTIONS (ADD column_name 'units');
+    ALTER FOREIGN TABLE rail_link RENAME COLUMN units TO received"
+reject 'missing rail column' 42703 'ALTER FOREIGN TABLE rail_link RENAME COLUMN units TO sent'
+expect 'renamed rail column' 'SELECT tableoid::regclass,received FROM rail_link' "rail_link,$shipment"
