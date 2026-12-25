@@ -39,6 +39,9 @@ any point.
 - **Migration fieldwork.** Run `./fieldwork/run.sh move` to
   [compare serial and parallel transfers](fieldwork/operations.md#moving-between-servers) and repair a selective restore
   on separate PostgreSQL 17 and 18 servers.
+- **Migration recovery.** Run `./fieldwork/run.sh transfer` to
+  [interrupt a restore and rehearse fallback](fieldwork/operations.md#recovering-an-interrupted-migration) before and
+  after customers place orders on the new server.
 - **Operations notebook.** Follow [the measured labs](fieldwork/operations.md) for blocking, retries, privileges,
   vacuum, backup, promotion and the second restore point.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point

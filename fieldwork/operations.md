@@ -58,6 +58,31 @@ the failed restore, the dependency repair and the access checks. Explain why an 
 access and table privileges and why ownership matters for later DDL. On the repeat run, verify that the changed data
 still passes the application checks and that payroll remains outside the transfer.
 
+## Recovering an interrupted migration
+
+Run `./fieldwork/run.sh transfer` from the repository root. It uses the same isolated PostgreSQL 17 → 18 topology as the
+performance drill with a fresh checkout database. Save stdout. Before each stage, predict which server can accept orders
+and what a retry could duplicate.
+
+1. **Denied restore.** Inspect [the transfer script](transfer.sh). The schema exists on the target, but the loader has
+   no write privileges. Identify the missing table privilege and explain why restoring an identity sequence also
+   requires access to that sequence. Check that the loader role is removed after the retry.
+2. **Broken connection.** A temporary trigger pauses the restore at the midpoint order. The drill finds that specific
+   `COPY` in `pg_stat_activity` and terminates its backend. Record the PID, the order ID and the committed count. The
+   data restore runs in a single transaction. This interruption occurs before `setval`. Sequence changes can survive a
+   rollback, so check sequence state separately before retrying.
+3. **Retry.** Inspect the source snapshot comparison, the restored IDs and the application login's count, total and
+   maximum ID. Why could an aggregate match while individual orders differ?
+4. **Fallback.** Follow [the routing and reconciliation steps](fallback.sh). First abandon the candidate before it
+   accepts writes. Then complete a cutover, let customers order on the destination and return to the source. Record
+   which writes must travel in each direction. Explain how a stale client is fenced, how a conflicting request is
+   detected and why the next generated ID is safe after replay.
+
+Repeat with `DRILL_ROWS=75000 ./fieldwork/run.sh transfer` and predict the final order count before reading the output.
+Require successful reads through the application role and rejection of stale writes. Keep the evidence from both runs.
+This exercise uses one checkout client, fresh connections and insert-only orders. A live service also needs to drain
+in-flight writes, handle pooled clients and account for updates, deletes and external payment effects.
+
 ## A queue with two clerks
 
 Run `./fieldwork/run.sh contention`. Predict which of two jobs SKIP LOCKED can claim while job 1 is locked. The script

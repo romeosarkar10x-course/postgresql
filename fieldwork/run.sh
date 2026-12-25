@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
-    move)
+    move | transfer)
         # A unique project keeps cleanup separate from the course and other rehearsals.
         project="ledger-move-$(date +%s)-$$"
         DRILL_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
@@ -13,7 +13,7 @@ case "$1" in
         trap 'move_compose down --volumes' EXIT
         trap 'exit 1' HUP INT TERM
         move_compose up -d --wait source destination
-        move_compose run --rm -T client
+        move_compose run --rm -T client "/fieldwork/$1.sh"
         exit 0
         ;;
     programs) set -- programs/check -v "$(realpath "$2"):/answer.sql:ro" ;;

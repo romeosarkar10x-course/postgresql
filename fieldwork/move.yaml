@@ -18,11 +18,13 @@ services:
     client:
         image: postgres:18
         user: postgres
-        entrypoint: ["/bin/bash", "/fieldwork/move.sh"]
+        entrypoint: ["/bin/bash"]
         working_dir: /work
         tmpfs:
             - /work:mode=0700,uid=999,gid=999,size=256m
         volumes:
+            - ./transfer.sh:/fieldwork/transfer.sh:ro
+            - ./fallback.sh:/fieldwork/fallback.sh:ro
             - ./move.sh:/fieldwork/move.sh:ro
             - ./selective.sh:/fieldwork/selective.sh:ro
         environment:
