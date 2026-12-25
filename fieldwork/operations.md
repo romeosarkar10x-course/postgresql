@@ -26,8 +26,10 @@ The [cluster setup](cluster.sh) checks for temporary storage, read-only root and
 initialization. It verifies the connected server's data directory against the new cluster before the exercise starts.
 Recovery verifies a base backup before the crash. Corruption retains the verified original while damaging a copy and
 withholding a WAL segment. Rerun the command to rebuild the synthetic baseline. Use `sh tests/single.sh` with Node and
-Docker Compose to check runtime configuration, interruption, timeout, removal and a clean repeat. Browser rehearsals,
-mixed-version comparisons, multi-container drills and staged backups use separate launchers.
+Docker Compose to check runtime configuration, interruption, timeout, removal and a clean repeat. The
+[offline limits](offline.sh) also apply to each backup stage and to the mixed-version comparison. After caching both
+images below, run `sh tests/staged.sh` to check interruption, timeout, cleanup and two row counts for each of those
+commands.
 
 ## Two-server terminal labs
 
@@ -141,9 +143,10 @@ ID, sequence value and first new ID. Explain which ID a reset to the largest com
 ## Compare pg_upgrade with a logical restore
 
 Would you move one database or the entire cluster? Run `./fieldwork/run.sh compare > compare.log 2>&1`. The
-[Docker build](compare.Dockerfile) combines both server versions. The [script](compare.sh) runs without networking and
-verifies a restored PostgreSQL 17 database against all 100,000 original inventory rows. Both paths start there, with
-writes paused.
+[Docker build](compare.Dockerfile) combines the cached 17.12 and 18.7 images. Allow up to 90 seconds for the build with
+GNU `timeout`. The [runner](single.sh) applies `DRILL_TIMEOUT` separately to the comparison. The [script](compare.sh)
+runs without networking and verifies a restored PostgreSQL 17 database against all 100,000 original inventory rows. Both
+paths start there, with writes paused.
 
 1. **Logical move.** Dump the restored database and rebuild its tables and indexes on a clean 18 cluster. This lets you
    select databases independently. Plan separately for global roles and tablespaces. The drill requires the installed
@@ -302,10 +305,12 @@ Run `./fieldwork/run.sh backups > backups.log 2>&1`. Aim to lose at most five se
 service in 30 seconds (RTO). Predict which method can recover an order placed after the logical dump and base backup but
 before the archived dispatch point. One more order commits before the source disappears.
 
-The [wrapper](backups.sh) starts two clean PostgreSQL 17 containers in parallel after removing the source. Separate
-Docker volumes simulate off-site storage and key escrow on one host. The [backup job](backup-stage.sh) expires the
-previous encrypted dump and keeps one encrypted bundle. Both restores need the separately stored passphrase. The wrapper
-removes both volumes on exit. A real site-loss test needs independent infrastructure.
+The [wrapper](backups.sh) uses the cached 17.12 image and Linux Docker local tmpfs volumes. It removes the source before
+starting two parallel restores. Each stage gets its own `DRILL_TIMEOUT`. A read-only helper keeps the encrypted bundle
+(128 MiB maximum) and key escrow (1 MiB maximum) mounted separately across source removal. Only the source can write to
+either volume. The [backup job](backup-stage.sh) expires the previous encrypted dump and keeps one encrypted bundle.
+Both restores need the separately stored passphrase. The wrapper removes both volumes on exit. A real site-loss test
+needs independent infrastructure.
 
 Save the command, archived segment, retention result and both restore reports. Each checks the read-only clerk login,
 order count and total, duplicate and invalid amount rejection, and a safe generated ID. Explain any sequence gaps.

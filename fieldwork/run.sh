@@ -2,11 +2,6 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
-    compare)
-        image=$(docker build --quiet --network none - < fieldwork/compare.Dockerfile)
-        exec docker run --rm --network none --user postgres -e DRILL_ROWS \
-            -v "$PWD/fieldwork:/fieldwork:ro" "$image" bash /fieldwork/compare.sh
-        ;;
     backups) exec sh fieldwork/backups.sh ;;
     move | transfer | upgrade | logical | physical)
         limit=${DRILL_TIMEOUT:-90}

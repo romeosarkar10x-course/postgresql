@@ -105,6 +105,12 @@ Run `sh tests/pair.sh` after [caching both images](../fieldwork/operations.md#tw
 isolation, limits, interruption, timeout and cleanup for the [two-server worker](../fieldwork/pair.sh) under `run.sh`.
 It runs `move`, `transfer`, `physical`, `logical` and `upgrade` twice each with different row counts.
 
+Run `sh tests/staged.sh` with the same cached images. The terminal `backups` and `compare` commands share
+[offline limits](../fieldwork/offline.sh) with the single-container runner. The test interrupts each command, triggers a
+one-second timeout and checks for leftover containers, volumes and networks after each run. It verifies both recovery
+paths and the upgrade rollback with 7,500 and 12,345 rows. The browser manager launches its own containers. Its guided
+and changed-data tests cover the shared scripts but do not establish terminal resource limits.
+
 For the terminal-only rows run `./fieldwork/run.sh ID` for `operations`, `contention`, `backfill`, `rescue`, `move` and
 `transfer`. Run `./fieldwork/run.sh programs fieldwork/programs/reference.sql` for the combined till checks. Run
 `docker compose --env-file /dev/null -p ledger-audit run --rm -T ID` for `benchmark` and `recovery`, or use

@@ -6,7 +6,11 @@ if ! [[ $rows =~ ^[1-9][0-9]{3,5}$ ]] || ((rows > 500000)); then
     echo 'Choose DRILL_ROWS from 1000 to 500000.' >&2
     exit 2
 fi
-work=$(mktemp -d)
+[ "$(id -un)" = postgres ] && [ "$(ls /sys/class/net)" = lo ] || exit 1
+awk '$2 == "/" && $4 ~ /^ro,/ { root=1 }
+     $2 == "/tmp" && $3 == "tmpfs" { scratch=1 }
+     END { exit !(root && scratch) }' /proc/self/mounts || exit 1
+work=$(mktemp -d /tmp/compare.XXXXXXXX)
 cd "$work"
 export PGHOST="$work" PGDATABASE=postgres PGUSER=postgres
 old=/usr/lib/postgresql/17/bin
@@ -21,6 +25,8 @@ start() {
         cat "$2.log"
         exit 1
     }
+    [[ $(sql -c 'SHOW data_directory') == "$work/$2" ]]
+    [[ $(sql -c 'SELECT inet_server_addr() IS NULL') == t ]]
 }
 stop() {
     "$1/pg_ctl" -D "$2" -m fast -w stop > /dev/null

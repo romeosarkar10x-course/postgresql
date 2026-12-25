@@ -2,17 +2,23 @@
 # One disposable container per stage. stdout from the source carries only its failure time.
 set -eu
 umask 077
-cd "$(mktemp -d)"
+[ "$(id -un)" = postgres ] && [ "$(ls /sys/class/net)" = lo ] || exit 1
+awk '$2 == "/" && $4 ~ /^ro,/ { root=1 }
+     $2 == "/tmp" && $3 == "tmpfs" { scratch=1 }
+     END { exit !(root && scratch) }' /proc/self/mounts || exit 1
+cd "$(mktemp -d /tmp/backup.XXXXXXXX)"
 export PGHOST=/tmp PGDATABASE=postgres PGUSER=postgres GNUPGHOME="$PWD/gnupg"
 mkdir "$GNUPGHOME"
 store=/var/lib/postgresql/data
 key=/var/run/postgresql/escrow
 sql() { psql -XAtq -v ON_ERROR_STOP=1 -c "$1"; }
 start() {
-    pg_ctl -D data -l server.log -o "-k /tmp -h ''" -w start >/dev/null || {
+    pg_ctl -D data -l server.log -o "-k /tmp -h ''" -w start > /dev/null || {
         cat server.log >&2
         exit 1
     }
+    [ "$(PGUSER="${1:-postgres}" sql 'SHOW data_directory')" = "$PWD/data" ]
+    [ "$(PGUSER="${1:-postgres}" sql 'SELECT inet_server_addr() IS NULL')" = t ]
 }
 crypt() {
     gpg --quiet --batch --pinentry-mode loopback --passphrase-file "$key" "$@"
@@ -25,9 +31,9 @@ snapshot() {
 now() { date +%s%3N; }
 if [ "$1" = source ]; then
     openssl rand -hex 32 > "$key"
-    initdb -D data --no-locale -A trust >/dev/null
+    initdb -D data --no-locale -A trust > /dev/null
     mkdir wal
-    cat >>data/postgresql.conf <<CONFIG
+    cat >> data/postgresql.conf << CONFIG
 archive_mode = on
 archive_command = 'cp "%p" "$PWD/wal/%f"'
 CONFIG
@@ -67,8 +73,8 @@ crypt --output snapshot.tar.gz --decrypt "$store/current.gpg"
 case "$1" in
     logical)
         tar -xzf snapshot.tar.gz orders.dump roles.sql
-        initdb -D data --no-locale -A trust -U loader >/dev/null
-        start
+        initdb -D data --no-locale -A trust -U loader > /dev/null
+        start loader
         psql -Xq -U loader -v ON_ERROR_STOP=1 -f roles.sql
         pg_restore --exit-on-error -d postgres orders.dump
         expected=$DRILL_ROWS
@@ -77,7 +83,7 @@ case "$1" in
         tar -xzf snapshot.tar.gz base wal
         pg_verifybackup base
         mv base data
-        cat >>data/postgresql.conf <<CONFIG
+        cat >> data/postgresql.conf << CONFIG
 archive_mode = off
 restore_command = 'cp "$PWD/wal/%f" "%p"'
 recovery_target_name = 'dispatch'
@@ -115,4 +121,4 @@ rpo=met
 rto=met
 [ "$loss" -le 5000 ] || rpo=missed
 [ "$elapsed" -le 30000 ] || rto=missed
-echo "$1 clerk_rows=$expected total_cents=$((expected * (expected + 1) / 2)) constraints=passed next_id=$next lost_orders=$((DRILL_ROWS+2-expected)) loss_window_ms=$loss RPO=$rpo elapsed_ms=$elapsed RTO=$rto"
+echo "$1 clerk_rows=$expected total_cents=$((expected * (expected + 1) / 2)) constraints=passed next_id=$next lost_orders=$((DRILL_ROWS + 2 - expected)) loss_window_ms=$loss RPO=$rpo elapsed_ms=$elapsed RTO=$rto"

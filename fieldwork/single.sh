@@ -2,15 +2,20 @@
 # Run from the repository root. Accept task inputs only, never Docker flags.
 set -eu
 image=$(sh manual/postgres-image.sh 17.12)
-limit=${DRILL_TIMEOUT:-90}
-case "$limit" in
-    [1-9] | [1-8][0-9] | 90) ;;
-    *) exit 2 ;;
-esac
+. fieldwork/offline.sh
+volume=/var/lib/postgresql/data
+shell=sh
 script=$1
 shift
 case "$script" in
     availability | connections | corruption | monitoring | rollout | operations | contention | backfill | rescue | benchmark | recovery)
+        set --
+        ;;
+    compare)
+        docker image inspect "$image" "$(sh manual/postgres-image.sh 18.7)" > /dev/null
+        image=$(timeout -k 3 90 docker build --platform linux/amd64 --quiet --network none - < fieldwork/compare.Dockerfile)
+        volume=/var/lib/postgresql
+        shell=bash
         set --
         ;;
     programs | project)
@@ -46,7 +51,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
-set -- "$image" timeout -k 3 "$limit" sh "/fieldwork/$script.sh" "$@"
+set -- "$image" timeout -k 3 "$limit" "$shell" "/fieldwork/$script.sh" "$@"
 case "$script" in
     benchmark)
         for fixture in seed scale; do
@@ -66,7 +71,7 @@ case "$script" in
         chmod 644 "$scratch/answer.sql"
         set -- --mount "type=bind,src=$scratch/answer.sql,dst=/answer.sql,readonly" "$@"
         ;;
-    availability | connections | corruption | monitoring | rollout)
+    availability | connections | corruption | monitoring | rollout | compare)
         case "${DRILL_ROWS:-}" in
             *[!0-9]*) exit 2 ;;
         esac
@@ -75,11 +80,8 @@ case "$script" in
 esac
 
 # Mask the image's declared VOLUME so Docker cannot allocate an uncapped disk.
-docker create --rm --cidfile "$scratch/id" --name "$name" --pull never --platform linux/amd64 \
-    --user postgres --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
-    --cpus 2 --memory 1280m --memory-swap 1280m --pids-limit 96 --shm-size 32m --log-driver none \
-    --tmpfs /tmp:size=1024m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec \
-    --tmpfs /var/lib/postgresql/data:size=1m,nosuid,nodev,noexec -w /tmp -e HOME=/tmp \
+create_offline --rm --cidfile "$scratch/id" --name "$name" \
+    --tmpfs "$volume":size=1m,nosuid,nodev,noexec \
     --mount "type=bind,src=$PWD/fieldwork/cluster.sh,dst=/fieldwork/cluster.sh,readonly" \
     --mount "type=bind,src=$PWD/fieldwork/$script.sh,dst=/fieldwork/$script.sh,readonly" \
     "$@" > /dev/null
