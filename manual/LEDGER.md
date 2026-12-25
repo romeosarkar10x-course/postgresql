@@ -48,8 +48,18 @@ synopsis and reference term counts once. These are inventory entries and may tea
 retains overlapping forms and candidate alternative or platform passages as review aids outside both numerator and
 denominator. A pass on a parent never propagates to its children. Each report splits the same denominator twice, by
 manual part (including front and back matter) and by primary [roadmap](../TODO.md) section. Zero applicable entries
-gives 0/0. Section assignments are provisional. They inherit from the nearest mapped ancestor in [ledger.py](ledger.py),
-falling back to §1 for general inventory work. Individual reviews can override the section.
+gives 0/0. Section assignments are provisional.
+
+[Section defaults](ledger.py) explicitly cover every chapter, appendix, reference division and Part VI utility.
+Subtopics, objects and variants inherit the nearest assignment, with §1 reserved for general inventory work. For
+example, system catalogs and views fall under schema inspection in §3, while catalog declarations belong to §13. The
+logical decoding chapter defaults to §10 and its output plugin section to §13. Utilities follow their main exercise,
+including pgbench in §7, pg_combinebackup in §9 and pg_rewind in §10. An individual review overrides only its own row.
+For example, the psql reference defaults to §2, while its reviewed entry links to §8.
+
+When adding snapshots, assign new chapters, appendices, reference divisions and utilities in `SECTIONS`. Each anchor
+must exist in at least one registered snapshot. The pinned 18.7 inventory adds OAuth validator modules in §13 and a
+logical replication upgrade section in §11, both absent from 17.12.
 
 [Exclusions](exclusions.tsv) document specific absences across releases. Give the exact ID, affected release, comparison
 release, matching source from that release and reason. Resolve sources as in the [inventory](README.md). No existing
@@ -94,7 +104,8 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals and 507 changed rows, including numbering and anchor changes. Check prose and release notes separately.
+   removals, 507 changed rows (including numbering and anchor changes) and 191 unchanged mapped rows to retest. Check
+   prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool
    does not execute labs. New versions always start missing. Never copy passes between releases.

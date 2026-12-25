@@ -30,6 +30,38 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
 
+    def test_roadmap_routes(self):
+        anchors = [key for keys in ledger.SECTIONS.values() for key in keys.split()]
+        self.assertEqual(len(anchors), len(set(anchors)))
+        for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            only_18 = {"oauth-validators", "logical-replication-upgrade"}
+            self.assertEqual(set(anchors) - entries.keys(), only_18 if version == "17.12" else set())
+            expected = {
+                "2": "app-psql app-initdb",
+                "3": "information-schema catalog/pg_class view-pg-tables errcodes-appendix features limits",
+                "5": "xfunc-sql triggers",
+                "6": "executor pgwaldump",
+                "7": "pgbench",
+                "8": "app-ecpg",
+                "9": "app-pgcombinebackup/options program/pg_combinebackup app-pgverifybackup",
+                "10": "app-pgrewind protocol-replication",
+                "11": "app-pg-dumpall upgrading release appendix-obsolete",
+                "12": "contrib-prog external-projects",
+                "13": "spi-spi-connect logicaldecoding-output-plugin glossary backup-manifest-format",
+            }
+            if version == "18.7":
+                expected["13"] += " oauth-validator-callback-validate"
+                expected["11"] += " logical-replication-upgrade"
+            for section, keys in expected.items():
+                for key in keys.split():
+                    self.assertEqual(entries[key]["section"], section, (version, key))
+            for entry in entries.values():
+                if entry["kind"] in ("chapter", "appendix", "reference", "client", "server"):
+                    self.assertIn(entry["id"], ledger.PRIMARY)
+                if entry["parent"] and entry["id"] not in ledger.PRIMARY:
+                    self.assertEqual(entry["section"], entries[entry["parent"]]["section"], entry["id"])
+
     def test_release_smoke_review_scope(self):
         courses = ledger.course(ledger.ROOT)
         exercises = {key for key, item in courses.items() if item["runner"] == "tests/smoke.ts"}
@@ -100,6 +132,7 @@ class ReviewTest(unittest.TestCase):
     def test_conservative_defaults(self):
         self.assertEqual(self.expand()[0]["status"], "missing")
         self.assertIn("runner", self.expand(self.mapping)[0]["test"])
+        self.assertEqual(self.expand(self.mapping | dict(section="8"))[0]["section"], "8")
 
     def test_invalid_mappings(self):
         with self.assertRaises(ValueError):

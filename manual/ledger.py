@@ -16,21 +16,32 @@ TABLES = {
 COURSE = "id kind objective runner check_source strongest_check evidence next_review"
 REVIEW = "version id evidence reviewer section prerequisites existing exercise status missing_skill"
 STATES = ("missing", "explained", "guided", "passed", "blocked")
-# Inherit a primary roadmap section down the manual tree. Overrides live in reviews.tsv.
+# Route chapters, appendices and utilities explicitly so new topics cannot silently
+# inherit a broad part default. More specific anchors split cross-cutting topics.
 SECTIONS = {
-    2: "tutorial-start admin reference-server",
-    3: "tutorial sql sql-commands",
+    2: ("tutorial-start admin install-binaries installation runtime runtime-config client-authentication "
+        "user-manag managing-databases charset reference-client reference-server app-createdb app-createuser "
+        "app-dropdb app-dropuser app-pgconfig app-pg-isready app-psql app-initdb app-pg-ctl app-postgres"),
+    3: ("tutorial tutorial-sql tutorial-advanced sql sql-syntax ddl dml queries datatype functions typeconv "
+        "information-schema sql-commands catalogs views errcodes-appendix datetime-appendix sql-keywords-appendix "
+        "features limits"),
     4: "indexes textsearch indextypes",
-    5: "mvcc server-programming",
-    6: "monitoring wal internals storage transactions",
-    7: "performance-tips parallel-query jit geqo planner-stats-details",
-    8: "client-interfaces protocol reference-client",
-    9: "maintenance backup backup-manifest-format",
-    10: "high-availability logical-replication logicaldecoding replication-origins",
-    11: "pgupgrade app-pgdump app-pgrestore",
+    5: ("mvcc server-programming triggers event-triggers rules xplang plpgsql pltcl plperl plpython "
+        "xfunc xproc xfunc-sql xfunc-volatility xfunc-pl"),
+    6: "monitoring wal internals overview storage transactions app-pgcontroldata pgtestfsync pgwaldump",
+    7: "performance-tips parallel-query jit geqo planner-stats-details pgbench pgtesttiming",
+    8: "client-interfaces libpq largeobjects ecpg protocol app-ecpg",
+    9: ("maintenance backup app-clusterdb app-pgamcheck app-pgbasebackup app-pgcombinebackup app-pgverifybackup "
+        "app-reindexdb app-vacuumdb pgarchivecleanup app-pgchecksums app-pgresetwal app-pgwalsummary"),
+    10: ("high-availability logical-replication logicaldecoding replication-origins app-pgreceivewal "
+         "app-pgrecvlogical app-pgcreatesubscriber app-pgrewind protocol-replication protocol-logical-replication "
+         "protocol-logicalrep-message-formats"),
+    11: ("upgrading logical-replication-upgrade pgupgrade app-pgdump app-pg-dumpall app-pgrestore "
+         "release appendix-obsolete"),
     12: "contrib contrib-prog external-projects",
-    13: ("regress extend bgworker archive-modules overview source nls plhandler fdwhandler "
-         "tablesample-method custom-scan tableam indexam wal-for-extensions bki sourcerepo docguide"),
+    13: ("bug-reporting regress extend spi bgworker logicaldecoding-output-plugin archive-modules oauth-validators "
+         "source nls plhandler fdwhandler tablesample-method custom-scan tableam indexam wal-for-extensions "
+         "bki backup-manifest-format sourcerepo docguide acronyms glossary color"),
 }
 PRIMARY = {key: str(section) for section, keys in SECTIONS.items() for key in keys.split()}
 
@@ -85,6 +96,8 @@ def inventory(folder, version):
                 if parent == "postgres":
                     area = key if kind == "part" else ("back" if key in ("bookindex", "biblio") else "front")
             if not suffix:
+                if kind in ("chapter", "appendix", "reference", "client", "server"):
+                    require(key in PRIMARY, f"{version}: missing roadmap section for {key}")
                 structure.add(key)
             scope = {"form": "form", "alternative": "candidate", "platform": "candidate"}.get(kind, "core")
             entries[key] = dict(row, section=PRIMARY.get(key, section), area=area, scope=scope)
@@ -187,6 +200,8 @@ def load(root=ROOT):
     expected = {v + suffix + ".tsv" for v in versions for suffix in TABLES}
     require(expected == {p.name for p in folder.glob("[0-9]*.tsv")}, "missing or unregistered snapshots")
     inventories = {v: inventory(folder, v) for v in versions}
+    stale = set(PRIMARY).difference(*inventories.values())
+    require(not stale, f"unknown roadmap anchors: {', '.join(sorted(stale))}")
     exclusions = validate_exclusions(inventories, rows(folder / "exclusions.tsv", "version id present_in source reason"))
     courses = course(root)
     ledger = list(expand(root, inventories, courses, rows(folder / "reviews.tsv", REVIEW)))

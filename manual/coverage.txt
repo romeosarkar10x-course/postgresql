@@ -1,6 +1,6 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
 
-17.12  inventory SHA-256 d25a81832edf822599314caae53cfc3425a2401f379123d6e12a4246cb43cb80
+17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
 558 distinct course objectives linked to 197 core entries
 18765 rows including 1537 forms and 2517 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
@@ -15,23 +15,23 @@ reference                   0/4636            4610           6          20      
 internals                   0/3137            3130           0           7           0
 appendixes                  0/2172            2171           0           1           0
 back                        0/5                  5           0           0           0
-#1                          0/122              122           0           0           0
-#2                          0/955              949           2           4           0
-#3                          0/5510            5412           5          93           0
+#1                          0/17                17           0           0           0
+#2                          0/1183            1177           2           4           0
+#3                          0/8518            8420           5          93           0
 #4                          0/130              115           2          13           0
-#5                          0/563              526          10          27           0
-#6                          0/2991            2977           2          12           0
-#7                          0/63                55           2           6           0
-#8                          0/1771            1768           2           1           0
-#9                          0/38                31           3           4           0
-#10                         0/99                96           1           2           0
-#11                         0/191              190           0           1           0
+#5                          0/249              212          10          27           0
+#6                          0/205              191           2          12           0
+#7                          0/187              179           2           6           0
+#8                          0/707              704           2           1           0
+#9                          0/346              339           3           4           0
+#10                         0/221              218           1           2           0
+#11                         0/325              324           0           1           0
 #12                         0/2050            2049           0           1           0
-#13                         0/228              226           0           2           0
+#13                         0/573              571           0           2           0
 #14                         0/0                  0           0           0           0
 #15                         0/0                  0           0           0           0
 
-18.7  inventory SHA-256 d3d7fe871cac8e66ccbab5e6d19d591127fc8bc00c4a0e38e05ece5432da8bd2
+18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
 558 distinct course objectives linked to 199 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
@@ -46,19 +46,19 @@ reference                   0/4699            4670           6          23      
 internals                   0/3200            3194           0           6           0
 appendixes                  0/2209            2208           0           1           0
 back                        0/5                  5           0           0           0
-#1                          0/108              108           0           0           0
-#2                          0/989              984           2           3           0
-#3                          0/5552            5455           4          93           0
+#1                          0/17                17           0           0           0
+#2                          0/1224            1219           2           3           0
+#3                          0/8621            8524           4          93           0
 #4                          0/130              116           2          12           0
-#5                          0/579              543          10          26           0
-#6                          0/3055            3042           2          11           0
-#7                          0/63                55           2           6           0
-#8                          0/1806            1804           2           0           0
-#9                          0/38                33           3           2           0
-#10                         0/110              108           1           1           0
-#11                         0/207              203           0           4           0
+#5                          0/255              219          10          26           0
+#6                          0/208              195           2          11           0
+#7                          0/187              179           2           6           0
+#8                          0/718              716           2           0           0
+#9                          0/352              347           3           2           0
+#10                         0/229              227           1           1           0
+#11                         0/341              337           0           4           0
 #12                         0/2101            2100           0           1           0
-#13                         0/237              236           0           1           0
+#13                         0/592              591           0           1           0
 #14                         0/0                  0           0           0           0
 #15                         0/0                  0           0           0           0
 
