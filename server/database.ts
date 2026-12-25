@@ -9,15 +9,15 @@ export function lab(id: string, dataset: Dataset = "market") {
     const schema =
         (dataset === "transfer" ? "ledger_transfer_q_" : "ledger_q_") +
         createHash("sha256").update(id).digest("hex").slice(0, 14);
-    return { schema, dataset, ready: false };
+    return { schema, dataset, ready: false, scale: null as string | null };
 }
 export type Lab = ReturnType<typeof lab>;
 function fixtures(dataset: Exclude<Dataset, "stock">) {
     const prefix =
         dataset === "market" ? "ledger_grade_" : dataset === "transfer" ? "ledger_transfer_" : "ledger_ticket_";
     return {
-        visible: { schema: prefix + "visible", dataset, ready: false },
-        hidden: { schema: prefix + "hidden", dataset, ready: false },
+        visible: { schema: prefix + "visible", dataset, ready: false, scale: null },
+        hidden: { schema: prefix + "hidden", dataset, ready: false, scale: null },
     };
 }
 const graders = { market: fixtures("market"), ticketing: fixtures("ticketing"), transfer: fixtures("transfer") };
@@ -58,6 +58,18 @@ async function admin(work: (client: pg.Client, database: string) => Promise<void
         await client.end();
     }
 }
+export async function serverVersion(program: boolean) {
+    const connectionString = program ? process.env.PROGRAM_DATABASE_URL : process.env.DATABASE_URL;
+    if (!connectionString) return null;
+    const client = new pg.Client({ connectionString, connectionTimeoutMillis: 4000 });
+    try {
+        await client.connect();
+        const result = await client.query<{ server_version: string }>("SHOW server_version");
+        return result.rows[0]!.server_version.split(" ")[0];
+    } finally {
+        await client.end();
+    }
+}
 export async function setup() {
     await admin(async (c, db) => {
         await c.query(`REVOKE CREATE,TEMP ON DATABASE ${db} FROM PUBLIC;
@@ -71,6 +83,7 @@ export async function setup() {
 }
 export async function prepare(ws: Lab, reset?: "small" | "large" | "hidden", readonly = false) {
     if (ws.ready && !reset) return;
+    let created = false;
     const { schema } = ws;
     const { user, password } = credentials(schema);
     await admin(async (c, db) => {
@@ -79,6 +92,7 @@ export async function prepare(ws: Lab, reset?: "small" | "large" | "hidden", rea
         if (!ws.ready) await c.query(`ALTER ROLE ${user} PASSWORD '${password}'`);
         if (reset) await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
         if ((await c.query("SELECT 1 FROM pg_namespace WHERE nspname=$1", [schema])).rowCount) return;
+        created = true;
         await c.query(`CREATE SCHEMA ${schema}; GRANT USAGE ON SCHEMA ${schema} TO ${user}`);
         if (!readonly)
             await c.query(
@@ -93,6 +107,7 @@ export async function prepare(ws: Lab, reset?: "small" | "large" | "hidden", rea
         }
         if (readonly) await c.query(`GRANT SELECT ON ALL TABLES IN SCHEMA ${schema} TO ${user}`);
     });
+    if (created) ws.scale = reset ?? "small";
     ws.ready = true;
 }
 // PostgreSQL numeric and JSON values can exceed JavaScript's safe integer range.

@@ -12,6 +12,7 @@ type Props = {
     active: boolean;
     step: { sql: string } | undefined;
     onPlan: () => void;
+    onSubmit: (sql: string, passed: boolean | undefined) => void;
     onRun: () => void;
 };
 type Live = { client: DatabaseClient; generation: string };
@@ -33,6 +34,7 @@ function Actions({
     active,
     step,
     onPlan,
+    onSubmit,
     onRun,
 }: Props & { explorer: Explorer; live: Live }) {
     const { connection, draft, activeTab, dataTabs, runningTab, problem } = useSyncExternalStore(
@@ -72,6 +74,7 @@ function Actions({
         const key = q.id + ":" + session;
         const { note, conclusion } = course.draft(q);
         function applyGrade(result: { passed: boolean; feedback: string }) {
+            if (action === "submit") onSubmit(draft, result.passed);
             course.messages.set(key, result.feedback);
             if (result.passed)
                 course.progress[q.id] = {
@@ -113,6 +116,7 @@ function Actions({
             applyGrade(result.value);
             if (action === "explain") onPlan();
         } catch (e) {
+            if (action === "submit") onSubmit(draft, undefined);
             if (mounted.current && e instanceof Error) course.messages.set(key, e.message);
         } finally {
             if (mounted.current) {

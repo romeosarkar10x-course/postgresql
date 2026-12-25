@@ -62,6 +62,22 @@ challenges check column names, values, duplicates and requested ordering. Invest
 and a conclusion. In `two-counts`, record the six observed counts instead. Free-text explanations still need human
 review. The worked review lets you evaluate the reasoning in your notes.
 
+### Save a SQL attempt
+
+For a result query, database change, program or investigation, open **Attempt record** in the quest brief. Rebuild the
+workbench first if you need a known fixture. Describe the starting state and predict the result. Choose **Start
+attempt** to lock both fields before running SQL. After submitting, record the measured result, reasoning, help used and
+cleanup. Keep using **Notes** for investigation answers. Choose **Preview attempt** and **Export attempt** before
+leaving the quest or reloading. The attempt fields live only in the open view. Casebook saving and grading work as
+usual.
+
+The JSON lists the PostgreSQL version, fixture files, rebuilds, submissions and missing evidence. A reused workbench can
+contain earlier edits and its scale may be unknown after a restart. Workbench runs come from the last 200 retained
+casebook entries for that quest, filtered to runs saved since Start. They can include another client’s work and omit
+some errors. The preview omits result values, full plans and grader messages. It withholds fields containing common
+credential patterns. Use synthetic data and check SQL and notes for secrets before sharing. Submissions and help flags
+describe this view. Reviewers still need to evaluate the explanation and establish independent work.
+
 ### Practice and independent retests
 
 Each skill has a four-step path. Search for an ID below. Start with a **Focused** exercise and open its **Field guide**

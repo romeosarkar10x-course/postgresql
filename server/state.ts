@@ -99,10 +99,17 @@ export class Casebook {
         const { rows } = await this.db.execute("SELECT DISTINCT quest FROM runs");
         return rows.map((row) => String(row.quest));
     }
-    async history(id: string) {
-        const { rows } = await this.db.execute({
-            sql: "SELECT at,snapshot FROM runs WHERE quest=? ORDER BY seq DESC",
+    async latestRun(id: string) {
+        const result = await this.db.execute({
+            sql: "SELECT coalesce(max(seq),0) AS cursor FROM runs WHERE quest=?",
             args: [id],
+        });
+        return Number(result.rows[0]!.cursor);
+    }
+    async history(id: string, after = 0) {
+        const { rows } = await this.db.execute({
+            sql: "SELECT at,snapshot FROM runs WHERE quest=? AND seq>? ORDER BY seq DESC",
+            args: [id, after],
         });
         return rows.map((r) => ({ ...JSON.parse(String(r.snapshot)), at: r.at }));
     }

@@ -217,6 +217,7 @@ test("matching saves partial pairs, explains mistakes and supports a blank retry
 test("program submission grades a fresh database and preserves notes", async ({ page }) => {
     const q = quests.find((q) => q.id === "freight-brackets")!;
     await page.goto("/#/" + q.id);
+    await startAttempt(page);
     const input = page.getByLabel("SQL definitions");
     await input.fill(q.solution.replace("ceil", "floor"));
     await button(page, "Submit program").click();
@@ -225,6 +226,14 @@ test("program submission grades a fresh database and preserves notes", async ({ 
     await input.fill(q.solution);
     await button(page, "Submit program").click();
     await expect(page.locator("#quest-state")).toHaveText("Completed");
+    const evidence = await exportAttempt(page);
+    expect(evidence).not.toContain("48 kg boundary");
+    expect(JSON.parse(evidence)).toMatchObject({
+        seed: "content/programs/freight-brackets.json5",
+        postgresql: expect.stringMatching(/^\d+\.\d+/),
+        submissions: [{ outcome: "failed" }, { sql: q.solution.trim(), outcome: "passed" }],
+        graderCleanup: "Temporary database and role dropped",
+    });
     await page.reload();
     await expect(input).toHaveValue(q.solution);
     await button(page, "Retry from blank").click();
@@ -286,4 +295,50 @@ test("the migration quest explains the opt-in when the manager is disabled", asy
     await expect(page.getByLabel("Client command")).toHaveValue("psql -h source -d shop -c '\\dt'");
     await expect(button(page, "Verify migration")).toBeDisabled();
     await expect(page.locator(".lab-console")).toContainText("docker compose -f compose.yaml -f compose.labs.yaml");
+});
+
+async function startAttempt(page: Page) {
+    await page.getByText("Attempt record", { exact: true }).click();
+    await expect(button(page, "Start attempt")).toBeDisabled();
+    await page.getByRole("textbox", { name: "Prediction", exact: true }).fill("I expect one receipt.");
+    await page.getByLabel("Before · starting state").fill("Two matching payments.");
+    await button(page, "Start attempt").click();
+    await expect(button(page, "Preview attempt")).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Prediction", exact: true })).toBeDisabled();
+}
+async function exportAttempt(page: Page) {
+    await button(page, "Preview attempt").click();
+    const file = page.waitForEvent("download");
+    await button(page, "Export attempt").click();
+    return readFileSync(await (await file).path(), "utf8");
+}
+test("attempt export excludes previous runs and reports the current result", async ({ page }) => {
+    await page.goto("/#/" + opening.id);
+    await expect(button(page, "Run all")).toBeEnabled();
+    await reset(page);
+    await sql(page, "SELECT 1876 AS prior_attempt");
+    await button(page, "Run all").click();
+    await expect(results(page)).toContainText("1876");
+    await startAttempt(page);
+    await page.getByText("Hints", { exact: true }).click();
+    await button(page, "Reveal a hint").click();
+    await sql(page, opening.solution);
+    await button(page, "Submit").click();
+    await expect(page.getByText(/Signed off/)).toBeVisible();
+    await page.getByLabel("After · measured result").fill("One receipt.");
+    await page.getByLabel("Explain the difference").fill("password=withhold-me");
+    const text = await exportAttempt(page);
+    expect(text).not.toContain("prior_attempt");
+    expect(text).not.toContain("withhold-me");
+    expect(JSON.parse(text)).toMatchObject({
+        exercise: opening.id,
+        postgresql: expect.stringMatching(/^\d+\.\d+/),
+        startingScale: "small",
+        prediction: "I expect one receipt.",
+        after: "One receipt.",
+        outcome: "passed",
+        hintOrSolutionFlagSeen: true,
+        runs: [{ action: "submit" }],
+        missing: ["explanation", "assistance", "cleanup"],
+    });
 });

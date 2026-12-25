@@ -1,3 +1,5 @@
+import { AttemptPanel } from "./Attempt";
+import type { Attempt, Submission } from "../shared/attempt";
 import { ExerciseForm } from "./ExerciseForm";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -11,6 +13,22 @@ import { History } from "./Panels";
 const panes = ["SQL", "Plans", "Runs", "Notes"] as const;
 type Pane = (typeof panes)[number];
 export function QuestView({ course, q }: { course: Course; q: Quest }) {
+    const [attempt, setAttempt] = useState<Attempt>();
+    function submitted(sql: string, passed: boolean | undefined) {
+        if (!attempt) return;
+        const result: Submission = {
+            sql,
+            at: new Date().toISOString(),
+            outcome: passed === undefined ? "unknown" : passed ? "passed" : "failed",
+        };
+        setAttempt((a) =>
+            a && a.startedAt === attempt.startedAt ? { ...a, submissions: [...a.submissions, result] } : a,
+        );
+    }
+    function markAssistance() {
+        course.edit(q, { assisted: true });
+        setAttempt((a) => a && { ...a, assistanceSeen: true });
+    }
     const [pane, setPane] = useState<Pane>("SQL");
     const [hints, setHints] = useState(0);
     const [session, setSession] = useState(() => preference("session:" + q.id, sessionSchema, "A"));
@@ -51,6 +69,8 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
         const r = await request("reset", okSchema, { id: q.id, scale });
         if (r.isOk()) {
             store("scale:" + q.id, scale);
+            const rebuild = { at: new Date().toISOString(), scale };
+            setAttempt((a) => a && { ...a, rebuilds: [...a.rebuilds, rebuild] });
             setStep(undefined);
             setRevision((v) => v + 1);
             setPane("SQL");
@@ -139,6 +159,9 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             {draft.conclusion ? "Review conclusion in Notes" : "Answer the question in Notes"}
                         </button>
                     )}
+                    {(!standalone || q.mode === "program") && (
+                        <AttemptPanel q={q} attempt={attempt} setAttempt={setAttempt} assisted={!!draft.assisted} />
+                    )}
                     {q.setup && (
                         <details className="fold">
                             <summary>Starting schema and data</summary>
@@ -193,7 +216,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                                     <button
                                         className="small"
                                         onClick={() => {
-                                            course.edit(q, { assisted: true });
+                                            markAssistance();
                                             setHints(hints + 1);
                                         }}
                                     >
@@ -204,7 +227,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             <details
                                 className="fold"
                                 onToggle={(e) => {
-                                    if (e.currentTarget.open) course.edit(q, { assisted: true });
+                                    if (e.currentTarget.open) markAssistance();
                                 }}
                             >
                                 <summary>Worked solution</summary>
@@ -236,7 +259,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                     )}
                 </article>
                 {standalone ? (
-                    <ExerciseForm course={course} q={q} onRetry={() => setHints(0)} />
+                    <ExerciseForm onSubmit={submitted} course={course} q={q} onRetry={() => setHints(0)} />
                 ) : (
                     <section className="workbench" aria-label="SQL workbench">
                         <div className="panel-heading bench-heading">
@@ -264,6 +287,7 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                                     session={label}
                                     active={label === session}
                                     step={step?.session === label ? step : undefined}
+                                    onSubmit={submitted}
                                     onRun={() => setHistoryVersion((v) => v + 1)}
                                     onPlan={() => {
                                         if (activeSession.current === label) setPane("Plans");

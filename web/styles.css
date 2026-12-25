@@ -639,6 +639,7 @@ select {
 .pane label {
     margin: 0 0 0.25rem;
 }
+.attempt textarea,
 .pane textarea {
     width: 100%;
     border: 1px solid #aab8a7;
@@ -1051,4 +1052,11 @@ dialog::backdrop {
 }
 .lab-console [role="alert"] {
     color: #943717;
+}
+.attempt textarea {
+    display: block;
+    margin: 0.35rem 0 0.75rem;
+}
+.attempt > .small {
+    margin-right: 0.4rem;
 }

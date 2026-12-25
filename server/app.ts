@@ -9,7 +9,7 @@ import { randomUUID } from "node:crypto";
 import { attachWebSocket } from "@uidex-kit/transport-ws/node";
 import { bodySchema, type Session } from "../shared/contracts.ts";
 import { LabError } from "./sql.ts";
-import { setup, prepare, lab } from "./database.ts";
+import { setup, prepare, lab, serverVersion } from "./database.ts";
 import { Casebook, tursoClient } from "./state.ts";
 import { peer } from "./peer.ts";
 
@@ -181,7 +181,17 @@ const server = createServer(async (req, res) => {
         if (path === "/api/recorded-quests") return send(200, await book.recordedQuests());
         if (path === "/api/progress") return send(200, await book.progress());
         const id = url.searchParams.get("id") ?? quests[0]!.id;
-        if (path === "/api/history" && labs.has(id)) return send(200, await book.history(id));
+        const ws = labs.get(id);
+        if (path === "/api/attempt" && ws) {
+            await ws.gate;
+            const version = await serverVersion(ws.q.mode === "program").catch(() => null);
+            return send(200, { version, scale: ws.lab.scale, cursor: await book.latestRun(id) });
+        }
+        if (path === "/api/history" && ws) {
+            const after = Number(url.searchParams.get("after"));
+            if (!Number.isSafeInteger(after) || after < 0) throw new LabError("Invalid run number.");
+            return send(200, await book.history(id, after));
+        }
         const file = path === "/" ? "/index.html" : path;
         const type = mime[extname(file)];
         if (type && /^\/(assets\/)?[\w.-]+$/.test(file)) {

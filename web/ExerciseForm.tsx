@@ -19,7 +19,17 @@ function selectedPairs(q: Quest, value: string): string[] {
     return q.prompts?.map(() => "") ?? [];
 }
 
-export function ExerciseForm({ course, q, onRetry }: { course: Course; q: Quest; onRetry: () => void }) {
+export function ExerciseForm({
+    course,
+    q,
+    onRetry,
+    onSubmit,
+}: {
+    onSubmit: (sql: string, passed: boolean | undefined) => void;
+    course: Course;
+    q: Quest;
+    onRetry: () => void;
+}) {
     const [busy, setBusy] = useState(false);
     const [feedback, setFeedback] = useState("");
     const [passed, setPassed] = useState(false);
@@ -34,6 +44,7 @@ export function ExerciseForm({ course, q, onRetry }: { course: Course; q: Quest;
         setBusy(true);
         await course.save(q.id);
         const result = await request(q.mode, gradeSchema, { id: q.id, ...draft });
+        if (program) onSubmit(draft.sql, result.isOk() ? result.value.passed : undefined);
         setBusy(false);
         setPassed(result.isOk() && result.value.passed);
         if (result.isErr()) return setFeedback(result.error);
