@@ -40,10 +40,17 @@ case "$1" in
         deny "CALL transfer('b',1,3,80)" 23514
         expect 'SELECT sum(balance),count(*) FROM accounts' '100|3'
         expect 'SELECT count(*),sum(delta) FROM postings' '2|0'
+        expect 'SELECT token,account_id,delta FROM postings ORDER BY 1,2' 'a|1|-40
+a|2|40'
         if [ "$2" = retest ]; then
             race "CALL transfer('c',1,2,20)" "CALL transfer('d',1,3,25)"
             expect "SELECT array_agg(balance ORDER BY id) FROM accounts" '{15,60,25}'
-            expect "SELECT count(*) FROM postings" 6
+            expect 'SELECT token,account_id,delta FROM postings ORDER BY 1,2' 'a|1|-40
+a|2|40
+c|1|-20
+c|2|20
+d|1|-25
+d|3|25'
         fi
         expect "SELECT count(*) FROM (SELECT token FROM postings GROUP BY token HAVING sum(delta)<>0 OR count(*)<>2) p" 0
         expect "SELECT count(*) FROM accounts a WHERE balance<>(CASE WHEN id=1 THEN 100 ELSE 0 END)+coalesce((SELECT sum(delta) FROM postings WHERE account_id=a.id),0)" 0
@@ -58,7 +65,8 @@ case "$1" in
             race "CALL reserve('A1','Jo',21)" "CALL reserve('A1','Lee',21)"
             expect "SELECT buyer FROM holds WHERE seat='A1'" Jo
             sql "CALL reserve('B2','Lee',21)"
-            expect "SELECT count(*) FROM holds" 2
+            expect 'SELECT seat,buyer FROM holds ORDER BY seat' 'A1|Jo
+B2|Lee'
         fi
         ;;
     analytics)
@@ -100,6 +108,8 @@ case "$1" in
         answer
         sql "CALL ingest(1,'2025-01-01',7); CALL ingest(1,'2025-01-01',7); CALL ingest(2,'2025-02-01',9)"
         expect "SELECT count(*),sum(coins),count(DISTINCT tableoid) FROM events" '2|16|2'
+        expect 'SELECT id,day,coins FROM events ORDER BY id' '1|2025-01-01|7
+2|2025-02-01|9'
         expect "SELECT relkind FROM pg_class WHERE oid='events'::regclass" p
         if [ "$2" = retest ]; then
             sql "BEGIN; CALL expire('2025-02-01'); ROLLBACK;"

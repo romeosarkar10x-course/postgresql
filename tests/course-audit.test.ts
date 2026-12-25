@@ -1,3 +1,4 @@
+import { projectProbes } from "./project-probes.ts";
 import { investigationProbes, probes } from "./investigation-probes.ts";
 import { programAnswers, programProbes } from "./program-probes.ts";
 import { readProgram, validateProgram } from "../server/programs.ts";
@@ -44,7 +45,7 @@ test("course evidence is reproducible and each objective has a single mapping", 
             row[0],
         );
         for (const path of row.slice(3, 5)) assert(existsSync(path), path);
-        assert(["reference", "scripted", "guided", "grader-only"].includes(row[6]!), row[0]);
+        assert(["reference", "scripted", "guided"].includes(row[6]!), row[0]);
     }
 });
 
@@ -105,5 +106,30 @@ test("each investigation has distinct walkthroughs for accepted and rejected out
         assert.notDeepEqual(alternative, mistake, q.id);
         assert.notDeepEqual(alternative, q.walkthrough, q.id);
         assert.notDeepEqual(mistake, q.walkthrough, q.id);
+    }
+});
+
+test("each commission has distinct scripted submissions and an expected rejection", () => {
+    const projects = inventory().filter((row) => row[1] === "project");
+    assert.equal(projects.length, 6);
+    assert.deepEqual(Object.keys(projectProbes).sort(), projects.map(([id]) => id).sort());
+    for (const [id, p] of Object.entries(projectProbes)) {
+        const answers = [p.reference, p.alternative, p.mistake];
+        assert(p.failure.trim(), id);
+        if (p.retest) {
+            answers.push(p.retest.mistake);
+            assert(p.retest.failure.trim(), id);
+        }
+        assert.equal(new Set(answers.map((answer) => answer.trim())).size, answers.length, id);
+        assert(
+            answers.every((answer) => answer.trim()),
+            id,
+        );
+        assert(
+            projects.some(
+                (row) => row[0] === id && row[6] === "scripted" && row[5]?.includes("tests/project-probes.ts"),
+            ),
+            id,
+        );
     }
 });

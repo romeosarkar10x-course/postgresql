@@ -73,7 +73,7 @@ function assessment(q: Quest): [string, string, string] {
 const projects = {
     bank: [
         "Serialize idempotent transfers and prevent overdrafts",
-        "Contended replay, 23514, competing debits, per-token and account reconciliation",
+        "Contended replay, 23514, competing debits, exact postings and account reconciliation",
     ],
     tickets: [
         "Reserve seats under contention and expire holds",
@@ -86,7 +86,7 @@ const projects = {
     ],
     events: [
         "Partition, deduplicate and expire events",
-        "Row totals, partition identities, rollback and retained event",
+        "Exact ingested rows, partition identities, rollback and retained event",
     ],
     incident: [
         "Diagnose blocking and tune dispatch without losing data",
@@ -165,8 +165,9 @@ export function inventory() {
             goal,
             "fieldwork/projects/submit.sh",
             "fieldwork/projects/assess.sh",
-            check,
-            "grader-only",
+            check +
+                ". First and retest with reference, alternative, rejected answer and clean repeat (tests/project-probes.ts)",
+            "scripted",
             "Collect both submissions and review sheet",
         ]);
     for (const [id, [goal, check]] of Object.entries(terminal))

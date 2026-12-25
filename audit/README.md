@@ -1,17 +1,17 @@
 # Course evidence audit
 
 On 2026-12-25 the course at `b3c5a41` had **558 distinct objectives** in the [ID inventory](course.tsv). **No
-independent learner passes were established.** The inventory describes what a runner can check. A scripted retest, a
-difficulty label and a solved flag cannot establish who did the work or whether they used help.
+independent learner passes were established.** The inventory includes subsequent scripted checks documented below. A
+scripted retest, a difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
-| Evidence    | IDs | Baseline observation                                                                                                                                                                                                                           |
-| ----------- | --: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| reference   | 529 | [Smoke suite](../tests/smoke.ts) accepted 264 reports, 81 programs, 31 changes, 19 matching sets and 17 investigations. It also checked every option for 117 decisions without printing pass lines.                                            |
-| reference   |   1 | [Offline migration](../tests/migration.ts) verified `migrate-shop` on PostgreSQL 17 → 18, including a failed empty target, reset, larger fixture, evidence and cleanup. This is exercise 530.                                                  |
-| scripted    |  10 | [Browser rehearsals](../tests/rehearsals.ts) verified guided and changed data runs, downloaded evidence and cleanup. The [manager](../lab-manager/rehearse.mjs) also checks scenario output. Each ID doubles as its terminal command argument. |
-| scripted    |   9 | Terminal drills exited successfully with default fixtures and the supplied till reference. Recovery used `market_closed`.                                                                                                                      |
-| grader-only |   6 | [Project briefs](../fieldwork/projects/README.md) and [first and retest assertions](../fieldwork/projects/assess.sh) inspected. No submissions or reviewer records assessed.                                                                   |
-| guided      |   3 | [Executor walkthrough](../fieldwork/executor.md) indexed by source file stem. Plans, debugger frames and the optional counter exercise require review. No debugger session run.                                                                |
+| Evidence  | IDs | Observation                                                                                                                                                                                                                                    |
+| --------- | --: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| reference | 529 | [Smoke suite](../tests/smoke.ts) accepted 264 reports, 81 programs, 31 changes, 19 matching sets and 17 investigations. It also checked every option for 117 decisions without printing pass lines.                                            |
+| reference |   1 | [Offline migration](../tests/migration.ts) verified `migrate-shop` on PostgreSQL 17 → 18, including a failed empty target, reset, larger fixture, evidence and cleanup. This is exercise 530.                                                  |
+| scripted  |  10 | [Browser rehearsals](../tests/rehearsals.ts) verified guided and changed data runs, downloaded evidence and cleanup. The [manager](../lab-manager/rehearse.mjs) also checks scenario output. Each ID doubles as its terminal command argument. |
+| scripted  |   9 | Terminal drills exited successfully with default fixtures and the supplied till reference. Recovery used `market_closed`.                                                                                                                      |
+| scripted  |   6 | [Project probes](../tests/project-probes.ts) exercised [first and retest assertions](../fieldwork/projects/assess.sh) after the baseline. No learner submissions or reviewer records assessed.                                                 |
+| guided    |   3 | [Executor walkthrough](../fieldwork/executor.md) indexed by source file stem. Plans, debugger frames and the optional counter exercise require review. No debugger session run.                                                                |
 
 ## Where to strengthen existing checks
 
@@ -45,6 +45,27 @@ The runner and check source are paths from the repository root. Program rows lis
   reasoning independently. The 136 choice and matching tasks measure recognition.
 - **Projects and fieldwork** need retained independent attempts and review. For example, `incident` checks restored
   output but prints plans without proving a performance improvement. Collect the plans and review the diagnosis.
+
+## Project checks added after the baseline
+
+Run `node tests/project-probes.ts` from the repository root with Docker. Each of the 54 runs uses its own
+network-disabled PostgreSQL 17 container (17.12 in this audit). The suite invokes the grader directly, bypassing the
+learner submission log. Each round must accept two solutions, reject a specific mistake with the expected feedback and
+accept the reference again after cleanup. The runner checks container removal after every attempt. Three extra mistakes
+must pass the first workload and fail the changed workload.
+
+| Commission | Rejected in both rounds                      | Rejected only on retest                       |
+| ---------- | -------------------------------------------- | --------------------------------------------- |
+| bank       | Store a hash in place of the supplied token  |                                               |
+| tickets    | Replace an unexpired hold on the next minute | Keep the previous buyer at exact expiry       |
+| analytics  | Sum only the current day                     | Count six previous rows across a calendar gap |
+| tenants    | Audit the privileged function owner          |                                               |
+| events     | Shift event dates by one day                 | Delete the cutoff day                         |
+| incident   | Mark all busy-lane work complete             |                                               |
+
+The bank and event graders now compare exact postings and ingested rows. Totals alone allowed changed tokens and dates.
+The ticket retest now compares both seats and buyers after the second reservation. See the
+[review sheet](../fieldwork/projects/README.md#review-sheet) for evidence still needed from a learner.
 
 ## Report fixture checks added after the baseline
 
