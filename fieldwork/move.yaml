@@ -26,6 +26,7 @@ services:
             - ./transfer.sh:/fieldwork/transfer.sh:ro
             - ./fallback.sh:/fieldwork/fallback.sh:ro
             - ./move.sh:/fieldwork/move.sh:ro
+            - ./upgrade.sh:/fieldwork/upgrade.sh:ro
             - ./selective.sh:/fieldwork/selective.sh:ro
         environment:
             PGUSER: postgres

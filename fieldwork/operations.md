@@ -1,9 +1,9 @@
 # Operations notebook
 
 Use Docker and the repository root. The single-host drills use disposable PostgreSQL 17 clusters with local sockets. The
-migration drill uses a private Docker network. Containers remove their clusters on exit, including after a failed
-assertion. Keep terminal output outside the container. Predict the outcome in Notes before each run. A script exit of
-zero verifies its assertions. Review explanations separately.
+migration and upgrade drills use private Docker networks. Containers remove their clusters on exit, including after a
+failed assertion. Keep terminal output outside the container. Predict the outcome in Notes before each run. A script
+exit of zero verifies its assertions. Review explanations separately.
 
 ## Throughput and storage
 
@@ -245,6 +245,43 @@ diagnose stalled vacuum.
 Docker removes both clusters and the dump on exit. Repeat independently with
 `DRILL_ROWS=7500 ./fieldwork/run.sh monitoring > monitoring-repeat.log 2>&1` (1,000 to 10,000 receipts). Compare the
 slowest recovery in each report and suggest a preventive change.
+
+## Upgrades and managed services
+
+Run `./fieldwork/run.sh upgrade` with Docker Compose. Would you promote a candidate that returns the right inventory but
+cannot reserve it? Save the command and both plans before recording your decision.
+
+1. The [rehearsal](upgrade.sh) backs up 100,000 items and verifies every row after restoring to a fresh database on
+   PostgreSQL 17. A second dump from that restored database feeds PostgreSQL 18. Both servers have a separately
+   provisioned application login. The dump carries its grants.
+2. After `ANALYZE`, compare the two plans for the five highest SKUs in shop 1. Record the scan, sort if any, estimated
+   rows, actual rows and shared blocks. A limit can stop an index scan early. In a sample run both versions used
+   `shop_stock` and touched six shared blocks to return five rows. Investigate extra work on repeated runs before
+   attributing a timing difference to the upgrade.
+3. Both logins must return identical rows and take SKU 1 from ten units to nine and back to ten on rollback. The drill
+   then revokes the candidate's column update grant. Reads still pass. Record SQLSTATE `42501` and block promotion. The
+   sole client reconnects to 17, commits one reservation and verifies nine units in a new session. The candidate still
+   matches the backup.
+4. This fallback works before the candidate acknowledges any writes. Once it does, fence writers and reconcile those
+   changes before reopening 17. See `./fieldwork/run.sh transfer` for that boundary.
+
+Compose removes the project and volumes on exit. Repeat independently with
+`DRILL_ROWS=12345 ./fieldwork/run.sh upgrade`.
+
+### Who handles recovery on Amazon RDS for PostgreSQL?
+
+Use a Multi-AZ DB instance with one standby as a paper exercise. The Docker drill makes no cloud calls.
+
+- [Backups](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.html) cover the
+  whole instance. RDS creates and retains automated backups. Your team sets the window and retention, monitors the
+  latest restorable time against the loss budget and rehearses recovery.
+- [Point-in-time restore](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIT.html) creates a separate
+  instance. Your team chooses the recovery point, checks network access and parameters, reruns application checks,
+  reconciles writes and switches clients only after validation. Measure time through the first successful request.
+- [Failover](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html) lets RDS switch to
+  the standby and update DNS after a covered outage. Your team watches failover events, reconnects clients, checks
+  uncertain commits before retrying and measures downtime. A standby can carry the same bad grant. Keep the old version
+  available separately for upgrade fallback.
 
 ## Review
 

@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
     backups) exec sh fieldwork/backups.sh ;;
-    move | transfer)
+    move | transfer | upgrade)
         # A unique project keeps cleanup separate from the course and other rehearsals.
         project="ledger-move-$(date +%s)-$$"
         DRILL_PASSWORD=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
