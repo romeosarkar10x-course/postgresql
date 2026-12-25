@@ -37,6 +37,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
 17.12	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
 17.12	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
+17.12	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
+17.12	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
+17.12	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
+17.12	ddl-partitioning-declarative			3	parent scans and partition keys	tables	tables	guided	Locate rows after inserting through a partitioned root
+17.12	sql-createforeigntable			3	foreign servers and column types	tables	tables	guided	Map the requested source and verify reads and writes
 17.12	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null orders	stock-floor	guided	Show how a nullable expression affects enforcement
 17.12	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling orders	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
 17.12	ddl-constraints-fk			3	primary keys	paired-address supplier-facts rescue-address paired-reference one-owner vendor-links research-observations orders	paired-address	guided	Test optional composite references and delete actions while preserving history
@@ -118,7 +123,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-altertable			3	constraint enforcement	legacy-check rollout	legacy-check	guided	Stage validation while both application versions write
 17.12	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
 17.12	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
-17.12	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging	shift-swap	guided	Verify deferred constraints, session lifetime and persistence after failure
+17.12	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Verify deferred constraints, session lifetime and persistence after failure
 17.12	sql-createview			3	views and predicates	guarded-counter view-boundary	guarded-counter	guided	Prove check options prevent out-of-scope writes
 17.12	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
 17.12	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically
@@ -300,6 +305,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
 18.7	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
 18.7	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
+18.7	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
+18.7	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
+18.7	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
+18.7	ddl-partitioning-declarative			3	parent scans and partition keys	tables	tables	guided	Locate rows after inserting through a partitioned root
+18.7	sql-createforeigntable			3	foreign servers and column types	tables	tables	guided	Map the requested source and verify reads and writes
 18.7	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null orders	stock-floor	guided	Show how a nullable expression affects enforcement
 18.7	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling orders	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
 18.7	ddl-constraints-fk			3	primary keys	paired-address supplier-facts rescue-address paired-reference one-owner vendor-links research-observations orders	paired-address	guided	Test optional composite references and delete actions while preserving history
@@ -381,7 +391,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-altertable			3	constraint enforcement	legacy-check rollout	legacy-check	guided	Stage validation while both application versions write
 18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
 18.7	sql-createsequence			3	column defaults	number-lifetime	number-lifetime	guided	Prove ownership and cleanup after a drop
-18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging	shift-swap	guided	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
+18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
 18.7	sql-createview			3	views and predicates	guarded-counter view-boundary	guarded-counter	guided	Prove check options prevent out-of-scope writes
 18.7	sql-delete			3	correlated subqueries	revision-prune clear-dormant orphan-purge reduce-backlog cancel-pairs	revision-prune	guided	Prove removal is scoped to the intended revisions
 18.7	sql-insert/parameters/inserting			3	INSERT SELECT	newest-only missing-balances audit-snapshot revision-diff prioritize-load	newest-only	guided	Handle duplicate source keys deterministically

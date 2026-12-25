@@ -34,6 +34,7 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   preserving data. To use another port, set `LEDGER_PORT=8080` before the launch command and open port 8080.
 - **Order design.** [Submit a schema and refund function](fieldwork/orders.md) and race two clerks posting refunds and
   historical prices on both releases.
+- **Table kinds.** [Compare six table designs](fieldwork/tables.md) across sessions, clean shutdown and crash recovery.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

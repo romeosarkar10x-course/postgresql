@@ -6,9 +6,9 @@ development. No independent passes have been recorded.
 ## Resume here
 
 1. Continue [§3, SQL and data modeling](TODO.md#3-close-sql-data-modeling-and-portability-gaps). The
-   [order model](fieldwork/orders.md) now checks competing refunds and overlapping price periods after commit and
-   rollback on both releases. Next compare table kinds and test partition routing, attachment, detachment and pruning,
-   view updates, materialized refresh and dependencies.
+   [table lab](fieldwork/tables.md) now compares six designs across sessions and clean and immediate shutdowns on both
+   releases, including reads and writes through postgres_fdw. Next test range, list and hash routing, default
+   partitions, attachment, detachment and pruning, then view updates, materialized refresh and dependencies.
 2. Apply [§1](TODO.md#1-establish-coverage-and-a-definition-of-done) throughout. Confirm prose-only syntax, platform
    limits, section assignments and prerequisites against each pinned manual as topics come up. Extend prediction,
    evidence, reset and changed-data checks beyond the 393 SQL tasks with [attempt export](README.md#save-a-sql-attempt).
@@ -20,14 +20,14 @@ development. No independent passes have been recorded.
 ## Evidence and verification
 
 The [audit](audit/README.md) accounts for 530 exercises including the offline migration, 10 browser rehearsals counted
-once across interfaces, 18 terminal-only drills, six projects and three source stops. It records scripted checks and
-their limits. The [ledger](manual/LEDGER.md) links all 567 objectives on both releases. Roadmap boxes measure delivery
+once across interfaces, 19 terminal-only drills, six projects and three source stops. It records scripted checks and
+their limits. The [ledger](manual/LEDGER.md) links all 568 objectives on both releases. Roadmap boxes measure delivery
 of course materials and tests. Most [manual entries](manual/coverage.txt) still need teaching material.
 
 | Release | Core entries linked | Explained | Guided | Independently passed / applicable |
 | ------- | ------------------: | --------: | -----: | --------------------------------: |
-| 17.12   |                 266 |        27 |    238 |                        0 / 14,711 |
-| 18.7    |                 267 |        28 |    230 |                        0 / 14,975 |
+| 17.12   |                 271 |        27 |    243 |                        0 / 14,711 |
+| 18.7    |                 272 |        28 |    235 |                        0 / 14,975 |
 
 Use the [reproduction guide](audit/README.md#reproduce-from-the-repository-root) for pinned images, lab prerequisites
 and per-drill commands. Run these checks from the repository root.

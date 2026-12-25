@@ -119,6 +119,10 @@ const terminal = {
         "Choose safe client and server commands and diagnose rejected invocations",
         "Success and diagnostic checks for all 34 Part VI utilities beyond psql, two fixtures per release (tests/utilities.sh)",
     ],
+    tables: [
+        "Compare storage, visibility and recovery across six table designs",
+        "Two sessions, clean restart, crash recovery, inherited and partitioned scans and socket-based foreign reads and writes on both releases (tests/tables.sh)",
+    ],
     orders: [
         "Design order snapshots, cap competing refunds, exclude overlapping prices and trace a cascading drop",
         "DDL, changed NULL and price rules, deferred checks, view dependencies and two-client price and refund races with commit and rollback on both releases (tests/orders.sh)",

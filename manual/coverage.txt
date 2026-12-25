@@ -1,23 +1,23 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
 
 17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
-567 distinct course objectives linked to 266 core entries
+568 distinct course objectives linked to 271 core entries
 18765 rows including 1537 forms and 2517 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14711          14446          27         238           0
+total                       0/14711          14441          27         243           0
 front                       0/14                14           0           0           0
 tutorial                    0/26                25           0           1           0
-sql                         0/2447            2326           7         114           0
+sql                         0/2447            2323           7         117           0
 admin                       0/864              816          10          38           0
 client-interfaces           0/741              741           0           0           0
 server-programming          0/669              650           5          14           0
-reference                   0/4636            4570           5          61           0
-internals                   0/3137            3128           0           9           0
+reference                   0/4636            4569           5          62           0
+internals                   0/3137            3127           0          10           0
 appendixes                  0/2172            2171           0           1           0
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
 #2                          0/1187            1138           4          45           0
-#3                          0/8515            8414           2          99           0
+#3                          0/8515            8409           2         104           0
 #4                          0/130              115           2          13           0
 #5                          0/249              212          10          27           0
 #6                          0/205              188           2          15           0
@@ -32,23 +32,23 @@ back                        0/5                  5           0           0      
 #15                         0/0                  0           0           0           0
 
 18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
-567 distinct course objectives linked to 267 core entries
+568 distinct course objectives linked to 272 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14975          14717          28         230           0
+total                       0/14975          14712          28         235           0
 front                       0/14                14           0           0           0
 tutorial                    0/26                25           0           1           0
-sql                         0/2472            2353           7         112           0
+sql                         0/2472            2350           7         115           0
 admin                       0/906              862          11          33           0
 client-interfaces           0/750              750           0           0           0
 server-programming          0/694              675           5          14           0
-reference                   0/4699            4633           5          61           0
-internals                   0/3200            3192           0           8           0
+reference                   0/4699            4632           5          62           0
+internals                   0/3200            3191           0           9           0
 appendixes                  0/2209            2208           0           1           0
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
 #2                          0/1228            1178           5          45           0
-#3                          0/8618            8517           2          99           0
+#3                          0/8618            8512           2         104           0
 #4                          0/130              116           2          12           0
 #5                          0/255              219          10          26           0
 #6                          0/208              192           2          14           0
