@@ -13,6 +13,10 @@
             sql: "INSERT INTO receipt VALUES(3,'east',30); SELECT count(*)=2 FROM receipt",
         },
         {
+            label: "Prevent west inserts",
+            sql: "DO $$ BEGIN INSERT INTO receipt VALUES (4,'west',40); RAISE EXCEPTION 'west insert allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$; SELECT true",
+        },
+        {
             label: "Prevent reassignment",
             sql: "DO $$ BEGIN UPDATE receipt SET zone='west' WHERE id=1; RAISE EXCEPTION 'west update allowed'; EXCEPTION WHEN insufficient_privilege THEN NULL; END $$; SELECT true",
         },

@@ -1,3 +1,5 @@
+import { programAnswers, programProbes } from "./program-probes.ts";
+import { readProgram, validateProgram } from "../server/programs.ts";
 import { changeAnswers, changeProbes } from "./change-probes.ts";
 import { reportAnswers, reportProbes } from "./report-probes.ts";
 import assert from "node:assert/strict";
@@ -73,5 +75,22 @@ test("each change has exactly one pair of distinct, applicable SQL substitutions
     for (const q of changes) {
         const { alternative, mistake } = changeAnswers(q);
         assert.equal(new Set([q.solution, alternative, mistake]).size, 3, q.id);
+    }
+});
+
+test("each program has exactly one pair of distinct submissions that pass syntax and statement checks", () => {
+    const programs = loadCourse().filter((q) => q.mode === "program");
+    assert.equal(programs.length, 81);
+    assert.deepEqual(Object.keys(programProbes).sort(), programs.map((q) => q.id).sort());
+    for (const q of programs) {
+        const { alternative, mistake, reason } = programAnswers(q);
+        assert.equal(new Set([q.solution, alternative, mistake]).size, 3, q.id);
+        const { kind, checks } = readProgram("content", q.id);
+        validateProgram(alternative, kind);
+        validateProgram(mistake, kind);
+        assert(
+            checks.some(({ label }) => reason.includes(label)),
+            q.id,
+        );
     }
 });

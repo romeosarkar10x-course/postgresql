@@ -28,9 +28,13 @@ The runner and check source are paths from the repository root. Program rows lis
   latest quantities, staged zero balances, negative deliveries to existing bins and an older reading larger than the
   latest import. For `replay-credit`, check both the first run and the replay so two half credits cannot pass. Review
   independent solutions on fresh data next.
-- **56 programs** need a plausible wrong answer checked in the smoke suite. This count credits explicit task-specific
-  counterexamples and rejected repair starters. Generic unrelated SQL and missing notes do not count. For the other 25
-  programs, check a valid alternative.
+- **81 programs** now have [paired SQL probes](../tests/program-probes.ts). Each alternative must pass in a fresh
+  database. Each mistake must produce the exact expected check, notification mismatch or verifier exception. Two
+  mistakes initially passed. [East policy](../content/programs/east-policy.json5) now tries a direct west insert because
+  a policy can reject reassignment while allowing that insert.
+  [Manifest quarantine](../content/programs/quarantine-manifest.json5) clears the rejection log before replay so a
+  duplicate log entry cannot mask a swallowed duplicate in the accepted rows. Review independent solutions on fresh data
+  next.
 - **16 investigations** accept statement patterns, a keyed conclusion and a minimum note length. For `sort-spill`,
   compare the observed sort methods. Only `two-counts` checks the reported numbers against six actual observations.
   Explanation quality needs human review throughout. The 136 choice and matching tasks measure recognition.
@@ -56,8 +60,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 Use the project's Node 24 environment. Run `node tests/course-audit.ts` to regenerate the TSV and `pnpm test` to check
 freshness, IDs, paths and script coverage. Generation reads local content and static mappings only. It does not execute
-labs or certify a new baseline. Review the counterexample list in [the generator](../tests/course-audit.ts) against the
-smoke suite whenever those probes change.
+labs or certify a new baseline. Run `./tests/verify.sh` to exercise all three probe sets against PostgreSQL.
 
 The baseline also passed 18 unit tests, 16 browser tests, lint and build. Rerun with `pnpm test`, `pnpm test:browser`,
 `pnpm lint`, `pnpm build`, `./tests/verify.sh` and `./tests/migration.sh`. The last two require Docker. The migration

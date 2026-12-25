@@ -1,3 +1,4 @@
+import { programAnswers } from "./program-probes.ts";
 import { changeAnswers } from "./change-probes.ts";
 import { reportAnswers } from "./report-probes.ts";
 import pg from "pg";
@@ -299,28 +300,23 @@ async function exercise() {
                 const wrong = await submit(JSON.stringify([...answers.slice(1), answers[0]]));
                 assert(!wrong.passed && wrong.feedback.includes(q.prompts![0]!), id);
             } else {
-                const wrong = await submit(
-                    "CREATE FUNCTION unrelated() RETURNS integer LANGUAGE sql AS $$ SELECT 1 $$;",
-                );
-                assert(!wrong.passed, id);
+                const answers = programAnswers(q);
+                const bad = await submit(answers.mistake);
+                assert(!bad.passed, id + " accepted " + answers.mistake);
+                assert.equal(bad.feedback, answers.reason, id + " " + bad.feedback);
+                const good = await submit(answers.alternative);
+                assert(good.passed, id + " alternative " + good.feedback);
                 if (q.difficulty === "Debug") {
                     const broken = await submit(q.starter);
                     assert(!broken.passed && !broken.feedback.startsWith("Submit up to"), id + " " + broken.feedback);
                 }
                 const mistakes: Record<string, string> = {
                     "research-observations": q.solution.replace("photons>=0", "photons>0"),
-                    "telemetry-deltas": q.solution.replace("seq ASC", "seq DESC"),
-                    "specimen-snapshot": q.solution.replace("REPEATABLE READ", "READ COMMITTED"),
                     "journal-access": q.solution.replace("FORCE ROW LEVEL SECURITY", "NO FORCE ROW LEVEL SECURITY"),
-                    "flight-connection": q.solution.replace("departs>=", "departs>"),
-                    "library-amnesty": q.solution.replace("returned<date", "returned<=date"),
                     "busy-dispatch": "UPDATE job SET taken=true WHERE id=2",
-                    "snapshot-ledger": "BEGIN ISOLATION LEVEL REPEATABLE READ",
-                    "single-settler": "BEGIN; SELECT pg_advisory_lock(710)",
                     "restore-serial": "SELECT setval(pg_get_serial_sequence('slip','id'),91)",
                     "east-policy": q.solution.replace("ALTER TABLE receipt FORCE ROW LEVEL SECURITY;", ""),
                     "shift-swap": q.solution.replace("DEFERRABLE INITIALLY IMMEDIATE", ""),
-                    "ordered-receipts": q.solution.replace("tick DESC", "tick ASC"),
                     "joint-frequencies": q.solution.split("ANALYZE")[0]!,
                 };
                 if (mistakes[id]) assert(!(await submit(mistakes[id])).passed, id);
@@ -328,7 +324,6 @@ async function exercise() {
                     for (const sql of [
                         "SELECT 1",
                         "CREATE TABLE other(id int)",
-                        q.solution.replace("ceil", "floor"),
                         q.solution.replace("IMMUTABLE", "VOLATILE"),
                     ]) {
                         assert(!(await submit(sql)).passed, sql);
@@ -342,11 +337,6 @@ async function exercise() {
                     const silent = await submit(q.solution.replace("boat_arrived", "other_channel"));
                     assert(!silent.passed && silent.feedback.includes("notification delivery"));
                 }
-                if (id === "statement-summary")
-                    assert(!(await submit(q.solution.replace("n.price IS DISTINCT FROM o.price", "true"))).passed);
-                if (id === "transfer-boundary")
-                    assert(!(await submit(q.solution.replace("IF prior=target_room THEN RETURN; END IF;", ""))).passed);
-                if (id === "private-margin") assert(!(await submit(q.solution.split("REVOKE")[0]!)).passed);
             }
             const result = await submit(q.solution);
             assert(result.passed, id + " " + result.feedback);

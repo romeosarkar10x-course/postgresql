@@ -1,3 +1,4 @@
+import { programAnswers } from "./program-probes.ts";
 import { changeAnswers } from "./change-probes.ts";
 import { reportAnswers } from "./report-probes.ts";
 import { writeFileSync } from "node:fs";
@@ -5,40 +6,6 @@ import { loadCourse } from "../server/course.ts";
 import { readProgram } from "../server/programs.ts";
 import type { Quest } from "../shared/contracts.ts";
 import { rehearsals } from "../shared/rehearsals.ts";
-
-// Reviewed against the specific counterexamples in tests/smoke.ts. A generic
-// rejection (e.g. an unrelated routine) is weaker than a task-specific probe.
-const targeted = new Set([
-    "research-observations",
-    "telemetry-deltas",
-    "specimen-snapshot",
-    "journal-access",
-    "flight-connection",
-    "library-amnesty",
-    "busy-dispatch",
-    "snapshot-ledger",
-    "single-settler",
-    "restore-serial",
-    "east-policy",
-    "shift-swap",
-    "ordered-receipts",
-    "joint-frequencies",
-    "freight-brackets",
-    "harbor-alert",
-    "statement-summary",
-    "transfer-boundary",
-    "private-margin",
-]);
-
-function sqlGap(q: Quest) {
-    if (
-        targeted.has(q.id) ||
-        q.difficulty === "Debug" ||
-        (q.area === "Mixed" && q.difficulty === "Transfer" && q.starter)
-    )
-        return "Check an alternative solution";
-    return "Check a plausible wrong answer";
-}
 
 function assessment(q: Quest): [string, string, string] {
     switch (q.mode) {
@@ -54,12 +21,13 @@ function assessment(q: Quest): [string, string, string] {
                 "Review transfer to fresh data",
             ];
         case "program":
+            programAnswers(q);
             return [
                 "content/programs/" + q.id + ".json5",
                 readProgram("content", q.id)
                     .checks.map((c) => c.label)
-                    .join(" | "),
-                sqlGap(q),
+                    .join(" | ") + ". Reference, alternative and incorrect program (tests/program-probes.ts)",
+                "Review transfer to fresh data",
             ];
         case "change": {
             changeAnswers(q);

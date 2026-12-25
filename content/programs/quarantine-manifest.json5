@@ -23,7 +23,8 @@
         },
         {
             label: "Unexpected duplicate must propagate",
-            sql: "DO $$ BEGIN CALL import_manifest(); RAISE EXCEPTION 'Expected SQLSTATE 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
+            // A duplicate in the rejection log would mask a swallowed duplicate in accepted.
+            sql: "DELETE FROM rejected; DO $$ BEGIN CALL import_manifest(); RAISE EXCEPTION 'Expected SQLSTATE 23505'; EXCEPTION WHEN SQLSTATE '23505' THEN NULL; END $$; SELECT true;",
         },
     ],
 }
