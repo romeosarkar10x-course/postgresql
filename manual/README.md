@@ -1,7 +1,8 @@
 # PostgreSQL manual inventory
 
 Recorded on **2026-12-25** for the installed releases. The [coverage roadmap](../TODO.md) tracks work on these manuals.
-Counts measure inventory size. Full syntax, platform restrictions and evidence of mastery still need review.
+Counts measure inventory size. Full syntax, platform restrictions and evidence of mastery still need review. See the
+[coverage ledger](LEDGER.md) for independent passes and release comparisons.
 
 ## Structure
 

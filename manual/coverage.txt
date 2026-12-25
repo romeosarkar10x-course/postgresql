@@ -1,0 +1,63 @@
+PostgreSQL manual coverage (python3 manual/ledger.py report)
+
+17.12  inventory SHA-256 b7b879b7ea586e0a9170cfc2770c96549b414293c71da203c1b94cdcdfb68123
+17224 rows including 1537 forms and 2439 prose candidates outside counts
+group                  passed/applicable     missing   explained      guided     blocked
+total                       0/13248          13240           0           8           0
+front                       0/14                14           0           0           0
+tutorial                    0/26                25           0           1           0
+sql                         0/2447            2444           0           3           0
+admin                       0/864              862           0           2           0
+client-interfaces           0/741              741           0           0           0
+server-programming          0/669              669           0           0           0
+reference                   0/4636            4636           0           0           0
+internals                   0/3137            3136           0           1           0
+appendixes                  0/709              708           0           1           0
+back                        0/5                  5           0           0           0
+#1                          0/122              122           0           0           0
+#2                          0/956              955           0           1           0
+#3                          0/5530            5528           0           2           0
+#4                          0/127              127           0           0           0
+#5                          0/551              550           0           1           0
+#6                          0/2988            2988           0           0           0
+#7                          0/61                60           0           1           0
+#8                          0/1769            1769           0           0           0
+#9                          0/38                37           0           1           0
+#10                         0/99                99           0           0           0
+#11                         0/190              190           0           0           0
+#12                         0/587              586           0           1           0
+#13                         0/230              229           0           1           0
+#14                         0/0                  0           0           0           0
+#15                         0/0                  0           0           0           0
+
+18.7  inventory SHA-256 d37b57e982b250bdcc3f08c583bb38bcf6514f301c6a6fddaab1ffe55c1bb616
+17515 rows including 1563 forms and 2471 prose candidates outside counts
+group                  passed/applicable     missing   explained      guided     blocked
+total                       0/13481          13478           0           3           0
+front                       0/14                14           0           0           0
+tutorial                    0/26                26           0           0           0
+sql                         0/2472            2472           0           0           0
+admin                       0/906              906           0           0           0
+client-interfaces           0/750              750           0           0           0
+server-programming          0/694              694           0           0           0
+reference                   0/4699            4697           0           2           0
+internals                   0/3200            3200           0           0           0
+appendixes                  0/715              714           0           1           0
+back                        0/5                  5           0           0           0
+#1                          0/108              108           0           0           0
+#2                          0/990              990           0           0           0
+#3                          0/5572            5572           0           0           0
+#4                          0/127              127           0           0           0
+#5                          0/567              567           0           0           0
+#6                          0/3052            3052           0           0           0
+#7                          0/61                61           0           0           0
+#8                          0/1804            1804           0           0           0
+#9                          0/38                38           0           0           0
+#10                         0/110              110           0           0           0
+#11                         0/206              204           0           2           0
+#12                         0/607              606           0           1           0
+#13                         0/239              239           0           0           0
+#14                         0/0                  0           0           0           0
+#15                         0/0                  0           0           0           0
+
+17.12 lacks module/pg_overexplain (see 18.7 pgoverexplain.html) — Absent from the 17.12 supplied modules inventory

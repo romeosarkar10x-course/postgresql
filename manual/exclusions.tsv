@@ -1,0 +1,2 @@
+version	id	present_in	source	reason
+17.12	module/pg_overexplain	18.7	pgoverexplain.html	Absent from the 17.12 supplied modules inventory

@@ -1,0 +1,21 @@
+version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	missing_skill
+17.12	tutorial-window			3	ORDER BY	first-three	first-three	guided	Explain peer groups and compare window frames
+17.12	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor	stock-floor	guided	Show how a nullable expression affects enforcement
+17.12	ddl-rowsecurity			2	roles and grants	tenants operations	operations	guided	Prove owner and ordinary role behavior under isolation
+17.12	ddl-partitioning-declarative-maintenance			3	range partitions	events	events	missing	Verify on 17.12 — Demonstrate safe retention with concurrent writes
+17.12	transaction-iso			5	transactions and two sessions	two-counts contention	two-counts	guided	Explain both snapshots and handle a serialization failure
+17.12	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill	sort-spill	guided	Verify actual spill and budget for concurrent workers
+17.12	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups	recovery	guided	Choose a recovery target and verify the restored boundary
+17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
+17.12	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	guided	Record and explain the executor call chain
+18.7	tutorial-window			3	ORDER BY	first-three	first-three	missing	Verify on 18.7 — Explain peer groups and compare window frames
+18.7	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor	stock-floor	missing	Verify on 18.7 — Show how a nullable expression affects enforcement
+18.7	ddl-rowsecurity			2	roles and grants	tenants operations	operations	missing	Verify on 18.7 — Prove owner and ordinary role behavior under isolation
+18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events	events	missing	Verify on 18.7 — Demonstrate safe retention with concurrent writes
+18.7	transaction-iso			5	transactions and two sessions	two-counts contention	two-counts	missing	Verify on 18.7 — Explain both snapshots and handle a serialization failure
+18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill	sort-spill	missing	Verify on 18.7 — Verify actual spill and budget for concurrent workers
+18.7	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups	recovery	missing	Verify on 18.7 — Choose a recovery target and verify the restored boundary
+18.7	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
+18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	missing	Verify on 18.7 — Record and explain the executor call chain
+18.7	app-pgrestore			11	custom archive	migrate-shop move	migrate-shop	guided	Verify selective restore dependencies and ownership
+18.7	pgupgrade			11	cluster backups	upgrade compare	upgrade	guided	Demonstrate extension compatibility and rollback

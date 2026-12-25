@@ -1,0 +1,78 @@
+# Manual coverage
+
+The [published counts](coverage.txt) show **0/13,248** independently passed entries on 17.12 and **0/13,481** on 18.7.
+The [first mappings](reviews.tsv) identify teaching material, including related exercises still needing a run on the
+target release. No learner passes were collected. Mapping and prerequisite review remain incomplete.
+
+Run from the repository root with Python 3.9+.
+
+```sh
+python3 -B -m unittest discover manual
+python3 manual/ledger.py check
+python3 manual/ledger.py export > /tmp/manual-coverage.tsv
+python3 manual/ledger.py diff 17.12 18.7 > /tmp/manual-changes.tsv
+```
+
+## Counting
+
+Each [snapshot](README.md) contributes one row per exact version and ID. Each structural entry, object except a `form`,
+synopsis and reference term counts once. These are inventory entries and may teach related skills. The export also
+retains overlapping forms and candidate alternative or platform passages as review aids outside both numerator and
+denominator. A pass on a parent never propagates to its children. Each report splits the same denominator twice, by
+manual part (including front and back matter) and by primary [roadmap](../TODO.md) section. Zero applicable entries
+gives 0/0. Section assignments are provisional. They inherit from the nearest mapped ancestor in [ledger.py](ledger.py),
+falling back to §1 for general inventory work. Individual reviews can override the section.
+
+[Exclusions](exclusions.tsv) document specific absences across releases. Give the exact ID, affected release, comparison
+release, matching source from that release and reason. Resolve sources as in the [inventory](README.md). No existing
+entry may be removed from the denominator, even when blocked. Inspect removed or renamed IDs manually before
+interpreting absence as a version restriction.
+
+### Optional third-party dependencies
+
+Track these [roadmap](../TODO.md) tasks separately. No external installations or passes are assumed. Entries about
+external projects in Appendix H still count as manual material. Bundled modules such as hstore remain in scope.
+
+| Section | Optional dependency           | Pending skill                                   |
+| ------- | ----------------------------- | ----------------------------------------------- |
+| 8       | PgBouncer                     | Compare pooling modes and session state         |
+| 10      | Patroni and a consensus store | Fence and rejoin a former primary               |
+| 12      | PostGIS                       | Verify spatial distances and coordinate systems |
+| 12      | pgvector                      | Compare nearest-neighbor results                |
+
+## Review an entry
+
+The export fills unmapped rows with `missing`, unassessed prerequisites and a prompt to assess the topic. Empty
+exercise, test, evidence or reviewer fields mean no record yet. Add at most one tab-separated override per exact version
+and ID in [reviews.tsv](reviews.tsv). Give prerequisite skills, a section number, space-separated
+[course IDs](../audit/course.tsv) in `existing`, a primary ID in `exercise`, and the remaining skill or blocker. The
+export joins each ID to its runner and check source in order. Use [audit instructions](../audit/README.md) to run them.
+A link can identify related material from a different release.
+
+- `missing` includes unverified mappings and gaps in teaching.
+- `explained` indicates an explanation. `guided` indicates a related exercise or walkthrough. Neither asserts a passing
+  test on this release.
+- `blocked` requires the reason in `missing_skill`.
+- `passed` requires a reviewed independent attempt on this exact release. Clear the gap, name the reviewer and set
+  `evidence` to a repository-relative JSON path under `audit/passes/`.
+
+Use a JSON object with matching `version`, `id`, `exercise`, `reviewer` and exported `fingerprint`, a distinct
+pseudonymous `learner`, boolean `independent` set to true, `verdict` set to `passed`, a written `explanation` and
+`result`, and the repository-relative `artifact` path under `audit/passes/` with its lowercase hex `sha256`. Retain a
+sanitized attempt with the evidence required in §1. A reviewer must verify identity, independence, relevance, release
+and replay. The checker verifies record consistency and files only.
+
+## Update a release
+
+1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
+   `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 682 additions, 391
+   removals and 494 changed rows, including numbering and anchor changes. Check prose and release notes separately.
+2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
+   Rerun the affected checks using the audit instructions and review test results before adding new records. The tool
+   does not execute labs. New versions always start missing. Never copy passes between releases.
+3. For same-release corrections the checker rejects stale pass fingerprints when row data, mapping, linked audit rows,
+   runners or check sources change. Reopen the review as missing, clear the evidence link, record the gap and rerun the
+   checks. Also reopen manually for behavior changes outside these inputs, including fixture or dependency changes.
+4. Review the export, then regenerate with `python3 manual/ledger.py report > manual/coverage.txt`. Inspect the diff and
+   rerun the offline suite and the [course audit checks](../audit/README.md). The published inventory digests and
+   offline counts catch snapshot drift. Revalidate against the pinned manuals before accepting new baselines.

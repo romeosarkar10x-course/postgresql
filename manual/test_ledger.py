@@ -1,0 +1,95 @@
+"""Offline coverage checks. All positive evidence in tests lives in a temporary directory."""
+
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import ledger
+
+
+class ReleaseTest(unittest.TestCase):
+    def test_published_report(self):
+        snapshots, rows, exclusions = ledger.load()
+        published = (ledger.ROOT / "manual/coverage.txt").read_text(encoding="utf-8")
+        self.assertEqual(ledger.report(snapshots, rows, exclusions), published)
+        self.assertEqual(len(rows), 17224 + 17515)
+        self.assertEqual(sum(row["scope"] == "core" for row in rows), 13248 + 13481)
+        for damaged in (rows[1:], [rows[1], *rows[1:]]):
+            with self.assertRaisesRegex(ValueError, "missing or duplicate"):
+                ledger.report(snapshots, damaged, exclusions)
+
+    def test_only_sourced_absences(self):
+        inputs = {"old": {}, "new": {"x": {"source": "x.html"}}}
+        item = dict(version="old", id="x", present_in="new", source="x.html", reason="added")
+        ledger.validate_exclusions(inputs, [item])
+        for bad in (dict(id="unknown"), dict(version="new"), dict(source="other.html"),
+                    dict(reason=" "), dict(present_in="old")):
+            with self.assertRaisesRegex(ValueError, "unsupported"):
+                ledger.validate_exclusions(inputs, [item | bad])
+
+    def test_diff_retains_old_checks(self):
+        old = dict(removed=1, changed=1, unchanged=1)
+        new = dict(added=1, changed=2, unchanged=1)
+        result = {r["id"]: r for r in ledger.changes(
+            old, new, {k: dict(test="old") for k in old}, {"changed": dict(test="new")})}
+        self.assertEqual(result["changed"]["rerun"], "new | old")
+        self.assertEqual(result["removed"]["rerun"], "old")
+        self.assertEqual(result["added"]["rerun"], "unmapped")
+        self.assertEqual(result["unchanged"]["action"], "retest")
+
+
+class ReviewTest(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        (self.root / "audit/passes").mkdir(parents=True)
+        (self.root / "runner").write_bytes(b"example")
+        self.courses = dict(task=dict(runner="runner", check_source="runner"))
+        entry = dict(title="topic", source="topic.html", section="1", area="sql", scope="core")
+        self.inventory = {"1.0": {"topic": entry}}
+        self.mapping = dict(version="1.0", id="topic", section="1", prerequisites="none",
+                            existing="task", exercise="task", status="guided", missing_skill="gap",
+                            reviewer="", evidence="")
+
+    def expand(self, *reviews):
+        return list(ledger.expand(self.root, self.inventory, self.courses, reviews))
+
+    def test_conservative_defaults(self):
+        self.assertEqual(self.expand()[0]["status"], "missing")
+        self.assertIn("runner", self.expand(self.mapping)[0]["test"])
+
+    def test_invalid_mappings(self):
+        with self.assertRaises(ValueError):
+            self.expand(self.mapping, self.mapping)
+        for bad in (dict(section="16"), dict(existing="unknown"), dict(exercise="unknown"),
+                    dict(id="wrong"), dict(version="2"), dict(status="excluded"), dict(status="passed"),
+                    dict(status="passed", missing_skill="", reviewer="A", evidence="absent")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.expand(self.mapping | bad)
+
+    def test_reopen(self):
+        mapping = self.mapping | dict(status="passed", evidence="audit/passes/review.json",
+                                      missing_skill="", reviewer="reviewer")
+        proof = dict(mapping, fingerprint=self.expand(self.mapping)[0]["fingerprint"],
+                     independent=True, learner="other", verdict="passed", explanation="sample",
+                     result="sample", artifact="audit/passes/example", sha256=sha256(b"test").hexdigest())
+        artifact = self.root / proof["artifact"]
+        artifact.write_bytes(b"test")
+        record = self.root / mapping["evidence"]
+        for bad in (dict(independent=False), dict(learner="reviewer"), dict(version="0"),
+                    dict(sha256="wrong"), dict(verdict="failed")):
+            record.write_text(json.dumps(proof | bad))
+            with self.assertRaises(ValueError):
+                self.expand(mapping)
+        record.write_text(json.dumps(proof))
+        self.assertEqual(self.expand(mapping)[0]["status"], "passed")
+        (self.root / "runner").write_bytes(b"modified")
+        with self.assertRaisesRegex(ValueError, "reopen"):
+            self.expand(mapping)
+        (self.root / "runner").write_bytes(b"example")
+        self.inventory["1.0"]["topic"]["title"] = "modified"
+        with self.assertRaisesRegex(ValueError, "reopen"):
+            self.expand(mapping)

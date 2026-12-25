@@ -30,10 +30,12 @@ They describe planned coverage. Measure actual coverage at the level of individu
       [course evidence audit](audit/README.md) for the current checks and remaining gaps.
 - [ ] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
-      exclusions with sources. Keep optional third-party dependencies separate from bundled features.
+      exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
+      [coverage ledger](manual/LEDGER.md) for the first mappings and review rules.
 - [ ] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
+      See [current counts](manual/coverage.txt) and the [release comparison](manual/LEDGER.md#update-a-release).
 - [ ] Give every practical task a prediction, reproducible fixture, worked example, failure case, hint-free variant,
       hidden checks and reset. Save version, seed, commands, before/after evidence, explanation and cleanup. Test a
       valid alternative and a plausible wrong answer. Grade durable state and client behavior. Use reviewed explanations
