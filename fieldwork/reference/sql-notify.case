@@ -1,0 +1,10 @@
+# The listener commits its subscription before opening the transaction at the checkpoint.
+open_writer "LISTEN $site; BEGIN;"
+sql "BEGIN; NOTIFY $site, 'cancelled'; ROLLBACK"
+sql "BEGIN; NOTIFY $site, '$shipment units'; NOTIFY $site, '$shipment units'; COMMIT"
+finish_writer "COMMIT; SELECT 'drained';"
+sed -E 's/ from server process with PID [0-9]+\.$//' "$work/writer.log" > "$work/actual"
+compare_rows 'delivery after commit' "Asynchronous notification \"$site\" with payload \"$shipment units\" received
+drained"
+succeeded=yes
+reject 'oversized notification' 22023 "NOTIFY $site, '$(printf '%08000d' 0)'"

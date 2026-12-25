@@ -70,6 +70,17 @@ run() {
                 total='1,12'
                 ;;
         esac
+        for message in 'duplicate quote rejected 42P05' 'missing units rejected 42601' \
+            'remove quote twice rejected 26000' 'timing without analysis rejected 22023' \
+            'negative lock timeout rejected 22023' 'show unknown setting rejected 42704' \
+            'reset unknown setting rejected 42704' 'discard inside transaction rejected 25001' \
+            'listen wildcard rejected 42601' 'oversized notification rejected 22023' \
+            'cancel two channels at once rejected 42601' 'quote_load,{integer},t' 'stored loads' \
+            'large' 'Insert,NULL' 'Insert,1' 'stored weight' "${shipment}ms" "${shipment}MB" \
+            "1,${shipment}s" '0,3s' 'committed subscriptions' 'cancel subscriptions' \
+            "Asynchronous notification \"$1\" with payload \"$shipment units\" received"; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

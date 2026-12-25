@@ -1,0 +1,2 @@
+expect 'effective memory' "SET work_mem = $((shipment * 1024)); SHOW work_mem" "${shipment}MB"
+reject 'show unknown setting' 42704 'SHOW dock_quota'

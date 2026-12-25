@@ -37,7 +37,8 @@ class ReleaseTest(unittest.TestCase):
                     "sql-begin", "sql-start-transaction", "sql-end", "sql-abort", "sql-commit", "sql-rollback",
                     "sql-savepoint", "sql-release-savepoint", "sql-rollback-to", "sql-set-transaction",
                     "sql-set-constraints", "sql-lock", "sql-prepare-transaction", "sql-commit-prepared",
-                    "sql-rollback-prepared"}
+                    "sql-rollback-prepared", "sql-prepare", "sql-execute", "sql-deallocate", "sql-explain",
+                    "sql-set", "sql-show", "sql-reset", "sql-discard", "sql-listen", "sql-notify", "sql-unlisten"}
         self.assertTrue(required <= fixtures, required - fixtures)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
@@ -180,8 +181,8 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 174)
-        for key in ("sql-commit", "sql-release-savepoint"):
+        self.assertEqual(len(primary), 173)
+        for key in ("sql-commit", "sql-release-savepoint", "sql-listen"):
             self.assertEqual(reviewed[key]["exercise"], "reference")
         self.assertEqual(reviewed["app-psql"]["exercise"], "psql")
         for row in primary:

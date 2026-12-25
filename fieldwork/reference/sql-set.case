@@ -1,0 +1,5 @@
+expect 'local lock timeout' "SET lock_timeout = '2s';
+    BEGIN; SET LOCAL lock_timeout = '${shipment}ms'; SHOW lock_timeout;
+    COMMIT; SHOW lock_timeout" "${shipment}ms
+2s"
+reject 'negative lock timeout' 22023 'SET lock_timeout = -1'

@@ -1,0 +1,10 @@
+# DISCARD ALL must be its own top-level command, still on the same connection.
+psql -Xqt --csv -v ON_ERROR_STOP=1 \
+    -c "PREPARE tally AS SELECT 1; SET statement_timeout = '${shipment}s';
+        SELECT count(*),current_setting('statement_timeout') FROM pg_prepared_statements" \
+    -c 'DISCARD ALL' \
+    -c "SELECT count(*),current_setting('statement_timeout') FROM pg_prepared_statements" > "$work/actual"
+compare_rows 'discard session changes' "1,${shipment}s
+0,3s"
+succeeded=yes
+reject 'discard inside transaction' 25001 'BEGIN; DISCARD ALL'

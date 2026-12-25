@@ -154,6 +154,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
 17.12	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
 17.12	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
+17.12	sql-prepare			3	typed parameters	reference	reference	guided	Inspect prepared parameter types and handle a duplicate name
+17.12	sql-execute			3	prepared statements	reference	reference	guided	Bind arguments and verify the stored rows after an arity error
+17.12	sql-deallocate			3	prepared statements	reference	reference	guided	Release one statement or all statements and check the remaining names
+17.12	sql-explain			3	INSERT with RETURNING	reference	reference	guided	Distinguish planning from execution and verify actual rows
+17.12	sql-set			3	transaction boundaries	reference	reference	guided	Predict how long a local setting survives
+17.12	sql-show			3	configuration units	reference	reference	guided	Check effective settings and interpret normalized units
+17.12	sql-reset			3	session settings	reference	reference	guided	Recover the startup value of an overridden timeout
+17.12	sql-discard			3	session settings and prepared statements	reference	reference	guided	Clear session state outside a transaction
+17.12	sql-unlisten			3	LISTEN and commit	reference	reference	guided	Roll back a cancellation and remove one or all subscriptions
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -205,8 +214,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
 17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
-17.12	sql-listen			5	session transactions	listen-start match-events	listen-start	explained	Close the subscription race with an initial snapshot
-17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell	regional-refresh	guided	Check folding, rollback and delivery after commit
+17.12	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
+17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
 17.12	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
 17.12	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
 17.12	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
@@ -449,6 +458,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
 18.7	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
 18.7	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
+18.7	sql-prepare			3	typed parameters	reference	reference	guided	Inspect prepared parameter types and handle a duplicate name
+18.7	sql-execute			3	prepared statements	reference	reference	guided	Bind arguments and verify the stored rows after an arity error
+18.7	sql-deallocate			3	prepared statements	reference	reference	guided	Release one statement or all statements and check the remaining names
+18.7	sql-explain			3	INSERT with RETURNING	reference	reference	guided	Distinguish planning from execution and verify actual rows
+18.7	sql-set			3	transaction boundaries	reference	reference	guided	Predict how long a local setting survives
+18.7	sql-show			3	configuration units	reference	reference	guided	Check effective settings and interpret normalized units
+18.7	sql-reset			3	session settings	reference	reference	guided	Recover the startup value of an overridden timeout
+18.7	sql-discard			3	session settings and prepared statements	reference	reference	guided	Clear session state outside a transaction
+18.7	sql-unlisten			3	LISTEN and commit	reference	reference	guided	Roll back a cancellation and remove one or all subscriptions
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -500,8 +518,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
 18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
-18.7	sql-listen			5	session transactions	listen-start match-events	listen-start	explained	Close the subscription race with an initial snapshot
-18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell	regional-refresh	guided	Check folding, rollback and delivery after commit
+18.7	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
+18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
 18.7	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
 18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
 18.7	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes

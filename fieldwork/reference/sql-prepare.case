@@ -1,0 +1,3 @@
+expect 'shipment parameter types' 'PREPARE quote_load(int) AS SELECT $1 * 2;
+    SELECT name,parameter_types,from_sql FROM pg_prepared_statements' 'quote_load,{integer},t'
+reject 'duplicate quote' 42P05 'PREPARE quote_load AS SELECT 1; PREPARE quote_load AS SELECT 2'

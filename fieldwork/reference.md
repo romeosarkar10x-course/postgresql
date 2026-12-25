@@ -162,6 +162,39 @@ the rows. A prepared transaction survives its session and can keep locks until a
   and the identifier is gone (`42704`). Can this error alone tell you which outcome occurred? Check the destination rows
   and confirm that no prepared transactions remain.
 
+## Track one connection
+
+Draw a column for each prepared name, each setting and each stored row. Mark what survives COMMIT and what another
+connection can see. Use five units for the harbour and eight for the depot.
+
+- [PREPARE](reference/sql-prepare.case) stores a statement in this session. Read its integer parameter type in
+  `pg_prepared_statements`. Reusing the name raises `42P05`. How does its lifetime differ from PREPARE TRANSACTION?
+- [EXECUTE](reference/sql-execute.case) binds the shipment and then one unit more to the same INSERT. Omitting the
+  argument raises `42601`. Check both receipts from a new connection. [DEALLOCATE](reference/sql-deallocate.case)
+  removes one name or ALL. Removing the same name twice raises `26000`.
+- [EXPLAIN](reference/sql-explain.case) plans an INSERT with RETURNING. The helper reads the operation and actual row
+  count from the JSON plan. Without ANALYZE the count is absent and the table stays empty. With ANALYZE the INSERT runs
+  and returns one row. Predict the stored units after trying TIMING ON without ANALYZE (`22023`).
+- [SET](reference/sql-set.case) gives the session a two-second lock timeout. SET LOCAL changes it to five or eight
+  milliseconds until COMMIT. A negative timeout raises `22023`. [SHOW](reference/sql-show.case) displays work_mem in
+  megabytes after a setting in kilobytes. [RESET](reference/sql-reset.case) restores the three-second statement timeout
+  supplied through PGOPTIONS at connection time. SHOW and RESET both reject an unknown setting with `42704`.
+- [DISCARD ALL](reference/sql-discard.case) forgets the prepared statement and restores the timeout on the same
+  connection. Why must the runner send it separately? Inside a transaction it raises `25001`.
+
+## Predict which messages arrive
+
+- [LISTEN](reference/sql-listen.case) takes effect at commit. Compare a rolled-back subscription with two requests for
+  the same site. Predict the number of entries in `pg_listening_channels()`. LISTEN requires a channel name, so the
+  wildcard raises `42601`.
+- [NOTIFY](reference/sql-notify.case) uses two connections. The listener commits its subscription and begins another
+  transaction. Once that transaction is idle, the sender rolls back one message and commits two identical messages in a
+  single transaction. PostgreSQL folds the pair into one. The listener finishes its transaction and psql reports
+  `5 units` on harbour or `8 units` on depot. What would change if each duplicate committed separately? An 8,000-byte
+  payload exceeds the lab limit (`22023`).
+- [UNLISTEN](reference/sql-unlisten.case) cancels the site subscription, then rolls back that change. Trace the
+  remaining names after committing UNLISTEN arrivals and then UNLISTEN *. A comma-separated list raises `42601`.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

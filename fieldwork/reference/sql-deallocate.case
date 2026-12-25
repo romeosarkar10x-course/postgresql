@@ -1,0 +1,7 @@
+expect 'remaining quotes' 'PREPARE small AS SELECT 1; PREPARE large AS SELECT 2;
+    DEALLOCATE small;
+    SELECT name FROM pg_prepared_statements;
+    DEALLOCATE ALL;
+    SELECT count(*) FROM pg_prepared_statements' 'large
+0'
+reject 'remove quote twice' 26000 'PREPARE small AS SELECT 1; DEALLOCATE small; DEALLOCATE small'

@@ -1,0 +1,9 @@
+sql 'CREATE TABLE receipts_by_site(units int)'
+expect 'record two loads' "PREPARE unload(int) AS INSERT INTO receipts_by_site VALUES (\$1) RETURNING units;
+    EXECUTE unload($shipment);
+    EXECUTE unload($shipment + 1)" "$shipment
+$((shipment + 1))"
+reject 'missing units' 42601 'PREPARE unload(int) AS INSERT INTO receipts_by_site VALUES ($1);
+    EXECUTE unload'
+expect 'stored loads' 'TABLE receipts_by_site ORDER BY units' "$shipment
+$((shipment + 1))"

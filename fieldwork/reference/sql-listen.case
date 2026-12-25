@@ -1,0 +1,4 @@
+expect 'committed subscriptions' "BEGIN; LISTEN cancelled; ROLLBACK;
+    BEGIN; LISTEN $site; LISTEN $site; COMMIT;
+    SELECT pg_listening_channels()" "$site"
+reject 'listen wildcard' 42601 'LISTEN *'

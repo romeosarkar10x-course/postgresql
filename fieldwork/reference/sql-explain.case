@@ -1,0 +1,14 @@
+sql 'CREATE TABLE weighed(units int)'
+# Extract stable facts without comparing costs, timings or the entire plan tree.
+sql "CREATE FUNCTION weigh(run boolean) RETURNS json LANGUAGE plpgsql AS \$\$
+    DECLARE plan json;
+    BEGIN
+        EXECUTE format('EXPLAIN (ANALYZE %s, FORMAT JSON) INSERT INTO weighed VALUES ($shipment) RETURNING units',run::text)
+            INTO plan;
+        RETURN plan->0->'Plan';
+    END \$\$"
+expect 'plan only' "SELECT p->>'Operation', p->>'Actual Rows' FROM weigh(false) p" 'Insert,NULL'
+expect 'before analysis' 'SELECT count(*) FROM weighed' '0'
+expect 'execute during analysis' "SELECT p->>'Operation', trim_scale((p->>'Actual Rows')::numeric) FROM weigh(true) p" 'Insert,1'
+reject 'timing without analysis' 22023 'EXPLAIN (TIMING ON) INSERT INTO weighed VALUES (99)'
+expect 'stored weight' 'TABLE weighed' "$shipment"

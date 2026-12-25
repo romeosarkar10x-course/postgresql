@@ -1,0 +1,4 @@
+expect 'restore startup timeout' "SET statement_timeout = '${shipment}s'; SHOW statement_timeout;
+    RESET statement_timeout; SHOW statement_timeout" "${shipment}s
+3s"
+reject 'reset unknown setting' 42704 'RESET dock_quota'

@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 571 [course objectives](../audit/course.tsv) to 298 core entries on 17.12 and 299
+The [mappings](reviews.tsv) link all 571 [course objectives](../audit/course.tsv) to 307 core entries on 17.12 and 308
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -72,9 +72,10 @@ and DROP VIEW. It also exercises dependency tracking, nested check options and r
 The [SQL reference lab](../fieldwork/reference.md) adds eleven guided entries per release for SELECT, VALUES, INSERT,
 UPDATE, DECLARE, FETCH, MOVE, CLOSE, COPY, identifiers and precedence. DELETE and MERGE already had guided exercises.
 Transaction control adds ten more entries and moves COMMIT and RELEASE SAVEPOINT from explained to guided. SET
-TRANSACTION, SET CONSTRAINTS and ROLLBACK TO SAVEPOINT already had guided exercises. The
-[case files](../fieldwork/reference) match 26 of 183 command IDs per pin by filename stem. Changing a case invalidates
-fingerprints for entries linked to the reference lab.
+TRANSACTION, SET CONSTRAINTS and ROLLBACK TO SAVEPOINT already had guided exercises. Session checks add nine guided
+entries for prepared statements, EXPLAIN, settings, DISCARD and UNLISTEN. They move LISTEN from explained to guided and
+exercise NOTIFY across two connections. The [case files](../fieldwork/reference) match 37 of 183 command IDs per pin by
+filename stem. Changing a case invalidates fingerprints for entries linked to the reference lab.
 
 Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to

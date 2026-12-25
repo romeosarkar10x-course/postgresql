@@ -1,0 +1,11 @@
+expect 'cancel subscriptions' "BEGIN; LISTEN $site; LISTEN arrivals; COMMIT;
+    BEGIN; UNLISTEN $site; ROLLBACK;
+    SELECT pg_listening_channels() ORDER BY 1;
+    BEGIN; UNLISTEN arrivals; COMMIT;
+    SELECT pg_listening_channels();
+    BEGIN; UNLISTEN *; COMMIT;
+    SELECT count(*) FROM pg_listening_channels()" "arrivals
+$site
+$site
+0"
+reject 'cancel two channels at once' 42601 "UNLISTEN arrivals, $site"
