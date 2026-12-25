@@ -219,8 +219,8 @@ Close the example. Write `depot-auth.conf` for database `depot`. Keep the same s
 Require a certificate for `clerk` and SCRAM for `courier`. Run
 `./fieldwork/run.sh authentication RELEASE depot depot-auth.conf` on 17.12 and 18.7 before reading the
 [tests](../tests/authentication.sh). Save the brief, predictions, file, commands, diagnostics, fingerprints and
-explanation. Each run removes its cluster and keys. Rerun to reset. These scripted checks leave independent assessment
-and external identity provider outages for separate work.
+explanation. Each run removes its cluster and keys. Rerun to reset. Each successful policy also runs the
+[provider failure exercise](providers.md). Read its prediction prompt before starting.
 
 ## Separate five roles
 

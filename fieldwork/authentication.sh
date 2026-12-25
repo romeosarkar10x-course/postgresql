@@ -135,3 +135,77 @@ trust=first tcp deny 'certificate verify failed' "$password_user"
 certificate first "$cert_user" deny 'unknown ca' "$cert_user"
 certificate second "$cert_user" allow "$cert_user" "$identity"
 echo "Verified $release $db authentication and key rotation."
+
+# Hold the policy fixed through the provider faults. A working SCRAM rule
+# follows each provider so a fallback would be visible as a successful login.
+psql -Xq -v ON_ERROR_STOP=1 << SQL
+SET password_encryption = 'scram-sha-256';
+CREATE ROLE directory LOGIN PASSWORD '$password';
+CREATE ROLE remoteid LOGIN PASSWORD '$password';
+CREATE ROLE dialin LOGIN PASSWORD '$password';
+CREATE ROLE direct LOGIN PASSWORD '$password';
+CREATE ROLE assumed LOGIN;
+SET password_encryption = 'md5';
+CREATE ROLE legacy LOGIN PASSWORD '$password';
+SQL
+cat > "$cluster/pg_hba.conf" << HBA
+local postgres postgres peer
+hostssl $db directory 127.0.0.1/32 ldap ldapserver=127.0.0.1 ldapport=1389 ldapprefix=uid=
+hostssl $db remoteid 127.0.0.1/32 ident
+hostssl $db dialin 127.0.0.1/32 radius radiusservers=127.0.0.1 radiusports=18120 radiussecrets=$(openssl rand -hex 16)
+hostssl $db direct 127.0.0.1/32 password
+hostssl $db legacy 127.0.0.1/32 md5
+hostssl $db assumed 127.0.0.1/32 trust
+hostssl $db directory,remoteid,dialin 127.0.0.1/32 scram-sha-256
+host all all 127.0.0.1/32 reject
+HBA
+sql 'SELECT line_number,error FROM pg_hba_file_rules WHERE error IS NOT NULL'
+[ "$(sql 'SELECT count(*) FROM pg_hba_file_rules WHERE error IS NOT NULL')" = 0 ]
+pg_ctl -D "$cluster" -l "$work/log" -m fast -w restart > /dev/null
+verify_copy
+identity='127.0.0.1/32|t|-'
+PGREQUIREAUTH=none tcp allow assumed "$identity"
+PGREQUIREAUTH=password tcp allow direct "$identity"
+PGREQUIREAUTH=md5 tcp allow legacy "$identity"
+for role in direct legacy; do
+    password=incorrect tcp deny 'password authentication failed' "$role"
+done
+
+start_provider() {
+    TEST_PASSWORD="$password" perl /fieldwork/provider.pl "$1" > "$work/events" &
+    provider=$!
+    for attempt in $(seq 1 50); do
+        if grep -qx ready "$work/events"; then return; fi
+        sleep .1
+    done
+    exit 1
+}
+evidence() {
+    grep -Fq "$1" "$work/log"
+    echo "Confirmed $1"
+}
+start_provider ldap
+tcp allow directory "$identity"
+password=incorrect tcp deny 'LDAP authentication failed' directory
+wait "$provider"
+grep -qx 'LDAP result 0' "$work/events"
+grep -qx 'LDAP result 49' "$work/events"
+evidence 'Invalid credentials'
+tcp deny 'LDAP authentication failed' directory
+evidence "Can't contact LDAP server"
+tcp deny 'Ident authentication failed' remoteid
+evidence 'could not connect to Ident server'
+start_provider radius
+tcp deny 'RADIUS authentication failed' dialin
+wait "$provider"
+grep -qx 'RADIUS request observed' "$work/events"
+evidence 'timeout waiting for RADIUS response from 127.0.0.1'
+
+# Remove only the unavailable providers. Retry the same credentials.
+sed -i '/ 127\.0\.0\.1\/32 \(ldap\|ident\|radius\)/d' "$cluster/pg_hba.conf"
+pg_ctl -D "$cluster" -l "$work/log" -m fast -w restart > /dev/null
+verify_copy
+for role in directory remoteid dialin; do
+    PGREQUIREAUTH=scram-sha-256 tcp allow "$role" "$identity"
+done
+echo "Verified $release $db provider failures and SCRAM controls."

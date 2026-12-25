@@ -94,6 +94,23 @@ class ReleaseTest(unittest.TestCase):
                 if entry["parent"] and entry["id"] not in ledger.PRIMARY:
                     self.assertEqual(entry["section"], entries[entry["parent"]]["section"], entry["id"])
 
+    def test_authentication_chapter_scope(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            designs = {"gssapi-auth", "sspi-auth", "auth-pam", "auth-bsd"}
+            if version == "18.7":
+                designs.add("auth-oauth")
+            manual = (ledger.ROOT / f"manual/{version}.tsv").read_text(encoding="utf-8")
+            topics = {line.split("\t")[0] for line in manual.splitlines()
+                      if line.split("\t")[1] == "client-authentication"}
+            self.assertTrue(designs <= topics)
+            checked = {row["id"]: row for row in reviews if row["version"] == version}
+            for key in topics:
+                row = checked[key]
+                self.assertEqual(row["exercise"], "authentication")
+                expected = "explained" if key in designs else "guided"
+                self.assertIn(row["status"], (expected, "passed"), (version, key))
+
     def test_release_smoke_review_scope(self):
         courses = ledger.course(ledger.ROOT)
         exercises = {key for key, item in courses.items() if item["runner"] == "tests/smoke.ts"}

@@ -10,6 +10,16 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-pg-ctl			2	server processes and data directories	initialize utilities	initialize	guided	Explain clean shutdown and verify a restart independently
 17.12	creating-cluster			2	local sockets and directory ownership	initialize	initialize	guided	Validate initial locale and encoding against the deployment brief
 17.12	manage-ag-templatedbs			2	CREATE DATABASE and psql connections	initialize	initialize	guided	Diagnose an incompatible clone and prove the template remains unchanged
+17.12	auth-methods			2	ordered host rules and synthetic logins	authentication	authentication	guided	Separate local verifiers and identity assertions from external provider checks
+17.12	auth-trust			2	ordered host rules and synthetic logins	authentication	authentication	guided	Explain why a TLS client can claim the assumed role without a challenge
+17.12	auth-ident			2	ordered host rules and synthetic logins	authentication	authentication	guided	Identify a failed TCP Ident lookup and contrast socket peer authentication
+17.12	auth-ldap			2	ordered host rules and synthetic logins	authentication	authentication	guided	Distinguish a rejected bind from a stopped directory using server evidence
+17.12	auth-radius			2	ordered host rules and synthetic logins	authentication	authentication	guided	Correlate an unanswered Access-Request with a PostgreSQL timeout
+17.12	client-authentication-problems			2	ordered host rules and synthetic logins	authentication	authentication	guided	Use provider logs and SCRAM controls to explain first-match failures
+17.12	gssapi-auth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Test a synthetic realm with and without cached tickets
+17.12	sspi-auth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Verify integrated and unmapped accounts in an isolated Windows domain
+17.12	auth-pam			2	ordered host rules and synthetic logins	authentication	authentication	explained	Test separate authentication and account decisions in an isolated PAM service
+17.12	auth-bsd			2	ordered host rules and synthetic logins	authentication	authentication	explained	Verify a disposable OpenBSD login style and helper failure
 17.12	auth-username-maps			2	login roles and local connections	authentication	authentication	guided	Map an OS identity to one permitted role and diagnose an unmapped login
 17.12	auth-peer			2	login roles and local connections	authentication	authentication	guided	Distinguish peer authentication failure from a rejected socket connection
 17.12	auth-password			2	login roles and local connections	authentication	authentication	guided	Diagnose expired SCRAM credentials with server and client evidence
@@ -259,6 +269,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-pg-ctl			2	server processes and data directories	initialize utilities	initialize	guided	Explain clean shutdown and verify a restart independently
 18.7	creating-cluster			2	local sockets and directory ownership	initialize	initialize	guided	Validate initial locale and encoding against the deployment brief
 18.7	manage-ag-templatedbs			2	CREATE DATABASE and psql connections	initialize	initialize	guided	Diagnose an incompatible clone and prove the template remains unchanged
+18.7	auth-methods			2	ordered host rules and synthetic logins	authentication	authentication	guided	Separate local verifiers and identity assertions from external provider checks
+18.7	auth-trust			2	ordered host rules and synthetic logins	authentication	authentication	guided	Explain why a TLS client can claim the assumed role without a challenge
+18.7	auth-ident			2	ordered host rules and synthetic logins	authentication	authentication	guided	Identify a failed TCP Ident lookup and contrast socket peer authentication
+18.7	auth-ldap			2	ordered host rules and synthetic logins	authentication	authentication	guided	Distinguish a rejected bind from a stopped directory using server evidence
+18.7	auth-radius			2	ordered host rules and synthetic logins	authentication	authentication	guided	Correlate an unanswered Access-Request with a PostgreSQL timeout
+18.7	client-authentication-problems			2	ordered host rules and synthetic logins	authentication	authentication	guided	Use provider logs and SCRAM controls to explain first-match failures
+18.7	gssapi-auth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Test a synthetic realm with and without cached tickets
+18.7	sspi-auth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Verify integrated and unmapped accounts in an isolated Windows domain
+18.7	auth-pam			2	ordered host rules and synthetic logins	authentication	authentication	explained	Test separate authentication and account decisions in an isolated PAM service
+18.7	auth-bsd			2	ordered host rules and synthetic logins	authentication	authentication	explained	Verify a disposable OpenBSD login style and helper failure
+18.7	auth-oauth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Test a private issuer and validator with valid and wrong-audience tokens
 18.7	auth-username-maps			2	login roles and local connections	authentication	authentication	guided	Map an OS identity to one permitted role and diagnose an unmapped login
 18.7	auth-peer			2	login roles and local connections	authentication	authentication	guided	Distinguish peer authentication failure from a rejected socket connection
 18.7	auth-password			2	login roles and local connections	authentication	authentication	guided	Diagnose expired SCRAM credentials with server and client evidence

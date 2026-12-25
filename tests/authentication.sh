@@ -26,6 +26,20 @@ run() {
         grep -Fq 'certificate verify failed' "$scratch/log"
         grep -Fq 'unknown ca' "$scratch/log"
         grep -Fq "Verified $release $1 authentication and key rotation." "$scratch/log"
+        grep -Fq "Verified $release $1 provider failures and SCRAM controls." "$scratch/log"
+        grep -Fxq 'Confirmed Invalid credentials' "$scratch/log"
+        grep -Fxq "Confirmed Can't contact LDAP server" "$scratch/log"
+        grep -Fxq 'Confirmed could not connect to Ident server' "$scratch/log"
+        grep -Fxq 'Confirmed timeout waiting for RADIUS response from 127.0.0.1' "$scratch/log"
+        [ "$(grep -Fxc 'Denied directory (LDAP authentication failed)' "$scratch/log")" = 2 ]
+        [ "$(grep -Fxc 'directory|127.0.0.1/32|t|-' "$scratch/log")" = 2 ]
+        for role in assumed direct legacy remoteid dialin; do
+            grep -Fxq "$role|127.0.0.1/32|t|-" "$scratch/log"
+        done
+        if sed '/^Fieldwork container /d' "$scratch/log" | grep -Eq '[a-f0-9]{32}'; then
+            echo 'Possible fixture credential in transcript.' >&2
+            exit 1
+        fi
         [ "$(grep Fingerprint "$scratch/log" | sort -u | wc -l)" = 2 ]
     fi
 }

@@ -103,6 +103,9 @@ case "$script" in
         esac
         ;;
     programs/check | projects/assess | initialize | settings | roles | authentication | psql)
+        if [ "$script" = authentication ]; then
+            set -- --mount "type=bind,src=$PWD/fieldwork/provider.pl,dst=/fieldwork/provider.pl,readonly" "$@"
+        fi
         # A regular file snapshot keeps host paths and special files out of Docker.
         head -c 131072 < "$answer" > "$scratch/answer.sql"
         [ "$(wc -c < "$scratch/answer.sql")" -lt 131072 ] || exit 2

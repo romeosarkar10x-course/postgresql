@@ -56,7 +56,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [ ] Configure sockets, listeners, TLS and ordered pg_hba.conf rules. Test local peer mapping, SCRAM, certificates,
       expired credentials and rejected clients. Rotate keys and verify reconnects. Map other authentication methods to
       isolated test providers and check provider failure. See the
-      [local authentication lab](fieldwork/operations.md#authenticate-local-clients) for both pinned releases.
+      [local authentication lab](fieldwork/operations.md#authenticate-local-clients) and the
+      [provider exercise](fieldwork/providers.md) for both pinned releases.
 - [ ] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
       schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets. See
       the [five-role lab](fieldwork/operations.md#separate-five-roles) for both pinned releases.

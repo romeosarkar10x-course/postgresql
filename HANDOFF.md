@@ -39,7 +39,9 @@ The fourteenth terminal drill covers [five roles](fieldwork/operations.md#separa
 against both images to check access, row security and bind logging.
 
 The fifteenth terminal drill covers [authentication](fieldwork/operations.md#authenticate-local-clients). Run
-`sh tests/authentication.sh` on both images. Separate provider fixtures and outage tests are still pending.
+`sh tests/authentication.sh` on both images. The [provider exercise](fieldwork/providers.md) checks successful and
+rejected LDAP binds, then an LDAP outage, Ident refusal and RADIUS timeout. GSSAPI, SSPI, PAM, BSD and OAuth remain
+designs only.
 
 The terminal comparison uses a pinned two-version build. Terminal and browser backup restores use separate read-only
 tmpfs volumes for ciphertext and escrow. A helper holds both across source removal. The
@@ -59,8 +61,8 @@ separately in section 12.
 
 | Release | Core entries linked | Explained | Guided | Independently passed / applicable |
 | ------- | ------------------: | --------: | -----: | --------------------------------: |
-| 17.12   |                 249 |        26 |    222 |                        0 / 14,711 |
-| 18.7    |                 249 |        25 |    214 |                        0 / 14,975 |
+| 17.12   |                 259 |        30 |    228 |                        0 / 14,711 |
+| 18.7    |                 260 |        30 |    220 |                        0 / 14,975 |
 
 - Review prose matches manually. Extension overloads link to Appendix F module pages. Some internal objects link to
   general catalog pages. Section assignments and prerequisites still need review. The release diff identifies checks to
