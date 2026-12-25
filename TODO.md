@@ -26,7 +26,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
       and programs. Keep syntax variants and platform restrictions visible.
 - [ ] Audit all 530 exercises, six projects and ten browser rehearsals by ID. Include the offline migration, terminal
       scripts and source tours. Run existing checks and map each objective to its strongest evidence. Link equivalent
-      browser and terminal runs once. Extend a weak fixture or grader before creating another exercise.
+      browser and terminal runs once. Extend a weak fixture or grader before creating another exercise. See the
+      [course evidence audit](audit/README.md) for the current checks and remaining gaps.
 - [ ] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features.

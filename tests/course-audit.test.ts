@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import { existsSync, globSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { loadCourse } from "../server/course.ts";
+import { rehearsals } from "../shared/rehearsals.ts";
+import { inventory, render } from "./course-audit.ts";
+
+test("course evidence is reproducible and each objective has a single mapping", () => {
+    assert.equal(
+        readFileSync("audit/course.tsv", "utf8"),
+        render(),
+        "Review changes and regenerate with node tests/course-audit.ts",
+    );
+    const rows = inventory();
+    const ids = new Set(rows.map(([id]) => id));
+    assert.equal(ids.size, rows.length);
+    const ofKind = (kind: string) =>
+        rows
+            .filter((row) => row[1] === kind)
+            .map((row) => row[0])
+            .sort();
+    const quests = loadCourse();
+    assert.equal(quests.length, 530);
+    for (const q of quests)
+        assert(
+            rows.some(([id, kind]) => q.id === id && q.mode === kind),
+            q.id,
+        );
+    assert.deepEqual(ofKind("lab"), ["migrate-shop"]);
+    assert.deepEqual(ofKind("rehearsal"), Object.keys(rehearsals).sort());
+    const briefs = readFileSync("fieldwork/projects/README.md", "utf8");
+    assert.deepEqual(ofKind("project"), [...briefs.matchAll(/^## .+ · (\w+)$/gm)].map((m) => m[1]).sort());
+    const tour = readFileSync("fieldwork/executor.md", "utf8");
+    assert.deepEqual(ofKind("source"), [...tour.matchAll(/executor\/(\w+)\.c/g)].map((m) => m[1]).sort());
+    for (const row of rows) {
+        assert.equal(row.length, 8);
+        assert(
+            row.every((s) => s.trim()),
+            row[0],
+        );
+        for (const path of row.slice(3, 5)) assert(existsSync(path), path);
+        assert(["reference", "scripted", "guided", "grader-only"].includes(row[6]!), row[0]);
+    }
+});
+
+test("every fieldwork script has a mapping or a documented parent", () => {
+    const scripts = new Set(
+        inventory()
+            .flatMap((row) => row.slice(3, 5))
+            .filter((path) => path.endsWith(".sh")),
+    );
+    for (const helper of ["cluster", "backup-stage", "selective", "fallback"])
+        scripts.add("fieldwork/" + helper + ".sh");
+    assert.deepEqual([...scripts].sort(), globSync("fieldwork/**/*.sh").sort());
+});
