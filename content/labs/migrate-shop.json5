@@ -1,0 +1,19 @@
+{
+    title: "Move the market to PostgreSQL 18",
+    skill: "Database migration",
+    area: "Operations",
+    difficulty: "Guided",
+    mode: "lab",
+    scene: "The market is closed for maintenance. Writes have stopped. The shop database on the new server is empty.",
+    task: "Copy shop from source (PostgreSQL 17) to destination (PostgreSQL 18). Inspect the archive before restoring it. Compare the orders on both servers and verify the migration.",
+    lesson: [
+        "Use the PostgreSQL 18 client for both servers. Each command runs in a new process. The custom-format archive shop.dump stays in the client until the lab ends.",
+        "A logical dump captures one snapshot. Later writes need a separate cutover plan. This lab assumes the same owner on both servers and does not migrate cluster roles.",
+    ],
+    starter: "psql -h source -d shop -c '\\dt'",
+    hints: [
+        "Use -Fc for a custom archive and -f for the output file. Inspect the table of contents with pg_restore -l.",
+    ],
+    solution: "pg_dump -h source -d shop -Fc -f shop.dump\npg_restore -l shop.dump\npg_restore -h destination -d shop --no-owner --exit-on-error shop.dump",
+    review: "Before reopening writes, test application reads and confirm that generated IDs can advance. Explain what would happen to an order committed after the dump began.",
+}

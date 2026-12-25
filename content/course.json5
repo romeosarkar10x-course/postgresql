@@ -443,4 +443,5 @@
         act: "MariaDB migration \u00b7 Types",
         guide: "Read the MariaDB report contract first. Run the translated query in PostgreSQL and inspect the boundary rows before submitting. Return later for the blank-editor retest on another dataset.",
     },
+    { track: "Labs", act: "Database migrations", include: ["migrate-shop"] },
 ]

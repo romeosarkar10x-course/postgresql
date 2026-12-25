@@ -1012,3 +1012,43 @@ dialog::backdrop {
     overflow-wrap: anywhere;
     line-height: 1.6;
 }
+.lab-console {
+    min-width: 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+.lab-console p {
+    line-height: 1.5;
+    font-size: 0.93rem;
+}
+.lab-console pre,
+.lab-example {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 0.88rem/1.6 var(--mono);
+}
+.lab-example {
+    margin-bottom: 0.6rem;
+    max-width: 100%;
+    text-align: left;
+}
+.lab-console .lab-output {
+    height: 16rem;
+    overflow: auto;
+    background: var(--night);
+    color: #e1efdc;
+    padding: 0.85rem;
+    border-radius: 4px;
+}
+.lab-console textarea {
+    display: block;
+    margin: 0.5rem 0;
+    width: 100%;
+    font: 0.95rem/1.55 var(--mono);
+}
+.lab-console [role="alert"] {
+    color: #943717;
+}

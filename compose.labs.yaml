@@ -1,0 +1,29 @@
+# Opt in to host Docker access only on a trusted local machine.
+services:
+    app:
+        depends_on:
+            lab-manager:
+                condition: service_started
+        environment:
+            LAB_MANAGER_URL: http://lab-manager:9000
+        networks: [default, control]
+    lab-manager:
+        build: ./lab-manager
+        environment:
+            LAB_NAMESPACE: ${COMPOSE_PROJECT_NAME}
+            LAB_IDLE_SECONDS: ${LAB_IDLE_SECONDS:-1800}
+        volumes:
+            - type: bind
+              source: ${LAB_DOCKER_SOCKET:-/var/run/docker.sock}
+              target: /var/run/docker.sock
+              bind:
+                  create_host_path: false
+        networks: [control]
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: [no-new-privileges:true]
+        stop_grace_period: 45s
+        restart: unless-stopped
+networks:
+    control:
+        internal: true

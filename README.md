@@ -18,7 +18,7 @@ objective gives the exact output columns. Use **Explain** to execute a SELECT an
 **Notes**, then submit your concluding query. The field guide, progressive hints and worked solution are available at
 any point.
 
-- **Navigation.** The quest log lists 529 exercises across 12 skills. Filter by assessment, skill, difficulty or
+- **Navigation.** The quest log lists 530 exercises across 12 skills. Filter by assessment, skill, difficulty or
   progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
   studio. The casebook keeps drafts, notes, completion and run history. You can export a copy from the browser.
 - **Lab controls.** SQL workbench quests have their own tables and two independent database sessions. Use **Run
@@ -35,6 +35,7 @@ any point.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
   distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
   to trace how LIMIT affects the work of a scan and a sort.
+- **Browser migration lab.** [Enable on-demand containers](#browser-migration-lab) to move data between servers.
 - **Operations notebook.** Follow [the measured labs](fieldwork/operations.md) for blocking, retries, privileges,
   vacuum, backup, promotion and the second restore point.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point
@@ -44,8 +45,8 @@ any point.
 - **Verification.** Run `./tests/verify.sh` to check the course through HTTP and UIDEX WebSockets in a temporary Compose
   project. The script uses its own fixtures and checks saved progress after restarting the server.
 
-The 529 exercises include 264 result queries, 31 database changes, 81 executable scripts, 17 investigations, 117
-decisions and 19 matching sets. The six projects and terminal labs are separate.
+The 530 exercises include 264 result queries, 31 database changes, 81 executable scripts, 17 investigations, 117
+decisions, 19 matching sets and one on-demand migration lab. The six projects and terminal labs are separate.
 
 The roadmap below describes the learning goals. The app contains twelve campaign quests, six internals investigations
 and ten advanced studios alongside Practice, Drills, Workshop, Reports, Decisions, Matching and Programs. Result
@@ -141,6 +142,43 @@ completion. Assistance is a study aid based on what you open, not proctoring.
 The roadmap is a reading guide. For example, the alternative DISTINCT ON query in Three seals is optional, while The
 last good seal grades the chosen payment. Index design alternatives in reviews and source tracing remain self-study
 unless an objective asks for evidence.
+
+## Browser migration lab
+
+The optional **Labs → Move the market to PostgreSQL 18** quest runs a real offline migration between two disposable
+servers. The normal startup leaves Docker access disabled. For a trusted, single-user local installation, run
+
+```sh
+docker pull postgres:17
+docker pull postgres:18
+docker compose -f compose.yaml -f compose.labs.yaml up -d --build
+```
+
+Open [the migration quest](http://127.0.0.1:8000/#/migrate-shop) and click **Start lab**. The manager creates a private
+network, a PostgreSQL 17 source, an empty PostgreSQL 18 destination and a PostgreSQL 18 client. The browser console runs
+one supported command at a time. Use **Command reference** for inspection queries and **Worked migration** for the dump
+and restore commands. Compare the orders, then click **Verify migration**. Verification saves completion in the existing
+casebook (Turso if configured). The command draft and notes are saved like other quests. Use synthetic data only and
+never type secrets into the console.
+
+The lab is shared across tabs. Refresh to reconnect. **Reset lab** recreates the databases. **Stop lab** removes the
+environment. Both discard the archive. Inactive labs expire after 30 minutes by default. Set `LAB_IDLE_SECONDS` before
+starting Compose to change the timeout. Checking status does not extend it. Stop the stack with
+
+```sh
+docker compose -f compose.yaml -f compose.labs.yaml down
+```
+
+Only the dedicated manager mounts `/var/run/docker.sock`. Set `LAB_DOCKER_SOCKET` to the host socket path if different.
+Access to a rootful Docker daemon effectively grants host root privileges. Review the manager before enabling it. Keep
+the app bound to loopback and do not use this configuration on a shared or public server. The manager has no published
+port. It accepts fixed operations over a private Compose network. Learner containers have no socket, host directory
+mounts or course credentials. The console accepts a limited set of PostgreSQL commands. Restarting the manager discards
+active labs and cleans up resources belonging to its Compose project.
+
+To test the full browser flow, install the project dependencies and Playwright Chromium, then run `./tests/migration.sh`
+with Node 24. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a local
+casebook. It checks failed and successful verification, reset, cleanup and saved completion.
 
 ## Production skills path
 

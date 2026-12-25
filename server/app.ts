@@ -1,3 +1,4 @@
+import { migration } from "./migration.ts";
 import { gradeProgram } from "./programs.ts";
 import { gradeChange } from "./changes.ts";
 import { loadCourse } from "./course.ts";
@@ -42,7 +43,14 @@ async function post(path: string, req: IncomingMessage) {
         if (length > 300000) throw new LabError("Body too large.");
         chunks.push(chunk);
     }
-    const body = bodySchema.parse(JSON.parse(Buffer.concat(chunks).toString()));
+    const input: unknown = JSON.parse(Buffer.concat(chunks).toString());
+    if (path.startsWith("/api/lab/")) {
+        const result = await migration(path, input);
+        if (path === "/api/lab/verify" && result.running && result.passed && !result.error)
+            await book.save("migrate-shop", {}, true);
+        return result;
+    }
+    const body = bodySchema.parse(input);
     const { id, session, scale, generation } = body;
     const ws = labs.get(id);
     if (!ws) throw new LabError("Choose a quest.");
@@ -50,6 +58,7 @@ async function post(path: string, req: IncomingMessage) {
         await book.save(id, body);
         return { ok: true };
     }
+    if (ws.q.mode === "lab") throw new LabError("Use the migration lab controls.");
     if (ws.q.mode === "program") {
         if (path !== "/api/program" || !body.sql?.trim()) throw new LabError("Submit your SQL script.");
         const sql = body.sql;

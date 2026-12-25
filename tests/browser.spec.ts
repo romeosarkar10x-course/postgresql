@@ -279,3 +279,11 @@ test("find a MariaDB migration pair and repair the PostgreSQL translation", asyn
     await page.getByRole("link", { name: quests.find((item) => item.id === "port-plan-order")!.title }).click();
     await expect(editor(page).locator(".cm-placeholder")).toBeVisible();
 });
+
+test("the migration quest explains the opt-in when the manager is disabled", async ({ page }) => {
+    await page.goto("/#/migrate-shop");
+    await expect(page.getByRole("alert")).toContainText("Labs are disabled");
+    await expect(page.getByLabel("Client command")).toHaveValue("psql -h source -d shop -c '\\dt'");
+    await expect(button(page, "Verify migration")).toBeDisabled();
+    await expect(page.locator(".lab-console")).toContainText("docker compose -f compose.yaml -f compose.labs.yaml");
+});

@@ -1,3 +1,4 @@
+import { MigrationLab } from "./MigrationLab";
 import "@uidex-kit/react/style.css";
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
@@ -232,6 +233,11 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                     <details className="production">
                         <summary>Production skills</summary>
                         <p>
+                            <Link onClick={() => setRail(false)} to="/migrate-shop">
+                                Database migration in the browser
+                            </Link>
+                        </p>
+                        <p>
                             Open a quest, then run its drill in a terminal from the course directory. Docker creates a
                             disposable cluster.
                         </p>
@@ -321,7 +327,11 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                             <p>A PostgreSQL role-playing course</p>
                         </div>
                     </section>
-                    <QuestView key={q.id} course={course} q={q} />
+                    {q.mode === "lab" ? (
+                        <MigrationLab key={q.id} course={course} q={q} />
+                    ) : (
+                        <QuestView key={q.id} course={course} q={q} />
+                    )}
                 </main>
             </div>
             <Casebook course={course} journal={journal} />

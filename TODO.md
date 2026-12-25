@@ -44,3 +44,29 @@ data. Record the live evidence above separately before marking a rehearsal compl
 | Monitoring   | `alert-duration`      | How long did each incident last?                   |
 | Availability | `promotion-ledger`    | Which requests have missing or duplicate effects?  |
 | Upgrades     | `upgrade-canary`      | Which checks block promotion?                      |
+
+## Database migrations between servers
+
+Keep this separate from changing an application schema in place. The first browser lab, `migrate-shop`, covers a
+maintenance window with writes stopped, a custom archive and a PostgreSQL 17 → 18 restore in separate containers. Use
+synthetic fixtures and independent storage for every follow-up.
+
+- [ ] Compare serial and parallel dump/restore on a larger dataset. Measure downtime, disk usage and elapsed time.
+      Rehearse a selective schema move with dependencies, ownership, grants and extensions.
+- [ ] Move between same-major-version servers using physical replication. Measure lag, fence the old primary, switch the
+      application endpoint, and verify client reconnection and exactly-once effects.
+- [ ] Move across major versions with logical replication while writes continue. Prepare schema and replica identity,
+      account for DDL and sequences, drain writes, prove catch-up, synchronize IDs and cut over.
+- [ ] Interrupt a transfer, provoke a permission failure and retry safely. Validate the source, destination and
+      application reads. Rehearse fallback both before cutover and after fresh writes reach the destination.
+- [ ] Compare pg_upgrade with a logical move on restored copies. Check extension compatibility, refresh statistics,
+      compare plans, and preserve a tested old cluster for rollback.
+- [ ] Repeat with changed data without the walkthrough. Capture source and target versions, migration commands,
+      integrity checks, downtime, failures and cleanup evidence.
+
+## Browser labs
+
+- [ ] Extend disposable environments to the other rehearsals above. Add a separate allowlisted template and verification
+      checks for each topology. Keep the course database, host socket and credentials out of learner labs.
+- [ ] Add independent retests with varied fixtures and a downloadable evidence report. Keep passwords, keys and raw
+      terminal output out of stored evidence.

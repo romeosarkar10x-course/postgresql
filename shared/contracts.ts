@@ -19,7 +19,7 @@ export const questsSchema = z
             dataset: z.enum(["market", "ticketing", "transfer", "stock"]).default("market"),
             scene: str,
             task: str,
-            mode: z.enum(["result", "investigation", "change", "decision", "matching", "program"]),
+            mode: z.enum(["result", "investigation", "change", "decision", "matching", "program", "lab"]),
             prompts: z.array(str).optional(),
             setup: str.optional(),
             choices: z.array(str).optional(),
@@ -139,4 +139,13 @@ export const bodySchema = z.object({
     generation: z.uuid().optional(),
     actionId: z.uuid().optional(),
     action: z.enum(["submit", "explain"]).optional(),
+});
+
+export const labAction = z.enum(["status", "start", "command", "verify", "reset", "stop"]);
+export const labResponse = z.object({
+    running: z.boolean(),
+    idleSeconds: z.number().optional(),
+    output: str.optional(),
+    passed: z.boolean().optional(),
+    error: str.optional(),
 });

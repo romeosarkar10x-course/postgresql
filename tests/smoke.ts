@@ -285,6 +285,11 @@ async function exercise() {
     close();
     for (const q of quests) {
         const { id, walkthrough } = q;
+        if (q.mode === "lab") {
+            await assert.rejects(api("token", { id }));
+            await assert.rejects(api("lab/start", { id, image: "postgres" }));
+            continue; // Live Docker tests run separately with the opt-in Compose override.
+        }
         if (q.mode === "program" || q.mode === "matching") {
             const submit = async (sql: string) => gradeSchema.parse(await api(q.mode, { id, sql }));
             if (q.mode === "matching") {
