@@ -1,0 +1,6 @@
+sql 'CREATE FUNCTION weigh(n integer) RETURNS integer LANGUAGE SQL RETURN n*2;
+    CREATE PROCEDURE weigh(INOUT n text) LANGUAGE SQL BEGIN ATOMIC SELECT upper(n); END;
+    ALTER ROUTINE weigh(integer) RENAME TO gross'
+reject 'wrong routine signature' 42883 'ALTER ROUTINE weigh(integer) RENAME TO net'
+expect 'renamed overload' "SELECT to_regprocedure('weigh(integer)'),gross($shipment)" "NULL,$((shipment * 2))"
+expect 'other overload' "CALL weigh('$shipment kg'::text)" "$shipment KG"

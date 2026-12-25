@@ -1,0 +1,6 @@
+sql 'CREATE AGGREGATE heaviest(integer) (SFUNC=int4larger,STYPE=integer);
+    ALTER AGGREGATE heaviest(integer) RENAME TO peak'
+reject 'missing aggregate signature' 42883 'ALTER AGGREGATE peak(text) RENAME TO highest'
+expect 'peak reading' "SELECT to_regprocedure('heaviest(integer)'),heaviest_value,prokind FROM pg_proc
+    CROSS JOIN (SELECT peak(n) AS heaviest_value FROM (VALUES ($shipment),(3)) t(n)) readings
+    WHERE oid='peak(integer)'::regprocedure" "NULL,$shipment,a"

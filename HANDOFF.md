@@ -9,9 +9,10 @@ development is complete.
 1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps). The
    [SQL reference lab](fieldwork/reference.md) checks SELECT, VALUES, INSERT, UPDATE, DELETE, MERGE, DECLARE, FETCH,
    MOVE, CLOSE, COPY, 15 transaction control commands, 11 commands for prepared statements, EXPLAIN, settings and
-   notifications and 23 commands for relational DDL and related operations on both pinned releases. Each manual lists
-   183 commands, leaving 123 per release to cover in this suite. Continue with CREATE DOMAIN, ALTER DOMAIN and DROP
-   DOMAIN. Keep the SQL reference box open until the inventory and listed topics are covered.
+   notifications, 23 commands for relational DDL and related operations and 21 for types, casts, routines and anonymous
+   blocks on both pinned releases. The suite covers 81 of 183 commands per release with 102 remaining. Continue with
+   CREATE TRIGGER, ALTER TRIGGER and DROP TRIGGER. Keep the SQL reference box open until the inventory and listed topics
+   are covered.
 2. Match each new `fieldwork/reference/*.case` filename stem to its manual ID and map both releases in
    `manual/reviews.tsv`. Check exact results and expected SQLSTATEs with `sh tests/reference.sh`. Regenerate with
    `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before updating
@@ -27,9 +28,9 @@ visibility, foreign writes and restart durability. `7aca096` covered partition r
 `ee827c6` covered view updates, concurrent refresh and dependency rollback. `a31a679` added SELECT and VALUES. `f87c10b`
 covered data-changing CTEs, upserts and MERGE. `313c70df` covered cursors and COPY. `dad3b2d` covered transaction
 boundaries, savepoints, constraint timing, competing locks and two-phase commit. `8012795` covered prepared statements,
-EXPLAIN, session settings and notification delivery. The expanded SQL reference suite passed 18 runs across 17.12 and
-18.7, checking relational DDL, catalog changes, dependencies, alternative reports and container cleanup. All 23 manual
-tests and the ledger check passed.
+EXPLAIN, session settings and notification delivery. `0aaefb9` covered relational DDL. The expanded SQL reference suite
+passed 18 runs across 17.12 and 18.7, checking types, casts, routines, anonymous blocks, dependencies, alternative
+reports and container cleanup. All 23 manual tests and the ledger check passed.
 
 ## Workspace and working agreement
 

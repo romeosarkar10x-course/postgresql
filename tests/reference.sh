@@ -98,6 +98,26 @@ run() {
             'after refresh' 'waybill numbers' 'parcel numbers'; do
             grep -Fxq "$message" "$scratch/log"
         done
+        for message in 'missing aggregate signature rejected 42883' 'validate old count rejected 23514' \
+            'new large count rejected 23514' 'wrong tally signature rejected 42883' \
+            'occupied procedure name rejected 42723' 'wrong routine signature rejected 42883' \
+            'repeat packed label rejected 42710' 'missing output argument rejected 42883' \
+            'bad accumulator rejected 42883' 'duplicate bundle cast rejected 42710' \
+            'duplicate box domain rejected 42710' 'empty carton rejected 23514' \
+            'replace result type rejected 42P13' 'duplicate receiver rejected 42723' \
+            'duplicate cargo attribute rejected 42701' 'cancel count rejected P0001' \
+            'minimum dependency rejected 2BP01' 'remove crate cast twice rejected 42704' \
+            'missing crate cast rejected 42846' 'mass column dependency rejected 2BP01' \
+            'charge dependency rejected 2BP01' 'remove sender twice rejected 42883' \
+            'ambiguous tag rejected 42725' 'lane dependency rejected 2BP01' "box_count,$shipment" \
+            "small,f,$shipment" "cargo,$shipment,t" "packed,$shipment" "a,f,$shipment" "f,i,$((shipment * 2))" \
+            "t,NULL,$shipment" "p,$shipment" "NULL,f,$shipment" "$shipment KG" \
+            "$((shipment / 2)),$((shipment % 2))" "$shipment,$shipment,$((shipment * (shipment + 1) / 2))" \
+            "$((shipment + 2)),0,0" "NULL,$shipment,a" 'remaining route' 'remaining scale' \
+            'surviving conversion function' 'removed charge' 'renamed packer' 'prior dispatch' \
+            'removed minimum'; do
+            grep -Fxq "$message" "$scratch/log"
+        done
         for row in "accepted,$shipment" "$update" "$deleted" "$sent" "$total" 'INSERT,3,6'; do
             grep -Fxq "$row" "$scratch/log"
         done

@@ -1,0 +1,6 @@
+sql "CREATE DOMAIN box_count AS integer DEFAULT $shipment CHECK (VALUE > 0);
+    CREATE TABLE cartons (units box_count);
+    INSERT INTO cartons DEFAULT VALUES"
+reject 'duplicate box domain' 42710 'CREATE DOMAIN box_count AS text'
+reject 'empty carton' 23514 'INSERT INTO cartons VALUES (0)'
+expect 'carton default' 'SELECT pg_typeof(units),units FROM cartons' "box_count,$shipment"

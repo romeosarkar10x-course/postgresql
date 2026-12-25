@@ -1,0 +1,8 @@
+sql 'CREATE TYPE crate AS (units integer);
+    CREATE FUNCTION crate_size(c crate) RETURNS integer LANGUAGE SQL RETURN c.units;
+    CREATE CAST (crate AS integer) WITH FUNCTION crate_size(crate)'
+expect 'explicit crate cast' "SELECT ROW($shipment)::crate::integer" "$shipment"
+sql 'DROP CAST (crate AS integer)'
+reject 'remove crate cast twice' 42704 'DROP CAST (crate AS integer)'
+reject 'missing crate cast' 42846 "SELECT ROW($shipment)::crate::integer"
+expect 'surviving conversion function' "SELECT crate_size(ROW($shipment)::crate)" "$shipment"

@@ -1,0 +1,8 @@
+sql 'CREATE TYPE bundle AS (units integer);
+    CREATE FUNCTION bundle_units(b bundle) RETURNS integer LANGUAGE SQL RETURN b.units;
+    CREATE CAST (bundle AS integer) WITH FUNCTION bundle_units(bundle) AS ASSIGNMENT;
+    CREATE TABLE unpacked (units integer)'
+reject 'duplicate bundle cast' 42710 'CREATE CAST (bundle AS integer) WITH FUNCTION bundle_units(bundle)'
+sql "INSERT INTO unpacked VALUES (ROW($shipment)::bundle)"
+expect 'assignment cast' "SELECT castcontext,castmethod,units FROM pg_cast CROSS JOIN unpacked
+    WHERE castsource='bundle'::regtype AND casttarget='integer'::regtype" "a,f,$shipment"

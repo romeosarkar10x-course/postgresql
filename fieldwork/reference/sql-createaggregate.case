@@ -1,0 +1,4 @@
+sql "CREATE AGGREGATE sum_boxes(integer) (SFUNC=int4pl,STYPE=integer,INITCOND='0')"
+reject 'bad accumulator' 42883 'CREATE AGGREGATE bad_sum(text) (SFUNC=int4pl,STYPE=integer)'
+expect 'box totals' "SELECT sum_boxes(n),sum_boxes(n) FILTER (WHERE false),sum_boxes(n) FILTER (WHERE n IS NULL)
+    FROM (VALUES ($shipment),(NULL),(2)) b(n)" "$((shipment + 2)),0,0"

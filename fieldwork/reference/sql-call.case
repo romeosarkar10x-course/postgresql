@@ -1,0 +1,3 @@
+sql "CREATE PROCEDURE split_load(INOUT n integer,OUT extra integer) LANGUAGE SQL BEGIN ATOMIC SELECT n/2,n%2; END"
+reject 'missing output argument' 42883 "CALL split_load($shipment)"
+expect 'pairs and remainder' "CALL split_load($shipment,NULL)" "$((shipment / 2)),$((shipment % 2))"

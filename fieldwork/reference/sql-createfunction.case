@@ -1,0 +1,4 @@
+sql 'CREATE FUNCTION double_load(n integer) RETURNS integer LANGUAGE SQL IMMUTABLE RETURN n*2'
+reject 'replace result type' 42P13 'CREATE OR REPLACE FUNCTION double_load(n integer) RETURNS text LANGUAGE SQL RETURN n::text'
+expect 'double load' "SELECT prokind,provolatile,double_load($shipment) FROM pg_proc
+    WHERE oid='double_load(integer)'::regprocedure" "f,i,$((shipment * 2))"

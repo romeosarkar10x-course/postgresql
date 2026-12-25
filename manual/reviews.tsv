@@ -124,7 +124,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	row-wise-comparison			3	tuple ordering	next-ferry next-page eligible-pairs	next-ferry	guided	Test keyset boundaries with equal timestamps and missing cursor values
 17.12	rowtypes-accessing			3	composite types	composite-directory	composite-directory	guided	Disambiguate field selection from table references
 17.12	sql-altertable			3	constraint enforcement	legacy-check rollout reference	legacy-check	guided	Stage validation while both application versions write
-17.12	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
+17.12	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types reference	parcel-types	guided	Check reusable constraints after type conversion
 17.12	sql-createsequence			3	column defaults	number-lifetime reference	number-lifetime	guided	Prove ownership and cleanup after a drop
 17.12	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Verify deferred constraints, session lifetime and persistence after failure
 17.12	rules-views-update			3	simple views and base table writes	views	views	guided	Trace inserts, updates and deletes through two filtered views
@@ -180,6 +180,25 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createindex			3	unique keys and predicates	reference	reference	guided	Compare partial and full uniqueness on the same rows
 17.12	sql-alterindex			3	primary keys	reference	reference	guided	Trace a renamed index to its constraint and reject invalid fillfactor
 17.12	sql-dropindex			3	constraint ownership	reference	reference	guided	Distinguish a removable index from one backing a primary key
+17.12	sql-alterdomain			3	domain constraints	reference	reference	guided	Test a pending constraint against new and existing rows
+17.12	sql-dropdomain			3	column dependencies	reference	reference	guided	Identify which columns survive a cascading domain drop
+17.12	sql-createtype			3	row constructors	reference	reference	guided	Read individual composite fields and reject duplicate names
+17.12	sql-altertype			3	enum comparisons	reference	reference	guided	Place a new label before an existing one and predict sort order
+17.12	sql-droptype			3	enum columns	reference	reference	guided	Verify which data survives removal of an enum
+17.12	sql-createcast			3	composite arguments	reference	reference	guided	Use an assignment cast and inspect its context and method
+17.12	sql-dropcast			3	explicit casts	reference	reference	guided	Verify direct conversion still works through the function
+17.12	sql-createfunction			3	SQL expressions	reference	reference	guided	Check the function result and reject a replacement result type
+17.12	sql-alterfunction			3	NULL inputs	reference	reference	guided	Compare a NULL call before and after enabling strictness
+17.12	sql-dropfunction			3	view dependencies	reference	reference	guided	Verify that cascading removal takes a dependent view
+17.12	sql-createprocedure			3	SQL bodies	reference	reference	guided	Record a shipment and verify the procedure kind
+17.12	sql-alterprocedure			3	routine signatures	reference	reference	guided	Call a renamed procedure after a name collision
+17.12	sql-dropprocedure			3	procedure signatures	reference	reference	guided	Check that earlier writes survive procedure removal
+17.12	sql-alterroutine			3	overloaded signatures	reference	reference	guided	Rename one overload and invoke both kinds
+17.12	sql-droproutine			3	overloaded signatures	reference	reference	guided	Resolve an ambiguous drop and test the remaining overload
+17.12	sql-do			3	PL/pgSQL blocks	reference	reference	guided	Compare a completed loop with a failed anonymous block
+17.12	sql-createaggregate			3	transition functions	reference	reference	guided	Predict totals for mixed, empty and NULL inputs
+17.12	sql-alteraggregate			3	aggregate signatures	reference	reference	guided	Resolve the renamed aggregate and verify its kind and result
+17.12	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
 17.12	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 17.12	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 17.12	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -227,7 +246,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
 17.12	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
 17.12	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
-17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
+17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
 17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
@@ -445,7 +464,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	row-wise-comparison			3	tuple ordering	next-ferry next-page eligible-pairs	next-ferry	guided	Test keyset boundaries with equal timestamps and missing cursor values
 18.7	rowtypes-accessing			3	composite types	composite-directory	composite-directory	guided	Disambiguate field selection from table references
 18.7	sql-altertable			3	constraint enforcement	legacy-check rollout reference	legacy-check	guided	Stage validation while both application versions write
-18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types	parcel-types	guided	Check reusable constraints after type conversion
+18.7	sql-createdomain			3	base types and checks	parcel-types domain-reuse match-types reference	parcel-types	guided	Check reusable constraints after type conversion
 18.7	sql-createsequence			3	column defaults	number-lifetime reference	number-lifetime	guided	Prove ownership and cleanup after a drop
 18.7	sql-createtable/parameters			3	CREATE TABLE	shift-swap late-parent session-scratch scratch-durability disposable-staging tables	shift-swap	guided	Retest on 18.7 — Verify deferred constraints, session lifetime and persistence after failure
 18.7	rules-views-update			3	simple views and base table writes	views	views	guided	Trace inserts, updates and deletes through two filtered views
@@ -501,6 +520,25 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createindex			3	unique keys and predicates	reference	reference	guided	Compare partial and full uniqueness on the same rows
 18.7	sql-alterindex			3	primary keys	reference	reference	guided	Trace a renamed index to its constraint and reject invalid fillfactor
 18.7	sql-dropindex			3	constraint ownership	reference	reference	guided	Distinguish a removable index from one backing a primary key
+18.7	sql-alterdomain			3	domain constraints	reference	reference	guided	Test a pending constraint against new and existing rows
+18.7	sql-dropdomain			3	column dependencies	reference	reference	guided	Identify which columns survive a cascading domain drop
+18.7	sql-createtype			3	row constructors	reference	reference	guided	Read individual composite fields and reject duplicate names
+18.7	sql-altertype			3	enum comparisons	reference	reference	guided	Place a new label before an existing one and predict sort order
+18.7	sql-droptype			3	enum columns	reference	reference	guided	Verify which data survives removal of an enum
+18.7	sql-createcast			3	composite arguments	reference	reference	guided	Use an assignment cast and inspect its context and method
+18.7	sql-dropcast			3	explicit casts	reference	reference	guided	Verify direct conversion still works through the function
+18.7	sql-createfunction			3	SQL expressions	reference	reference	guided	Check the function result and reject a replacement result type
+18.7	sql-alterfunction			3	NULL inputs	reference	reference	guided	Compare a NULL call before and after enabling strictness
+18.7	sql-dropfunction			3	view dependencies	reference	reference	guided	Verify that cascading removal takes a dependent view
+18.7	sql-createprocedure			3	SQL bodies	reference	reference	guided	Record a shipment and verify the procedure kind
+18.7	sql-alterprocedure			3	routine signatures	reference	reference	guided	Call a renamed procedure after a name collision
+18.7	sql-dropprocedure			3	procedure signatures	reference	reference	guided	Check that earlier writes survive procedure removal
+18.7	sql-alterroutine			3	overloaded signatures	reference	reference	guided	Rename one overload and invoke both kinds
+18.7	sql-droproutine			3	overloaded signatures	reference	reference	guided	Resolve an ambiguous drop and test the remaining overload
+18.7	sql-do			3	PL/pgSQL blocks	reference	reference	guided	Compare a completed loop with a failed anonymous block
+18.7	sql-createaggregate			3	transition functions	reference	reference	guided	Predict totals for mixed, empty and NULL inputs
+18.7	sql-alteraggregate			3	aggregate signatures	reference	reference	guided	Resolve the renamed aggregate and verify its kind and result
+18.7	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
 18.7	sql-prepare-transaction			3	transaction visibility	reference	reference	guided	Identify unresolved work and prevent duplicate identifiers
 18.7	sql-commit-prepared			3	two-phase commit	reference	reference	guided	Reconcile a missing identifier after a commit retry
 18.7	sql-rollback-prepared			3	two-phase commit	reference	reference	guided	Verify discarded work and reconcile a repeated rollback
@@ -548,7 +586,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
 18.7	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
 18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
-18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
+18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition	statement-summary	guided	Reconcile transition tables for multirow statements
 18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue

@@ -247,6 +247,61 @@ drawing with the surviving rows and catalog lookups. A missing name gives SQL NU
   [DROP INDEX](reference/sql-dropindex.case) can remove the separate lookup index. Why does dropping the primary key
   index directly raise `2BP01`?
 
+## Predict the stored type
+
+Use five units at the harbour and eight at the depot. For each case, predict the type and value of every field before
+looking at the expected rows. Draw a dependency arrow for each column that uses a custom type.
+
+- [CREATE DOMAIN](reference/sql-createdomain.case) gives a carton its default count. A second definition raises `42710`
+  and zero violates the check (`23514`). [ALTER DOMAIN](reference/sql-alterdomain.case) adds a check with NOT VALID. Why
+  does it reject a new nine while keeping the original row? Validation scans existing data and fails too (`23514`). Find
+  the false flag in `pg_constraint`.
+- [CREATE TYPE](reference/sql-createtype.case) stores an integer and a Boolean in a single composite column. Read
+  `(entry).units` and `(entry).fragile` separately. Reusing a field name raises `42701`.
+  [ALTER TYPE](reference/sql-altertype.case) inserts packed before sent in an enum. After commit, sort the rows by
+  status. How does this differ from sorting the labels as text? Adding packed twice raises `42710`.
+- [DROP DOMAIN](reference/sql-dropdomain.case) and [DROP TYPE](reference/sql-droptype.case) encounter dependent columns
+  (`2BP01`). Compare each row before and after CASCADE. Which column remains in each table? Check that `to_regtype` no
+  longer resolves the removed name.
+- [CREATE CAST](reference/sql-createcast.case) lets an INSERT assign a bundle to an integer column. Look for context `a`
+  (assignment) and method `f` (function) in `pg_cast`. A duplicate conversion raises `42710`.
+  [DROP CAST](reference/sql-dropcast.case) removes an explicit conversion. Dropping it again raises `42704`. Explain why
+  the cast now fails with `42846` while calling the original function still works.
+
+## Resolve routine signatures
+
+Write each name beside its input types and label its kind in `pg_proc`. Use `f` for a function, `p` for a procedure and
+`a` for an aggregate. Predict the surviving signatures after each change. Each case starts with its own definitions.
+
+- [CREATE FUNCTION](reference/sql-createfunction.case) doubles the shipment. Check its immutable flag `i`. Replacing the
+  integer result with text raises `42P13`. [ALTER FUNCTION](reference/sql-alterfunction.case) marks a tally STRICT. Why
+  does the same NULL call now skip the function body and return NULL instead of zero? A missing text overload raises
+  `42883`.
+- [CREATE PROCEDURE](reference/sql-createprocedure.case) defines a receiver that logs one shipment. A duplicate
+  signature raises `42723`. [ALTER PROCEDURE](reference/sql-alterprocedure.case) renames a packer. What happens when the
+  next name is taken by a function with the same input type (`42723`)?
+  [DROP PROCEDURE](reference/sql-dropprocedure.case) removes the sender. Dropping it again fails (`42883`). Explain why
+  the earlier dispatch remains visible.
+- [CALL](reference/sql-call.case) returns pairs and a remainder. Pass the shipment as INOUT and NULL for the OUT
+  position. Omitting the placeholder raises `42883`. Predict both outputs for five and eight units.
+  [DO](reference/sql-do.case) runs a loop once per unit in an anonymous block. A second block inserts 99 then raises an
+  exception (`P0001`). Use the count, maximum and sum to tell which writes survived.
+- [ALTER ROUTINE](reference/sql-alterroutine.case) renames only the integer overload. Trying the old integer signature
+  again raises `42883`. How can the text procedure still run under the old name?
+  [DROP ROUTINE](reference/sql-droproutine.case) finds two candidates without an argument list (`42725`). Specify text
+  and verify the surviving integer function.
+
+## Trace aggregate state
+
+- [CREATE AGGREGATE](reference/sql-createaggregate.case) starts at zero and uses integer addition to combine the state
+  with each non-NULL input. Compare the total with an empty filter and a NULL-only filter. A text input would need a
+  different transition function (`42883`).
+- [ALTER AGGREGATE](reference/sql-alteraggregate.case) renames the integer maximum. Verify its new name, kind and
+  result. Trying to rename a missing text overload raises `42883`.
+- Compare [DROP AGGREGATE](reference/sql-dropaggregate.case) with [DROP FUNCTION](reference/sql-dropfunction.case).
+  Predict each dependent view's value after RESTRICT fails (`2BP01`). After CASCADE, verify that both the routine and
+  its view are gone.
+
 ## Depot practice
 
 Close the example. Write `depot-reference.sql` for the same contract with loads

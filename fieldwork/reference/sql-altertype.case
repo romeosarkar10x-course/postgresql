@@ -1,0 +1,8 @@
+sql "CREATE TYPE loading AS ENUM ('waiting','sent');
+    ALTER TYPE loading ADD VALUE 'packed' BEFORE 'sent'"
+reject 'repeat packed label' 42710 "ALTER TYPE loading ADD VALUE 'packed'"
+sql "CREATE TABLE stages (status loading,units integer);
+    INSERT INTO stages VALUES ('sent',99),('packed',$shipment),('waiting',0)"
+expect 'loading order' 'SELECT status,units FROM stages ORDER BY status' "waiting,0
+packed,$shipment
+sent,99"

@@ -1,0 +1,6 @@
+sql "CREATE AGGREGATE lightest(integer) (SFUNC=int4smaller,STYPE=integer);
+    CREATE VIEW minimum_load AS SELECT lightest(n) FROM (VALUES ($shipment),(10)) t(n)"
+reject 'minimum dependency' 2BP01 'DROP AGGREGATE lightest(integer) RESTRICT'
+expect 'minimum before drop' 'TABLE minimum_load' "$shipment"
+sql 'DROP AGGREGATE lightest(integer) CASCADE'
+expect 'removed minimum' "SELECT to_regprocedure('lightest(integer)'),to_regclass('minimum_load')" 'NULL,NULL'

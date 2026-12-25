@@ -1,0 +1,7 @@
+sql "CREATE DOMAIN mass AS integer;
+    CREATE TABLE mass_readings (units integer,weight mass);
+    INSERT INTO mass_readings VALUES ($shipment,99)"
+reject 'mass column dependency' 2BP01 'DROP DOMAIN mass RESTRICT'
+expect 'original scale' 'TABLE mass_readings' "$shipment,99"
+sql 'DROP DOMAIN mass CASCADE'
+expect 'remaining scale' "SELECT to_regtype('mass'),mass_readings.* FROM mass_readings" "NULL,$shipment"

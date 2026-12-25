@@ -96,7 +96,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
       MOVE, CLOSE, COPY, 15 transaction control commands, PREPARE, EXECUTE, DEALLOCATE, EXPLAIN, SET, SHOW, RESET,
       DISCARD, LISTEN, NOTIFY and UNLISTEN. Both releases also check CREATE, ALTER and DROP for schemas, tables, views,
       materialized views, sequences and indexes, plus REFRESH MATERIALIZED VIEW, CREATE TABLE AS, SELECT INTO, TRUNCATE
-      and COMMENT. This covers 60 of 183 command IDs per release.
+      and COMMENT. Both also check CREATE, ALTER and DROP for domains, types, functions, procedures and aggregates,
+      CREATE and DROP CAST, ALTER and DROP ROUTINE, CALL and DO. This covers 81 of 183 command IDs per release.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

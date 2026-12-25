@@ -1,0 +1,6 @@
+sql 'CREATE FUNCTION tag(n integer) RETURNS text LANGUAGE SQL RETURN n::text;
+    CREATE PROCEDURE tag(INOUT n text) LANGUAGE SQL BEGIN ATOMIC SELECT upper(n); END'
+reject 'ambiguous tag' 42725 'DROP ROUTINE tag'
+sql 'DROP ROUTINE tag(text)'
+expect 'remaining tag' "SELECT to_regprocedure('tag(text)'),prokind,tag($shipment) FROM pg_proc
+    WHERE oid='tag(integer)'::regprocedure" "NULL,f,$shipment"

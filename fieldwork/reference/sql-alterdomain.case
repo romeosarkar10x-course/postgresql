@@ -1,0 +1,8 @@
+sql "CREATE DOMAIN item_count AS integer;
+    CREATE TABLE items (units item_count);
+    INSERT INTO items VALUES ($shipment);
+    ALTER DOMAIN item_count ADD CONSTRAINT small CHECK (VALUE < 5) NOT VALID"
+reject 'validate old count' 23514 'ALTER DOMAIN item_count VALIDATE CONSTRAINT small'
+reject 'new large count' 23514 'INSERT INTO items VALUES (9)'
+expect 'pending count check' "SELECT conname,convalidated,units FROM pg_constraint CROSS JOIN items
+    WHERE contypid='item_count'::regtype" "small,f,$shipment"

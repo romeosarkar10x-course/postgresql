@@ -1,0 +1,5 @@
+sql "CREATE TYPE cargo AS (units integer,fragile boolean);
+    CREATE TABLE manifests (entry cargo);
+    INSERT INTO manifests VALUES (ROW($shipment,true))"
+reject 'duplicate cargo attribute' 42701 'CREATE TYPE malformed AS (units integer,units text)'
+expect 'cargo attributes' 'SELECT pg_typeof(entry),(entry).units,(entry).fragile FROM manifests' "cargo,$shipment,t"

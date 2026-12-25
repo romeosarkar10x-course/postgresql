@@ -1,0 +1,6 @@
+sql "CREATE PROCEDURE wrap(INOUT n integer) LANGUAGE SQL BEGIN ATOMIC SELECT n+1; END;
+    ALTER PROCEDURE wrap(integer) RENAME TO pack;
+    CREATE FUNCTION seal(n integer) RETURNS integer LANGUAGE SQL RETURN n"
+reject 'occupied procedure name' 42723 'ALTER PROCEDURE pack(integer) RENAME TO seal'
+expect 'renamed packer' "SELECT to_regprocedure('wrap(integer)'),to_regprocedure('pack(integer)')" 'NULL,pack(integer)'
+expect 'packed count' "CALL pack($shipment)" "$((shipment + 1))"

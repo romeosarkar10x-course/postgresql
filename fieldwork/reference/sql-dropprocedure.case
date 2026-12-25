@@ -1,0 +1,6 @@
+sql "CREATE TABLE dispatched_log (units integer);
+    CREATE PROCEDURE send_units(n integer) LANGUAGE SQL BEGIN ATOMIC INSERT INTO dispatched_log VALUES (n); END;
+    CALL send_units($shipment);
+    DROP PROCEDURE send_units(integer)"
+reject 'remove sender twice' 42883 'DROP PROCEDURE send_units(integer)'
+expect 'prior dispatch' "SELECT to_regprocedure('send_units(integer)'),units FROM dispatched_log" "NULL,$shipment"

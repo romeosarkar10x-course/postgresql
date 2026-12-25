@@ -1,0 +1,6 @@
+sql "CREATE FUNCTION surcharge(n integer) RETURNS integer LANGUAGE SQL RETURN n+1;
+    CREATE VIEW charged AS SELECT surcharge($shipment) AS cost"
+reject 'charge dependency' 2BP01 'DROP FUNCTION surcharge(integer) RESTRICT'
+expect 'charge still available' 'TABLE charged' "$((shipment + 1))"
+sql 'DROP FUNCTION surcharge(integer) CASCADE'
+expect 'removed charge' "SELECT to_regprocedure('surcharge(integer)'),to_regclass('charged')" 'NULL,NULL'

@@ -1,0 +1,6 @@
+sql 'CREATE FUNCTION tally(n integer) RETURNS integer LANGUAGE SQL RETURN coalesce(n,0)'
+expect 'unrestricted tally' 'SELECT tally(NULL)' '0'
+sql 'ALTER FUNCTION tally(integer) STRICT'
+reject 'wrong tally signature' 42883 'ALTER FUNCTION tally(text) STABLE'
+expect 'strict tally' "SELECT proisstrict,tally(NULL),tally($shipment) FROM pg_proc
+    WHERE oid='tally(integer)'::regprocedure" "t,NULL,$shipment"

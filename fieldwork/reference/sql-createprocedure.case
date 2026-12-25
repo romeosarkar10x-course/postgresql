@@ -1,0 +1,6 @@
+sql "CREATE TABLE receipts_log (units integer);
+    CREATE PROCEDURE receive(n integer) LANGUAGE SQL BEGIN ATOMIC INSERT INTO receipts_log VALUES (n); END;
+    CALL receive($shipment)"
+reject 'duplicate receiver' 42723 'CREATE PROCEDURE receive(n integer) LANGUAGE SQL BEGIN ATOMIC SELECT n; END'
+expect 'receiver kind' "SELECT prokind,units FROM pg_proc CROSS JOIN receipts_log
+    WHERE oid='receive(integer)'::regprocedure" "p,$shipment"

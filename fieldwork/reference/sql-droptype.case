@@ -1,0 +1,7 @@
+sql "CREATE TYPE direction AS ENUM ('in','out');
+    CREATE TABLE routes (lane direction,units integer);
+    INSERT INTO routes VALUES ('in',$shipment)"
+reject 'lane dependency' 2BP01 'DROP TYPE direction RESTRICT'
+expect 'original lane' 'TABLE routes' "in,$shipment"
+sql 'DROP TYPE direction CASCADE'
+expect 'remaining route' "SELECT to_regtype('direction'),routes.* FROM routes" "NULL,$shipment"

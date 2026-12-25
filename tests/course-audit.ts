@@ -125,7 +125,7 @@ const terminal = {
     ],
     reference: [
         "Predict SELECT and VALUES results and report the largest load per dock",
-        "Exact CSV, DML receipts and stored rows, cursor positions and lifetime, COPY round trip and rollback, transaction boundaries, savepoints, deferred checks, lock contention, two-phase commit, prepared statements, EXPLAIN effects, session settings, notification delivery, relational DDL, catalog state, dependencies, sequence and identity values, SQLSTATEs, changed data, alternative and rejected reports on both releases (tests/reference.sh)",
+        "Exact CSV, DML receipts and stored rows, cursor positions and lifetime, COPY round trip and rollback, transaction boundaries, savepoints, deferred checks, lock contention, two-phase commit, prepared statements, EXPLAIN effects, session settings, notification delivery, relational DDL, domains, composite and enum types, casts, routine overloads, anonymous blocks, aggregates, catalog state, dependencies, sequence and identity values, SQLSTATEs, changed data, alternative and rejected reports on both releases (tests/reference.sh)",
     ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",

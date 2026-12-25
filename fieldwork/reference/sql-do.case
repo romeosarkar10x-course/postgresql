@@ -1,0 +1,4 @@
+sql "CREATE TABLE count_steps (units integer);
+    DO \$\$ BEGIN FOR i IN 1..$shipment LOOP INSERT INTO count_steps VALUES (i); END LOOP; END \$\$"
+reject 'cancel count' P0001 "DO \$\$ BEGIN INSERT INTO count_steps VALUES (99); RAISE EXCEPTION 'cancel'; END \$\$"
+expect 'completed count' 'SELECT count(*),max(units),sum(units) FROM count_steps' "$shipment,$shipment,$((shipment * (shipment + 1) / 2))"
