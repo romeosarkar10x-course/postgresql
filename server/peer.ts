@@ -24,7 +24,7 @@ type Run = {
     action: Action;
     intent?: Intent;
 };
-type Sample = Pick<QueryPage, "rows" | "columns">;
+type Sample = Pick<QueryPage, "rows" | "columns"> & { affectedRows?: number | null; rowCount?: number };
 const denied = (message: string) => errAsync<never, RpcError>({ kind: "permission", message });
 const prefix = "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ";
 
@@ -64,6 +64,7 @@ export function peer(q: Quest, label: Session, lab: Lab, book: Casebook) {
         await book.record(q.id, part.statement, {
             session: label,
             action: run.action,
+            affectedRows: sample?.affectedRows ?? sample?.rowCount,
             sql: run.intent?.answer.sql ?? part.sql,
             elapsed_ms: Math.round((performance.now() - run.start) * 100) / 100,
             columns: error ? ["SQLSTATE"] : (sample?.columns.map((c) => c.name) ?? []),

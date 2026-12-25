@@ -1,3 +1,4 @@
+import { observation } from "./observations.ts";
 import type { Quest } from "../shared/contracts.ts";
 import type { Casebook } from "./state.ts";
 import { gradeResult } from "./database.ts";
@@ -18,28 +19,29 @@ export function investigation(
                 (q.evidenceLabels[i] ?? `Complete experiment step ${i + 1} in the field guide.`)
             );
     }
+    const steps: typeof rows = [];
+    // Work back from the latest retry. A submit must not replace a measured count.
+    const newest = [...rows].reverse();
     let index = 0;
-    for (const step of q.evidenceSequence) {
+    for (const step of [...q.evidenceSequence].reverse()) {
         const match = new RegExp(step.pattern, "is");
-        index = rows.findIndex(
+        index = newest.findIndex(
             (row, i) =>
                 i >= index &&
+                (q.id !== "two-counts" || row.action === "run") &&
                 (!step.session || step.session === row.session) &&
-                row.error === (step.error ?? null) &&
+                row.error === step.error &&
                 match.test(row.statement),
         );
         if (index < 0) return "The casebook is missing a step in the experiment. " + step.label;
+        steps.unshift(newest[index]!);
         index++;
     }
     if (q.id === "two-counts") {
-        const start = rows.reduce(
-            (last, r, i) => (r.session === "A" && /repeatable\s+read/i.test(r.statement) ? i : last),
-            0,
-        );
-        const counts = rows
-            .slice(start)
-            .filter((r) => r.session === "A" && /count\s*\(/i.test(r.statement) && r.observed != null)
-            .map((r) => Number(r.observed));
+        const counts = [1, 4, 6, 8, 11, 13].map((i) => {
+            const run = steps[i]!;
+            return run.rows.length === 1 ? Number(run.rows[0]?.[0] ?? NaN) : NaN;
+        });
         const n = counts[0];
         if (
             n === undefined ||
@@ -52,6 +54,8 @@ export function investigation(
             return "Record the six observed counts as RR n n n RC n n n and explain the difference.";
         note = note.replace(report[0], "");
     } else {
+        const failure = observation(q.id, rows, steps);
+        if (failure) return "Observed outcome: " + failure;
         const prompt = q.conclusion;
         if (!prompt) return "This investigation is missing its conclusion question.";
         if (!conclusion || !prompt.choices.includes(conclusion))

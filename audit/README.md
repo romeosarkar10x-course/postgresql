@@ -35,9 +35,14 @@ The runner and check source are paths from the repository root. Program rows lis
   [Manifest quarantine](../content/programs/quarantine-manifest.json5) clears the rejection log before replay so a
   duplicate log entry cannot mask a swallowed duplicate in the accepted rows. Review independent solutions on fresh data
   next.
-- **16 investigations** accept statement patterns, a keyed conclusion and a minimum note length. For `sort-spill`,
-  compare the observed sort methods. Only `two-counts` checks the reported numbers against six actual observations.
-  Explanation quality needs human review throughout. The 136 choice and matching tasks measure recognition.
+- **17 investigations** now have [paired runs](../tests/investigation-probes.ts) on reset fixtures. The smoke suite
+  submits a valid variation, a wrong outcome with the correct conclusion and the walkthrough. The second run must fail
+  on the measured outcome. [Observation checks](../server/observations.ts) compare plan output, affected rows, session
+  states or sampled results. [Two counts](../server/grading.ts) also compares six ordered counts with the learner's
+  report. Reset keeps the history and starts fresh evidence for grading. Review the full experiment and explanation.
+  Samples retain up to four result rows and checks cover specific observations only. Equal plan cardinalities cannot
+  establish equal values, and HOT counters can lag. Inspect the full plans, policy behavior, choice of controls and
+  reasoning independently. The 136 choice and matching tasks measure recognition.
 - **Projects and fieldwork** need retained independent attempts and review. For example, `incident` checks restored
   output but prints plans without proving a performance improvement. Collect the plans and review the diagnosis.
 
@@ -60,7 +65,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 Use the project's Node 24 environment. Run `node tests/course-audit.ts` to regenerate the TSV and `pnpm test` to check
 freshness, IDs, paths and script coverage. Generation reads local content and static mappings only. It does not execute
-labs or certify a new baseline. Run `./tests/verify.sh` to exercise all three probe sets against PostgreSQL.
+labs or certify a new baseline. Run `./tests/verify.sh` to exercise all four probe sets against PostgreSQL.
 
 The baseline also passed 18 unit tests, 16 browser tests, lint and build. Rerun with `pnpm test`, `pnpm test:browser`,
 `pnpm lint`, `pnpm build`, `./tests/verify.sh` and `./tests/migration.sh`. The last two require Docker. The migration

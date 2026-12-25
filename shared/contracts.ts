@@ -111,17 +111,11 @@ const sample = z.object({
 });
 export const gradeSchema = z.object({ passed: z.boolean(), feedback: str });
 export const tokenSchema = z.object({ token: str, generation: str });
-export const evidenceSchema = z.object({
-    observed: z.union([str, z.number()]).nullish(),
-    statement: str,
-    session: sessionSchema,
-    error: str.nullable(),
-    explained: str.nullable(),
-});
 export const snapshotSchema = sample.extend({
     sql: str,
     session: sessionSchema,
     action: actionSchema,
+    affectedRows: z.number().optional(),
     explained: str.nullish(),
     error: str.optional(),
 });

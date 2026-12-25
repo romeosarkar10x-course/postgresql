@@ -113,6 +113,7 @@ async function post(path: string, req: IncomingMessage) {
             else ws.slots.delete(session);
             await Promise.all(old.map((p) => p?.close()));
             await prepare(ws.lab, reset ? scale : undefined);
+            if (reset && ws.q.mode === "investigation") await book.resetEvidence(id);
             if (reset) return { ok: true, scale };
             const p = peer(ws.q, session, ws.lab, book);
             ws.slots.set(session, p);

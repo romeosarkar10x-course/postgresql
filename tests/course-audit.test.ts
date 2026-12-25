@@ -1,3 +1,4 @@
+import { investigationProbes, probes } from "./investigation-probes.ts";
 import { programAnswers, programProbes } from "./program-probes.ts";
 import { readProgram, validateProgram } from "../server/programs.ts";
 import { changeAnswers, changeProbes } from "./change-probes.ts";
@@ -92,5 +93,17 @@ test("each program has exactly one pair of distinct submissions that pass syntax
             checks.some(({ label }) => reason.includes(label)),
             q.id,
         );
+    }
+});
+
+test("each investigation has distinct walkthroughs for accepted and rejected outcomes", () => {
+    const investigations = loadCourse().filter((q) => q.mode === "investigation");
+    assert.equal(investigations.length, 17);
+    assert.deepEqual(Object.keys(probes).sort(), investigations.map((q) => q.id).sort());
+    for (const q of investigations) {
+        const { alternative, mistake } = investigationProbes(q);
+        assert.notDeepEqual(alternative, mistake, q.id);
+        assert.notDeepEqual(alternative, q.walkthrough, q.id);
+        assert.notDeepEqual(mistake, q.walkthrough, q.id);
     }
 });

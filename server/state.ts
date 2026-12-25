@@ -2,7 +2,7 @@ import { createClient, type Client, type InStatement } from "@libsql/client";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { evidenceSchema, snapshotSchema, type bodySchema } from "../shared/contracts.ts";
+import { snapshotSchema, type bodySchema } from "../shared/contracts.ts";
 import type { z } from "zod";
 
 export function tursoClient(url = process.env.TURSO_DATABASE_URL, authToken = process.env.TURSO_AUTH_TOKEN) {
@@ -28,6 +28,7 @@ export class Casebook {
                     "CREATE TABLE IF NOT EXISTS conclusions(id TEXT PRIMARY KEY, conclusion TEXT NOT NULL)",
                     "CREATE TABLE IF NOT EXISTS assistance(id TEXT PRIMARY KEY, current INTEGER, solved INTEGER)",
                     "CREATE TABLE IF NOT EXISTS runs(seq INTEGER PRIMARY KEY, quest TEXT NOT NULL, at TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),statement TEXT NOT NULL, snapshot TEXT NOT NULL)",
+                    "CREATE TABLE IF NOT EXISTS resets(quest TEXT PRIMARY KEY, seq INTEGER NOT NULL)",
                     "CREATE INDEX IF NOT EXISTS runs_by_quest ON runs(quest, seq)",
                 ],
                 "write",
@@ -105,11 +106,21 @@ export class Casebook {
         });
         return rows.map((r) => ({ ...JSON.parse(String(r.snapshot)), at: r.at }));
     }
+    async resetEvidence(id: string) {
+        // Keep the history available for comparison without grading across fixture resets.
+        await this.db.execute({
+            sql: "INSERT OR REPLACE INTO resets SELECT ?, coalesce(max(seq),0) FROM runs WHERE quest=?",
+            args: [id, id],
+        });
+    }
     async evidence(id: string) {
         const { rows } = await this.db.execute({
-            sql: `SELECT statement,CASE WHEN json_extract(snapshot,'$.action')='run' AND json_type(snapshot,'$.rows[0][0]') IN ('text','integer','real') THEN json_extract(snapshot,'$.rows[0][0]') END observed,json_extract(snapshot,'$.session') session,json_extract(snapshot,'$.error') error,json_extract(snapshot,'$.explained') explained FROM runs WHERE quest=? ORDER BY seq`,
-            args: [id],
+            sql: "SELECT statement,snapshot FROM runs WHERE quest=? AND seq > coalesce((SELECT seq FROM resets WHERE quest=?),0) ORDER BY seq",
+            args: [id, id],
         });
-        return evidenceSchema.array().parse(rows);
+        return rows.map((row) => ({
+            ...snapshotSchema.parse(JSON.parse(String(row.snapshot))),
+            statement: String(row.statement),
+        }));
     }
 }

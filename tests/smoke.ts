@@ -1,3 +1,4 @@
+import { investigationProbes } from "./investigation-probes.ts";
 import { programAnswers } from "./program-probes.ts";
 import { changeAnswers } from "./change-probes.ts";
 import { reportAnswers } from "./report-probes.ts";
@@ -352,12 +353,35 @@ async function exercise() {
             continue;
         }
         if (q.mode === "investigation") {
-            await reset(id, walkthrough[0]?.scale);
-            for (const [i, step] of walkthrough.entries()) {
-                if (i && step.scale) await reset(id, step.scale);
-                const s = await session(id, step.session);
-                if (step.action === "explain") await s.action("explain", step.sql);
-                else await s.run(step.sql, step.expectedError, step.optionalError);
+            const probes = investigationProbes(q);
+            for (const steps of [probes.alternative, probes.mistake, walkthrough]) {
+                await reset(id, steps[0]?.scale);
+                for (const [i, step] of steps.entries()) {
+                    if (i && step.scale) await reset(id, step.scale);
+                    const s = await session(id, step.session);
+                    if (step.action === "explain") await s.action("explain", step.sql);
+                    else await s.run(step.sql, step.expectedError, step.optionalError);
+                }
+                if (steps === walkthrough) break;
+                const result = await (
+                    await session(id)
+                ).action(
+                    "submit",
+                    steps.at(-1)!.action === "run" && /^select/i.test(steps.at(-1)!.sql)
+                        ? steps.at(-1)!.sql
+                        : q.solution,
+                    id === "two-counts" ? "RR 101 101 102 RC 102 103 103 " + note : note,
+                    q.conclusion?.choices[q.conclusion.answer],
+                );
+                if (steps === probes.alternative) assert(result.passed, id + " alternative " + result.feedback);
+                else {
+                    assert(!result.passed, id + " accepted wrong observation");
+                    assert.match(
+                        result.feedback,
+                        /^(Observed outcome|Recheck the six counts)/,
+                        id + " " + result.feedback,
+                    );
+                }
             }
         }
         const s = await session(id);

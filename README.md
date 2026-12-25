@@ -15,8 +15,9 @@ docker compose up -d --build
 Open **http://127.0.0.1:8000** and choose _Whose receipt is it?_ Pick a lead, run its query, and inspect the rows. The
 objective gives the exact output columns. Use **Explain** to execute a SELECT and inspect its actual plan. Use
 **Submit** for feedback. In an investigation, run each experiment, record your observations and answer the question in
-**Notes**, then submit your concluding query. The field guide, progressive hints and worked solution are available at
-any point.
+**Notes**, then submit your concluding query. Keep the walkthrough’s result columns in order and use **Explain** for
+plan comparisons. The grader checks selected results, plans and write counts. Compare your explanation with the worked
+review. Resetting the fixture keeps your history but starts a new set of observations for that investigation.
 
 - **Navigation.** The quest log lists 530 exercises across 12 skills. Filter by assessment, skill, difficulty or
   progress, or search by title, ID or task. Start with the campaign, open Internals alongside module 5, or jump to a
@@ -297,10 +298,10 @@ docker compose stop app
 docker compose run --rm --no-deps app node server/import-casebook.ts
 ```
 
-The importer reads `/var/lib/ledger/casebook.sqlite3` without changing it. It copies all four tables in one transaction
-and refuses to merge into a casebook that already has rows. Check the reported row count. If the import fails, resolve
-the error before continuing. For a host installation, set `STATE_DIR` to the local casebook directory and run
-`node --env-file=.env server/import-casebook.ts` instead.
+The importer reads `/var/lib/ledger/casebook.sqlite3` without changing it. It copies the casebook tables in one
+transaction and refuses to merge into a casebook that already has rows. Check the reported row count. If the import
+fails, resolve the error before continuing. For a host installation, set `STATE_DIR` to the local casebook directory and
+run `node --env-file=.env server/import-casebook.ts` instead.
 
 ### Start and verify
 

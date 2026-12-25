@@ -149,7 +149,12 @@ test("missing, reordered and failed observations cannot satisfy investigation ch
     const rows = q.walkthrough.map((step) => ({
         statement: inspect(step.sql)[0]!.statement,
         session: step.session,
-        error: step.expectedError ?? null,
+        error: step.expectedError,
+        rows: [[1]],
+        columns: ["id"],
+        sql: step.sql,
+        elapsed_ms: 1,
+        action: step.action,
         explained: null,
     }));
     const note = "A holds the row lock until commit.";
@@ -161,12 +166,16 @@ test("missing, reordered and failed observations cannot satisfy investigation ch
         assert.equal(investigation(q, rows, note, choice), "Revisit your conclusion in Notes. " + prompt.hint);
     assert.match(investigation(q, rows, "short", answer)!, /20 characters/);
     assert.equal(investigation(q, rows, note, answer), null);
+    const retry = rows.at(-1)!;
+    const wrongRetry = [...rows, { ...retry, rows: [[2]] }];
+    assert.match(investigation(q, wrongRetry, note, answer)!, /Observed outcome/);
+    assert.equal(investigation(q, [...wrongRetry, retry], note, answer), null);
     assert(investigation(q, [], note, answer));
     assert(investigation(q, [...rows].reverse(), note, answer));
     assert(
         investigation(
             q,
-            rows.map((r) => ({ ...r, error: null })),
+            rows.map((r) => ({ ...r, error: undefined })),
             note,
             answer,
         ),

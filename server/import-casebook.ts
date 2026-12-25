@@ -7,6 +7,7 @@ const tables = {
     progress: "id,sql,note,lead,completed",
     assistance: "id,current,solved",
     conclusions: "id,conclusion",
+    resets: "quest,seq",
     runs: "seq,quest,at,statement,snapshot",
 };
 

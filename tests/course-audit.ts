@@ -1,3 +1,4 @@
+import { investigationProbes } from "./investigation-probes.ts";
 import { programAnswers } from "./program-probes.ts";
 import { changeAnswers } from "./change-probes.ts";
 import { reportAnswers } from "./report-probes.ts";
@@ -48,13 +49,11 @@ function assessment(q: Quest): [string, string, string] {
         }
         case "investigation":
             return [
-                "server/grading.ts",
-                q.evidence.length +
-                    " statement patterns, " +
-                    q.evidenceSequence.length +
-                    " ordered steps, note length and " +
-                    (q.id === "two-counts" ? "six observed counts matched to report" : "keyed conclusion"),
-                q.id === "two-counts" ? "Review explanation" : "Verify observed outcome and explanation",
+                q.id === "two-counts" ? "server/grading.ts" : "server/observations.ts",
+                investigationProbes(q).description +
+                    (q.conclusion ? ", keyed conclusion" : "") +
+                    " and note length. Reference, alternative and wrong outcome (tests/investigation-probes.ts)",
+                "Review full experiment and explanation",
             ];
         case "decision":
             return ["server/app.ts", "Keyed choice and both distractors", "Review reasoning or test performance"];
