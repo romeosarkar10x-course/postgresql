@@ -35,7 +35,8 @@ any point.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
   distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
   to trace how LIMIT affects the work of a scan and a sort.
-- **Browser migration lab.** [Enable on-demand containers](#browser-migration-lab) to move data between servers.
+- **Browser labs.** [Enable on-demand containers](#browser-migration-lab) for a server migration and
+  [ten production rehearsals](#browser-rehearsals).
 - **Migration fieldwork.** Run `./fieldwork/run.sh move` to
   [compare serial and parallel transfers](fieldwork/operations.md#moving-between-servers) and repair a selective restore
   on separate PostgreSQL 17 and 18 servers.
@@ -195,7 +196,36 @@ active labs and cleans up resources belonging to its Compose project.
 
 To test the full browser flow, install the project dependencies and Playwright Chromium, then run `./tests/migration.sh`
 with Node 24. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a local
-casebook. It checks guided and independent migrations, verification, evidence downloads, cleanup and saved completion.
+casebook. It checks all ten rehearsals in both modes, guided and independent migrations, verification, evidence
+downloads, cleanup and saved completion.
+
+### Browser rehearsals
+
+Enable the [optional manager](#browser-migration-lab) above. For the pg_upgrade comparison, build the local image
+containing both PostgreSQL versions once, and rebuild it after updating either base image.
+
+```sh
+docker build --network none -t ledger-compare:17-18 - < fieldwork/compare.Dockerfile
+```
+
+Open [Production skills → Production rehearsals in the browser](http://127.0.0.1:8000/#/migrate-shop?lab=backups). The
+**Browser lab** menu also switches back to the offline migration. Stop any running shop migration before a drill. Pick a
+[scenario](TODO.md#browser-labs), predict the outcome and choose **Run guided rehearsal**. Compare the observations with
+the expected invariant. **Verified** means the script assertions and the template's evidence checks passed. Inspect
+measured budgets separately, particularly RPO and RTO.
+
+Download the JSON before the next rehearsal. It includes the scenario, invariant, equivalent terminal command, synthetic
+row count, script output, verification and cleanup status. The manager retains one rehearsal report in memory, separate
+from the migration report. **Repeat on changed data** starts fresh with a different row count and hides the guide in the
+result. Write your own incident analysis and repeat independently before checking off the [practice list](TODO.md).
+These automated runs leave course completion unchanged.
+
+Only a template name and a run mode reach the manager. It executes packaged fieldwork scripts as the postgres user.
+Standalone drills have networking disabled. Server moves and the upgrade use a private internal network. The backup
+drill removes the source before two clean restores, using separate temporary Docker volumes for ciphertext and key
+escrow. They share a Docker host, so this drill simulates off-site storage. The manager limits each run to 90 seconds
+before cleanup and removes its labeled containers, networks and temporary volumes on success, failure or restart. The
+comparison image remains cached on the host.
 
 ## Production skills path
 

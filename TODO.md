@@ -60,5 +60,22 @@ synthetic fixtures and independent storage for every follow-up.
 
 ## Browser labs
 
-- [ ] Extend disposable environments to the other rehearsals above. Add a separate allowlisted template and verification
+- [x] Extend disposable environments to the other rehearsals above. Add a separate allowlisted template and verification
       checks for each topology. Keep the course database, host socket and credentials out of learner labs.
+
+[Enable the local manager](README.md#browser-migration-lab) and follow the
+[browser rehearsal guide](README.md#browser-rehearsals). Each link selects the same rehearsal as
+`./fieldwork/run.sh NAME`. Download the report before each repeat.
+
+| Practice                   | Browser lab and terminal name                                           |
+| -------------------------- | ----------------------------------------------------------------------- |
+| Backup and restore         | [`backups`](http://127.0.0.1:8000/#/migrate-shop?lab=backups)           |
+| Deletion and corruption    | [`corruption`](http://127.0.0.1:8000/#/migrate-shop?lab=corruption)     |
+| Application migration      | [`rollout`](http://127.0.0.1:8000/#/migrate-shop?lab=rollout)           |
+| Connection overload        | [`connections`](http://127.0.0.1:8000/#/migrate-shop?lab=connections)   |
+| Incident response          | [`monitoring`](http://127.0.0.1:8000/#/migrate-shop?lab=monitoring)     |
+| Security and failover      | [`availability`](http://127.0.0.1:8000/#/migrate-shop?lab=availability) |
+| Major upgrade and fallback | [`upgrade`](http://127.0.0.1:8000/#/migrate-shop?lab=upgrade)           |
+| Same-version server move   | [`physical`](http://127.0.0.1:8000/#/migrate-shop?lab=physical)         |
+| Cross-version server move  | [`logical`](http://127.0.0.1:8000/#/migrate-shop?lab=logical)           |
+| Upgrade method comparison  | [`compare`](http://127.0.0.1:8000/#/migrate-shop?lab=compare)           |

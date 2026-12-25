@@ -9,7 +9,10 @@ compose_lab() {
     docker compose --env-file /dev/null -p "$project" -f compose.yaml -f compose.labs.yaml "$@"
 }
 trap 'compose_lab down --volumes --rmi local' EXIT
+docker build --network none -t ledger-compare:17-18 - < fieldwork/compare.Dockerfile
 compose_lab up --build --wait --wait-timeout 120
+node tests/rehearsals.ts "http://$(compose_lab port app 8000)"
 node tests/migration.ts "http://$(compose_lab port app 8000)"
 test -z "$(docker ps -aq --filter "label=org.nightmarket.namespace=$project")"
 test -z "$(docker network ls -q --filter "label=org.nightmarket.namespace=$project")"
+test -z "$(docker volume ls -q --filter "label=org.nightmarket.namespace=$project")"

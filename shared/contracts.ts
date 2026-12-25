@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRehearsal, type Rehearsal } from "./rehearsals.ts";
 const str = z.string();
 export const sessionSchema = z.enum(["A", "B"]);
 export const scaleSchema = z.enum(["small", "large"]);
@@ -141,7 +142,24 @@ export const bodySchema = z.object({
     action: z.enum(["submit", "explain"]).optional(),
 });
 
-export const labAction = z.enum(["status", "start", "command", "verify", "reset", "retest", "stop"]);
+export const rehearsalInput = z.strictObject({
+    template: z.custom<Rehearsal>(isRehearsal),
+    retest: z.boolean(),
+});
+export const rehearsalEvidence = rehearsalInput.extend({
+    attempt: z.uuid(),
+    startedAt: z.iso.datetime(),
+    finishedAt: z.iso.datetime().optional(),
+    cleanup: z.array(str),
+    rows: z.number().int().positive(),
+    scenario: str,
+    invariant: str,
+    command: str,
+    output: str,
+    verified: z.boolean(),
+    cleanedUp: z.boolean(),
+});
+export const labAction = z.enum(["rehearse", "status", "start", "command", "verify", "reset", "retest", "stop"]);
 export const labEvidence = z.object({
     attempt: str,
     retest: z.boolean(),
@@ -157,6 +175,7 @@ export const labEvidence = z.object({
 export const labResponse = z.object({
     retest: z.boolean(),
     evidence: labEvidence.optional(),
+    rehearsal: rehearsalEvidence.optional(),
     running: z.boolean(),
     idleSeconds: z.number().optional(),
     output: str.optional(),

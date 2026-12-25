@@ -8,7 +8,9 @@ services:
             LAB_MANAGER_URL: http://lab-manager:9000
         networks: [default, control]
     lab-manager:
-        build: ./lab-manager
+        build:
+            context: .
+            dockerfile: lab-manager/Dockerfile
         environment:
             LAB_NAMESPACE: ${COMPOSE_PROJECT_NAME}
             LAB_IDLE_SECONDS: ${LAB_IDLE_SECONDS:-1800}
@@ -22,7 +24,8 @@ services:
         read_only: true
         cap_drop: [ALL]
         security_opt: [no-new-privileges:true]
-        stop_grace_period: 45s
+        # Allow an active 90-second rehearsal to finish and remove its resources.
+        stop_grace_period: 2m
         restart: unless-stopped
 networks:
     control:

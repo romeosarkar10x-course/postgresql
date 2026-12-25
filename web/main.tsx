@@ -238,6 +238,11 @@ function Workshop({ course, q }: { course: Course; q: Quest }) {
                             </Link>
                         </p>
                         <p>
+                            <Link onClick={() => setRail(false)} to="/migrate-shop?lab=backups">
+                                Production rehearsals in the browser
+                            </Link>
+                        </p>
+                        <p>
                             Open a quest, then run its drill in a terminal from the course directory. Docker creates a
                             disposable cluster.
                         </p>

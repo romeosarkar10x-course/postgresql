@@ -1,5 +1,7 @@
 FROM node:24-alpine
-WORKDIR /manager
-COPY commands.mjs evidence.mjs manager.mjs seed.sql verify.sql ./
+WORKDIR /manager/lab-manager
+COPY lab-manager/commands.mjs lab-manager/evidence.mjs lab-manager/manager.mjs lab-manager/rehearse.mjs lab-manager/seed.sql lab-manager/verify.sql ./
+COPY shared/rehearsals.ts ../shared/
+COPY fieldwork/cluster.sh fieldwork/backup-stage.sh fieldwork/corruption.sh fieldwork/rollout.sh fieldwork/connections.sh fieldwork/monitoring.sh fieldwork/availability.sh fieldwork/upgrade.sh fieldwork/physical.sh fieldwork/logical.sh fieldwork/compare.sh ../fieldwork/
 EXPOSE 9000
 CMD ["node", "manager.mjs"]

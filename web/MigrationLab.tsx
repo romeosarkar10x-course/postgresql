@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { z } from "zod";
 import { labResponse, request, store, type labAction, type Quest } from "./api";
+import { useSearchParams } from "react-router-dom";
+import { isRehearsal, rehearsals } from "../shared/rehearsals";
 import type { Course } from "./course";
 
 type Evidence = NonNullable<z.infer<typeof labResponse>["evidence"]>;
 
+function download(report: Evidence | NonNullable<z.infer<typeof labResponse>["rehearsal"]>) {
+    const blob = new Blob([JSON.stringify(report, null, 2) + "\n"], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = ("template" in report ? report.template : "migrate-shop") + "-" + report.attempt + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
 function EvidenceReport({ report }: { report: Evidence }) {
-    function download() {
-        const blob = new Blob([JSON.stringify(report, null, 2) + "\n"], { type: "application/json" });
-        const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
-        link.download = "migrate-shop-" + report.attempt + ".json";
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    }
     return (
         <div className="toolbar">
             <span>
@@ -21,7 +23,7 @@ function EvidenceReport({ report }: { report: Evidence }) {
                 {(report.downtimeMs / 1000).toFixed(1)} s simulated downtime ·{" "}
                 {report.cleanedUp ? "Cleaned up" : "Stop the lab to record cleanup"}
             </span>
-            <button type="button" className="small" onClick={download}>
+            <button type="button" className="small" onClick={() => download(report)}>
                 Download evidence
             </button>
         </div>
@@ -30,6 +32,9 @@ function EvidenceReport({ report }: { report: Evidence }) {
 
 type Action = z.infer<typeof labAction>;
 export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
+    const [params, setParams] = useSearchParams();
+    const selected = params.get("lab");
+    const template = isRehearsal(selected) ? selected : undefined;
     const [state, setState] = useState<z.infer<typeof labResponse>>();
     const [busy, setBusy] = useState<Action>();
     const [error, setError] = useState("");
@@ -45,7 +50,7 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
     const checking = !state && !error;
     const commandText = checking ? "" : retest ? retestCommand : draft.sql;
     const perform = useCallback(
-        async (action: Action, command?: string) => {
+        async (action: Action, command?: string, run?: { template: string; retest: boolean }) => {
             if (pending.current) return;
             if (
                 (action === "reset" || action === "stop" || action === "retest") &&
@@ -62,7 +67,7 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                 setBusy(action);
             }
             if (action === "verify") await course.save(q.id);
-            const result = await request("lab/" + action, labResponse, { id: q.id, command });
+            const result = await request("lab/" + action, labResponse, { id: q.id, command, ...run });
             if (current !== revision.current) return;
             pending.current = false;
             setBusy(undefined);
@@ -79,7 +84,7 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
             }
             setState(data);
             setError(data.error ?? "");
-            if (action === "status") return;
+            if (action === "status" || action === "rehearse") return;
             if (action === "reset" && data.running && !data.error) course.edit(q, { sql: q.starter, assisted: false });
             const message = data.error ?? data.output ?? (data.running ? "Ready." : "Stopped.");
             setLog((previous) =>
@@ -118,9 +123,135 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
         const el = consoleView.current;
         if (el) el.scrollTop = el.scrollHeight;
     }, [log]);
+    const setup = !state && error && (
+        <div>
+            <p>
+                On a trusted Docker host, enable the dedicated manager from the course directory. It receives host
+                Docker access.
+            </p>
+            <pre>
+                docker pull postgres:17{"\n"}docker pull postgres:18{"\n"}docker compose -f compose.yaml -f
+                compose.labs.yaml up -d --build
+            </pre>
+        </div>
+    );
+    const picker = (
+        <label className="toolbar">
+            Browser lab
+            <select
+                style={{ maxWidth: "100%" }}
+                disabled={!!busy}
+                value={template ?? ""}
+                onChange={(e) => {
+                    setParams(e.target.value ? { lab: e.target.value } : {});
+                    if (state) setError("");
+                }}
+            >
+                <option value="">Offline migration · migrate-shop</option>
+                {Object.entries(rehearsals).map(([id, item]) => (
+                    <option key={id} value={id}>
+                        {item.title}
+                    </option>
+                ))}
+            </select>
+        </label>
+    );
+    if (template) {
+        const item = rehearsals[template];
+        const latest = state?.rehearsal;
+        const evidence = latest?.template === template ? latest : undefined;
+        function run(retest: boolean) {
+            if (
+                !template ||
+                (latest &&
+                    !window.confirm("Replace the latest rehearsal report? Download it first if you want to keep it."))
+            )
+                return;
+            void perform("rehearse", undefined, { template, retest });
+        }
+        return (
+            <section className="quest" id="quest" tabIndex={-1}>
+                {picker}
+                <div className="quest-heading">
+                    <h2 id="quest-title">{item.title}</h2>
+                </div>
+                <div className="desk">
+                    <article className="brief">
+                        <h3>Incident</h3>
+                        <p id="scene">{item.scenario}</p>
+                        <h4>Expected invariant</h4>
+                        <p id="task">{item.invariant}</p>
+                        {!evidence?.retest && <p>{item.guide}</p>}
+                        {template === "compare" && (
+                            <p>
+                                Build the comparison image once on the Docker host with{" "}
+                                <code>
+                                    docker build --network none -t ledger-compare:17-18 - &lt;
+                                    fieldwork/compare.Dockerfile
+                                </code>
+                            </p>
+                        )}
+                    </article>
+                    <div className="lab-console">
+                        <p>
+                            Predict the result before running. Each run executes a fixed script, checks the result and
+                            removes its containers. Review the output and save your evidence before switching drills.
+                        </p>
+                        {running && <p>Select Offline migration and stop the active shop lab first.</p>}
+                        {error && <p role="alert">{error}</p>}
+                        {setup}
+                        <div className="toolbar">
+                            <button
+                                className="primary"
+                                disabled={!state || running || !!busy}
+                                onClick={() => run(false)}
+                            >
+                                Run guided rehearsal
+                            </button>
+                            <button className="small" disabled={!state || running || !!busy} onClick={() => run(true)}>
+                                Repeat on changed data
+                            </button>
+                            {!state && error && (
+                                <button className="small" disabled={!!busy} onClick={() => perform("status")}>
+                                    Refresh status
+                                </button>
+                            )}
+                        </div>
+                        <p role="status">
+                            {busy
+                                ? "Running rehearsal…"
+                                : evidence
+                                  ? [
+                                        evidence.retest ? "Changed data" : "Guided",
+                                        evidence.rows + " initial rows",
+                                        evidence.verified ? "Verified" : "Unverified",
+                                        evidence.cleanedUp ? "Cleaned up" : "Cleanup pending",
+                                    ].join(" · ")
+                                  : "No run yet"}
+                        </p>
+                        {evidence && (
+                            <pre className="lab-output" role="log" tabIndex={0}>
+                                {evidence.command + "\n" + evidence.output}
+                            </pre>
+                        )}
+                        {latest && (
+                            <button className="small" disabled={!!busy} onClick={() => download(latest)}>
+                                Download {latest.template} evidence
+                            </button>
+                        )}
+                        <p>
+                            Explain which observations support your decision. Repeat independently in the terminal
+                            before marking your checklist. Automated runs do not change course progress.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        );
+    }
     const done = course.progress[q.id]?.completed;
     return (
         <section className="quest" id="quest" tabIndex={-1}>
+            {picker}
             <div className="route">
                 {q.track} / {q.act}
             </div>
@@ -239,18 +370,7 @@ SELECT sum(total) FROM orders`}</pre>
                     </div>
                     {state?.evidence && <EvidenceReport report={state.evidence} />}
                     {error && <p role="alert">{error}</p>}
-                    {!state && error && (
-                        <div>
-                            <p>
-                                On a trusted Docker host, enable the dedicated manager from the course directory. It
-                                receives host Docker access.
-                            </p>
-                            <pre>
-                                docker pull postgres:18{"\n"}docker compose -f compose.yaml -f compose.labs.yaml up -d
-                                --build
-                            </pre>
-                        </div>
-                    )}
+                    {setup}
                     <p>
                         <strong>source</strong> · PostgreSQL 17 → <strong>destination</strong> · PostgreSQL 18
                     </p>

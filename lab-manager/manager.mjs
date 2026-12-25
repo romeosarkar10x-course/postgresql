@@ -1,3 +1,4 @@
+import { comparisonImage, newAttempt, runAttempt, validateRun } from "./rehearse.mjs";
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { randomBytes, randomInt } from "node:crypto";
@@ -18,12 +19,16 @@ const filters = encodeURIComponent(JSON.stringify({ label: Object.entries(labels
 const roles = { source: "postgres:17", destination: "postgres:18", client: "postgres:18" };
 const owned = (item) => Object.entries(labels).every(([k, v]) => item.Labels?.[k] === v);
 
+let deadline;
+let rehearsal;
 class DockerError extends Error {}
 function docker(method, path, body, raw = false) {
     return new Promise((resolve, reject) => {
+        if (deadline && Date.now() >= deadline) throw Error("Rehearsal timed out.");
         const data = body && Buffer.from(JSON.stringify(body));
         const req = http.request(
             {
+                signal: deadline ? AbortSignal.timeout(Math.max(1, deadline - Date.now())) : undefined,
                 socketPath: "/var/run/docker.sock",
                 path: "/v1.44" + path,
                 method,
@@ -57,7 +62,7 @@ function docker(method, path, body, raw = false) {
             },
         );
         req.on("error", reject);
-        req.setTimeout(20000, () => req.destroy(Error("Docker operation timed out.")));
+        req.setTimeout(deadline ? 65000 : 20000, () => req.destroy(Error("Docker operation timed out.")));
         req.end(data);
     });
 }
@@ -76,26 +81,48 @@ let needsCleanup = true;
 async function cleanup(reason = "Lab resources removed") {
     lab = null;
     needsCleanup = true;
+    const removed = [];
     const containers = await docker("GET", "/containers/json?all=1&filters=" + filters);
     for (const container of containers) {
         const role = container.Labels?.["org.nightmarket.role"];
-        if (owned(container) && Object.hasOwn(roles, role) && container.Names.includes("/" + prefix + "-" + role))
+        if (
+            owned(container) &&
+            (Object.hasOwn(roles, role) || ["physical", "logical"].includes(role)) &&
+            container.Names.includes("/" + prefix + "-" + role)
+        ) {
             await remove("/containers/" + container.Id + "?force=true&v=true");
+            removed.push("Removed " + role + " container and temporary files");
+        }
     }
     const networks = await docker("GET", "/networks?filters=" + filters);
     for (const network of networks) {
-        if (owned(network) && network.Name === prefix) await remove("/networks/" + network.Id);
+        if (owned(network) && network.Name === prefix) {
+            await remove("/networks/" + network.Id);
+            removed.push("Removed private network");
+        }
+    }
+    const storage = await docker("GET", "/volumes?filters=" + filters);
+    for (const item of storage.Volumes ?? []) {
+        if (owned(item) && ["offsite", "escrow"].some((role) => item.Name === prefix + "-" + role)) {
+            await remove("/volumes/" + item.Name);
+            removed.push("Removed " + item.Name.slice(prefix.length + 1) + " volume");
+        }
     }
     needsCleanup = false;
+    if (rehearsal && !rehearsal.cleanedUp) {
+        rehearsal.cleanup.push(...removed);
+        rehearsal.cleanedUp = true;
+        rehearsal.finishedAt = new Date().toISOString();
+    }
     report?.close(reason);
 }
 
-async function execute(id, cmd) {
+async function execute(id, cmd, timeout = 12, stdoutOnly = false) {
     const created = await docker("POST", "/containers/" + id + "/exec", {
         AttachStdout: true,
         AttachStderr: true,
         User: "postgres",
-        Cmd: ["timeout", "12", ...cmd],
+        Cmd: ["timeout", String(timeout), ...cmd],
     });
     const path = "/exec/" + created.Id;
     const bytes = await docker("POST", path + "/start", { Detach: false, Tty: false }, true);
@@ -105,58 +132,82 @@ async function execute(id, cmd) {
         if (pos + 8 > bytes.length) throw Error("Incomplete exec frame.");
         const end = pos + 8 + bytes.readUInt32BE(pos + 4);
         if (end > bytes.length) throw Error("Incomplete exec output.");
-        chunks.push(bytes.subarray(pos + 8, end));
+        if (!stdoutOnly || bytes[pos] === 1) chunks.push(bytes.subarray(pos + 8, end));
         pos = end;
     }
     const result = await docker("GET", path + "/json");
     return { ok: !result.Running && result.ExitCode === 0, output: Buffer.concat(chunks).toString("utf8").trim() };
 }
 
-async function create(role, network, password) {
-    const client = role === "client";
-    const pgVolume = role === "source" ? "/var/lib/postgresql/data" : "/var/lib/postgresql";
+async function create(role, network, password, drill) {
+    const client = drill ? !drill.server : role === "client";
+    const image = drill ? (drill.image ?? "postgres:17") : roles[role];
+    const pgVolume = image === "postgres:17" ? "/var/lib/postgresql/data" : "/var/lib/postgresql";
     const fs = "rw,nosuid,nodev,noexec,uid=999,gid=999,mode=0700,size=";
+    const memory = (drill && network === "none" ? 1280 : client ? 128 : 512) * 1024 * 1024;
     const config = {
-        Image: roles[role],
+        Image: image,
         User: "postgres",
         Hostname: role,
         Labels: { ...labels, "org.nightmarket.role": role },
-        Env: client
-            ? ["PGPASSWORD=" + password, "PGCONNECT_TIMEOUT=4", "HOME=/tmp", "PGOPTIONS=-c statement_timeout=7000"]
-            : ["POSTGRES_DB=shop", "POSTGRES_PASSWORD=" + password, "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256"],
-        ...(client
-            ? { Entrypoint: ["sleep"], Cmd: ["infinity"], WorkingDir: "/work" }
-            : {
+        Env:
+            drill?.env ??
+            (drill?.standby
+                ? ["PGPASSWORD=" + password]
+                : client
+                  ? [
+                        "PGPASSWORD=" + password,
+                        "PGCONNECT_TIMEOUT=4",
+                        "HOME=/tmp",
+                        "PGOPTIONS=-c statement_timeout=7000",
+                    ]
+                  : [
+                        "POSTGRES_DB=" + (drill ? "postgres" : "shop"),
+                        "POSTGRES_PASSWORD=" + password,
+                        "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256",
+                    ]),
+        ...(drill?.standby
+            ? {
+                  Entrypoint: ["sh", "-ec"],
                   Cmd: [
-                      "postgres",
-                      "-c",
-                      "shared_buffers=32MB",
-                      "-c",
-                      "max_connections=15",
-                      "-c",
-                      "max_wal_size=128MB",
-                      "-c",
-                      "min_wal_size=32MB",
+                      'pg_basebackup -w -h source -U postgres -D "$PGDATA" -X stream -R --checkpoint=fast; exec postgres -D "$PGDATA"',
                   ],
-              }),
+              }
+            : client
+              ? { Entrypoint: ["sleep"], Cmd: ["infinity"], WorkingDir: "/work" }
+              : {
+                    Cmd: [
+                        "postgres",
+                        "-c",
+                        "shared_buffers=32MB",
+                        "-c",
+                        "max_connections=15",
+                        "-c",
+                        "max_wal_size=128MB",
+                        "-c",
+                        "min_wal_size=32MB",
+                        ...(drill?.logical ? ["-c", "wal_level=logical"] : []),
+                    ],
+                }),
         HostConfig: {
             NetworkMode: network,
             ReadonlyRootfs: true,
             CapDrop: ["ALL"],
             SecurityOpt: ["no-new-privileges:true"],
             NanoCpus: 1e9,
-            Memory: (client ? 128 : 512) * 1024 * 1024,
-            MemorySwap: (client ? 128 : 512) * 1024 * 1024,
+            Memory: memory,
+            MemorySwap: memory,
             PidsLimit: 64,
             ShmSize: 32 * 1024 * 1024,
             LogConfig: { Type: "local", Config: { "max-size": "1m", "max-file": "2" } },
+            Mounts: drill?.mounts,
             Tmpfs: {
-                [pgVolume]: fs + (client ? "1m" : "320m"),
-                "/tmp": fs + "12m",
+                ...(drill?.mounts ? {} : { [pgVolume]: fs + (client ? "1m" : "320m") }),
+                "/tmp": fs + (network === "none" ? "1024m" : "12m"),
                 ...(client ? { "/work": fs + "48m" } : { "/var/run/postgresql": fs + "4m" }),
             },
         },
-        NetworkingConfig: { EndpointsConfig: { [network]: { Aliases: [role] } } },
+        NetworkingConfig: network === "none" ? undefined : { EndpointsConfig: { [network]: { Aliases: [role] } } },
     };
     const { Id } = await docker("POST", "/containers/create?name=" + prefix + "-" + role, config);
     await docker("POST", "/containers/" + Id + "/start");
@@ -208,6 +259,21 @@ async function version(id, major) {
     return major + "." + (Number(result.output) % 10000);
 }
 
+async function network() {
+    const net = await docker("POST", "/networks/create", {
+        Name: prefix,
+        Driver: "bridge",
+        Internal: true,
+        Labels: labels,
+    });
+    return net.Id;
+}
+async function volume(role) {
+    const Name = prefix + "-" + role;
+    const item = await docker("POST", "/volumes/create", { Name, Labels: labels });
+    if (!owned(item) || item.Name !== Name) throw Error("Unexpected backup storage.");
+    return Name;
+}
 async function start(retest) {
     const missing = [];
     for (const image of new Set(Object.values(roles))) {
@@ -226,15 +292,10 @@ async function start(retest) {
         );
     const password = randomBytes(24).toString("hex");
     needsCleanup = true;
-    const network = await docker("POST", "/networks/create", {
-        Name: prefix,
-        Driver: "bridge",
-        Internal: true,
-        Labels: labels,
-    });
-    const source = await create("source", network.Id, password);
-    const destination = await create("destination", network.Id, password);
-    const client = await create("client", network.Id, password);
+    const net = await network();
+    const source = await create("source", net, password);
+    const destination = await create("destination", net, password);
+    const client = await create("client", net, password);
     await waitReady(source);
     await waitReady(destination);
     const sourceVersion = await version(source, 17);
@@ -301,15 +362,43 @@ async function reconcile() {
 function status() {
     const evidence = report?.snapshot();
     return {
+        rehearsal,
         running: !!lab,
         retest: evidence?.retest ?? false,
         evidence,
         idleSeconds: lab ? Math.max(0, Math.ceil((lab.expires - Date.now()) / 1000)) : 0,
     };
 }
-async function dispatch(path, command) {
+async function dispatch(path, body) {
     await reconcile();
     if (path === "/status") return {};
+    if (path === "/rehearse") {
+        if (lab) throw new InputError("Stop the migration lab before running a rehearsal.");
+        if (body.template === "compare") {
+            try {
+                await docker("GET", "/images/" + comparisonImage + "/json");
+            } catch (e) {
+                if (e.status === 404)
+                    throw new InputError(
+                        "Build the comparison image with docker build --network none -t ledger-compare:17-18 - < fieldwork/compare.Dockerfile",
+                    );
+                throw e;
+            }
+        }
+        rehearsal = newAttempt(body);
+        needsCleanup = true;
+        deadline = Date.now() + 90000;
+        try {
+            await runAttempt(rehearsal, { create, execute, docker, remove, waitReady, network, volume });
+        } catch (e) {
+            console.error("Rehearsal failed", body.template, e.message);
+            return { error: "Rehearsal failed or timed out. Check the local manager logs and required images." };
+        } finally {
+            deadline = undefined;
+            await cleanup();
+        }
+        return {};
+    }
     if (["/stop", "/reset", "/retest"].includes(path)) await cleanup();
     if (path === "/stop") return { output: "Lab stopped. All temporary databases and files were removed." };
     if (["/start", "/reset", "/retest"].includes(path)) {
@@ -323,7 +412,7 @@ async function dispatch(path, command) {
         touch();
         return result;
     }
-    const args = parseCommand(command);
+    const args = parseCommand(body.command);
     let result;
     try {
         result = await execute(lab.client, args);
@@ -366,7 +455,10 @@ const server = http.createServer(async (req, res) => {
     if (closing) return reply(503, { error: "Lab manager is stopping." });
     if (
         !(req.method === "GET" && path === "/status") &&
-        !(req.method === "POST" && ["/start", "/stop", "/reset", "/retest", "/verify", "/command"].includes(path))
+        !(
+            req.method === "POST" &&
+            ["/start", "/stop", "/reset", "/retest", "/verify", "/command", "/rehearse"].includes(path)
+        )
     )
         return reply(404, { error: "Unknown lab action." });
     try {
@@ -377,7 +469,8 @@ const server = http.createServer(async (req, res) => {
             if (data.length > 4096) throw new InputError("Request is too large.");
         }
         const body = data ? JSON.parse(data) : {};
-        if (
+        if (path === "/rehearse") validateRun(body);
+        else if (
             !body ||
             typeof body !== "object" ||
             Array.isArray(body) ||
@@ -387,7 +480,7 @@ const server = http.createServer(async (req, res) => {
         await serial(async () => {
             if (closing) return reply(503, { error: "Lab manager is stopping." });
             try {
-                reply(200, await dispatch(path, body.command));
+                reply(200, await dispatch(path, body));
             } catch (e) {
                 if (e instanceof InputError) return reply(400, { error: e.message });
                 if (lab) report.record("Lab operation", "Failed: Docker unavailable");

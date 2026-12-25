@@ -4,7 +4,6 @@
         "module": "NodeNext",
         "moduleResolution": "NodeNext",
         "types": ["node"],
-        "allowImportingTsExtensions": true,
         "erasableSyntaxOnly": true
     },
     "include": ["server", "tests", "shared", "*.config.ts"]
