@@ -35,6 +35,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
 - **Order design.** [Submit a schema and refund function](fieldwork/orders.md) and race two clerks posting refunds and
   historical prices on both releases.
 - **Table kinds.** [Compare six table designs](fieldwork/tables.md) across sessions, clean shutdown and crash recovery.
+- **Partitioning.** [Rotate a batch](fieldwork/partitions.md), check range, list and hash routing and compare scans with
+  partition pruning off and on.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

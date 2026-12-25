@@ -40,7 +40,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
 17.12	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
 17.12	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
-17.12	ddl-partitioning-declarative			3	parent scans and partition keys	tables	tables	guided	Locate rows after inserting through a partitioned root
+17.12	catalog-pg-partitioned-table			3	relation OIDs and catalog joins	partitions	partitions	guided	Identify each partition strategy, key and default
+17.12	term/sql-altertable/description/b9bb8ae903f9d037			3	range bounds and default partitions	partitions	partitions	guided	Clear conflicting default rows before attaching a staged range
+17.12	term/sql-altertable/description/fa1defdad3eabff1			3	parent scans and table identity	partitions	partitions	guided	Detach a range without losing the original archive or its rows
+17.12	ddl-partitioning-declarative			3	parent scans and partition keys	tables partitions	tables	guided	Locate rows after inserting through a partitioned root
 17.12	sql-createforeigntable			3	foreign servers and column types	tables	tables	guided	Map the requested source and verify reads and writes
 17.12	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null orders	stock-floor	guided	Show how a nullable expression affects enforcement
 17.12	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling orders	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
@@ -53,9 +56,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-depend			3	foreign keys and views	drop-chain orders	orders	guided	Trace view dependencies and demonstrate a reversible cascade
 17.12	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 17.12	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
-17.12	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives	quarter-routing	guided	Verify exact bounds and the default route
+17.12	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Verify exact bounds and the default route
 17.12	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
-17.12	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof	events	missing	Verify on 17.12 — Demonstrate safe retention with concurrent writes
+17.12	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions	partitions	guided	Verify safe retention under concurrent writes
 17.12	dml-returning			3	mutation predicates	debt-receipts consume-queue	debt-receipts	guided	Reconcile returned and persisted rows after rollback
 17.12	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
 17.12	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
@@ -205,7 +208,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	storage-toast			6	variable-length types	toast-map	toast-map	guided	Link overflow relations to their owning heap
 17.12	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
 17.12	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
-17.12	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months	prune-months	explained	Separate planning and execution pruning
+17.12	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions	partitions	guided	Compare constant predicates with pruning at execution time
 17.12	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
 17.12	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Verify corrected estimates for common combinations
 17.12	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups
@@ -308,7 +311,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
 18.7	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
 18.7	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
-18.7	ddl-partitioning-declarative			3	parent scans and partition keys	tables	tables	guided	Locate rows after inserting through a partitioned root
+18.7	catalog-pg-partitioned-table			3	relation OIDs and catalog joins	partitions	partitions	guided	Identify each partition strategy, key and default
+18.7	term/sql-altertable/description/b9bb8ae903f9d037			3	range bounds and default partitions	partitions	partitions	guided	Clear conflicting default rows before attaching a staged range
+18.7	term/sql-altertable/description/fa1defdad3eabff1			3	parent scans and table identity	partitions	partitions	guided	Detach a range without losing the original archive or its rows
+18.7	ddl-partitioning-declarative			3	parent scans and partition keys	tables partitions	tables	guided	Locate rows after inserting through a partitioned root
 18.7	sql-createforeigntable			3	foreign servers and column types	tables	tables	guided	Map the requested source and verify reads and writes
 18.7	ddl-constraints-check-constraints			3	UPDATE and ALTER TABLE	stock-floor capacity-null orders	stock-floor	guided	Show how a nullable expression affects enforcement
 18.7	ddl-constraints-exclusion			3	range operators and GiST	dock-exclusion quay-overlap match-modeling orders	dock-exclusion	guided	Prove concurrent overlapping bookings cannot commit
@@ -321,9 +327,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-depend			3	foreign keys and views	drop-chain orders	orders	guided	Trace view dependencies and demonstrate a reversible cascade
 18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 18.7	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
-18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
+18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
 18.7	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
-18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof	events	missing	Verify on 18.7 — Demonstrate safe retention with concurrent writes
+18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions	partitions	guided	Verify safe retention under concurrent writes
 18.7	dml-returning			3	mutation predicates	debt-receipts consume-queue	debt-receipts	guided	Reconcile returned and persisted rows after rollback
 18.7	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
 18.7	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
@@ -473,7 +479,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	storage-toast			6	variable-length types	toast-map	toast-map	guided	Link overflow relations to their owning heap
 18.7	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
 18.7	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
-18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months	prune-months	explained	Separate planning and execution pruning
+18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions	partitions	guided	Compare constant predicates with pruning at execution time
 18.7	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
 18.7	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Retest on 18.7 — Verify corrected estimates for common combinations
 18.7	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups

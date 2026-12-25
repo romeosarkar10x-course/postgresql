@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 568)
+        self.assertEqual(len(courses), 569)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -122,6 +122,17 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(row["section"], "3")
                 self.assertIn(row["status"], ("guided", "passed"))
 
+    def test_partition_scope(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            topics = {r["id"]: r for r in reviews if r["version"] == version and r["exercise"] == "partitions"}
+            self.assertEqual(set(topics), {"catalog-pg-partitioned-table", "ddl-partitioning-declarative-maintenance",
+                                           "term/sql-altertable/description/b9bb8ae903f9d037",
+                                           "term/sql-altertable/description/fa1defdad3eabff1", "ddl-partition-pruning"})
+            for key, row in topics.items():
+                self.assertEqual(row["section"], "7" if key == "ddl-partition-pruning" else "3")
+                self.assertIn(row["status"], ("guided", "passed"))
+
     def test_order_model_scope(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
@@ -140,7 +151,7 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 177)
+        self.assertEqual(len(primary), 176)
         self.assertEqual(reviewed["app-psql"]["exercise"], "psql")
         for row in primary:
             if row["status"] == "passed":  # Independent evidence checked by ledger.load().

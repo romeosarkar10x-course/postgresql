@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 568 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 569 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -86,7 +86,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [ ] Compare ordinary, temporary, unlogged, inherited, partitioned and foreign tables. Test range, list and hash
       routing, default partitions, attach, detach and pruning. Check view updates, materialized refresh and
       dependencies. The [table lab](fieldwork/tables.md) compares all six designs across sessions and restarts on both
-      pins. Detailed partition and view checks remain open.
+      pins. The [partition lab](fieldwork/partitions.md) checks routing, cutover and pruning on both pins. View checks
+      remain open.
 - [ ] Turn the SQL reference inventory into executable success and failure cases. Include lexical rules, quoting,
       precedence, three-valued logic, subqueries, joins, LATERAL, set and bag operations, grouping sets, window frames,
       recursive queries, cycle detection, data-changing CTEs, MERGE, upserts, RETURNING, cursors and COPY.

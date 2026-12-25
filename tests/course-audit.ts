@@ -123,6 +123,10 @@ const terminal = {
         "Compare storage, visibility and recovery across six table designs",
         "Two sessions, clean restart, crash recovery, inherited and partitioned scans and socket-based foreign reads and writes on both releases (tests/tables.sh)",
     ],
+    partitions: [
+        "Rotate a range partition, route list and hash keys and verify partition pruning",
+        "Table identity, archived and displaced rows, default and boundary routing, hash remainders and executed scans with pruning off and on across both releases (tests/partitions.sh)",
+    ],
     orders: [
         "Design order snapshots, cap competing refunds, exclude overlapping prices and trace a cascading drop",
         "DDL, changed NULL and price rules, deferred checks, view dependencies and two-client price and refund races with commit and rollback on both releases (tests/orders.sh)",
