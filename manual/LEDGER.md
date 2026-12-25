@@ -93,7 +93,7 @@ and replay. The checker verifies record consistency and files only.
 ## Update a release
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
-   `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 682 additions, 391
+   `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 684 additions, 392
    removals and 494 changed rows, including numbering and anchor changes. Check prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

@@ -9,8 +9,8 @@ import unittest
 class VariantsTest(unittest.TestCase):
     def test_variants(self):
         for version, counts in [
-            ("17.12", dict(synopsis=1193, term=2438, alternative=1532, platform=926)),
-            ("18.7", dict(synopsis=1198, term=2501, alternative=1581, platform=910)),
+            ("17.12", dict(synopsis=1193, term=2438, alternative=1591, platform=926)),
+            ("18.7", dict(synopsis=1198, term=2501, alternative=1640, platform=910)),
         ]:
             with self.subTest(version=version):
                 directory = Path(__file__).parent
@@ -52,6 +52,16 @@ class VariantsTest(unittest.TestCase):
                     "ALTER TABLE [ IF EXISTS ] name ↵ SET SCHEMA new_schema",
                     "where action is one of: ↵ ADD [ COLUMN ]",
                     "term\t\t-a | --echo-all\tapp-psql.html#APP-PSQL-OPTION-ECHO-ALL",
+                    "alternative\tWORK | TRANSACTION\tOptional key words. They have no effect.",
+                    "alternative\tPROCEDURAL\tThis is a noise word.",
+                    "alternative\t\tThe key word ROW is optional when there is more than one expression",
+                    "alternative\t\tThe types decimal and numeric are equivalent.",
+                    "alternative\tfunction_name\tIn the syntax of CREATE TRIGGER, the keywords FUNCTION "
+                    "and PROCEDURE are equivalent",
+                    "alternative\tUPDATE MY_TABLE SET A = 5;\tcan equivalently be written as: ↵ "
+                    "uPDaTE my_TabLE SeT a = 5;",
+                    'alternative\tSELECT a < b COLLATE "de_DE" FROM test1;\tor equivalently ↵ '
+                    'SELECT a COLLATE "de_DE" < b FROM test1;',
                     "alternative\tTEMP\tAlternative spelling for TEMPORARY.",
                     "platform\thostssl\tTo make use of this option the server must be built with SSL support.",
                     "synopsis\tOn Microsoft Windows, also:\tpg_ctl register",

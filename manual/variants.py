@@ -24,10 +24,15 @@ PLATFORM = re.compile(
 QUALIFICATION = re.compile(r"\b(?:(?:available|supported) (?:on|if|when)|requires?|only)\b", re.I)
 ALTERNATIVE = re.compile(
     r"\b(?:synonyms?|alias(?:es)?|alternative(?:ly)?|shorthand|abbreviat\w*|spelling\w*|"
-    r"(?:another|other|equivalent|short|long|older|obsolete|nonstandard) (?:form|syntax)|"
+    r"(?:another|other|equivalent|short|long|older|obsolete|non-?standard) (?:form|syntax)|"
     r"(?:can|may|could) (?:also |optionally )?(?:be )?(?:written|specified|omitted|used instead)|"
     r"(?:also|still) (?:accept\w*|allow\w*|supported|valid)|"
-    r"(?:same|equivalent) (?:as|to)|instead of|backward compatibility|optional keyword)\b", re.I)
+    r"(?:same|equivalent) (?:as|to)|instead of|backward compatibility|"
+    r"optional key ?words?|noise words?|allows? it to be omitted|"
+    r"key ?words? (?:\w+ )?(?:is|are) (?:usually )?(?:optional|ignored|unnecessary|allowed for SQL conformance)|"
+    r"(?:words|names|types|keywords) \w+ and \w+ are equivalent|are always equivalent|"
+    r"are equivalent(?=:)|equivalent standard SQL command|or,? equivalently|"
+    r"can (?:also write|equivalently be written))\b", re.I)
 
 
 def synopsis(node):
@@ -116,8 +121,15 @@ def variants(directory, version):
                 else:
                     example = ""
                     if (child.tag.endswith("}p") and i + 1 < len(node)
-                            and node[i + 1].tag.endswith("}pre") and label(child).endswith(":")):
-                        example = " ↵ " + label(node[i + 1])
+                            and node[i + 1].tag.endswith("}pre")):
+                        text = label(child)
+                        # A short comparison can sit between two SQL examples.
+                        if (text in {"or equivalently", "can equivalently be written as:"}
+                                and i and node[i - 1].tag.endswith("}pre")):
+                            walk(child, parent, target, label(node[i - 1]), " ↵ " + label(node[i + 1]))
+                            continue
+                        if text.endswith(":"):
+                            example = " ↵ " + label(node[i + 1])
                     walk(child, parent, target, context, example)
 
         walk(root.getroot(), page_id, page_link)
