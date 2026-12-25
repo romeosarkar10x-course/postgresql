@@ -22,7 +22,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | authentication | psql)
+    settings | roles | orders | tables | partitions | views | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -139,7 +139,10 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | reference | authentication | psql)
+        if [ "$script" = reference ]; then
+            set -- --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
+        fi
         if [ "$script" = authentication ]; then
             set -- --mount "type=bind,src=$PWD/fieldwork/provider.pl,dst=/fieldwork/provider.pl,readonly" "$@"
         fi

@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 570 [course objectives](../audit/course.tsv) to 277 core entries on 17.12 and 278
+The [mappings](reviews.tsv) link all 571 [course objectives](../audit/course.tsv) to 281 core entries on 17.12 and 282
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -68,6 +68,10 @@ guided. Concurrent retention and pruning with runtime parameters remain open.
 
 The [view lab](../fieldwork/views.md) adds three guided entries per release for updating views, CREATE MATERIALIZED VIEW
 and DROP VIEW. It also exercises dependency tracking, nested check options and refresh with a reader holding a snapshot.
+
+The [SQL reference lab](../fieldwork/reference.md) adds four guided entries per release for SELECT, VALUES, identifiers
+and precedence. Each pin has 183 command IDs. The two [case files](../fieldwork/reference) match those commands by
+filename stem. Changing a case invalidates fingerprints for entries linked to the reference lab.
 
 Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to

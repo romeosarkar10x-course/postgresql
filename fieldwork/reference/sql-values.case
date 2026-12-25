@@ -1,0 +1,5 @@
+expect 'sorted duplicates' "VALUES (2,'B'),(1,'A'),(1,'A') ORDER BY 1" '1,A
+1,A
+2,B'
+reject 'unequal widths' 42601 'VALUES (1),(2,3)'
+reject 'incompatible column' 42804 'VALUES (true),(1)'

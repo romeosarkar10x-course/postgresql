@@ -123,6 +123,10 @@ const terminal = {
         "Compare storage, visibility and recovery across six table designs",
         "Two sessions, clean restart, crash recovery, inherited and partitioned scans and socket-based foreign reads and writes on both releases (tests/tables.sh)",
     ],
+    reference: [
+        "Predict SELECT and VALUES results and report the largest load per dock",
+        "Exact CSV, misuse SQLSTATEs, changed ties and empty docks, alternative and rejected reports on both releases (tests/reference.sh)",
+    ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",
         "Nested check options, base writes, stale and refreshed snapshots, lock conflict and reversible dependency cascades on both releases (tests/views.sh)",

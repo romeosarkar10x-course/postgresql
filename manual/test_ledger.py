@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 570)
+        self.assertEqual(len(courses), 571)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -29,6 +29,19 @@ class ReleaseTest(unittest.TestCase):
         for damaged in (rows[1:], [rows[1], *rows[1:]]):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
+
+    def test_part_vi_commands(self):
+        fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/reference").glob("*.case")}
+        self.assertTrue({"sql-select", "sql-values"} <= fixtures)
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            commands = {key for key, entry in entries.items() if entry["kind"] == "command"}
+            self.assertEqual(len(commands), 183)
+            self.assertTrue(fixtures <= commands, fixtures - commands)
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["id"] in commands
+                      and "reference" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(fixtures, mapped)
 
     def test_part_vi_programs(self):
         reviews = {(r["version"], r["id"]): r for r in
@@ -255,6 +268,20 @@ class ReviewTest(unittest.TestCase):
                     dict(status="passed", missing_skill="", reviewer="A", evidence="absent")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.expand(self.mapping | bad)
+
+    def test_reference_case_fingerprint(self):
+        self.courses["task"]["check_source"] = "fieldwork/reference.sh"
+        folder = self.root / "fieldwork/reference"
+        folder.mkdir(parents=True)
+        (folder.parent / "reference.sh").write_bytes(b"runner")
+        (folder / "sql-select.case").write_bytes(b"select")
+        case = folder / "sql-values.case"
+        case.write_bytes(b"values")
+        original = self.expand(self.mapping)[0]["fingerprint"]
+        case.write_bytes(b"changed")
+        self.assertNotEqual(self.expand(self.mapping)[0]["fingerprint"], original)
+        case.unlink()
+        self.assertNotEqual(self.expand(self.mapping)[0]["fingerprint"], original)
 
     def test_reopen(self):
         mapping = self.mapping | dict(status="passed", evidence="audit/passes/review.json",

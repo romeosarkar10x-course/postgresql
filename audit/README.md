@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-26 the course has **570 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-26 the course has **571 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -15,6 +15,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Cluster initialization](../tests/initialize.sh) tested two settings profiles, a changed CSV layout, an alternative load and rejected submissions on both releases.                                                                            |
 | scripted  |   1 | [Authentication](../tests/authentication.sh) tested peer maps, ordered rules, TLS, SCRAM expiry, rotated certificates and [provider failures](../fieldwork/providers.md) on both releases.                                                     |
 | scripted  |   1 | [Table kinds](../tests/tables.sh) verified session visibility, clean and immediate restarts, inherited and partitioned scans and foreign writes on both releases.                                                                              |
+| scripted  |   1 | [SQL reference](../tests/reference.sh) checked SELECT and VALUES results and SQLSTATEs, alternative reports and incorrect submissions on both releases.                                                                                        |
 | scripted  |   1 | [Views](../tests/views.sh) verified nested check options, stale and refreshed rows with a concurrent reader and reversible dependency cascades on both releases.                                                                               |
 | scripted  |   1 | [Partitions](../tests/partitions.sh) tested default conflicts, row preservation, attachment, detachment, range, list and hash routing and actual scans with and without pruning on both releases.                                              |
 | scripted  |   1 | [Order modeling](../tests/orders.sh) tested both receipt policies, a reversible cascade, competing prices and refunds, alternative solutions and rejection of an unlocked refund function on both releases.                                    |
@@ -96,7 +97,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 570 objectives by the evidence still needed. Use the
+The `next_review` column groups the 571 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -106,7 +107,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 21 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 22 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -154,7 +155,8 @@ Cache the [Debian packages](../fieldwork/operations.md#install-postgresql-packag
 Follow the [build setup](../fieldwork/operations.md#build-postgresql-from-source) and run
 `sh tests/source-build.sh /tmp/course-manual` for both source archives.
 
-Run `sh tests/tables.sh` for [table kinds](../fieldwork/tables.md), `sh tests/partitions.sh` for
+Run `sh tests/reference.sh` for [SELECT and VALUES](../fieldwork/reference.md) with both pinned images cached. Run
+`sh tests/tables.sh` for [table kinds](../fieldwork/tables.md), `sh tests/partitions.sh` for
 [partitioning](../fieldwork/partitions.md), `sh tests/views.sh` for [views](../fieldwork/views.md) and
 `sh tests/orders.sh` for [order modeling](../fieldwork/orders.md) with both pinned images cached. Run
 `sh tests/authentication.sh` for [local authentication](../fieldwork/operations.md#authenticate-local-clients). Run

@@ -1,0 +1,73 @@
+case "$site" in
+    harbour)
+        peak=5
+        rows='(1,10,5),(2,10,5),(3,20,2),(4,NULL,9)'
+        result='10,1,5
+20,3,2
+30,NULL,NULL'
+        ;;
+    depot)
+        peak=8
+        rows='(1,10,5),(2,10,8),(3,30,4),(4,NULL,7),(5,30,4)'
+        result='10,2,8
+20,NULL,NULL
+30,3,4'
+        ;;
+    *) exit 2 ;;
+esac
+sql "CREATE TABLE docks(dock int PRIMARY KEY);
+    INSERT INTO docks VALUES (10),(20),(30);
+    CREATE TABLE loads(id int PRIMARY KEY, dock int REFERENCES docks, units int NOT NULL);
+    INSERT INTO loads VALUES $rows"
+
+expect 'fold and quote' "SELECT /* outer /* inner */ end */ Foo, \"Foo\", 'O''Neil'
+    FROM (VALUES (1,2)) AS t(foo,\"Foo\")" "1,2,O'Neil"
+reject 'lost case' 42703 'SELECT Foo FROM (VALUES (2)) t("Foo")'
+expect 'precedence' 'SELECT 2+3*4,(2+3)*4,true OR false AND false,(true OR false) AND false' '14,20,t,f'
+expect 'unknown membership' 'SELECT false AND NULL,true OR NULL,NOT NULL,
+    40 NOT IN (SELECT dock FROM loads),NOT EXISTS (SELECT FROM loads WHERE dock=40)' 'f,t,NULL,NULL,t'
+reject 'nonboolean predicate' 42804 'SELECT * FROM loads WHERE units'
+expect 'scalar' 'SELECT (SELECT id FROM loads WHERE dock=40),(SELECT max(units) FROM loads WHERE dock=10)' "NULL,$peak"
+reject 'multiple scalar rows' 21000 'SELECT (SELECT id FROM loads WHERE dock=10)'
+reject 'ambiguous join' 42702 'SELECT dock FROM docks d JOIN loads l ON d.dock=l.dock'
+reject 'missing lateral' 42P01 'SELECT * FROM docks d CROSS JOIN (SELECT id FROM loads WHERE dock=d.dock) x'
+expect 'outer lateral' 'SELECT d.dock,x.id,x.units FROM docks d LEFT JOIN LATERAL
+    (SELECT id,units FROM loads WHERE dock=d.dock ORDER BY units DESC,id LIMIT 1) x ON true
+    ORDER BY d.dock' "$result"
+
+expect 'sets and bags' 'WITH a(x) AS (VALUES (1),(1),(1),(2)), b(x) AS (VALUES (1),(1),(3))
+    SELECT (SELECT count(*) FROM (TABLE a UNION TABLE b) s),
+           (SELECT count(*) FROM (TABLE a UNION ALL TABLE b) s),
+           (SELECT count(*) FROM (TABLE a INTERSECT TABLE b) s),
+           (SELECT count(*) FROM (TABLE a INTERSECT ALL TABLE b) s),
+           (SELECT count(*) FROM (TABLE a EXCEPT TABLE b) s),
+           (SELECT count(*) FROM (TABLE a EXCEPT ALL TABLE b) s)' '3,7,1,2,1,2'
+reject 'union width' 42601 'SELECT 1 UNION SELECT 1,2'
+expect 'subtotal flags' 'SELECT dock,grouping(dock),sum(units)
+    FROM (VALUES (10,5),(10,5),(NULL,9)) l(dock,units)
+    GROUP BY GROUPING SETS ((dock),()) ORDER BY grouping(dock),dock' '10,0,10
+NULL,0,9
+NULL,1,19'
+reject 'ungrouped id' 42803 'SELECT id,sum(units) FROM loads GROUP BY GROUPING SETS ((dock),())'
+expect 'peer frames' 'SELECT id,
+    sum(units) OVER (ORDER BY units,id ROWS UNBOUNDED PRECEDING),
+    sum(units) OVER (ORDER BY units RANGE UNBOUNDED PRECEDING),
+    sum(units) OVER (ORDER BY units GROUPS BETWEEN 1 PRECEDING AND CURRENT ROW)
+    FROM (VALUES (1,2),(2,5),(3,5),(4,9)) l(id,units) ORDER BY id' '1,2,2,2
+2,7,12,12
+3,12,12,12
+4,21,21,19'
+reject 'window in filter' 42P20 'SELECT id FROM loads WHERE row_number() OVER ()=1'
+expect 'cycle marks' 'WITH RECURSIVE edges(src,dst) AS (VALUES (1,2),(2,3),(3,2)),
+    walk(node,depth) AS (SELECT 1,0 UNION ALL
+        SELECT dst,depth+1 FROM walk JOIN edges ON src=node)
+    CYCLE node SET looped USING path
+    SELECT depth,node,looped,cardinality(path) FROM walk ORDER BY depth' '0,1,f,1
+1,2,f,2
+2,3,f,3
+3,2,t,4'
+reject 'recursive self join' 42P19 'WITH RECURSIVE walk(n) AS
+    (SELECT 1 UNION ALL SELECT a.n FROM walk a JOIN walk b USING(n)) TABLE walk'
+
+PGOPTIONS="$PGOPTIONS -c default_transaction_read_only=on" psql -Xqt --csv -P null=NULL -v ON_ERROR_STOP=1 -f /answer.sql > "$work/actual"
+compare_rows 'submitted report' "$result"

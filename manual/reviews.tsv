@@ -86,7 +86,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
 17.12	functions-json			3	jsonb extraction	json-presence patch-dispatch	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
 17.12	functions-like			3	string literals	venue-initials	venue-initials	guided	Escape wildcard characters in a literal prefix
-17.12	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity	dispatch-brackets	guided	Derive three-valued results with explicit grouping
+17.12	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity reference	dispatch-brackets	guided	Derive three-valued results with explicit grouping
 17.12	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
 17.12	functions-net			3	inet and cidr	network-blocks network-edges	network-blocks	guided	Check host and subnet boundaries for both address families
 17.12	functions-nullif			3	numeric division	safe-ratios missing-baseline account-share	safe-ratios	guided	Protect zero denominators without masking valid zeros
@@ -104,19 +104,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
 17.12	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
 17.12	queries-group			3	group keys and aggregate functions	reconcile-lines repeat-buyers district-diversity equal-instalments buyer-floor weighted-basket port-course-leader	reconcile-lines	guided	Compare pre-group filters with HAVING on duplicated facts
-17.12	queries-grouping-sets			3	GROUP BY	anonymous-subtotal district-levels separate-margins seat-cube	anonymous-subtotal	guided	Use grouping flags to distinguish source NULLs from subtotals
-17.12	queries-join			3	table keys and NULL	the-empty-stall the-extra-receipts payout-sheet second-port neighbors seat-revenue refund-addresses buyer-register district-contacts counter-checklist pending-slots folded-checks unequal-books parallel-orders handover-slots venue-ancestors related-events state-matrix available-neighbors audit-triangle trading-pairs seat-headroom tag-conversion match-joins match-mixed refund-repair	the-empty-stall	guided	Predict multiplicity through chained outer joins and repair a fanout error
-17.12	queries-lateral			3	correlated subqueries	batch-manifests first-return nearest-offer clinic-matching	batch-manifests	guided	Keep unmatched outer rows and break inner ties deterministically
+17.12	queries-grouping-sets			3	GROUP BY	anonymous-subtotal district-levels separate-margins seat-cube reference	anonymous-subtotal	guided	Use grouping flags to distinguish source NULLs from subtotals
+17.12	queries-join			3	table keys and NULL	the-empty-stall the-extra-receipts payout-sheet second-port neighbors seat-revenue refund-addresses buyer-register district-contacts counter-checklist pending-slots folded-checks unequal-books parallel-orders handover-slots venue-ancestors related-events state-matrix available-neighbors audit-triangle trading-pairs seat-headroom tag-conversion match-joins match-mixed refund-repair reference	the-empty-stall	guided	Predict multiplicity through chained outer joins and repair a fanout error
+17.12	queries-lateral			3	correlated subqueries	batch-manifests first-return nearest-offer clinic-matching reference	batch-manifests	guided	Keep unmatched outer rows and break inner ties deterministically
 17.12	queries-limit			3	ORDER BY	receipt-window shared-cutoff page-lookahead port-page-slice	receipt-window	guided	Contrast ties, offsets and lookahead on unstable input
 17.12	queries-order			3	comparison predicates	unassigned-first priority-list queue-buckets mixed-cursor reverse-cursor nullable-cursor port-plan-order	unassigned-first	guided	Reverse a mixed order including explicit NULL placement
 17.12	queries-tablefunctions			3	set-returning functions	pickup-sequence tag-position tag-containment	pickup-sequence	guided	Preserve ordinality through repeated values
-17.12	queries-union			3	SELECT and duplicates	paired-vouchers event-union both-events incident-feed event-journal common-prices unclaimed-lines exclusive-ledgers port-sold-minus-held	paired-vouchers	guided	Compare default and ALL multiplicities on repeated rows
+17.12	queries-union			3	SELECT and duplicates	paired-vouchers event-union both-events incident-feed event-journal common-prices unclaimed-lines exclusive-ledgers port-sold-minus-held reference	paired-vouchers	guided	Compare default and ALL multiplicities on repeated rows
 17.12	queries-values			3	row constructors	manual-rates	manual-rates	guided	Resolve mixed literal types and name all output columns
 17.12	queries-where			3	comparison predicates	march-boundary quiet-band	march-boundary	guided	Verify interval endpoints and NULL rejection
 17.12	queries-with-cte-materialization			3	WITH and EXPLAIN	shared-sales inline-endpoints	shared-sales	guided	Check pushdown and repeated evaluation in actual plans
-17.12	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
+17.12	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced reference	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
 17.12	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty	archive-debt	guided	Pass modified rows between statements without relying on execution order
-17.12	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
+17.12	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain reference	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
 17.12	queries-with-search			3	recursive CTEs	venue-queue	venue-queue	guided	Distinguish traversal ordering from execution order
 17.12	queries-with-select			3	joins and aggregation	repair-line-credit arrival-cohorts month-retention market-fallback district-shortfall district-exposure	repair-line-credit	guided	Prove each intermediate result has the intended grain
 17.12	rangetypes-discrete			3	inclusive bounds	range-canonical	range-canonical	guided	Compare canonical integer ranges with continuous ranges
@@ -137,13 +137,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
 17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 17.12	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
-17.12	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price	peer-average	guided	Handle empty results and diagnose multiple-row failures
-17.12	sql-syntax-strings			3	SELECT expressions	clerks-stamp	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
+17.12	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
+17.12	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
+17.12	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
+17.12	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
+17.12	sql-precedence			3	arithmetic and Boolean expressions	reference	reference	guided	Parenthesize arithmetic and Boolean operators to change the result
+17.12	sql-syntax-strings			3	SELECT expressions	clerks-stamp reference	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
 17.12	sql-syntax-type-casts			3	numeric types	price-normalization wide-crates	price-normalization	guided	Locate overflow before a final cast
 17.12	sql-update/parameters			3	UPDATE FROM	delta-shipment opening-count restock-transfer rebase-queue stock-swap stage-trim smallest-debt equalize-bins	delta-shipment	guided	Avoid indeterminate updates when several rows match
 17.12	sqljson-query-functions			3	JSON path	json-scalar json-predicate	json-scalar	guided	Demonstrate separate empty and error policies
 17.12	syntax-aggregates			3	GROUP BY	receipt-mix anonymous-orders ordered-bag capture-share refund-ledger attempt-trail district-catalog dispatch-pivot tag-cash venue-statements port-capture-list	receipt-mix	guided	Verify input ordering, DISTINCT and FILTER with duplicate and absent rows
-17.12	syntax-window-functions			3	window ordering	two-arrivals running-balance three-slip-mean trailing-day other-seats prior-batches sales-contribution district-threshold capture-waterfall warehouse-fifo running-quota	two-arrivals	guided	Compare ROWS, RANGE, GROUPS and exclusion with peers
+17.12	syntax-window-functions			3	window ordering	two-arrivals running-balance three-slip-mean trailing-day other-seats prior-batches sales-contribution district-threshold capture-waterfall warehouse-fifo running-quota reference	two-arrivals	guided	Compare ROWS, RANGE, GROUPS and exclusion with peers
 17.12	tutorial-window			3	ORDER BY	first-three	first-three	guided	Explain peer groups and compare window frames
 17.12	indexes-bitmap-scans			4	EXPLAIN	bitmap-recheck bitmap-order	bitmap-recheck	explained	Distinguish lossy rechecks from lost index order
 17.12	indexes-examine			4	EXPLAIN ANALYZE	benchmark index-retirement	benchmark	guided	Compare representative workloads before retiring an index
@@ -360,7 +364,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
 18.7	functions-json			3	jsonb extraction	json-presence patch-dispatch	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
 18.7	functions-like			3	string literals	venue-initials	venue-initials	guided	Escape wildcard characters in a literal prefix
-18.7	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity	dispatch-brackets	guided	Derive three-valued results with explicit grouping
+18.7	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity reference	dispatch-brackets	guided	Derive three-valued results with explicit grouping
 18.7	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
 18.7	functions-net			3	inet and cidr	network-blocks network-edges	network-blocks	guided	Check host and subnet boundaries for both address families
 18.7	functions-nullif			3	numeric division	safe-ratios missing-baseline account-share	safe-ratios	guided	Protect zero denominators without masking valid zeros
@@ -378,19 +382,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
 18.7	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
 18.7	queries-group			3	group keys and aggregate functions	reconcile-lines repeat-buyers district-diversity equal-instalments buyer-floor weighted-basket port-course-leader	reconcile-lines	guided	Compare pre-group filters with HAVING on duplicated facts
-18.7	queries-grouping-sets			3	GROUP BY	anonymous-subtotal district-levels separate-margins seat-cube	anonymous-subtotal	guided	Use grouping flags to distinguish source NULLs from subtotals
-18.7	queries-join			3	table keys and NULL	the-empty-stall the-extra-receipts payout-sheet second-port neighbors seat-revenue refund-addresses buyer-register district-contacts counter-checklist pending-slots folded-checks unequal-books parallel-orders handover-slots venue-ancestors related-events state-matrix available-neighbors audit-triangle trading-pairs seat-headroom tag-conversion match-joins match-mixed refund-repair	the-empty-stall	guided	Predict multiplicity through chained outer joins and repair a fanout error
-18.7	queries-lateral			3	correlated subqueries	batch-manifests first-return nearest-offer clinic-matching	batch-manifests	guided	Keep unmatched outer rows and break inner ties deterministically
+18.7	queries-grouping-sets			3	GROUP BY	anonymous-subtotal district-levels separate-margins seat-cube reference	anonymous-subtotal	guided	Use grouping flags to distinguish source NULLs from subtotals
+18.7	queries-join			3	table keys and NULL	the-empty-stall the-extra-receipts payout-sheet second-port neighbors seat-revenue refund-addresses buyer-register district-contacts counter-checklist pending-slots folded-checks unequal-books parallel-orders handover-slots venue-ancestors related-events state-matrix available-neighbors audit-triangle trading-pairs seat-headroom tag-conversion match-joins match-mixed refund-repair reference	the-empty-stall	guided	Predict multiplicity through chained outer joins and repair a fanout error
+18.7	queries-lateral			3	correlated subqueries	batch-manifests first-return nearest-offer clinic-matching reference	batch-manifests	guided	Keep unmatched outer rows and break inner ties deterministically
 18.7	queries-limit			3	ORDER BY	receipt-window shared-cutoff page-lookahead port-page-slice	receipt-window	guided	Contrast ties, offsets and lookahead on unstable input
 18.7	queries-order			3	comparison predicates	unassigned-first priority-list queue-buckets mixed-cursor reverse-cursor nullable-cursor port-plan-order	unassigned-first	guided	Reverse a mixed order including explicit NULL placement
 18.7	queries-tablefunctions			3	set-returning functions	pickup-sequence tag-position tag-containment	pickup-sequence	guided	Preserve ordinality through repeated values
-18.7	queries-union			3	SELECT and duplicates	paired-vouchers event-union both-events incident-feed event-journal common-prices unclaimed-lines exclusive-ledgers port-sold-minus-held	paired-vouchers	guided	Compare default and ALL multiplicities on repeated rows
+18.7	queries-union			3	SELECT and duplicates	paired-vouchers event-union both-events incident-feed event-journal common-prices unclaimed-lines exclusive-ledgers port-sold-minus-held reference	paired-vouchers	guided	Compare default and ALL multiplicities on repeated rows
 18.7	queries-values			3	row constructors	manual-rates	manual-rates	guided	Resolve mixed literal types and name all output columns
 18.7	queries-where			3	comparison predicates	march-boundary quiet-band	march-boundary	guided	Retest on 18.7 — Verify interval endpoints and NULL rejection
 18.7	queries-with-cte-materialization			3	WITH and EXPLAIN	shared-sales inline-endpoints	shared-sales	guided	Check pushdown and repeated evaluation in actual plans
-18.7	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
+18.7	queries-with-cycle			3	recursive CTEs	cycle-inspector port-return-network match-advanced reference	cycle-inspector	guided	Explain cycle marks and path-sensitive duplicates
 18.7	queries-with-modifying			3	RETURNING and transactions	archive-debt replace-manifest split-bins replay-credit library-amnesty	archive-debt	guided	Pass modified rows between statements without relying on execution order
-18.7	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
+18.7	queries-with-recursive			3	UNION ALL and joins	parts-explosion venue-tree venue-breadcrumbs venue-closure nearest-stage branch-capacity fixed-checkout venue-route venue-draw parcel-rounds flight-chain reference	parts-explosion	guided	Prove termination and reconcile multiple paths to a node
 18.7	queries-with-search			3	recursive CTEs	venue-queue	venue-queue	guided	Distinguish traversal ordering from execution order
 18.7	queries-with-select			3	joins and aggregation	repair-line-credit arrival-cohorts month-retention market-fallback district-shortfall district-exposure	repair-line-credit	guided	Prove each intermediate result has the intended grain
 18.7	rangetypes-discrete			3	inclusive bounds	range-canonical	range-canonical	guided	Compare canonical integer ranges with continuous ranges
@@ -411,13 +415,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-on-conflict			3	unique indexes	stock-import cargo-ingest raise-records restore-audit replay-delivery match-writes	stock-import	guided	Reject stale revisions and verify replay under concurrent inserts
 18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
-18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price	peer-average	guided	Handle empty results and diagnose multiple-row failures
-18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
+18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
+18.7	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
+18.7	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
+18.7	sql-syntax-identifiers			3	column aliases	reference	reference	guided	Distinguish case folding from quoted lookup
+18.7	sql-precedence			3	arithmetic and Boolean expressions	reference	reference	guided	Parenthesize arithmetic and Boolean operators to change the result
+18.7	sql-syntax-strings			3	SELECT expressions	clerks-stamp reference	clerks-stamp	guided	Quote embedded apostrophes without changing the resulting text
 18.7	sql-syntax-type-casts			3	numeric types	price-normalization wide-crates	price-normalization	guided	Locate overflow before a final cast
 18.7	sql-update/parameters			3	UPDATE FROM	delta-shipment opening-count restock-transfer rebase-queue stock-swap stage-trim smallest-debt equalize-bins	delta-shipment	guided	Avoid indeterminate updates when several rows match
 18.7	sqljson-query-functions			3	JSON path	json-scalar json-predicate	json-scalar	guided	Demonstrate separate empty and error policies
 18.7	syntax-aggregates			3	GROUP BY	receipt-mix anonymous-orders ordered-bag capture-share refund-ledger attempt-trail district-catalog dispatch-pivot tag-cash venue-statements port-capture-list	receipt-mix	guided	Retest on 18.7 — Verify input ordering, DISTINCT and FILTER with duplicate and absent rows
-18.7	syntax-window-functions			3	window ordering	two-arrivals running-balance three-slip-mean trailing-day other-seats prior-batches sales-contribution district-threshold capture-waterfall warehouse-fifo running-quota	two-arrivals	guided	Compare ROWS, RANGE, GROUPS and exclusion with peers
+18.7	syntax-window-functions			3	window ordering	two-arrivals running-balance three-slip-mean trailing-day other-seats prior-batches sales-contribution district-threshold capture-waterfall warehouse-fifo running-quota reference	two-arrivals	guided	Compare ROWS, RANGE, GROUPS and exclusion with peers
 18.7	tutorial-window			3	ORDER BY	first-three	first-three	guided	Explain peer groups and compare window frames
 18.7	indexes-bitmap-scans			4	EXPLAIN	bitmap-recheck bitmap-order	bitmap-recheck	explained	Distinguish lossy rechecks from lost index order
 18.7	indexes-examine			4	EXPLAIN ANALYZE	benchmark index-retirement	benchmark	missing	Verify on 18.7 — Compare representative workloads before retiring an index

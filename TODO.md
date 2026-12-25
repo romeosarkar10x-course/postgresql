@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 570 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 571 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -91,7 +91,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       on both pins.
 - [ ] Turn the SQL reference inventory into executable success and failure cases. Include lexical rules, quoting,
       precedence, three-valued logic, subqueries, joins, LATERAL, set and bag operations, grouping sets, window frames,
-      recursive queries, cycle detection, data-changing CTEs, MERGE, upserts, RETURNING, cursors and COPY.
+      recursive queries, cycle detection, data-changing CTEs, MERGE, upserts, RETURNING, cursors and COPY. The
+      [SQL reference lab](fieldwork/reference.md) checks SELECT and VALUES on both releases, covering 2 of 183 command
+      IDs per release.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.

@@ -1,0 +1,52 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+sed -n "/^cat > harbour-reference.sql << 'SQL'$/,/^SQL$/p" fieldwork/reference.md | sed '1d;$d' > "$scratch/example"
+cat > "$scratch/alternative" << 'SQL'
+SELECT DISTINCT ON (dock) dock, id, units
+FROM docks LEFT JOIN loads USING (dock)
+ORDER BY dock, units DESC, id;
+SQL
+sed 's/id ASC/id DESC/' "$scratch/example" > "$scratch/tie"
+sed 's/LEFT JOIN/INNER JOIN/' "$scratch/example" > "$scratch/inner"
+sed "s/winner.id/coalesce(winner.id::text,'')/" "$scratch/example" > "$scratch/empty"
+sed 's/ORDER BY d.dock;/ORDER BY d.dock DESC;/' "$scratch/example" > "$scratch/order"
+printf '%s\n' 'DELETE FROM loads WHERE dock IS NULL;' > "$scratch/write"
+cat "$scratch/example" >> "$scratch/write"
+
+run() {
+    status=0
+    ./fieldwork/run.sh reference "$release" "$1" "$scratch/$2" > "$scratch/log" 2>&1 || status=$?
+    echo "$release $1 $2 exit $status"
+    name=$(sed -n 's/^Fieldwork container //p' "$scratch/log")
+    remaining=$(docker ps -aq --filter "name=^/$name$")
+    [ -n "$name" ] && [ -z "$remaining" ] || exit 1
+    if [ "$status" != "$3" ] || ! grep -Fq "$4" "$scratch/log"; then
+        cat "$scratch/log"
+        exit 1
+    fi
+    if [ "$status" = 0 ]; then
+        for fixture in fieldwork/reference/*.case; do
+            grep -Fxq "Checked $(basename "$fixture" .case)" "$scratch/log"
+        done
+        grep -Fxq 'multiple scalar rows rejected 21000' "$scratch/log"
+        grep -Fxq 'missing lateral rejected 42P01' "$scratch/log"
+        grep -Fxq '3,2,t,4' "$scratch/log"
+        grep -Fxq 'unequal widths rejected 42601' "$scratch/log"
+        grep -Fxq 'incompatible column rejected 42804' "$scratch/log"
+        grep -Fxq "Verified $release $1 reference." "$scratch/log"
+    fi
+}
+for release in 17.12 18.7; do
+    run harbour example 0 '10,1,5'
+    run harbour tie 1 '10,2,5'
+    run depot tie 1 '30,5,4'
+    run depot inner 1 'submitted report expected'
+    run depot empty 1 '20,,NULL'
+    run depot order 1 'submitted report expected'
+    run depot write 3 'read-only transaction'
+    run depot alternative 0 '30,3,4'
+    run depot example 0 '10,2,8'
+done
