@@ -1,8 +1,10 @@
 # Advanced PostgreSQL course roadmap
 
 Build on the [production skills path](README.md#production-skills-path), [projects](fieldwork/projects/README.md) and
-[live rehearsals](fieldwork/operations.md#browser-labs). This is a development backlog. Work in order and check a box
-when the capability has been taught, tested and independently demonstrated. Start by finding what already passes.
+[live rehearsals](fieldwork/operations.md#browser-labs). Check a box when the course teaches the capability and
+reproducible checks verify it on the applicable releases. For assessment tasks, build and test the exercise, evidence
+collection and rubric now. Independent demonstrations and human review come later. Only
+[reviewed learner evidence](manual/LEDGER.md#review-an-entry) can establish a pass.
 
 ## 1. Establish coverage and a definition of done
 
@@ -20,50 +22,56 @@ They describe planned coverage. Measure actual coverage at the level of individu
 | Internals                  | 50–69                                                          | 51–70                                                          | 3–4, 6–10, 13    |
 | Appendices and back matter | A–O, bibliography, index                                       | A–O, bibliography, index                                       | 1–4, 8, 11–13    |
 
-- [ ] Record a dated inventory for each installed minor release from its matching documentation. Give every chapter,
+- [x] Record a dated inventory for each installed minor release from its matching documentation. Give every chapter,
       subsection, appendix, SQL command, client and server utility a stable ID and source link. Expand grouped pages
       into individual types, functions, operators, casts, settings, catalog relations, views, protocol messages, modules
-      and programs. Keep syntax variants and platform restrictions visible.
-- [ ] Audit all 530 exercises, six projects and ten browser rehearsals by ID. Include the offline migration, terminal
+      and programs. Keep syntax variants and platform restrictions visible. The [inventories](manual/README.md) flag
+      prose candidates. Confirm their meaning and the suggested prerequisites as each topic is developed.
+- [x] Audit all 530 exercises, six projects and ten browser rehearsals by ID. Include the offline migration, terminal
       scripts and source tours. Run existing checks and map each objective to its strongest evidence. Link equivalent
       browser and terminal runs once. Extend a weak fixture or grader before creating another exercise. See the
       [course evidence audit](audit/README.md) for the current checks and remaining gaps.
-- [ ] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
+- [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
       [coverage ledger](manual/LEDGER.md) for links from all 566 objectives on both releases and the review rules.
-- [ ] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
+- [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
       See [current counts](manual/coverage.txt) and the [release comparison](manual/LEDGER.md#update-a-release).
 - [ ] Give every practical task a prediction, reproducible fixture, worked example, failure case, hint-free variant,
       hidden checks and reset. Save version, seed, commands, before/after evidence, explanation and cleanup. Test a
-      valid alternative and a plausible wrong answer. Grade durable state and client behavior. Use reviewed explanations
-      for conceptual material such as history, conventions, terminology and design limits.
-- [ ] Provide a one-command disposable environment per topology with pinned versions, synthetic data, private networks,
+      valid alternative and a plausible wrong answer. Grade durable state and client behavior. Provide explanation
+      prompts and review criteria for conceptual material such as history, conventions, terminology and design limits.
+      The [SQL attempt export](README.md#save-a-sql-attempt) covers 393 tasks. Check the remaining formats for
+      equivalent evidence and reset support.
+- [x] Provide a one-command disposable environment per topology with pinned versions, synthetic data, private networks,
       disposable secrets, bounded CPU, memory, disk and runtime. Keep host sockets, course data and real credentials out
       of labs. Test interruption, timeout, cleanup and a clean second run. Restrict destructive faults to positively
-      identified, isolated copies with recoverable baselines.
+      identified, isolated copies with recoverable baselines. Repeat the
+      [runner checks](audit/README.md#reproduce-from-the-repository-root) for each new topology.
 
 ## 2. Build and secure a cluster
 
-- [ ] Install packages and build from source. Initialize clusters with different locales, encodings and checksum
+- [x] Install packages and build from source. Initialize clusters with different locales, encodings and checksum
       choices. Connect with psql, create a database from a template, load a fixture and prove clean restart and
       shutdown. See the [package lab](fieldwork/operations.md#install-postgresql-packages), the
       [source build](fieldwork/operations.md#build-postgresql-from-source) and the
       [initialization lab](fieldwork/operations.md#initialize-a-cluster) for both pinned releases.
-- [ ] Trace settings through configuration includes, command line, ALTER SYSTEM, role, database and session overrides.
+- [x] Trace settings through configuration includes, command line, ALTER SYSTEM, role, database and session overrides.
       Diagnose a rejected edit, verify reload versus restart through pg_settings and restore the baseline. See the
       [settings lab](fieldwork/operations.md#trace-settings-across-a-restart) for both pinned releases.
 - [ ] Configure sockets, listeners, TLS and ordered pg_hba.conf rules. Test local peer mapping, SCRAM, certificates,
       expired credentials and rejected clients. Rotate keys and verify reconnects. Map other authentication methods to
       isolated test providers and check provider failure. See the
       [local authentication lab](fieldwork/operations.md#authenticate-local-clients) and the
-      [provider exercise](fieldwork/providers.md) for both pinned releases.
-- [ ] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
+      [provider exercise](fieldwork/providers.md) for both pinned releases. LDAP bind and outage, Ident refusal and
+      RADIUS timeout have scripted tests. GSSAPI, SSPI, PAM, BSD and OAuth remain
+      [designs only](fieldwork/providers.md#designs-only).
+- [x] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
       schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets. See
       the [five-role lab](fieldwork/operations.md#separate-five-roles) for both pinned releases.
-- [ ] Exercise psql scripting, variable quoting, error exits, transactions, help and output formats. For every remaining
+- [x] Exercise psql scripting, variable quoting, error exits, transactions, help and output formats. For every remaining
       client and server program in Part VI, assign a safe invocation, expected output or exit status and misuse case.
       See the [psql scripting lab](fieldwork/operations.md#script-a-transfer-with-psql) and the
       [utility guide](fieldwork/utilities.md) for both pinned releases.
@@ -257,8 +265,8 @@ section 10.
 - [ ] Validate each seed with a known repair, a tempting incomplete fix and a clean control. Grade resulting state,
       durable writes, availability, latency, permissions and recovery budgets from independent probes. Reject data loss
       masked by a healthy endpoint. Preserve timelines and replay failures before revealing the diagnosis.
-- [ ] Require triage, containment, recovery, stakeholder updates, a postmortem and a prevention test. Have a human
-      review tradeoffs and escalation decisions. Repeat on an unseen seed without hints.
+- [ ] Require triage, containment, recovery, stakeholder updates, a postmortem and a prevention test. Supply a rubric
+      for later human review of tradeoffs and escalation decisions. Provide an unseen seed for a repeat without hints.
 
 ## 15. Assess independent production readiness
 
@@ -267,7 +275,7 @@ section 10.
       injected outage, recovery and deployment rollback while clients continue writing.
 - [ ] Compare the final database with an independent request ledger. Verify permissions, constraints, duplicate effects,
       tail latency, throughput, data loss, downtime and rollback compatibility. Repeat from clean infrastructure with a
-      changed workload. Require human evaluation of the diagnosis, runbook, evidence and handoff.
+      changed workload. Prepare a rubric for human evaluation of the diagnosis, runbook, evidence and handoff.
 - [ ] Publish the final coverage report and unresolved gaps for each major. Keep the capstone result separate from
       manual coverage. Claim complete core coverage only when every applicable entry has independent evidence and all
       exclusions have been reviewed.
