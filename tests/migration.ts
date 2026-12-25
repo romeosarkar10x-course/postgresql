@@ -84,8 +84,8 @@ try {
     assert.equal(evidence.attempt, retest.evidence.attempt);
     assert.equal(evidence.downtimeMs, checked.evidence.downtimeMs);
     assert(evidence.downtimeMs > 0 && evidence.retest && evidence.verified);
-    assert.match(evidence.sourceVersion, /^17/);
-    assert.match(evidence.destinationVersion, /^18/);
+    assert.equal(evidence.sourceVersion, "17.12");
+    assert.equal(evidence.destinationVersion, "18.7");
     assert.match(json, /pg_dump/);
     assert.match(json, /pg_restore/);
     assert.match(json, /fail|reject/i);

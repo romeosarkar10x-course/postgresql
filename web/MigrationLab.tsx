@@ -130,7 +130,8 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                 Docker access.
             </p>
             <pre>
-                docker pull postgres:17{"\n"}docker pull postgres:18{"\n"}docker compose -f compose.yaml -f
+                docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh 17.12)"{"\n"}docker pull --platform
+                linux/amd64 "$(sh manual/postgres-image.sh 18.7)"{"\n"}docker compose -f compose.yaml -f
                 compose.labs.yaml up -d --build
             </pre>
         </div>

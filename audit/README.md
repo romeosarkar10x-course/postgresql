@@ -82,6 +82,28 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 | `ticket-cashback` | Allocate leftover points by whole shares instead of fractional remainders.         |
 | `school-quota`    | Let an unscored applicant consume a place ahead of a scored applicant.             |
 
+## Section 1 review queue
+
+The `next_review` column groups the 558 objectives by the evidence still needed. Use the
+[ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
+seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
+
+|                                 IDs | What to check on a fresh attempt                                                                                                                                     |
+| ----------------------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   376 reports, changes and programs | Replay the learner's own SQL on changed data. Compare the returned rows or durable changes and inspect side effects.                                                 |
+|                   17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
+|  117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
+|                         1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
+| 10 rehearsals and 9 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+|       6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
+
+The browser migration test checks pinned images, an internal network, bounded learner containers, idle expiry and
+shutdown with a live lab. Only the opt-in manager needs the Docker socket. Fault injection during a browser rehearsal
+and recovery after an abrupt manager crash still need separate checks. The [main course stack](../compose.yaml) uses
+floating PostgreSQL tags, persistent course data and fixed local credentials. The program service has a temporary
+database and CPU and memory limits. Review that service separately before treating the app as a disposable lab. Do not
+use a learner's persistent stack for destructive tests.
+
 ## Reproduce from the repository root
 
 Use the project's Node 24 environment. Run `node tests/course-audit.ts` to regenerate the TSV and `pnpm test` to check

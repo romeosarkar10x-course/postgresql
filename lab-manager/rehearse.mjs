@@ -94,7 +94,10 @@ function script(name) {
     return readFileSync(new URL("../fieldwork/" + name + ".sh", import.meta.url), "utf8");
 }
 const cluster = script("cluster");
-export async function runAttempt(report, { create, execute, docker, remove, waitReady, network, volume }) {
+export async function runAttempt(
+    report,
+    { create, execute, docker, remove, waitReady, network, volume, sourceImage, targetImage, comparisonId },
+) {
     const { template, rows } = report;
     const password = randomBytes(24).toString("hex");
     const env = ["DRILL_ROWS=" + rows, "HOME=/tmp"];
@@ -116,14 +119,18 @@ export async function runAttempt(report, { create, execute, docker, remove, wait
     if (template === "backups") {
         const store = await volume("offsite");
         const escrow = await volume("escrow");
-        async function stage(role, timestamp) {
-            const mounts = [store, escrow].map((Source, i) => ({
+        const storage = (readOnly) =>
+            [store, escrow].map((Source, i) => ({
                 Type: "volume",
                 Source,
                 Target: i ? "/var/run/postgresql" : "/var/lib/postgresql/data",
-                ReadOnly: role !== "source",
+                ReadOnly: readOnly,
+                VolumeOptions: { NoCopy: true },
             }));
-            const id = await create(role, "none", password, { env, mounts });
+        // Keep tmpfs mounted read-only until cleanup, including the gap after source removal.
+        await create("keeper", "none", password, { env, mounts: storage(true) });
+        async function stage(role, timestamp) {
+            const id = await create(role, "none", password, { env, mounts: storage(role !== "source") });
             const result = await run(id, "backup-stage", role, timestamp ?? "");
             await remove("/containers/" + id + "?force=true&v=true");
             report.cleanup.push("Removed " + role + " container and temporary files");
@@ -148,7 +155,7 @@ export async function runAttempt(report, { create, execute, docker, remove, wait
             ]);
             if (!reload.ok) throw Error("Replication setup failed.");
         }
-        const image = physical ? "postgres:17" : "postgres:18";
+        const image = physical ? sourceImage : targetImage;
         const destination = await create("destination", net, password, { image, server: true, standby: physical });
         await waitReady(destination);
         const client = await create("client", net, password, {
@@ -171,7 +178,7 @@ export async function runAttempt(report, { create, execute, docker, remove, wait
             await run(client, template, "promote");
         } else await run(client, template);
     } else {
-        const image = template === "compare" ? comparisonImage : "postgres:17";
+        const image = template === "compare" ? comparisonId : sourceImage;
         await run(await create("client", "none", password, { image, env }), template);
     }
     report.verified = verified(report);

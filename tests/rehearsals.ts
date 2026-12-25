@@ -38,7 +38,7 @@ try {
             assert(!error && rehearsal?.verified && rehearsal.cleanedUp, template + " " + error);
             assert.equal(
                 rehearsal.cleanup.length,
-                template === "backups" ? 5 : ["logical", "physical", "upgrade"].includes(template) ? 4 : 1,
+                template === "backups" ? 6 : ["logical", "physical", "upgrade"].includes(template) ? 4 : 1,
             );
             assert.equal(rehearsal.template, template);
             assert.equal(rehearsal.retest, retest);

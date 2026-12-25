@@ -18,13 +18,13 @@ snapshot() {
 }
 for host in source destination; do
     createdb -w -h "$host" shop
-    sql "$host" shop <<'SQL'
+    sql "$host" shop << 'SQL'
 \getenv pass PGPASSWORD
 CREATE ROLE stock_app LOGIN PASSWORD :'pass';
 SQL
 done
 createdb -w -h source fixture
-sql source fixture -v rows="$DRILL_ROWS" <<'SQL'
+sql source fixture -v rows="$DRILL_ROWS" << 'SQL'
 CREATE TABLE stock (sku integer PRIMARY KEY, shop_id integer NOT NULL, units integer NOT NULL CHECK (units >= 0));
 INSERT INTO stock SELECT n, n % 100, 10 FROM generate_series(1,:rows) n;
 CREATE INDEX shop_stock ON stock (shop_id, sku DESC);
@@ -50,7 +50,7 @@ for host in source destination; do
     echo "PostgreSQL $major, $DRILL_ROWS items, highest five SKUs for shop 1"
     app "$host" -c "EXPLAIN (ANALYZE, BUFFERS, TIMING OFF) $lookup"
     app "$host" -c "$lookup" > "$host.read"
-    app "$host" <<'SQL' > "$host.write"
+    app "$host" << 'SQL' > "$host.write"
 BEGIN;
 UPDATE stock SET units=units-1 WHERE sku=1 AND units>0 RETURNING units;
 ROLLBACK;

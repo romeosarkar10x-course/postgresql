@@ -175,17 +175,18 @@ The optional **Labs → Move the market to PostgreSQL 18** quest runs a real off
 servers. The normal startup leaves Docker access disabled. For a trusted, single-user local installation, run
 
 ```sh
-docker pull postgres:17
-docker pull postgres:18
+docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh 17.12)"
+docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh 18.7)"
 docker compose -f compose.yaml -f compose.labs.yaml up -d --build
 ```
 
 Open [the migration quest](http://127.0.0.1:8000/#/migrate-shop) and click **Start lab**. The manager creates a private
-network, a PostgreSQL 17 source, an empty PostgreSQL 18 destination and a PostgreSQL 18 client. The browser console runs
-one supported command at a time. Use **Command reference** for inspection queries and **Worked migration** for the dump
-and restore commands. Compare the orders, then click **Verify migration**. Verification saves completion in the existing
-casebook (Turso if configured). The command draft and notes are saved like other quests. Use synthetic data only and
-never type secrets into the console.
+network, a PostgreSQL 17.12 source, an empty PostgreSQL 18.7 destination and a PostgreSQL 18.7 client. The lab images
+use Linux amd64 digests from the [manual inventory](manual/postgres-image.sh). The browser console runs one supported
+command at a time. Use **Command reference** for inspection queries and **Worked migration** for the dump and restore
+commands. Compare the orders, then click **Verify migration**. Verification saves completion in the existing casebook
+(Turso if configured). The command draft and notes are saved like other quests. Use synthetic data only and never type
+secrets into the console.
 
 After passing, choose **Start independent retest**. The manager creates a fresh shop with changed orders and a blank
 destination. Inspect and migrate it without the worked commands. Guided drafts and notes stay hidden during the retest.
@@ -216,7 +217,7 @@ active labs and cleans up resources belonging to its Compose project.
 To test the full browser flow, install the project dependencies and Playwright Chromium, then run `./tests/migration.sh`
 with Node 24. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a local
 casebook. It checks all ten rehearsals in both modes, guided and independent migrations, verification, evidence
-downloads, cleanup and saved completion.
+downloads, saved completion, idle expiry and manager shutdown with an active migration.
 
 ### Browser rehearsals
 
@@ -241,10 +242,11 @@ These automated runs leave course completion unchanged.
 
 Only a template name and a run mode reach the manager. It executes packaged fieldwork scripts as the postgres user.
 Standalone drills have networking disabled. Server moves and the upgrade use a private internal network. The backup
-drill removes the source before two clean restores, using separate temporary Docker volumes for ciphertext and key
-escrow. They share a Docker host, so this drill simulates off-site storage. The manager limits each run to 90 seconds
-before cleanup and removes its labeled containers, networks and temporary volumes on success, failure or restart. The
-comparison image remains cached on the host.
+drill removes the source before two clean restores. A read-only helper keeps separate Linux tmpfs volumes mounted for
+ciphertext (128 MiB) and key escrow (1 MiB). The restores also mount them read-only. They share a Docker host, so this
+drill simulates off-site storage. The manager limits each run to 90 seconds before cleanup and removes its labeled
+containers, networks and temporary volumes on success, failure or restart. The comparison image remains cached on the
+host.
 
 ## Production skills path
 

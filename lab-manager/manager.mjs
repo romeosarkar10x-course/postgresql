@@ -1,4 +1,5 @@
 import { comparisonImage, newAttempt, runAttempt, validateRun } from "./rehearse.mjs";
+import { execFileSync } from "node:child_process";
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { randomBytes, randomInt } from "node:crypto";
@@ -16,7 +17,10 @@ const verify = readFileSync(new URL("verify.sql", import.meta.url), "utf8");
 const labels = { "org.nightmarket.managed": "migration-v1", "org.nightmarket.namespace": namespace };
 const prefix = "ledger-migration-" + namespace;
 const filters = encodeURIComponent(JSON.stringify({ label: Object.entries(labels).map(([k, v]) => k + "=" + v) }));
-const roles = { source: "postgres:17", destination: "postgres:18", client: "postgres:18" };
+const pinned = (release) => execFileSync("sh", ["../manual/postgres-image.sh", release], { encoding: "utf8" }).trim();
+const sourceImage = pinned("17.12");
+const targetImage = pinned("18.7");
+const roles = { source: sourceImage, destination: targetImage, client: targetImage };
 const owned = (item) => Object.entries(labels).every(([k, v]) => item.Labels?.[k] === v);
 
 let deadline;
@@ -87,7 +91,7 @@ async function cleanup(reason = "Lab resources removed") {
         const role = container.Labels?.["org.nightmarket.role"];
         if (
             owned(container) &&
-            (Object.hasOwn(roles, role) || ["physical", "logical"].includes(role)) &&
+            (Object.hasOwn(roles, role) || ["physical", "logical", "keeper"].includes(role)) &&
             container.Names.includes("/" + prefix + "-" + role)
         ) {
             await remove("/containers/" + container.Id + "?force=true&v=true");
@@ -141,8 +145,8 @@ async function execute(id, cmd, timeout = 12, stdoutOnly = false) {
 
 async function create(role, network, password, drill) {
     const client = drill ? !drill.server : role === "client";
-    const image = drill ? (drill.image ?? "postgres:17") : roles[role];
-    const pgVolume = image === "postgres:17" ? "/var/lib/postgresql/data" : "/var/lib/postgresql";
+    const image = drill ? (drill.image ?? sourceImage) : roles[role];
+    const pgVolume = image === sourceImage ? "/var/lib/postgresql/data" : "/var/lib/postgresql";
     const fs = "rw,nosuid,nodev,noexec,uid=999,gid=999,mode=0700,size=";
     const memory = (drill && network === "none" ? 1280 : client ? 128 : 512) * 1024 * 1024;
     const config = {
@@ -270,7 +274,15 @@ async function network() {
 }
 async function volume(role) {
     const Name = prefix + "-" + role;
-    const item = await docker("POST", "/volumes/create", { Name, Labels: labels });
+    const size = role === "offsite" ? "128m" : "1m";
+    const DriverOpts = {
+        type: "tmpfs",
+        device: "tmpfs",
+        o: `size=${size},uid=999,gid=999,mode=0700,nosuid,nodev,noexec`,
+    };
+    const item = await docker("POST", "/volumes/create", { Name, Labels: labels, Driver: "local", DriverOpts });
+    if (item.Driver !== "local" || Object.entries(DriverOpts).some(([key, value]) => item.Options?.[key] !== value))
+        throw Error("Unexpected backup volume limits.");
     if (!owned(item) || item.Name !== Name) throw Error("Unexpected backup storage.");
     return Name;
 }
@@ -287,7 +299,7 @@ async function start(retest) {
     if (missing.length)
         throw new InputError(
             "Missing lab images. Run " +
-                missing.map((image) => "docker pull " + image).join(" && ") +
+                missing.map((image) => "docker pull --platform linux/amd64 " + image).join(" && ") +
                 " on the Docker host, then start again.",
         );
     const password = randomBytes(24).toString("hex");
@@ -374,9 +386,10 @@ async function dispatch(path, body) {
     if (path === "/status") return {};
     if (path === "/rehearse") {
         if (lab) throw new InputError("Stop the migration lab before running a rehearsal.");
+        let comparisonId;
         if (body.template === "compare") {
             try {
-                await docker("GET", "/images/" + comparisonImage + "/json");
+                comparisonId = (await docker("GET", "/images/" + comparisonImage + "/json")).Id;
             } catch (e) {
                 if (e.status === 404)
                     throw new InputError(
@@ -389,7 +402,18 @@ async function dispatch(path, body) {
         needsCleanup = true;
         deadline = Date.now() + 90000;
         try {
-            await runAttempt(rehearsal, { create, execute, docker, remove, waitReady, network, volume });
+            await runAttempt(rehearsal, {
+                create,
+                execute,
+                docker,
+                remove,
+                waitReady,
+                network,
+                volume,
+                sourceImage,
+                targetImage,
+                comparisonId,
+            });
         } catch (e) {
             console.error("Rehearsal failed", body.template, e.message);
             return { error: "Rehearsal failed or timed out. Check the local manager logs and required images." };

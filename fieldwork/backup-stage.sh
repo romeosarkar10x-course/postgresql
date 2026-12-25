@@ -3,9 +3,15 @@
 set -eu
 umask 077
 [ "$(id -un)" = postgres ] && [ "$(ls /sys/class/net)" = lo ] || exit 1
-awk '$2 == "/" && $4 ~ /^ro,/ { root=1 }
+access=ro
+if [ "$1" = source ]; then access=rw; fi
+awk -v access="$access" '$2 == "/" && $4 ~ /^ro,/ { root=1 }
      $2 == "/tmp" && $3 == "tmpfs" { scratch=1 }
-     END { exit !(root && scratch) }' /proc/self/mounts || exit 1
+     $3 == "tmpfs" && index($4, access ",") == 1 {
+         if ($2 == "/var/lib/postgresql/data") store=1
+         if ($2 == "/run/postgresql" || $2 == "/var/run/postgresql") key=1
+     }
+     END { exit !(root && scratch && store && key) }' /proc/self/mounts || exit 1
 cd "$(mktemp -d /tmp/backup.XXXXXXXX)"
 export PGHOST=/tmp PGDATABASE=postgres PGUSER=postgres GNUPGHOME="$PWD/gnupg"
 mkdir "$GNUPGHOME"

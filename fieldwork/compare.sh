@@ -15,6 +15,8 @@ cd "$work"
 export PGHOST="$work" PGDATABASE=postgres PGUSER=postgres
 old=/usr/lib/postgresql/17/bin
 new=/usr/lib/postgresql/18/bin
+[[ $("$old/postgres" -V) == "postgres (PostgreSQL) 17.12 "* ]]
+[[ $("$new/postgres" -V) == "postgres (PostgreSQL) 18.7 "* ]]
 initialize() {
     "$1/initdb" --no-locale --data-checksums -A trust -D "$2" > /dev/null
     echo "listen_addresses = ''" >> "$2/postgresql.conf"
