@@ -17,6 +17,7 @@ case "$1" in
         move_compose run --rm -T client "/fieldwork/$1.sh"
         exit 0
         ;;
+    corruption) set -- "$1" -e DRILL_ROWS ;;
     programs) set -- programs/check -v "$(realpath "$2"):/answer.sql:ro" ;;
     operations | contention | backfill | rescue | rollout) set -- "$1" ;;
     *) exit 2 ;;

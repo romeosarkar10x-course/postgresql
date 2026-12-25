@@ -134,6 +134,27 @@ assume receipt 3 was accepted before a late boat and receipt 4 afterwards. Write
 `docker compose --profile fieldwork run --rm -e TARGET=late_boat recovery`. The script checks exact membership after
 promotion. Explain the difference between the uncommitted receipt and the committed receipt outside the recovery target.
 
+## Recovering deleted and corrupted receipts
+
+Run `./fieldwork/run.sh corruption > corruption.log 2>&1`. A clerk deletes receipt 2 and the last receipt and zeroes
+receipt 3 in one commit. Later valid work changes receipt 1, reuses ID 2 and adds a sale. Before reading the
+[repair script](corruption.sh), predict which recovered rows to merge and which live values must survive.
+
+Record the failed backup check, missing WAL filename, bad transaction ID and both recovery stops. Explain each limit.
+
+- An unreadable control file disqualifies that backup for every target. Use a separately verified copy.
+- With a readable base and a gap after `opening`, the opening point remains reachable. Recovery from this base cannot
+  cross the gap, even with later segments present. Opening misses a seven-coin correction to the last receipt.
+- Returning the segment lets a separate cluster stop just before the bad commit. Compare its three affected rows with
+  the live ledger. The repair locks out writers, checks for unexpected changes, retains the replacement receipt and
+  validates every ID and amount before commit. The fixture supplies an independent record of the approved writes.
+
+Escalate to the incident lead and backup owner if the required segment or a usable base is unavailable, the recovery
+point misses the loss budget or later writes cannot be reconciled. Preserve the source and logs. Never skip WAL or
+overwrite a disputed row. Repeat independently with
+`DRILL_ROWS=19 ./fieldwork/run.sh corruption > corruption-repeat.log 2>&1`. Save both final counts and repair values.
+Docker removes the clusters and backup copies on exit.
+
 ## Review
 
 For each exercise require an explicit prediction, a reproducible command, actual numeric or SQLSTATE evidence, an
