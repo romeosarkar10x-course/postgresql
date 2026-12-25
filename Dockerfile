@@ -13,7 +13,13 @@ COPY tests/*.ts tests/
 COPY tests/fixtures tests/fixtures
 COPY content content
 
-RUN pnpm test && pnpm build
+# Make repository-only audit sources available during testing without shipping them.
+RUN --mount=type=bind,source=audit,target=/app/audit \
+    --mount=type=bind,source=fieldwork,target=/app/fieldwork \
+    --mount=type=bind,source=lab-manager,target=/app/lab-manager \
+    --mount=type=bind,source=compose.yaml,target=/app/compose.yaml \
+    --mount=type=bind,source=README.md,target=/app/README.md \
+    pnpm test && pnpm build
 
 FROM node:24-alpine
 WORKDIR /app

@@ -19,16 +19,34 @@ Filter `course.tsv` by `next_review` before adding exercises. The recommendation
 The runner and check source are paths from the repository root. Program rows list the individual probe labels run by
 [gradeProgram](../server/programs.ts). The [course loader](../server/course.ts) supplies the task or matching prompts.
 
-- **291 SQL tasks** (210 reports, 56 programs, 25 changes) need a plausible wrong answer checked in the smoke suite.
-  This count credits explicit task-specific counterexamples and rejected repair starters. Generic unrelated SQL, missing
-  notes and no-op updates do not count. For example, try dropping the tie-breaker in `first-three` and confirm a fixture
-  exposes it. For 84 more, check a valid alternative. `stock-floor` already accepts an alternative repair and rejects a
-  weak constraint. Vary its starting data next.
+- **264 reports** now have [paired SQL probes](../tests/report-probes.ts). For each ID the smoke suite substitutes a
+  different expression or query into the reference and submits it through the app. It must match on both fixtures. A
+  second substitution must fail on row values, multiplicity or order. A query error, a column mismatch or a missing plan
+  fails the test. These are scripted variants of the reference. Review independent solutions on fresh data next.
+- **81 SQL tasks** (56 programs and 25 changes) need a plausible wrong answer checked in the smoke suite. This count
+  credits explicit task-specific counterexamples and rejected repair starters. Generic unrelated SQL, missing notes and
+  no-op updates do not count. For 30 more, check a valid alternative. `stock-floor` already accepts an alternative
+  repair and rejects a weak constraint. Vary its starting data next.
 - **16 investigations** accept statement patterns, a keyed conclusion and a minimum note length. For `sort-spill`,
   compare the observed sort methods. Only `two-counts` checks the reported numbers against six actual observations.
   Explanation quality needs human review throughout. The 136 choice and matching tasks measure recognition.
 - **Projects and fieldwork** need retained independent attempts and review. For example, `incident` checks restored
   output but prints plans without proving a performance improvement. Collect the plans and review the diagnosis.
+
+## Report fixture checks added after the baseline
+
+Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.sql),
+[ticketing](../db/ticketing/hidden.sql) and [transfer](../db/transfer/hidden.sql) data now distinguish them.
+
+| Report            | Mistake the hidden data exposes                                                    |
+| ----------------- | ---------------------------------------------------------------------------------- |
+| `routing-parity`  | Include a guest at stall 1 when exactly one routing rule should apply.             |
+| `buyer-history`   | Treat a cheaper receipt with a later ID at the same timestamp as a prior purchase. |
+| `paired-vouchers` | Compare payments with unit prices instead of extended line values.                 |
+| `held-premium`    | Compare a held seat with the cheapest sold seat instead of the most expensive.     |
+| `berth-gaps`      | Merge disjoint bookings into a single span and lose an internal opening.           |
+| `ticket-cashback` | Allocate leftover points by whole shares instead of fractional remainders.         |
+| `school-quota`    | Let an unscored applicant consume a place ahead of a scored applicant.             |
 
 ## Reproduce from the repository root
 

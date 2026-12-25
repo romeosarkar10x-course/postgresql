@@ -1,3 +1,4 @@
+import { reportAnswers } from "./report-probes.ts";
 import { writeFileSync } from "node:fs";
 import { loadCourse } from "../server/course.ts";
 import { readProgram } from "../server/programs.ts";
@@ -7,29 +8,6 @@ import { rehearsals } from "../shared/rehearsals.ts";
 // Reviewed against the specific counterexamples in tests/smoke.ts. A generic
 // rejection (e.g. an unrelated routine) is weaker than a task-specific probe.
 const targeted = new Set([
-    "storage-policy",
-    "tag-containment",
-    "slug-cleanup",
-    "stage-order",
-    "reset-counters",
-    "fk-index-audit",
-    "anonymous-orders",
-    "unpaid-customers",
-    "capture-gaps",
-    "safe-ratios",
-    "march-boundary",
-    "latest-capture",
-    "repeat-buyers",
-    "daily-gaps",
-    "running-balance",
-    "reconcile-lines",
-    "repair-line-credit",
-    "meter-rollover",
-    "port-plan-order",
-    "port-sold-minus-held",
-    "port-course-leader",
-    "port-return-network",
-    "port-crate-fractions",
     "research-observations",
     "telemetry-deltas",
     "specimen-snapshot",
@@ -71,13 +49,15 @@ function sqlGap(q: Quest) {
 function assessment(q: Quest): [string, string, string] {
     switch (q.mode) {
         case "result":
+            reportAnswers(q);
             return [
                 q.requiresPlan ? "server/grading.ts" : "server/database.ts",
                 q.dataset +
                     " visible and hidden columns and row multiplicities" +
                     (q.ordered ? " in order" : "") +
-                    (q.requiresPlan ? " plus matching plan capture and note length" : ""),
-                sqlGap(q),
+                    (q.requiresPlan ? " plus matching plan capture and note length" : "") +
+                    ". Reference, alternative and incorrect result (tests/report-probes.ts)",
+                "Review transfer to fresh data",
             ];
         case "program":
             return [

@@ -1,3 +1,4 @@
+import { reportAnswers } from "./report-probes.ts";
 import pg from "pg";
 import { loadCourse } from "../server/course.ts";
 import assert from "node:assert/strict";
@@ -471,6 +472,16 @@ async function exercise() {
                     ).passed,
                 );
             }
+        }
+        if (q.mode === "result") {
+            const answers = reportAnswers(q);
+            const bad = await s.action("submit", answers.mistake, note);
+            assert(!bad.passed, id + " accepted " + answers.mistake);
+            // A SQL error, column mismatch or missing plan is insufficient evidence.
+            assert.match(bad.feedback, /^(?:Rows match on the )?(?:Visible|Hidden) fixture/, id + " " + bad.feedback);
+            if (q.requiresPlan) await s.action("explain", answers.alternative);
+            const good = await s.action("submit", answers.alternative, note);
+            assert(good.passed, id + " alternative " + good.feedback);
         }
         if (q.requiresPlan) {
             assert(!(await s.action("submit", q.solution, note)).passed);

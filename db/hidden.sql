@@ -88,3 +88,30 @@ ALTER TABLE orders
 ALTER COLUMN details
 SET
     STORAGE EXTERNAL;
+
+-- A guest at stall 1 distinguishes exclusive routing from an inclusive OR.
+-- For a new buyer, the cheaper receipt came second at the same timestamp.
+INSERT INTO
+    customers
+VALUES
+    (72, 'Late shopper');
+
+INSERT INTO
+    orders (id, merchant_id, customer_id, status, placed_at, total)
+VALUES
+    (909, 1, NULL, 'paid', '2025-03-02 12:00+00', 19),
+    (910, 2, 72, 'paid', '2025-03-02 13:00+00', 30),
+    (911, 2, 72, 'paid', '2025-03-02 13:00+00', 25);
+
+-- Two matching vouchers, each for the extended line value.
+INSERT INTO
+    order_items
+VALUES
+    (907, 907, 2, 2),
+    (1907, 907, 2, 2);
+
+-- Preserve an internal opening between bookings at berth A.
+INSERT INTO
+    bookings
+VALUES
+    (83, 'A', '2025-02-01 16:00+00', '2025-02-01 17:00+00');

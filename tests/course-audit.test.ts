@@ -1,3 +1,4 @@
+import { reportAnswers, reportProbes } from "./report-probes.ts";
 import assert from "node:assert/strict";
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -52,4 +53,14 @@ test("every fieldwork script has a mapping or a documented parent", () => {
     for (const helper of ["cluster", "backup-stage", "selective", "fallback"])
         scripts.add("fieldwork/" + helper + ".sh");
     assert.deepEqual([...scripts].sort(), globSync("fieldwork/**/*.sh").sort());
+});
+
+test("each report has exactly one pair of distinct, applicable SQL substitutions", () => {
+    const reports = loadCourse().filter((q) => q.mode === "result");
+    assert.equal(reports.length, 264);
+    assert.deepEqual(Object.keys(reportProbes).sort(), reports.map((q) => q.id).sort());
+    for (const q of reports) {
+        const { alternative, mistake } = reportAnswers(q);
+        assert.equal(new Set([q.solution, alternative, mistake]).size, 3, q.id);
+    }
 });

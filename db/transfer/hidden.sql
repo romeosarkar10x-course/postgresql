@@ -111,3 +111,9 @@ VALUES
     (4, 10, NULL, true),
     (5, 0, 1, true),
     (6, 80, 80, NULL);
+
+-- An unscored applicant must not displace the second ranked score.
+INSERT INTO
+    applicant
+VALUES
+    (11, 'music', 3);
