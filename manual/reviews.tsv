@@ -187,7 +187,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew	planner-desk	guided	Compare custom and generic plans under skew
 17.12	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget	sort-spill	guided	Verify actual spill and budget for concurrent workers
 17.12	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
-17.12	app-psql			8	script transactions	psql-rollback	psql-rollback	explained	Test script exit status and rollback on error
+17.12	app-psql			2	script transactions	psql-rollback psql	psql	guided	Diagnose partial commits and replay the transfer independently
+17.12	app-psql/exit-status			2	shell exit codes	psql	psql	guided	Distinguish script failure from a successful client exit after an error
+17.12	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
+17.12	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
+17.12	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
 17.12	setting/max_connections			8	connection roles	connections connection-reserve	connections	guided	Demonstrate reserved access under saturated pools
 17.12	sql-commit			8	transaction lifecycle	unknown-commit	unknown-commit	explained	Reconcile a lost acknowledgment without double submission
 17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
@@ -393,7 +397,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew	planner-desk	guided	Compare custom and generic plans under skew
 18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget	sort-spill	guided	Retest on 18.7 — Verify actual spill and budget for concurrent workers
 18.7	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
-18.7	app-psql			8	script transactions	psql-rollback	psql-rollback	explained	Test script exit status and rollback on error
+18.7	app-psql			2	script transactions	psql-rollback psql	psql	guided	Diagnose partial commits and replay the transfer independently
+18.7	app-psql/exit-status			2	shell exit codes	psql	psql	guided	Distinguish script failure from a successful client exit after an error
+18.7	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
+18.7	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
+18.7	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
 18.7	setting/max_connections			8	connection roles	connections connection-reserve	connections	missing	Verify on 18.7 — Demonstrate reserved access under saturated pools
 18.7	sql-commit			8	transaction lifecycle	unknown-commit	unknown-commit	explained	Reconcile a lost acknowledgment without double submission
 18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn

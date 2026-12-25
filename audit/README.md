@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-25 the course has **560 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-25 the course has **561 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -12,6 +12,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   9 | Terminal drills exited successfully with default fixtures and the supplied till reference. Recovery used `market_closed`.                                                                                                                      |
 | scripted  |   1 | [Cluster initialization](../tests/initialize.sh) tested two settings profiles, a changed CSV layout, an alternative load and rejected submissions on both releases.                                                                            |
 | scripted  |   1 | [Settings](../tests/settings.sh) checked precedence, rejected edits, reloads, restarts and restoration on both releases.                                                                                                                       |
+| scripted  |   1 | [psql](../tests/psql.sh) checked help, interpolation, error handling, atomicity and exact reports on both releases.                                                                                                                            |
 | scripted  |   6 | [Project probes](../tests/project-probes.ts) exercised [first and retest assertions](../fieldwork/projects/assess.sh) after the baseline. No learner submissions or reviewer records assessed.                                                 |
 | guided    |   3 | [Executor walkthrough](../fieldwork/executor.md) indexed by source file stem. Plans, debugger frames and the optional counter exercise require review. No debugger session run.                                                                |
 
@@ -86,7 +87,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 560 objectives by the evidence still needed. Use the
+The `next_review` column groups the 561 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -96,7 +97,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 11 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 12 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -139,9 +140,10 @@ paths and the upgrade rollback with 7,500 and 12,345 rows. The browser manager l
 and changed-data tests cover the shared scripts but do not establish terminal resource limits.
 
 Run `sh tests/initialize.sh` for [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and
-`sh tests/settings.sh` for [configuration precedence](../fieldwork/operations.md#trace-settings-across-a-restart). For
-the other terminal-only rows run `./fieldwork/run.sh ID` for `operations`, `contention`, `backfill`, `rescue`, `move`
-and `transfer`. Run `./fieldwork/run.sh programs fieldwork/programs/reference.sql` for the combined till checks. Run
+`sh tests/settings.sh` for [configuration precedence](../fieldwork/operations.md#trace-settings-across-a-restart). Run
+`sh tests/psql.sh` for [psql scripting](../fieldwork/operations.md#script-a-transfer-with-psql). For the other
+terminal-only rows run `./fieldwork/run.sh ID` for `operations`, `contention`, `backfill`, `rescue`, `move` and
+`transfer`. Run `./fieldwork/run.sh programs fieldwork/programs/reference.sql` for the combined till checks. Run
 `docker compose --env-file /dev/null -p ledger-audit run --rm -T ID` for `benchmark` and `recovery`, or use
 `./fieldwork/run.sh ID`. The shared cluster setup, backup stage, selective restore and fallback scripts belong to their
 calling drills (`cluster.sh` is shared, `backup-stage.sh` belongs to `backups`, `selective.sh` to `move`, and

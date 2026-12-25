@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 560)
+        self.assertEqual(len(courses), 561)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -85,7 +85,8 @@ class ReleaseTest(unittest.TestCase):
         reviews = ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW)
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 183)
+        self.assertEqual(len(primary), 182)
+        self.assertEqual(reviewed["app-psql"]["exercise"], "psql")
         for row in primary:
             if row["status"] == "passed":  # Independent evidence checked by ledger.load().
                 continue

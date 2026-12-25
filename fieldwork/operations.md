@@ -175,6 +175,69 @@ exit status, trace and the empty result of `docker ps -aq --filter name=NAME` fo
 the rejected edit and each change of source. Rerun to reset. The [integration checks](../tests/settings.sh) provide
 scripted evidence only.
 
+## Script a transfer with psql
+
+Cache [both images](#two-server-terminal-labs). Run `./fieldwork/run.sh psql RELEASE BRIEF FILE` with a trusted psql
+script. Each run creates a private cluster and discards it on exit. The [runner](psql.sh) starts a fresh
+`psql -Xq -v VERBOSITY=verbose ... -f /answer.sql` per attempt. `-X` skips startup files, `-q` suppresses command tags
+and `-f` reads the file with line numbers for diagnostics. Leave verbose errors enabled so the runner can check
+SQLSTATE.
+
+**Predict first.** In `Dock A(id int PRIMARY KEY, name text UNIQUE, balance int)`, O'Neil, Sam has 100, East has 10 and
+Reserve has 7. East can hold at most 30. Predict the balances, stdout and client exit status after moving 25, then after
+moving 4 from the original balances. What if each update commits separately?
+
+The runner supplies `-v` variables. `:"book"` quotes one identifier, including embedded double quotes. `:'sender'`
+quotes a SQL literal, doubling apostrophes. Raw `:sender` would splice text into SQL. Inside an existing SQL string
+`':sender'` stays literal. Cast the quoted amount to an integer. The trusted boolean `:help_only` controls a client
+branch. Use `\?` for psql commands and `\h UPDATE` for SQL syntax. Find the optional WHERE clause in that help before
+writing the debit. Without a filter, even Reserve would change.
+
+<!-- prettier-ignore -->
+```sh
+cat > harbour-psql.sql << 'SQL'
+\set ON_ERROR_STOP on
+\if :help_only
+\h UPDATE
+\else
+BEGIN;
+UPDATE :"book" SET balance = balance - :'amount'::int WHERE name = :'sender';
+UPDATE :"book" SET balance = balance + :'amount'::int WHERE name = :'recipient';
+COMMIT;
+\pset format csv
+SELECT name, balance FROM :"book" ORDER BY id;
+\endif
+SQL
+./fieldwork/run.sh psql 17.12 harbour harbour-psql.sql
+./fieldwork/run.sh psql 18.7 harbour harbour-psql.sql
+```
+
+The help call must print only the client's UPDATE help and leave all rows unchanged. The credit of 25 violates
+`credit_limit` (23514). With `ON_ERROR_STOP`, psql exits 3 before the report. Disconnect rolls back the open
+transaction. The runner treats this expected failure as a checkpoint. Remove BEGIN and COMMIT in a copy and retry. The
+debit persists at 75 even though psql still exits 3. Restore the transaction and remove the stop setting instead. By
+default psql continues past the error, the aborted transaction rolls back at COMMIT and the script can exit 0 with a
+misleading report. On success expect exit 0 and exactly these CSV lines, including the header and final newline.
+
+```text
+name,balance
+"O'Neil, Sam",96
+East,14
+Reserve,7
+```
+
+**Independent practice.** Close the example. Write a fresh `depot` script for the same variable contract. Help mode must
+return only UPDATE help with status 0 and no changes. Otherwise debit the sender, then credit the recipient as one
+transaction. On a rejected credit require exit 3, no stdout and no changes. After success return 0 and print all rows in
+descending id order, balance then name separated by a single tilde, one newline per row, no header, padding, quotes
+added by the client or footer. Names can contain punctuation but no tilde or newline.
+
+Run both releases. A second fixture changes the identifier, keys, names and amount. A trigger records the transaction ID
+of each committed update to catch split transfers. The runner compares stdout byte for byte and rereads all rows in a
+separate session after each call. Save the release, brief, fixture, predictions, file, commands, before and after rows,
+exit traces, explanation and empty `docker ps -aq --filter name=NAME` result for the printed container name. Rerun to
+reset. [Integration tests](../tests/psql.sh) are scripted checks only.
+
 ## Two-server terminal labs
 
 Use Docker Compose and GNU `timeout` on Linux. Cache the 17.12 image above. For `move`, `transfer`, `logical` and

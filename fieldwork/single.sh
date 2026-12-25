@@ -11,9 +11,9 @@ case "$script" in
     availability | connections | corruption | monitoring | rollout | operations | contention | backfill | rescue | benchmark | recovery)
         set --
         ;;
-    settings)
+    settings | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
-            echo 'Usage: settings RELEASE harbour|depot FILE' >&2
+            echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
         }
         image=$(sh manual/postgres-image.sh "$1")
@@ -88,7 +88,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings)
+    programs/check | projects/assess | initialize | settings | psql)
         # A regular file snapshot keeps host paths and special files out of Docker.
         head -c 131072 < "$answer" > "$scratch/answer.sql"
         [ "$(wc -c < "$scratch/answer.sql")" -lt 131072 ] || exit 2

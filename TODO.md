@@ -31,7 +31,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [ ] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 560 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 561 objectives on both releases and the review rules.
 - [ ] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -60,6 +60,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
       schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets.
 - [ ] Exercise psql scripting, variable quoting, error exits, transactions, help and output formats. For every remaining
       client and server program in Part VI, assign a safe invocation, expected output or exit status and misuse case.
+      See the [psql scripting lab](fieldwork/operations.md#script-a-transfer-with-psql) for both pinned releases.
 
 ## 3. Close SQL, data modeling and portability gaps
 
