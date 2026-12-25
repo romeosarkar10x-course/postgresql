@@ -95,6 +95,10 @@ const projects = {
 } as const;
 
 const terminal = {
+    authentication: [
+        "Configure ordered peer, SCRAM and certificate access and verify key rotation",
+        "Socket mapping, TLS identity, explicit denials, password expiry and stale credentials after rotation on both releases (tests/authentication.sh)",
+    ],
     initialize: [
         "Initialize a cluster and load a template clone across a clean restart",
         "Locale, encoding, checksums, 22023, template marker, unchanged source, exact CSV and two clean stops on both releases (tests/initialize.sh)",

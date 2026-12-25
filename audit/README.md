@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-25 the course has **563 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-25 the course has **564 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -11,6 +11,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |  10 | [Browser rehearsals](../tests/rehearsals.ts) verified guided and changed data runs, downloaded evidence and cleanup. The [manager](../lab-manager/rehearse.mjs) also checks scenario output. Each ID doubles as its terminal command argument. |
 | scripted  |   9 | Terminal drills exited successfully with default fixtures and the supplied till reference. Recovery used `market_closed`.                                                                                                                      |
 | scripted  |   1 | [Cluster initialization](../tests/initialize.sh) tested two settings profiles, a changed CSV layout, an alternative load and rejected submissions on both releases.                                                                            |
+| scripted  |   1 | [Authentication](../tests/authentication.sh) tested peer maps, ordered rules, TLS, SCRAM expiry and rotated certificates on both releases.                                                                                                     |
 | scripted  |   1 | [Five roles](../tests/roles.sh) checked grants, inheritance, path shadowing, tenant isolation and bound values in server logs on both releases.                                                                                                |
 | scripted  |   1 | [Settings](../tests/settings.sh) checked precedence, rejected edits, reloads, restarts and restoration on both releases.                                                                                                                       |
 | scripted  |   1 | [psql](../tests/psql.sh) checked help, interpolation, error handling, atomicity and exact reports on both releases.                                                                                                                            |
@@ -89,7 +90,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 563 objectives by the evidence still needed. Use the
+The `next_review` column groups the 564 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -99,7 +100,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 14 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 15 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -141,8 +142,9 @@ one-second timeout and checks for leftover containers, volumes and networks afte
 paths and the upgrade rollback with 7,500 and 12,345 rows. The browser manager launches its own containers. Its guided
 and changed-data tests cover the shared scripts but do not establish terminal resource limits.
 
-Run `sh tests/roles.sh` for [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh`
-for [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for
+Run `sh tests/authentication.sh` for [local authentication](../fieldwork/operations.md#authenticate-local-clients). Run
+`sh tests/roles.sh` for [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
+[cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for
 [configuration precedence](../fieldwork/operations.md#trace-settings-across-a-restart). Run `sh tests/psql.sh` for
 [psql scripting](../fieldwork/operations.md#script-a-transfer-with-psql). Follow the
 [utility setup](../fieldwork/utilities.md#prepare-once) and run `sh tests/utilities.sh` for the remaining Part VI

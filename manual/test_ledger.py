@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 563)
+        self.assertEqual(len(courses), 564)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -98,10 +98,10 @@ class ReleaseTest(unittest.TestCase):
         courses = ledger.course(ledger.ROOT)
         exercises = {key for key, item in courses.items() if item["runner"] == "tests/smoke.ts"}
         self.assertEqual(len(exercises), 529)
-        reviews = ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW)
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 181)
+        self.assertEqual(len(primary), 180)
         self.assertEqual(reviewed["app-psql"]["exercise"], "psql")
         for row in primary:
             if row["status"] == "passed":  # Independent evidence checked by ledger.load().
@@ -116,6 +116,12 @@ class ReleaseTest(unittest.TestCase):
         for key in ("role-membership", "runtime-config-logging-what", "ddl-rowsecurity", "ddl-schemas-path"):
             self.assertEqual(reviewed[key]["exercise"], "roles")
             self.assertIn(reviewed[key]["status"], ("guided", "passed"))
+        for key in ("auth-pg-hba-conf", "auth-username-maps", "auth-peer", "auth-password", "auth-cert",
+                    "ssl-setup", "ssl-client-certificates"):
+            for version in ("17.12", "18.7"):
+                row = next(r for r in reviews if r["version"] == version and r["id"] == key)
+                self.assertEqual(row["exercise"], "authentication")
+                self.assertIn(row["status"], ("guided", "passed"))
         # A secondary link to an app task cannot verify a terminal drill.
         self.assertEqual(reviewed["indexes-examine"]["exercise"], "benchmark")
         self.assertEqual(reviewed["indexes-examine"]["status"], "missing")

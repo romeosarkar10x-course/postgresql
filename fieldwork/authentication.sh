@@ -1,0 +1,137 @@
+#!/bin/sh
+set -eu
+release=$1
+db=$2
+lab_major=${release%%.*}
+. /fieldwork/cluster.sh
+umask 077
+case "$db" in
+    harbour) password_user=clerk cert_user=courier ;;
+    depot) password_user=courier cert_user=clerk ;;
+    *) exit 2 ;;
+esac
+[ "$(sql "SELECT split_part(current_setting('server_version'),' ',1)")" = "$release" ]
+sql "CREATE DATABASE $db"
+password=$(openssl rand -hex 24)
+psql -Xq -v ON_ERROR_STOP=1 << SQL
+SET password_encryption = 'scram-sha-256';
+CREATE ROLE checker LOGIN;
+CREATE ROLE stranger LOGIN;
+CREATE ROLE $password_user LOGIN PASSWORD '$password';
+CREATE ROLE $cert_user LOGIN;
+SQL
+
+issue() {
+    dir=$work/$1
+    mkdir "$dir"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc -days 1 \
+        -subj "/CN=$1" -addext 'basicConstraints=critical,CA:TRUE' \
+        -keyout "$dir/ca.key" -out "$dir/ca.crt"
+    for cn in server "$cert_user" stranger; do
+        openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -noenc \
+            -subj "/CN=$cn" -keyout "$dir/$cn.key" -out "$dir/$cn.csr"
+        echo 'extendedKeyUsage=clientAuth' > "$dir/extensions"
+        if [ "$cn" = server ]; then
+            printf 'extendedKeyUsage=serverAuth\nsubjectAltName=IP:127.0.0.1\n' > "$dir/extensions"
+        fi
+        openssl x509 -req -in "$dir/$cn.csr" -CA "$dir/ca.crt" -CAkey "$dir/ca.key" \
+            -days 1 -extfile "$dir/extensions" -out "$dir/$cn.crt"
+    done
+    for file in server.key server.crt ca.crt; do cp "$dir/$file" "$cluster/$file"; done
+    openssl x509 -in "$dir/server.crt" -noout -fingerprint -sha256
+}
+issue first
+cat >> "$cluster/postgresql.conf" << CONFIG
+ssl = on
+ssl_ca_file = 'ca.crt'
+CONFIG
+pg_ctl -D "$cluster" reload > /dev/null
+await_sql "SELECT current_setting('ssl')='on'"
+# Install the administrative socket rule separately so the diagnostic session survives.
+echo 'local postgres postgres peer' > "$cluster/pg_hba.conf"
+sed '/^# ident$/,$d' /answer.sql >> "$cluster/pg_hba.conf"
+sed '1,/^# ident$/d' /answer.sql > "$cluster/pg_ident.conf"
+# Inspect before activation. Reject weaker methods even if they negotiate SCRAM
+# with this particular verifier. Limit all grants to the requested database.
+[ "$(sql "SELECT count(*) FROM pg_hba_file_rules
+    WHERE rule_number IS DISTINCT FROM 1 AND (error IS NOT NULL OR NOT coalesce(
+        auth_method='reject' OR (database=ARRAY['$db'] AND (
+            (type='local' AND auth_method='peer' AND user_name <@ ARRAY['checker','stranger'])
+            OR (type='hostssl' AND address='127.0.0.1' AND netmask='255.255.255.255' AND (
+                (auth_method='scram-sha-256' AND user_name=ARRAY['$password_user'])
+                OR (auth_method='cert' AND user_name=ARRAY['$cert_user'] AND options=ARRAY['clientcert=verify-full'])
+            ))
+        )), false))")" = 0 ] || {
+    echo 'Invalid or overbroad authentication rule.' >&2
+    exit 1
+}
+[ "$(sql "SELECT count(*) FROM pg_ident_file_mappings WHERE error IS NOT NULL")" = 0 ]
+
+echo "listen_addresses = '127.0.0.1'" >> "$cluster/postgresql.conf"
+pg_ctl -D "$cluster" -l "$work/log" -m fast -w restart > /dev/null
+verify_copy
+[ "$(sql 'SHOW listen_addresses')" = 127.0.0.1 ]
+probe="SELECT current_user,coalesce(inet_server_addr()::text,'socket'),ssl,coalesce(client_dn,'-')
+    FROM pg_stat_ssl WHERE pid=pg_backend_pid()"
+connect() {
+    psql -XAtqw -v ON_ERROR_STOP=1 -U "$1" -d "${2:-$db}" -c "$probe"
+}
+allow() {
+    result=$(connect "$1")
+    echo "$result"
+    [ "$result" = "$1|$2" ]
+}
+deny() {
+    reason=$1
+    shift
+    status=0
+    connect "$@" > "$work/error" 2>&1 || status=$?
+    if [ "$status" != 2 ] || ! grep -Fq "$reason" "$work/error"; then
+        echo "Expected $reason for $*" >&2
+        cat "$work/error" >&2
+        exit 1
+    fi
+    echo "Denied $* ($reason)"
+}
+echo "$release $db"
+allow checker 'socket|f|-'
+deny 'Peer authentication failed' stranger
+reject='pg_hba.conf rejects connection'
+deny "$reject" "$password_user"
+tcp() {
+    PGHOST=127.0.0.1 PGSSLMODE=verify-full PGSSLROOTCERT="$work/$trust/ca.crt" \
+        PGPASSWORD="$password" "$@"
+}
+certificate() {
+    PGSSLCERT="$work/$1/$2.crt" PGSSLKEY="$work/$1/$2.key" tcp "$3" "$4" "$5"
+}
+trust=first
+tcp allow "$password_user" '127.0.0.1/32|t|-'
+PGHOST=127.0.0.1 PGSSLMODE=disable PGPASSWORD="$password" deny "$reject" "$password_user"
+tcp deny "$reject" stranger
+tcp deny "$reject" checker
+tcp deny "$reject" "$password_user" postgres
+password=incorrect tcp deny 'password authentication failed' "$password_user"
+sql "ALTER ROLE $password_user VALID UNTIL '2000-01-01'"
+tcp deny 'password authentication failed' "$password_user"
+grep -Fq 'expired password' "$work/log"
+echo 'Confirmed expired password in server log.'
+sql "ALTER ROLE $password_user VALID UNTIL 'infinity'"
+tcp allow "$password_user" '127.0.0.1/32|t|-'
+tcp deny 'requires a valid client certificate' "$cert_user"
+certificate first stranger deny 'certificate authentication failed' "$cert_user"
+identity="127.0.0.1/32|t|/CN=$cert_user"
+certificate first "$cert_user" allow "$cert_user" "$identity"
+
+issue second
+pg_ctl -D "$cluster" reload > /dev/null
+trust=second
+for attempt in $(seq 1 50); do
+    if tcp connect "$password_user" > /dev/null 2>&1; then break; fi
+    sleep .1
+done
+tcp allow "$password_user" '127.0.0.1/32|t|-'
+trust=first tcp deny 'certificate verify failed' "$password_user"
+certificate first "$cert_user" deny 'unknown ca' "$cert_user"
+certificate second "$cert_user" allow "$cert_user" "$identity"
+echo "Verified $release $db authentication and key rotation."

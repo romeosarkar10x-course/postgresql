@@ -38,6 +38,9 @@ establish independent command selection.
 The fourteenth terminal drill covers [five roles](fieldwork/operations.md#separate-five-roles). Run `sh tests/roles.sh`
 against both images to check access, row security and bind logging.
 
+The fifteenth terminal drill covers [authentication](fieldwork/operations.md#authenticate-local-clients). Run
+`sh tests/authentication.sh` on both images. Separate provider fixtures and outage tests are still pending.
+
 The terminal comparison uses a pinned two-version build. Terminal and browser backup restores use separate read-only
 tmpfs volumes for ciphertext and escrow. A helper holds both across source removal. The
 [operations notebook](fieldwork/operations.md) documents the limits. Run `sh tests/staged.sh` with both pinned images
@@ -49,15 +52,15 @@ existing course database and progress volumes persist.
 
 ## Evidence and limits
 
-The [coverage report](manual/coverage.txt) counts each release separately. All 563 objectives have links on each
+The [coverage report](manual/coverage.txt) counts each release separately. All 564 objectives have links on each
 release. Several objectives can teach the same entry. The pinned images added 1,463 extension-owned functions, operators
 and casts on 17.12 and 1,494 on 18.7 to the [inventory](manual/README.md#objects-and-documented-forms). Each counts
 separately in section 12.
 
 | Release | Core entries linked | Explained | Guided | Independently passed / applicable |
 | ------- | ------------------: | --------: | -----: | --------------------------------: |
-| 17.12   |                 243 |        27 |    215 |                        0 / 14,711 |
-| 18.7    |                 243 |        26 |    207 |                        0 / 14,975 |
+| 17.12   |                 249 |        26 |    222 |                        0 / 14,711 |
+| 18.7    |                 249 |        25 |    214 |                        0 / 14,975 |
 
 - Review prose matches manually. Extension overloads link to Appendix F module pages. Some internal objects link to
   general catalog pages. Section assignments and prerequisites still need review. The release diff identifies checks to

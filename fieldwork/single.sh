@@ -22,7 +22,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | psql)
+    settings | roles | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -102,7 +102,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | psql)
+    programs/check | projects/assess | initialize | settings | roles | authentication | psql)
         # A regular file snapshot keeps host paths and special files out of Docker.
         head -c 131072 < "$answer" > "$scratch/answer.sql"
         [ "$(wc -c < "$scratch/answer.sql")" -lt 131072 ] || exit 2

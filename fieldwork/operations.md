@@ -18,9 +18,9 @@ available for benchmark and recovery with the same image and resource limits.
 Each run gets two CPUs, 1280 MiB RAM including a 1 GiB temporary workspace, 32 MiB shared memory, 96 processes and 90
 seconds. The runner accepts `DRILL_TIMEOUT` from 1 to 90 seconds, with three seconds for forced termination. PostgreSQL
 runs as an unprivileged OS user on a read-only root with no external network. Only required scripts and synthetic
-fixtures or a snapshot of your SQL file (under 128 KiB) are mounted read-only. Keep credentials and real data out of
-submissions. Local connections use a private socket. Availability also uses loopback with newly generated certificates
-and passwords.
+fixtures or a snapshot of your submission (under 128 KiB) are mounted read-only. Keep credentials and real data out of
+submissions. Local connections use a private socket. Availability and authentication also use loopback with newly
+generated certificates and passwords.
 
 The [cluster setup](cluster.sh) checks for temporary storage, read-only root and loopback isolation before
 initialization. It verifies the connected server's data directory against the new cluster before the exercise starts.
@@ -174,6 +174,53 @@ test session 20 MB. Restore the baseline. Run both releases. Save your predictio
 exit status, trace and the empty result of `docker ps -aq --filter name=NAME` for the printed container name. Explain
 the rejected edit and each change of source. Rerun to reset. The [integration checks](../tests/settings.sh) provide
 scripted evidence only.
+
+## Authenticate local clients
+
+Cache [both images](#two-server-terminal-labs). Supply a text file with ordered `pg_hba.conf` records, a line containing
+exactly `# ident`, then `pg_ident.conf` mappings. The [runner](authentication.sh) keeps an administrative peer rule for
+`postgres` on database `postgres`. It creates a private socket, binds only to container loopback and generates one-day
+certificates and a random SCRAM password in temporary storage. Keep real credentials out of this file.
+
+For `harbour`, allow the OS user `postgres` to become `checker` through the socket. Make `stranger` attempt the same
+peer check and fail. Over TLS on 127.0.0.1, require SCRAM for `clerk` and a trusted certificate with a matching common
+name for `courier`. Explicitly reject all other connections. Predict the first matching record for each client, a
+plaintext clerk, a wrong password and a courier presenting a trusted stranger certificate. Which errors should change
+when the password expires or the certificate authority changes?
+
+```sh
+cat > harbour-auth.conf << 'CONF'
+local harbour checker,stranger peer map=staff
+local all all reject
+hostssl harbour clerk 127.0.0.1/32 scram-sha-256
+hostssl harbour courier 127.0.0.1/32 cert
+host all all 127.0.0.1/32 reject
+# ident
+staff postgres checker
+CONF
+./fieldwork/run.sh authentication 17.12 harbour harbour-auth.conf
+./fieldwork/run.sh authentication 18.7 harbour harbour-auth.conf
+```
+
+Read each success as role, server address, TLS flag and client distinguished name from `pg_stat_ssl`. Peer gets the OS
+identity from the kernel. The map permits only one requested role. A failed match ends authentication. Move the final
+`host` rule above the TLS records and observe how even a correct password loses access. The runner inspects
+`pg_hba_file_rules` and `pg_ident_file_mappings` before activation and restricts grants to the named roles, database,
+methods and loopback address. The first matching record governs each new connection.
+
+The client uses `verify-full` to check the server chain and IP address. The server checks the client certificate on the
+`cert` path. Compare a wrong password with the same correct password before and after `VALID UNTIL` moves into the past.
+Both failures look alike to the client. The runner confirms expiry in the server log and restores validity. It then
+replaces the authority and both endpoint key pairs, reloads the server and opens fresh connections. Compare the two
+server fingerprints. Explain why old client trust fails first, why the old client key and certificate still fail after
+updating trust, and why a newly issued pair succeeds.
+
+Close the example. Write `depot-auth.conf` for database `depot`. Keep the same socket policy and explicit denials.
+Require a certificate for `clerk` and SCRAM for `courier`. Run
+`./fieldwork/run.sh authentication RELEASE depot depot-auth.conf` on 17.12 and 18.7 before reading the
+[tests](../tests/authentication.sh). Save the brief, predictions, file, commands, diagnostics, fingerprints and
+explanation. Each run removes its cluster and keys. Rerun to reset. These scripted checks leave independent assessment
+and external identity provider outages for separate work.
 
 ## Separate five roles
 
