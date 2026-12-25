@@ -51,8 +51,6 @@ Keep this separate from changing an application schema in place. The first brows
 maintenance window with writes stopped, a custom archive and a PostgreSQL 17 → 18 restore in separate containers. Use
 synthetic fixtures and independent storage for every follow-up.
 
-- [ ] Compare serial and parallel dump/restore on a larger dataset. Measure downtime, disk usage and elapsed time.
-      Rehearse a selective schema move with dependencies, ownership, grants and extensions.
 - [ ] Move between same-major-version servers using physical replication. Measure lag, fence the old primary, switch the
       application endpoint, and verify client reconnection and exactly-once effects.
 - [ ] Move across major versions with logical replication while writes continue. Prepare schema and replica identity,

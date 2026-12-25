@@ -36,6 +36,9 @@ any point.
   distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
   to trace how LIMIT affects the work of a scan and a sort.
 - **Browser migration lab.** [Enable on-demand containers](#browser-migration-lab) to move data between servers.
+- **Migration fieldwork.** Run `./fieldwork/run.sh move` to
+  [compare serial and parallel transfers](fieldwork/operations.md#moving-between-servers) and repair a selective restore
+  on separate PostgreSQL 17 and 18 servers.
 - **Operations notebook.** Follow [the measured labs](fieldwork/operations.md) for blocking, retries, privileges,
   vacuum, backup, promotion and the second restore point.
 - **Recovery fieldwork.** Run `docker compose --profile fieldwork run --rm recovery` for a real crash and named-point

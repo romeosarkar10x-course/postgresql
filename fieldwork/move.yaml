@@ -1,0 +1,37 @@
+x-server: &server
+    environment:
+        POSTGRES_PASSWORD: ${DRILL_PASSWORD:?Use fieldwork/run.sh move}
+        POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    healthcheck:
+        test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+        interval: 1s
+        timeout: 3s
+        retries: 60
+
+services:
+    source:
+        <<: *server
+        image: postgres:17
+    destination:
+        <<: *server
+        image: postgres:18
+    client:
+        image: postgres:18
+        user: postgres
+        entrypoint: ["/bin/bash", "/fieldwork/move.sh"]
+        working_dir: /work
+        tmpfs:
+            - /work:mode=0700,uid=999,gid=999,size=256m
+        volumes:
+            - ./move.sh:/fieldwork/move.sh:ro
+            - ./selective.sh:/fieldwork/selective.sh:ro
+        environment:
+            PGUSER: postgres
+            PGPASSWORD: ${DRILL_PASSWORD}
+            PGCONNECT_TIMEOUT: "5"
+            MIGRATION_DRILL: disposable
+            DRILL_ROWS: ${DRILL_ROWS:-100000}
+            DRILL_FIRST: ${DRILL_FIRST:-serial}
+networks:
+    default:
+        internal: true

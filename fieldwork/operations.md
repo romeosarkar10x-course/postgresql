@@ -1,9 +1,9 @@
 # Operations notebook
 
-Use Docker and the repository root. The commands create disposable PostgreSQL 17 clusters with local sockets only.
-Containers remove their clusters on exit, including after a failed assertion. Keep terminal output outside the
-container. Predict the outcome in Notes before each run. A script exit of zero verifies its assertions. Review
-explanations separately.
+Use Docker and the repository root. The single-host drills use disposable PostgreSQL 17 clusters with local sockets. The
+migration drill uses a private Docker network. Containers remove their clusters on exit, including after a failed
+assertion. Keep terminal output outside the container. Predict the outcome in Notes before each run. A script exit of
+zero verifies its assertions. Review explanations separately.
 
 ## Throughput and storage
 
@@ -17,6 +17,46 @@ and maintenance cost before recommending it. No timing or plan shape earns credi
 For the [executor investigation](executor.md), change the sort key to the unique receipt ID, create a matching B-tree
 and repeat the ordered plan without disabling any scan. Predict and record the child row count for LIMIT 30. Explain
 what would make a full sort preferable.
+
+## Moving between servers
+
+From the repository root, run `./fieldwork/run.sh move` with Docker Compose. It starts an isolated PostgreSQL 17 source,
+PostgreSQL 18 destination and PostgreSQL 18 client. The servers have separate disposable volumes and no published ports.
+The wrapper removes the project and volumes on exit. The course stack can keep running.
+
+### How long should the market close?
+
+Before running, estimate a downtime budget and predict which phase will benefit most from four workers. Read
+[the experiment](move.sh). Each trial uses the same 100 merchants and 100,000 receipts split across eight partitions, a
+directory archive (`-Fd`) and a fresh destination database. One job runs serially. Four jobs let PostgreSQL process
+separate tables concurrently. A parallel dump needs one extra connection for its leader.
+
+Save stdout and compare the following measurements for each trial.
+
+| Measurement                    | What the script measures                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `dump_ms`, `restore_ms`        | Wall time for each PostgreSQL command                                                            |
+| `downtime_ms`                  | From requesting a write freeze through validating both copies and reopening the source           |
+| `elapsed_ms`                   | The same window plus collecting storage measurements                                             |
+| `source_bytes`, `target_bytes` | Database sizes from PostgreSQL, including indexes                                                |
+| `archive_bytes`                | Allocated space for the compressed directory archive on the client's temporary memory filesystem |
+
+This is a rehearsal. The only client opens fresh connections and checks that the source defaults to read-only. A
+production cutover also needs to drain existing writers and prevent clients from overriding that default. Neither trial
+switches production traffic. Each must match the original ordered rows and per-merchant totals byte for byte.
+
+Repeat with `DRILL_ROWS=250000 DRILL_FIRST=parallel ./fieldwork/run.sh move`. Choose 1,000 to 500,000 receipts. To
+isolate order effects, repeat at the same size with `DRILL_FIRST=serial`. Calculate the time saved, if any, and choose a
+method that meets your downtime and space budgets. Explain how worker overhead, warm caches and a single large
+unpartitioned table could change the decision.
+
+### Move one business schema
+
+The [second exercise](selective.sh) moves fulfillment without copying payroll. Before reading the repair, list what a
+schema-filtered dump might omit. Predict which external objects and cluster roles must exist for a working restore. Save
+the failed restore, the dependency repair and the access checks. Explain why an application login needs both schema
+access and table privileges and why ownership matters for later DDL. On the repeat run, verify that the changed data
+still passes the application checks and that payroll remains outside the transfer.
 
 ## A queue with two clerks
 
