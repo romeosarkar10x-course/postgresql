@@ -126,6 +126,30 @@ primary flush target and the promoted rows. The script waits for replay, stops t
 Repeat with a larger insert burst and check the exact IDs after catch-up. Describe the data-loss window if promotion
 happens before catch-up and how you would prevent two writable primaries.
 
+## Rotating access and replacing a failed primary
+
+Run `./fieldwork/run.sh availability > availability.log 2>&1`. Administration and replication use local sockets. The
+clerk opens fresh TLS connections over loopback inside the isolated container. Predict which requests survive if the
+server fails just after committing a charge and the clerk never receives the reply.
+
+1. **Audit access.** The [drill](availability.sh) checks role attributes and effective privileges. The clerk can read
+   and insert charges. Save the 42501 failures for deletion and table creation. Record the old password rejection after
+   SCRAM password rotation. Compare both certificate fingerprints and the negotiated TLS versions. After the server
+   reloads its key and certificate, `verify-full` must reject the old trust file and accept the replacement. Explain why
+   rotating a password alone leaves existing sessions open.
+2. **Fence and promote.** Record the replay position after the last commit. The drill stops the primary immediately,
+   moves its data directory out of the startup path and verifies a refused connection before promoting port 5433. This
+   works on one isolated host with no supervisor. Explain why a refused connection alone cannot rule out another writer
+   during a network partition. What could be lost if the standby had fallen behind?
+3. **Reconnect and rebuild.** The clerk treats the last reply as lost and retries the same request ID on 5433. A fresh
+   physical backup becomes the standby on 5432. Save its replay position after one more charge, the read-only rejection
+   (25006) and both reconciliation results. Require one charge per request, each worth seven times its ID in cents. Why
+   would checking just the total miss some errors?
+
+Docker removes the clusters, quarantined files and keys on exit. Repeat independently with
+`DRILL_ROWS=79 ./fieldwork/run.sh availability > availability-repeat.log 2>&1` (2 to 10,000 initial charges). Predict
+the retried ID and final count before inspecting the evidence.
+
 ## Losing the order server
 
 Run `./fieldwork/run.sh backups > backups.log 2>&1`. Aim to lose at most five seconds of orders (RPO) and restore
