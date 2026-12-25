@@ -31,6 +31,56 @@ Docker Compose to check runtime configuration, interruption, timeout, removal an
 images below, run `sh tests/staged.sh` to check interruption, timeout, cleanup and two row counts for each of those
 commands.
 
+## Install PostgreSQL packages
+
+Predict which files can exist after a failed installation. Would a working `psql --version` prove a local server is
+installed? Record your prediction, the package versions and the commands in your notes. Read Chapter 16 for
+[17](https://www.postgresql.org/docs/17/install-binaries.html) or
+[18](https://www.postgresql.org/docs/18/install-binaries.html).
+
+Cache both Linux amd64 images and four Debian 13 PGDG archives from the repository root. Keep the directory for retests.
+The [SHA-256 pins](packages.sha256) match the trixie-pgdg amd64 package index at capture. If a version leaves the pool,
+use a cached copy matching the same hash. Never substitute the newest package by name.
+
+```sh
+packages=$(mktemp -d)
+for release in 17.12 18.7; do
+    docker pull --platform linux/amd64 "$(sh manual/postgres-image.sh "$release")" || break
+done
+while read -r hash file; do
+    version=${file#*_}
+    curl -fSsL "https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-${version%%.*}/$file" \
+        -o "$packages/$file" || break
+done < fieldwork/packages.sha256
+(cd "$packages" && sha256sum -c -) < fieldwork/packages.sha256
+```
+
+The [installer](packages.sh) runs offline. The runner snapshots only the requested archives, verifies both digests
+before container creation and checks them again inside. For this drill, container root has only the capabilities to
+enter a chroot and switch users. It copies the pinned Debian runtime and package database into an additional 700 MiB
+executable tmpfs under the same 1280 MiB memory limit. All package changes happen in that copy. Existing dependencies
+stay installed. The exercise covers local `dpkg` installation and verification. It skips APT repository configuration
+and service management. The image policy denies service start and stop requests.
+
+1. Run `./fieldwork/run.sh packages 17.12 together "$packages"`. Look for the absence of both staged binaries after
+   removal. One `dpkg -i` transaction then unpacks both archives and orders configuration by dependency. Compare
+   `install ok installed 17.12-1.pgdg13+1 amd64` for both packages with the shorter upstream version.
+2. Check the final executable path. After `dpkg --verify`, the runner switches to the postgres OS user, starts the
+   staged tools and compares the live postmaster's `/proc` executable and SQL server version before and after restart. A
+   row with receipt ID 42 must survive. The original image also contains PostgreSQL, so a version check alone could
+   accept the wrong binary.
+3. Run `./fieldwork/run.sh packages 17.12 server-first "$packages"`. Match the dependency error to
+   `install ok unpacked`. The server files exist but configuration failed because the client was absent. Installing the
+   client, then running `dpkg --configure postgresql-17` inside the copy completes the repair. Keep the diagnostic and
+   the two final package states. The drill succeeds only after checking the failure and the recovery.
+
+**Changed practice.** On 18.7, choose between `client-first`, `together` and `server-first` to demonstrate a working
+client installation before any server files appear. Predict the effect of the separate JIT package on removal. Explain
+which lines establish the exact Debian revision, which establish a live server and which prove persistence. Save the
+container name and verify it is absent with `docker ps -a` after exit. Rerunning starts from the pinned image. Run
+`sh tests/packages.sh "$packages"` for all three orders, checksum refusal, timeout, cleanup and a clean repeat on each
+release. Delete the four cached archives when finished.
+
 ## Build PostgreSQL from source
 
 A depot needs a server with 8 KiB pages. Prove that the new process runs your build, even though the runtime image

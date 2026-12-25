@@ -263,7 +263,8 @@ first pass, zero on retry and four final rows totaling 140. Try a conflicting va
 silently overwriting it would be dangerous.
 
 Continue in this order. The app provides two SQL sessions and the casebook. Terminal exercises use disposable PostgreSQL
-containers and leave the course database alone. To start from a release archive,
+containers and leave the course database alone.
+[Install client and server packages](fieldwork/operations.md#install-postgresql-packages) or
 [build and verify both servers](fieldwork/operations.md#build-postgresql-from-source).
 
 | Skill                                         | Where to practise                                                                                            | Evidence to keep                                                                                                             |

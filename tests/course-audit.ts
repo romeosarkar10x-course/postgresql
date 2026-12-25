@@ -95,6 +95,10 @@ const projects = {
 } as const;
 
 const terminal = {
+    packages: [
+        "Install PostgreSQL client and server packages and recover an unpacked server",
+        "Pinned Debian archives, corruption refusal, missing client dependency, two valid installation orders and running executable after restart on both releases (tests/packages.sh)",
+    ],
     "source-build": [
         "Build PostgreSQL from a verified archive, stage it and validate the running server",
         "Checksum refusal, wrong release and block size, staged tools, 8 and 16 KiB blocks and durable fixture on both pins (tests/source-build.sh)",

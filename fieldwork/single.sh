@@ -33,6 +33,15 @@ case "$script" in
         answer=$3
         set -- "$1" "$2"
         ;;
+    packages)
+        [ "$#" = 3 ] || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in together | client-first | server-first) ;; *) exit 2 ;; esac
+        archives=$3
+        release=$1
+        set -- "$1" "$2"
+        ;;
     source-build)
         [ "$#" = 3 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")
@@ -100,6 +109,21 @@ set -- "$image" timeout -k 3 "$limit" "$shell" "/fieldwork/$script.sh" "$@"
 case "$script" in
     utilities)
         set -- --mount "type=bind,src=$ecpg,dst=/fieldwork/ecpg,readonly" "$@"
+        ;;
+    packages)
+        # Only the two pinned archives enter the privileged installation step.
+        mkdir "$scratch/packages"
+        chmod 755 "$scratch/packages"
+        grep -F "_${release}-" fieldwork/packages.sha256 > "$scratch/packages/checksums"
+        while read -r hash file; do
+            [ -f "$archives/$file" ] || exit 2
+            head -c 33554432 < "$archives/$file" > "$scratch/packages/$file"
+        done < "$scratch/packages/checksums"
+        chmod 644 "$scratch/packages"/*
+        (cd "$scratch/packages" && sha256sum -c checksums)
+        set -- --user root --cap-add SYS_CHROOT --cap-add SETUID --cap-add SETGID \
+            --tmpfs /stage:size=700m,nosuid,nodev,exec \
+            --mount "type=bind,src=$scratch/packages,dst=/packages,readonly" "$@"
         ;;
     source-build)
         set -- --mount "type=bind,src=$prefix,dst=/opt/course,readonly" "$@"

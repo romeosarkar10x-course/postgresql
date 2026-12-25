@@ -47,6 +47,10 @@ The sixteenth terminal drill covers [source builds](fieldwork/operations.md#buil
 `sh tests/source-build.sh /tmp/course-manual` with the archives and both cached images. The host builds both block sizes
 per release and stages them privately. Only disposable containers start servers.
 
+The seventeenth terminal drill covers [Debian packages](fieldwork/operations.md#install-postgresql-packages). Cache the
+four archives and run `sh tests/packages.sh "$packages"`. Installation and dependency recovery run inside a disposable
+copy of each image. The server runs as postgres.
+
 The terminal comparison uses a pinned two-version build. Terminal and browser backup restores use separate read-only
 tmpfs volumes for ciphertext and escrow. A helper holds both across source removal. The
 [operations notebook](fieldwork/operations.md) documents the limits. Run `sh tests/staged.sh` with both pinned images
@@ -58,15 +62,15 @@ existing course database and progress volumes persist.
 
 ## Evidence and limits
 
-The [coverage report](manual/coverage.txt) counts each release separately. All 565 objectives have links on each
+The [coverage report](manual/coverage.txt) counts each release separately. All 566 objectives have links on each
 release. Several objectives can teach the same entry. The pinned images added 1,463 extension-owned functions, operators
 and casts on 17.12 and 1,494 on 18.7 to the [inventory](manual/README.md#objects-and-documented-forms). Each counts
 separately in section 12.
 
 | Release | Core entries linked | Explained | Guided | Independently passed / applicable |
 | ------- | ------------------: | --------: | -----: | --------------------------------: |
-| 17.12   |                 262 |        30 |    231 |                        0 / 14,711 |
-| 18.7    |                 263 |        30 |    223 |                        0 / 14,975 |
+| 17.12   |                 263 |        30 |    232 |                        0 / 14,711 |
+| 18.7    |                 264 |        30 |    224 |                        0 / 14,975 |
 
 - Review prose matches manually. Extension overloads link to Appendix F module pages. Some internal objects link to
   general catalog pages. Section assignments and prerequisites still need review. The release diff identifies checks to
