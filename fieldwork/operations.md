@@ -175,6 +175,67 @@ exit status, trace and the empty result of `docker ps -aq --filter name=NAME` fo
 the rejected edit and each change of source. Rerun to reset. The [integration checks](../tests/settings.sh) provide
 scripted evidence only.
 
+## Separate five roles
+
+After [the isolation rehearsal](#security-old-snapshots-and-failover), design the grants yourself. Cache
+[both images](#two-server-terminal-labs). Supply only a trusted administrator script. Each run creates five restricted
+roles, a non-login schema owner `custodian` and four logins. The owner's `parcels(tenant name, qty int)` has one row
+each for reader, writer and third. A public namesake and temporary tables can shadow it. Writer activity is logged,
+initially including bound parameters. Use synthetic values only.
+
+Predict which rows each session sees before and after the grants, whether deployer can create before switching roles,
+and whether writer could impersonate reader with a default membership. Which log setting protects a failing statement?
+
+```sh
+cat > harbour-roles.sql << 'SQL'
+GRANT custodian TO deployer WITH INHERIT FALSE, SET TRUE;
+GRANT pg_monitor TO operator WITH INHERIT TRUE, SET FALSE;
+GRANT reader TO writer WITH INHERIT TRUE, SET FALSE;
+ALTER ROLE reader SET search_path = pg_catalog, harbour, pg_temp;
+ALTER ROLE writer SET search_path = pg_catalog, harbour, pg_temp;
+ALTER ROLE writer SET log_parameter_max_length = 0;
+ALTER ROLE writer SET log_parameter_max_length_on_error = 0;
+
+SET ROLE custodian;
+GRANT USAGE ON SCHEMA harbour TO reader;
+GRANT SELECT ON harbour.parcels TO reader;
+GRANT INSERT ON harbour.parcels TO writer;
+ALTER DEFAULT PRIVILEGES IN SCHEMA harbour GRANT SELECT ON TABLES TO reader;
+ALTER DEFAULT PRIVILEGES IN SCHEMA harbour GRANT INSERT ON TABLES TO writer;
+ALTER TABLE harbour.parcels ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own ON harbour.parcels TO reader
+    USING (tenant = current_user) WITH CHECK (tenant = current_user);
+SQL
+./fieldwork/run.sh roles 17.12 harbour harbour-roles.sql
+./fieldwork/run.sh roles 18.7 harbour harbour-roles.sql
+```
+
+Expect reader to see 11, writer to see 22 and the owner to see all three rows. Writer inherits reader's access but
+cannot switch identity. Deployer must switch explicitly to exercise ownership, including the usual owner bypass.
+Operator inherits monitoring privileges without parcel access. Login settings are separate from inherited privileges.
+Naming `pg_temp` last prevents implicit temporary relation lookup first. Default grants follow the creating role and
+only affect new tables. Apply row policies separately before storing tenant data in those tables.
+
+Try omitting the default SELECT grant. Existing reads still work but the next deployment loses access. Try dropping the
+second logging override. The [runner](roles.sh) sends a random canary with psql `\bind` on success and on division by
+zero. It requires both statements in the server log and rejects a leaked canary without printing it. These limits only
+suppress bind values. SQL literals and error text can still leak secrets.
+
+### Independent depot brief
+
+Close the example. Write `depot-roles.sql` from scratch for the same five roles and data in schema `depot`. Give
+deployer explicit owner switching only, operator inherited monitoring only and writer inherited reader access only. No
+other memberships or delegation of role, schema, table or column privileges. Reader gets schema usage and SELECT. Writer
+can also insert and update. Apply the same rights to future custodian tables in this schema alone. Keep parcels
+tenant-private for reads and writes, including reassignment, with ordinary owner bypass. Resolve catalog, application
+and temporary names in that order for both tenant logins. Retain writer statement and error logging while suppressing
+bound values.
+
+Run `./fieldwork/run.sh roles RELEASE depot depot-roles.sql` on 17.12 and 18.7 before reading the
+[checks](../tests/roles.sh). Save predictions, release, brief, SQL, command, initial denial, final rows and log verdict.
+Explain why a filtered update can silently affect zero rows while a forbidden new tenant raises 42501. Verify the
+printed container name is absent from `docker ps -a`. Rerun for a fresh cluster. Your host SQL remains.
+
 ## Script a transfer with psql
 
 Cache [both images](#two-server-terminal-labs). Run `./fieldwork/run.sh psql RELEASE BRIEF FILE` with a trusted psql

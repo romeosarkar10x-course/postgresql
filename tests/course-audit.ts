@@ -107,6 +107,10 @@ const terminal = {
         "Choose safe client and server commands and diagnose rejected invocations",
         "Success and diagnostic checks for all 34 Part VI utilities beyond psql, two fixtures per release (tests/utilities.sh)",
     ],
+    roles: [
+        "Separate deployment, tenant and monitoring rights and audit bound values",
+        "Membership options, effective grants, future objects, shadowing, owner bypass, tenant isolation and log canaries on both releases (tests/roles.sh)",
+    ],
     settings: [
         "Trace setting precedence and restore a cluster after a rejected edit",
         "Included file, ALTER SYSTEM, command line, login and session sources, reload, pending restart and restored defaults on both releases (tests/settings.sh)",

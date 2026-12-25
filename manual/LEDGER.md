@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 562 [course objectives](../audit/course.tsv) to 241 core entries on each release.
+The [mappings](reviews.tsv) link all 563 [course objectives](../audit/course.tsv) to 243 core entries on each release.
 No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -35,7 +35,7 @@ counts in text plans and still requires the same counts across plan modes.
 `restrict_violation` on parent deletion. It verifies that the item and its two assignments survive and rejects a
 cascading delete.
 
-For 18.7, the primary exercise supplied guided material for 154 entries and decision explanations for 27. The
+For 18.7, the primary exercise supplied guided material for 154 entries and decision explanations for 26. The
 `optional-code` question explicitly asks about PostgreSQL 17 and remains unverified for 18.7. Six other guided entries
 come from earlier migration and comparison drills. Four guided entries cover
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) on both releases. Five more on each release
@@ -43,9 +43,11 @@ cover [settings precedence](../fieldwork/operations.md#trace-settings-across-a-r
 [psql lab](../fieldwork/operations.md#script-a-transfer-with-psql) guides five entries, including the client overview
 previously linked only to a rollback question. The [utility lab](../fieldwork/utilities.md) covers the other 34 Part VI
 applications on each pin. It adds 32 guided entries on 17.12, including a local pg_dump exercise that leaves migration
-compatibility open. It adds 29 on 18.7. Ten more entries still need their primary project, rehearsal, terminal or source
-material reviewed on 18.7. Secondary links do not change these statuses. Neither a mapping nor a scripted run adds a
-pass. The checker requires every audited ID to reach a core entry in both reviewed releases.
+compatibility open. It adds 29 on 18.7. The [five-role lab](../fieldwork/operations.md#separate-five-roles) adds guided
+membership, logging and schema path checks on both pins and verifies row security on 18.7. Nine more entries still need
+their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links do not change these
+statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to reach a core entry
+in both reviewed releases.
 
 ## Counting
 

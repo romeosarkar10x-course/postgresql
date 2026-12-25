@@ -1,5 +1,7 @@
 version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	missing_skill
 17.12	config-setting-configuration-file			2	cluster initialization and file paths	settings	settings	guided	Trace includes and overrides through a rejected change
+17.12	role-membership			2	login roles and ownership	roles	roles	guided	Justify inheritance and switching separately for three memberships
+17.12	runtime-config-logging-what			2	extended query protocol	roles	roles	guided	Audit successful and failed binds while retaining statements
 17.12	config-setting-sql			2	roles and database connections	settings	settings	guided	Resolve login scopes and session resets on a new brief
 17.12	sql-altersystem			2	administrator privileges	settings	settings	guided	Restore persistent overrides and verify after restart
 17.12	view-pg-file-settings			2	configuration file syntax	settings	settings	guided	Identify the rejected line and compare with live settings
@@ -9,11 +11,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	creating-cluster			2	local sockets and directory ownership	initialize	initialize	guided	Validate initial locale and encoding against the deployment brief
 17.12	manage-ag-templatedbs			2	CREATE DATABASE and psql connections	initialize	initialize	guided	Diagnose an incompatible clone and prove the template remains unchanged
 17.12	auth-pg-hba-conf			2	connections and authentication	hba-order	hba-order	explained	Test ordered rules and failed authentication without fallback
-17.12	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access	operations	guided	Prove owner and ordinary role behavior under isolation
-17.12	ddl-schemas-path			2	schemas and roles	catalog-shadow	catalog-shadow	explained	Resolve shadowed names under a different role
-17.12	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants	future-access	guided	Compare existing grants with new objects from different owners
+17.12	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access roles	roles	guided	Prove owner and ordinary role behavior under isolation
+17.12	ddl-schemas-path			2	schemas and roles	catalog-shadow roles	roles	guided	Resolve shadowed names under a different role
+17.12	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles	future-access	guided	Compare existing grants with new objects from different owners
 17.12	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
-17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection	grant-repair	guided	Demonstrate least privilege through inherited and public access
+17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 17.12	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
 17.12	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
@@ -241,6 +243,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-pgwalsummary			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_walsummary invocation and diagnose a new failure
 17.12	app-postgres			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe postgres invocation and diagnose a new failure
 18.7	config-setting-configuration-file			2	cluster initialization and file paths	settings	settings	guided	Trace includes and overrides through a rejected change
+18.7	role-membership			2	login roles and ownership	roles	roles	guided	Justify inheritance and switching separately for three memberships
+18.7	runtime-config-logging-what			2	extended query protocol	roles	roles	guided	Audit successful and failed binds while retaining statements
 18.7	config-setting-sql			2	roles and database connections	settings	settings	guided	Resolve login scopes and session resets on a new brief
 18.7	sql-altersystem			2	administrator privileges	settings	settings	guided	Restore persistent overrides and verify after restart
 18.7	view-pg-file-settings			2	configuration file syntax	settings	settings	guided	Identify the rejected line and compare with live settings
@@ -250,11 +254,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	creating-cluster			2	local sockets and directory ownership	initialize	initialize	guided	Validate initial locale and encoding against the deployment brief
 18.7	manage-ag-templatedbs			2	CREATE DATABASE and psql connections	initialize	initialize	guided	Diagnose an incompatible clone and prove the template remains unchanged
 18.7	auth-pg-hba-conf			2	connections and authentication	hba-order	hba-order	explained	Test ordered rules and failed authentication without fallback
-18.7	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access	operations	missing	Verify on 18.7 — Prove owner and ordinary role behavior under isolation
-18.7	ddl-schemas-path			2	schemas and roles	catalog-shadow	catalog-shadow	explained	Resolve shadowed names under a different role
-18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants	future-access	guided	Compare existing grants with new objects from different owners
+18.7	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access roles	roles	guided	Prove owner and ordinary role behavior under isolation
+18.7	ddl-schemas-path			2	schemas and roles	catalog-shadow roles	roles	guided	Resolve shadowed names under a different role
+18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles	future-access	guided	Compare existing grants with new objects from different owners
 18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
-18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection	grant-repair	guided	Demonstrate least privilege through inherited and public access
+18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
 18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
