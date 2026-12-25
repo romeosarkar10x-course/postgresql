@@ -109,6 +109,23 @@ primary flush target and the promoted rows. The script waits for replay, stops t
 Repeat with a larger insert burst and check the exact IDs after catch-up. Describe the data-loss window if promotion
 happens before catch-up and how you would prevent two writable primaries.
 
+## Losing the order server
+
+Run `./fieldwork/run.sh backups > backups.log 2>&1`. Aim to lose at most five seconds of orders (RPO) and restore
+service in 30 seconds (RTO). Predict which method can recover an order placed after the logical dump and base backup but
+before the archived dispatch point. One more order commits before the source disappears.
+
+The [wrapper](backups.sh) starts two clean PostgreSQL 17 containers in parallel after removing the source. Separate
+Docker volumes simulate off-site storage and key escrow on one host. The [backup job](backup-stage.sh) expires the
+previous encrypted dump and keeps one encrypted bundle. Both restores need the separately stored passphrase. The wrapper
+removes both volumes on exit. A real site-loss test needs independent infrastructure.
+
+Save the command, archived segment, retention result and both restore reports. Each checks the read-only clerk login,
+order count and total, duplicate and invalid amount rejection, and a safe generated ID. Explain any sequence gaps.
+Compare lost orders with `loss_window_ms` (last recovered booking timestamp to failure) and `elapsed_ms` (failure
+through container startup, decryption, restore and checks). Missed budgets appear in the reports even when data checks
+pass. Repeat independently with `DRILL_ROWS=7500 ./fieldwork/run.sh backups > backups-repeat.log 2>&1`.
+
 ## An independent recovery point
 
 Before running `docker compose --profile fieldwork run --rm recovery`, predict the effect of an immediate stop with

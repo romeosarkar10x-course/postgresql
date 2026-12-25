@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
+    backups) exec sh fieldwork/backups.sh ;;
     move | transfer)
         # A unique project keeps cleanup separate from the course and other rehearsals.
         project="ledger-move-$(date +%s)-$$"
