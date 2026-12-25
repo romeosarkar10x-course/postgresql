@@ -45,6 +45,95 @@ SECTIONS = {
 }
 PRIMARY = {key: str(section) for section, keys in SECTIONS.items() for key in keys.split()}
 
+# Starting skills are teaching suggestions. Keep them out of snapshot data and
+# inherit from the manual hierarchy before applying any release-specific review.
+STARTING_SKILLS = (
+    ("postgres preface legalnotice biblio bookindex acronyms glossary appendixes",
+     "identify the server version and open its matching manual"),
+    ("tutorial tutorial-start install-binaries", "open a terminal and find a program on PATH"),
+    ("tutorial-sql sql sql-syntax app-psql", "connect to a practice database and recognize the SQL prompt"),
+    ("tutorial-advanced queries sql-select", "filter rows with WHERE and name output columns"),
+    ("queries-with", "join two query results and distinguish UNION from UNION ALL"),
+    ("ddl sql-createtable", "choose column types and identify a row key"),
+    ("ddl-priv ddl-rowsecurity sql-grant sql-revoke", "identify the current role and the table owner"),
+    ("ddl-partitioning", "define table constraints and filter on a range of keys"),
+    ("dml sql-insert sql-update sql-delete sql-merge", "inspect column defaults and select the rows to change"),
+    ("datatype datetime-appendix", "read a column definition and write typed literals"),
+    ("functions", "evaluate expressions in SELECT and distinguish NULL from a value"),
+    ("functions-aggregate functions-window", "group rows by key and order ties deterministically"),
+    ("functions-json", "distinguish JSON objects, arrays, scalar values and SQL NULL"),
+    ("typeconv catalog-pg-cast", "check expression types and write explicit casts"),
+    ("indexes sql-createindex", "identify table keys and predicates in a query"),
+    ("textsearch functions-textsearch", "match text in a WHERE clause and combine search conditions"),
+    ("indextypes", "read an index definition and identify its access method"),
+    ("information-schema catalogs views", "query schema-qualified tables and join metadata by identifier"),
+    ("catalog-pg-proc catalog-pg-operator", "read argument and result types and distinguish overloaded signatures"),
+    ("reference sql-commands sql-keywords-appendix", "read SQL syntax diagrams and quote identifiers"),
+    ("errcodes-appendix", "capture a server error and locate its SQLSTATE"),
+    ("features limits", "inspect the server version and describe a schema's types and sizes"),
+    ("admin reference-client reference-server app-pg-isready",
+     "identify the server host, port, database and connection role"),
+    ("installation app-pgconfig", "use shell environment variables and locate compiler tools and libraries"),
+    ("runtime app-initdb app-pg-ctl app-postgres", "identify the service account, data directory and listening port"),
+    ("runtime-config sql-altersystem", "inspect active settings with SHOW and locate the configuration file"),
+    ("client-authentication user-manag app-createuser app-dropuser",
+     "distinguish operating system users from database roles and inspect role membership"),
+    ("managing-databases app-createdb app-dropdb", "list databases, owners and active connections"),
+    ("charset", "inspect server and client encodings and identify the database locale"),
+    ("mvcc transactions sql-lock sql-set-transaction", "run BEGIN, COMMIT and ROLLBACK in separate sessions"),
+    ("server-programming xfunc xproc xfunc-sql xfunc-pl xplang sql-createfunction sql-createprocedure",
+     "write parameterized SQL and specify input and result types"),
+    ("xfunc-volatility", "define a SQL function and identify which values it reads"),
+    ("triggers functions-trigger", "write a function and trace row changes from INSERT, UPDATE and DELETE"),
+    ("event-triggers functions-event-triggers", "trace schema changes from DDL and write a trigger function"),
+    ("rules", "define a view and trace how its query reads base tables"),
+    ("plpgsql", "define a SQL function and control a transaction"),
+    ("pltcl", "write a Tcl procedure and declare SQL argument types"),
+    ("plperl", "write a Perl subroutine and declare SQL argument types"),
+    ("plpython", "write a Python function and declare SQL argument types"),
+    ("monitoring", "identify backend sessions and query system views"),
+    ("wal pgwaldump app-pgcontroldata", "relate commits to durable storage and locate cluster files"),
+    ("internals overview", "trace a query from a client connection to a backend process"),
+    ("storage", "identify a relation by OID and distinguish heap data from indexes"),
+    ("pgtestfsync", "identify a scratch filesystem and time file writes"),
+    ("performance-tips sql-explain", "write joins and identify available indexes and row counts"),
+    ("parallel-query jit geqo planner-stats-details", "read EXPLAIN costs, row estimates and scan nodes"),
+    ("pgbench pgtesttiming", "run timed shell commands and distinguish latency from throughput"),
+    ("client-interfaces libpq ecpg app-ecpg", "compile a C program and connect to a database with psql"),
+    ("largeobjects", "handle binary data and manage explicit transactions"),
+    ("protocol", "trace a client connection and read length-prefixed binary messages"),
+    ("maintenance sql-vacuum sql-analyze", "inspect table statistics and explain why updates leave old row versions"),
+    ("app-clusterdb app-reindexdb app-vacuumdb", "list target tables and indexes and inspect active locks"),
+    ("app-pgamcheck app-pgchecksums", "identify the target cluster and distinguish heap pages from index pages"),
+    ("backup app-pgbasebackup", "locate cluster data and WAL and prepare a separate restore destination"),
+    ("app-pgcombinebackup app-pgverifybackup backup-manifest-format",
+     "identify a base backup, its manifest and the WAL needed for recovery"),
+    ("pgarchivecleanup app-pgwalsummary", "read WAL filenames and identify recovery and retention boundaries"),
+    ("app-pgresetwal", "inspect offline control data and rehearse restoring a backup on a disposable cluster"),
+    ("high-availability app-pgreceivewal protocol-replication",
+     "trace archived WAL from a primary to a recovering standby"),
+    ("logical-replication app-pgcreatesubscriber sql-createpublication sql-createsubscription",
+     "compare table definitions and identify keys for replicated changes"),
+    ("logicaldecoding replication-origins app-pgrecvlogical protocol-logical-replication protocol-logicalrep-message-formats",
+     "identify replication slots, transaction boundaries and WAL positions"),
+    ("app-pgrewind", "identify a common timeline ancestor and verify a fallback base backup"),
+    ("upgrading pgupgrade logical-replication-upgrade", "inventory cluster versions and extensions and test a restore"),
+    ("app-pgdump app-pg-dumpall app-pgrestore", "list schema dependencies, object owners and target roles"),
+    ("release appendix-obsolete", "compare server versions and locate affected features in an application"),
+    ("contrib contrib-prog external-projects", "check installed packages and list available database extensions"),
+    ("bug-reporting regress", "reduce a failure to repeatable commands and record expected and actual output"),
+    ("extend spi bgworker plhandler", "build a C extension and identify backend memory and transaction lifetimes"),
+    ("logicaldecoding-output-plugin archive-modules wal-for-extensions",
+     "build a server module and trace WAL records across commits"),
+    ("oauth-validators", "trace client authentication and build a loadable server module"),
+    ("source sourcerepo docguide nls", "check out a source tree and run its build tools"),
+    ("fdwhandler tablesample-method custom-scan tableam indexam",
+     "read planner and executor nodes and follow C callback signatures"),
+    ("bki", "query system catalogs and locate their declarations in the source tree"),
+    ("color", "set shell environment variables and redirect diagnostic output"),
+)
+SUGGESTIONS = {key: skill for keys, skill in STARTING_SKILLS for key in keys.split()}
+
 
 def require(condition, message):
     if not condition:
@@ -154,10 +243,14 @@ def expand(root, inventories, courses, reviews):
         overrides[pair] = review
 
     for version, entries in inventories.items():
+        skills = {}
         for key, entry in entries.items():
+            # inventory() guarantees parents precede their children.
+            skills[key] = SUGGESTIONS[key] if key in SUGGESTIONS else skills[entry["parent"]]
             row = dict.fromkeys(REVIEW.split(), "")
             row.update(version=version, id=key, section=entry["section"], status="missing",
-                       prerequisites="unassessed", missing_skill="Assess " + (entry.get("title") or key))
+                       prerequisites="Suggested: " + skills[key],
+                       missing_skill="Assess " + (entry.get("title") or key))
             row.update(overrides.get((version, key), {}))
             mapped = [courses[i] for i in row["existing"].split()]
             row.update(scope=entry["scope"], area=entry["area"], source=entry["source"],
@@ -202,6 +295,10 @@ def load(root=ROOT):
     inventories = {v: inventory(folder, v) for v in versions}
     stale = set(PRIMARY).difference(*inventories.values())
     require(not stale, f"unknown roadmap anchors: {', '.join(sorted(stale))}")
+    missing = PRIMARY.keys() - SUGGESTIONS.keys()
+    require(not missing, f"missing starting skills: {', '.join(sorted(missing))}")
+    stale = set(SUGGESTIONS).difference(*inventories.values())
+    require(not stale, f"unknown prerequisite anchors: {', '.join(sorted(stale))}")
     exclusions = validate_exclusions(inventories, rows(folder / "exclusions.tsv", "version id present_in source reason"))
     courses = course(root)
     ledger = list(expand(root, inventories, courses, rows(folder / "reviews.tsv", REVIEW)))

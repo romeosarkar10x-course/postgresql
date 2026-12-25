@@ -80,7 +80,13 @@ external projects in Appendix H still count as manual material. Bundled modules 
 
 ## Review an entry
 
-The export fills unmapped rows with `missing`, unassessed prerequisites and a prompt to assess the topic. Empty
+Rows without an explicit review start at `missing`. Their `prerequisites` field begins with `Suggested: ` and gives a
+starting skill inherited from the nearest manual topic in `STARTING_SKILLS` in [ledger.py](ledger.py). For example,
+pg_combinebackup options assume familiarity with a base backup, its manifest and recovery WAL. The same suggestion
+applies to related reference terms and candidate passages. When adding a roadmap anchor, supply a starting skill too.
+Check these suggestions against the individual topic before recording a review. They confer no teaching or pass credit.
+
+A review replaces the suggestion only for its exact version and ID. Children keep their own inherited suggestions. Empty
 exercise, test, evidence or reviewer fields mean no record yet. Add at most one tab-separated override per exact version
 and ID in [reviews.tsv](reviews.tsv). Give prerequisite skills, a section number, space-separated
 [course IDs](../audit/course.tsv) in `existing`, a primary ID in `exercise`, and the remaining skill or blocker. The

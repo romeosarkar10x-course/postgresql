@@ -30,6 +30,22 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
 
+    def test_starting_skills(self):
+        anchors = [key for keys, skill in ledger.STARTING_SKILLS for key in keys.split()]
+        self.assertEqual(len(anchors), len(set(anchors)))
+        self.assertTrue(all(skill.strip() for skill in ledger.SUGGESTIONS.values()))
+        reviews = {(r["version"], r["id"]): r["prerequisites"]
+                   for r in ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW)}
+        _, rows, _ = ledger.load()
+        for row in rows:
+            pair = row["version"], row["id"]
+            if pair in reviews:
+                self.assertEqual(row["prerequisites"], reviews[pair], pair)
+            else:
+                self.assertTrue(row["prerequisites"].startswith("Suggested: "), pair)
+                self.assertEqual(row["status"], "missing", pair)
+                self.assertFalse(any(row[k] for k in ("exercise", "test", "evidence", "reviewer")), pair)
+
     def test_roadmap_routes(self):
         anchors = [key for keys in ledger.SECTIONS.values() for key in keys.split()]
         self.assertEqual(len(anchors), len(set(anchors)))
@@ -121,8 +137,8 @@ class ReviewTest(unittest.TestCase):
         (self.root / "runner").write_bytes(b"example")
         self.courses = dict(task=dict(runner="runner", check_source="runner"))
         entry = dict(title="topic", source="topic.html", section="1", area="sql", scope="core")
-        self.inventory = {"1.0": {"topic": entry}}
-        self.mapping = dict(version="1.0", id="topic", section="1", prerequisites="none",
+        self.inventory = {"1.0": {"postgres": entry}}
+        self.mapping = dict(version="1.0", id="postgres", section="1", prerequisites="none",
                             existing="task", exercise="task", status="guided", missing_skill="gap",
                             reviewer="", evidence="")
 
@@ -133,6 +149,19 @@ class ReviewTest(unittest.TestCase):
         self.assertEqual(self.expand()[0]["status"], "missing")
         self.assertIn("runner", self.expand(self.mapping)[0]["test"])
         self.assertEqual(self.expand(self.mapping | dict(section="8"))[0]["section"], "8")
+
+    def test_suggestions_follow_subject_without_inheriting_review(self):
+        entry = dict(self.inventory["1.0"]["postgres"], parent="")
+        entries = {"backup": entry, "app-pgcombinebackup": dict(entry, parent="backup"),
+                   "options": dict(entry, parent="app-pgcombinebackup")}
+        self.inventory = {"1.0": entries, "2.0": entries}
+        rows = {(r["version"], r["id"]): r["prerequisites"]
+                for r in self.expand(dict(self.mapping, id="app-pgcombinebackup"))}
+        self.assertEqual(rows["1.0", "app-pgcombinebackup"], "none")
+        self.assertIn("restore destination", rows["1.0", "backup"])
+        self.assertIn("manifest", rows["2.0", "app-pgcombinebackup"])
+        for version in self.inventory:
+            self.assertEqual(rows[version, "options"], rows["2.0", "app-pgcombinebackup"])
 
     def test_invalid_mappings(self):
         with self.assertRaises(ValueError):
@@ -163,6 +192,6 @@ class ReviewTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reopen"):
             self.expand(mapping)
         (self.root / "runner").write_bytes(b"example")
-        self.inventory["1.0"]["topic"]["title"] = "modified"
+        self.inventory["1.0"]["postgres"]["title"] = "modified"
         with self.assertRaisesRegex(ValueError, "reopen"):
             self.expand(mapping)
