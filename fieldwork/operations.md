@@ -1,9 +1,9 @@
 # Operations notebook
 
-Use Docker and the repository root. The single-host drills use disposable PostgreSQL 17 clusters with local sockets. The
-migration and upgrade drills use private Docker networks. Containers remove their clusters on exit, including after a
-failed assertion. Keep terminal output outside the container. Predict the outcome in Notes before each run. A script
-exit of zero verifies its assertions. Review explanations separately.
+Use Docker and the repository root. The single-host drills use local sockets and disposable clusters. Multi-container
+drills use private Docker networks. Containers remove their clusters on exit, including after a failed assertion. Keep
+terminal output outside the container. Predict the outcome in Notes before each run. A script exit of zero verifies its
+assertions. Review explanations separately.
 
 ## Throughput and storage
 
@@ -60,6 +60,32 @@ Predict the first new payment ID on 18 if a cashier cancels the last order on 17
 Compose removes both volumes and the network on exit. Repeat independently with
 `DRILL_ROWS=12345 ./fieldwork/run.sh logical` (1,000 to 500,000 seed payments). Record the matched count, last committed
 ID, sequence value and first new ID. Explain which ID a reset to the largest committed key would reuse.
+
+## Compare pg_upgrade with a logical restore
+
+Would you move one database or the entire cluster? Run `./fieldwork/run.sh compare > compare.log 2>&1`. The
+[Docker build](compare.Dockerfile) combines both server versions. The [script](compare.sh) runs without networking and
+verifies a restored PostgreSQL 17 database against all 100,000 original inventory rows. Both paths start there, with
+writes paused.
+
+1. **Logical move.** Dump the restored database and rebuild its tables and indexes on a clean 18 cluster. This lets you
+   select databases independently. Plan separately for global roles and tablespaces. The drill requires the installed
+   `hstore` version to match the target default. If they differ, stop and investigate supported extension upgrades.
+2. **Cluster upgrade.** Inspect `pg_upgrade --check` for loadable libraries and cluster compatibility before proceeding
+   with `--copy`. This path needs both versions' binaries, matching checksum settings and space for another copy of the
+   relation files. It reuses existing index contents. Keep the original files independent for rollback and leave the
+   generated deletion script alone.
+3. **Acceptance.** For each run, log the installed extension version and the plan after `ANALYZE stock`. The drill
+   checks statistics for `shop`, compares every row and exercises the extension's aisle lookup. Compare scan type,
+   estimated rows, returned rows and buffers. In one run all three plans used `shop_stock` and touched six shared blocks
+   to return five rows. The limit can stop the scan early. Would a different scan alone block promotion?
+4. **Rollback.** Simulate rejecting both candidates after committing test reservations on each. Restart the preserved 17
+   cluster, verify the complete baseline and reserve one unit. A fresh connection must see nine units. Real orders
+   acknowledged on 18 would need reconciliation before reopening 17.
+
+Docker removes the container and all four data directories on exit. The build cache contains only software. Repeat with
+`DRILL_ROWS=12345 ./fieldwork/run.sh compare` and justify a choice for a large cluster with a short maintenance window.
+Compare with the live logical cutover above if writes must continue through the initial copy.
 
 ## Moving between servers
 
