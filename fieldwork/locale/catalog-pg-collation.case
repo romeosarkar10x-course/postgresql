@@ -1,0 +1,6 @@
+versions="SELECT collname, collprovider, collisdeterministic, collversion,
+    pg_collation_actual_version(oid) AS actual FROM pg_collation WHERE collnamespace='public'::regnamespace"
+sql "$versions ORDER BY collname"
+expect versions "SELECT collname, collprovider, collisdeterministic,
+    collversion IS NULL, collversion IS NOT DISTINCT FROM actual FROM ($versions) v ORDER BY collname" 'byte_order|c|t|t|t
+directory|i|f|f|t'

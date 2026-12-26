@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 573 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 574 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -108,7 +108,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       both pins, including a sequence gap after rollback and ordered-set aggregates. Five additional cases cover
       sections 10.2–10.5 and 36.2.5, including overloaded calls, assignment casts, polymorphic arrays, UNION and CASE.
 - [ ] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
-      zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change.
+      zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change. The
+      [locale lab](fieldwork/locale.md) and [checks](tests/locale.sh) cover the text and index work on both pins. Time
+      zones and daylight-saving transitions remain open.
 - [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. Port
       a representative workload to a second SQL engine and classify keyword, syntax, behavior and limit differences
       against appendices A–D and K. Keep minimal failing examples.

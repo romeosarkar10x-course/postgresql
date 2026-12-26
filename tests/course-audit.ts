@@ -127,6 +127,10 @@ const terminal = {
         "Predict SQL results and errors and report the largest load per dock",
         "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
+    locale: [
+        "Find labels that collide under a new collation and verify a unique index after migration",
+        "Normalization, client bytes and errors, case folding, provider order and versions, failed and repaired migration, executed scan and changed collision reports on both releases (tests/locale.sh)",
+    ],
     functions: [
         "Calculate whole shares for valid batch labels and predict expression types and errors",
         "Exact values, pg_typeof and SQLSTATEs for sections 9.1–9.31, overloads, casts, polymorphism and common types, changed packing views and alternative and rejected submissions on both releases (tests/functions.sh)",

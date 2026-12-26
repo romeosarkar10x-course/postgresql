@@ -1,0 +1,11 @@
+sql 'CREATE TABLE imported(label text)'
+# Pass a single LATIN1 byte as part of the query and inspect the bytes psql receives.
+latin=$(printf 'caf\351')
+PGCLIENTENCODING=LATIN1 sql "INSERT INTO imported VALUES ('$latin')"
+expect stored "SELECT current_setting('server_encoding'), encode(convert_to(label,'UTF8'),'hex') FROM imported" 'UTF8|636166c3a9'
+returned=$(PGCLIENTENCODING=LATIN1 sql "SELECT current_setting('client_encoding'), label FROM imported")
+[ "$returned" = "LATIN1|$latin" ] || exit 1
+echo "returned $(printf '%s' "${returned#*|}" | od -An -tx1 | tr -d ' ')"
+PGCLIENTENCODING=UTF8 reject 'invalid input' "INSERT INTO imported VALUES ('$latin')" 22021
+PGCLIENTENCODING=LATIN1 reject 'unrepresentable output' "SELECT chr(8364)" 22P05
+expect surviving 'SELECT count(*) FROM imported' 1

@@ -1,0 +1,5 @@
+expect sorting "SELECT string_agg(label, ',' ORDER BY label COLLATE byte_order),
+    string_agg(label, ',' ORDER BY label COLLATE directory)
+    FROM (VALUES ('Öl'),('Zug'),('Apfel')) v(label)" 'Apfel,Zug,Öl|Apfel,Öl,Zug'
+expect equality "SELECT 'Öl' = 'öl' COLLATE byte_order, 'Öl' = 'öl' COLLATE directory,
+    'Öl' = 'Ol' COLLATE directory, 'é' = U&'e\0301' COLLATE directory" 'f|t|f|t'

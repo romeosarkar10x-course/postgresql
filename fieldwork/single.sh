@@ -22,7 +22,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -146,7 +146,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
@@ -154,7 +154,7 @@ case "$script" in
         if [ "$script" = authentication ]; then
             set -- --mount "type=bind,src=$PWD/fieldwork/provider.pl,dst=/fieldwork/provider.pl,readonly" "$@"
         fi
-        if [ "$script" = types ] || [ "$script" = functions ]; then
+        if [ "$script" = types ] || [ "$script" = functions ] || [ "$script" = locale ]; then
             set -- --mount "type=bind,src=$PWD/fieldwork/$script,dst=/fieldwork/$script,readonly" "$@"
         fi
         # A regular file snapshot keeps host paths and special files out of Docker.

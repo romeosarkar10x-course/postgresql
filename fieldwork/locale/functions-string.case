@@ -1,0 +1,8 @@
+expect normalization "SELECT length('é'), length(U&'e\0301'), 'é' = U&'e\0301' COLLATE byte_order,
+    U&'e\0301' IS NFC NORMALIZED, normalize(U&'e\0301', NFC) = 'é', normalize('é', NFD) = U&'e\0301',
+    normalize('①', NFC), normalize('①', NFKC)" '1|2|f|f|t|t|①|1'
+expect lowercase "SELECT lower('Straße' COLLATE directory)" straße
+case "$release" in
+    17.12) reject casefold "SELECT casefold('Straße' COLLATE directory)" 42883 ;;
+    18.7) expect casefold "SELECT casefold('Straße' COLLATE directory), casefold('Straße' COLLATE byte_order)" 'strasse|straße' ;;
+esac

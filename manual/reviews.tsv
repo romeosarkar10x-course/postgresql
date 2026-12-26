@@ -129,7 +129,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Verify sequence state after aborted and replayed writes
 17.12	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
 17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Verify endpoints, negative steps and missing periods
-17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions	port-routing-label	guided	Verify concatenation with NULL and multibyte input
+17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions locale	port-routing-label	guided	Verify concatenation with NULL and multibyte input
 17.12	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 17.12	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 17.12	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
@@ -601,7 +601,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Retest on 18.7 — Verify sequence state after aborted and replayed writes
 18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
 18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
-18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
+18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions locale	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
 18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 18.7	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
@@ -976,3 +976,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	typeconv-query			3	column types and INSERT	functions	functions	guided	Contrast assignment rounding with implicit and explicit conversions in calls
 18.7	typeconv-union-case			3	set operations and conditional expressions	functions	functions	guided	Predict pairwise UNION resolution and the effect of unselected CASE arms
 18.7	extend-types-polymorphic			3	SQL functions and arrays	functions	functions	guided	Distinguish identical argument types from promotion to a common type
+17.12	multibyte-automatic-conversion			3	UTF8 and LATIN1 bytes	locale	locale	guided	Verify both conversion directions and distinguish malformed input from unrepresentable output
+17.12	collation-nondeterministic			3	GROUP BY and COLLATE	locale	locale	guided	Predict ICU equality groups and compare their order with libc C
+17.12	catalog-pg-collation			3	regcollation and catalog joins	locale	locale	guided	Compare recorded and actual versions and explain an unversioned collation
+17.12	indexes-collations			3	unique constraints and EXPLAIN	locale	locale	guided	Resolve a collision during a collation change and verify the rebuilt index and uniqueness
+18.7	multibyte-automatic-conversion			3	UTF8 and LATIN1 bytes	locale	locale	guided	Verify both conversion directions and distinguish malformed input from unrepresentable output
+18.7	collation-nondeterministic			3	GROUP BY and COLLATE	locale	locale	guided	Predict ICU equality groups and compare their order with libc C
+18.7	catalog-pg-collation			3	regcollation and catalog joins	locale	locale	guided	Compare recorded and actual versions and explain an unversioned collation
+18.7	indexes-collations			3	unique constraints and EXPLAIN	locale	locale	guided	Resolve a collision during a collation change and verify the rebuilt index and uniqueness
