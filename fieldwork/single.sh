@@ -137,8 +137,13 @@ case "$script" in
         answer=$5
         set -- "$1" "$2" "$3" "$4"
         ;;
-    compare | cutover)
-        if [ "$script" = cutover ]; then
+    compare | cutover | patch)
+        if [ "$script" = patch ]; then
+            [ "$#" = 2 ] || exit 2
+            case "$1" in 17.12 | 18.7) ;; *) exit 2 ;; esac
+            release_target=$1
+            case "$2" in accept | deny) ;; *) exit 2 ;; esac
+        elif [ "$script" = cutover ]; then
             [ "$#" = 2 ] || exit 2
             case "$1" in offline | physical17 | physical18 | logical | upgrade) ;; *) exit 2 ;; esac
             case "$2" in replay | replace | redirect) ;; *) exit 2 ;; esac
@@ -196,6 +201,20 @@ case "$script" in
         ;;
     utilities)
         set -- --mount "type=bind,src=$ecpg,dst=/fieldwork/ecpg,readonly" "$@"
+        ;;
+    patch)
+        if [ "$release_target" = 17.12 ]; then
+            read -r hash file < fieldwork/patch.sha256
+            src=${PATCH_PACKAGES:-.patch}/$file
+            [ -f "$src" ] || {
+                echo "Missing $src. Follow fieldwork/patch.md" >&2
+                exit 2
+            }
+            head -c 33554432 < "$src" > "$scratch/$file"
+            (cd "$scratch" && sha256sum -c -) < fieldwork/patch.sha256
+            chmod 644 "$scratch/$file"
+            set -- --mount "type=bind,src=$scratch/$file,dst=/previous.deb,readonly" --tmpfs /previous:size=192m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
+        fi
         ;;
     packages)
         # Only the two pinned archives enter the privileged installation step.
@@ -269,18 +288,6 @@ case "$script" in
             set -- --mount "type=bind,src=$scratch/pool,dst=/packages,readonly" \
                 --tmpfs /pool:size=8m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
         fi
-        if [ "$script" = service ] || [ "$script" = pooling ] || [ "$script" = replay ] || [ "$script" = outbox ]; then
-            node_path=$(node -p 'process.execPath')
-            atomic=$(ldd "$node_path" | awk '$1=="libatomic.so.1" {print $3}')
-            if [ -f "$atomic" ]; then
-                set -- --mount "type=bind,src=$(realpath "$atomic"),dst=/runtime/libatomic.so.1,readonly" "$@"
-            fi
-            node_modules/.bin/esbuild "fieldwork/$script.cjs" --platform=node --bundle --external:pg-native \
-                --outfile="$scratch/$script.cjs" --log-level=warning
-            chmod 644 "$scratch/$script.cjs"
-            set -- --mount "type=bind,src=$node_path,dst=/node,readonly" \
-                --mount "type=bind,src=$scratch/$script.cjs,dst=/$script.cjs,readonly" "$@"
-        fi
         if [ "$script" = load ]; then
             offline_memory=1792m
             offline_pids=256
@@ -318,6 +325,19 @@ case "$script" in
         set -- -e "DRILL_ROWS=${DRILL_ROWS:-}" "$@"
         ;;
 esac
+
+if [ "$script" = patch ] || [ "$script" = service ] || [ "$script" = pooling ] || [ "$script" = replay ] || [ "$script" = outbox ]; then
+    node_path=$(node -p 'process.execPath')
+    atomic=$(ldd "$node_path" | awk '$1=="libatomic.so.1" {print $3}')
+    if [ -f "$atomic" ]; then
+        set -- --mount "type=bind,src=$(realpath "$atomic"),dst=/runtime/libatomic.so.1,readonly" "$@"
+    fi
+    node_modules/.bin/esbuild "fieldwork/$script.cjs" --platform=node --bundle --external:pg-native \
+        --outfile="$scratch/$script.cjs" --log-level=warning
+    chmod 644 "$scratch/$script.cjs"
+    set -- --mount "type=bind,src=$node_path,dst=/node,readonly" \
+        --mount "type=bind,src=$scratch/$script.cjs,dst=/$script.cjs,readonly" "$@"
+fi
 
 # Mask the image's declared VOLUME so Docker cannot allocate an uncapped disk.
 create_offline --rm --cidfile "$scratch/id" --name "$name" \

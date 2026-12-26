@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    patch: [
+        "Patch a restored cluster and gate a major upgrade on a driver canary",
+        "17.11 to 17.12 restart and 17.12 to 18.7 pg_upgrade, release checks, removed monitoring column, generated totals, plans, driver SQLSTATE and fallback after a denied reservation (tests/patch.sh)",
+    ],
     cutover: [
         "Compare server moves under checkout traffic and recover acknowledged sales on the original writer",
         "Offline restore, same-major streaming on both pins, logical replication and pg_upgrade from 17 to 18, fenced routes, lag, extension and ICU versions, statistics, sequences and two rollback paths plus unsafe redirect rejection (tests/cutover.sh)",

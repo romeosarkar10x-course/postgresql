@@ -79,7 +79,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	rangetypes-constraint			3	daterange and GiST	orders	orders	guided	Reject overlaps per SKU while accepting neighboring periods
 17.12	sql-set-constraints			3	transactions and composite foreign keys	orders reference	orders	guided	Force a pending violation and distinguish it from commit failure
 17.12	ddl-depend			3	foreign keys and views	drop-chain orders views	orders	guided	Trace view dependencies and demonstrate a reversible cascade
-17.12	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
+17.12	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders patch	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 17.12	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
 17.12	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Verify exact bounds and the default route
 17.12	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
@@ -462,7 +462,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence patroni	fence	guided	Fence the former writer and reconcile acknowledged requests
 17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
-17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover	upgrade	guided	Reject a failed canary and demonstrate fallback
+17.12	release-17-12-migration			11	server versions and catalog queries	patch	patch	guided	Assess index repairs and the need for a fresh full backup
+17.12	view-pg-backend-memory-contexts			11	server versions and catalog queries	patch	patch	guided	Select the supported hierarchy field and reject a stale probe
+17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover patch	upgrade	guided	Reject a failed canary and demonstrate fallback
 17.12	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
 17.12	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
 17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
@@ -602,7 +604,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	rangetypes-constraint			3	daterange and GiST	orders	orders	guided	Reject overlaps per SKU while accepting neighboring periods
 18.7	sql-set-constraints			3	transactions and composite foreign keys	orders reference	orders	guided	Force a pending violation and distinguish it from commit failure
 18.7	ddl-depend			3	foreign keys and views	drop-chain orders views	orders	guided	Trace view dependencies and demonstrate a reversible cascade
-18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
+18.7	ddl-generated-columns			3	immutable expressions	invoice-derivation generated-total rolling-age orders patch	invoice-derivation	guided	Test derived values across updates and reject time-dependent expressions
 18.7	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
 18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
 18.7	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
@@ -987,7 +989,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
 18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
 18.7	pgupgrade			11	cluster backups	compare utilities	compare	guided	Demonstrate extension compatibility and rollback
-18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover	upgrade	guided	Reject a failed canary and demonstrate fallback
+18.7	release-18-7-migration			11	server versions and catalog queries	patch	patch	guided	Assess index repairs and the need for a fresh full backup
+18.7	view-pg-backend-memory-contexts			11	server versions and catalog queries	patch	patch	guided	Select the supported hierarchy field and reject a stale probe
+18.7	release-18-migration			11	server versions and catalog queries	patch	patch	guided	Recognize the changed RESTRICT error code and removed parent column
+18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover patch	upgrade	guided	Reject a failed canary and demonstrate fallback
 18.7	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
 18.7	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
 18.7	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values

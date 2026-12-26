@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 610 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 611 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -282,9 +282,10 @@ section 10.
       Compare offline restore, same-major physical cutover, cross-major logical migration and pg_upgrade. Include
       extensions, collations, statistics, sequences and lag. Verify a tested rollback after writes resume. See the
       [cutover lab](fieldwork/cutover.md) and [checks](tests/cutover.sh).
-- [ ] Apply a minor patch and rehearse a 17 → 18 upgrade on restored copies. Review release notes and obsolete features,
+- [x] Apply a minor patch and rehearse a 17 → 18 upgrade on restored copies. Review release notes and obsolete features,
       compare plans and driver behavior, and prove fallback with application canaries. Test 18-specific behavior such as
-      virtual generated columns against explicit 17 alternatives.
+      virtual generated columns against explicit 17 alternatives. See the [upgrade rehearsal](fieldwork/patch.md) and
+      [checks](tests/patch.sh).
 - [ ] Map each runbook to a managed service. Identify restricted operations, provider responsibilities and escalation
       points. Demonstrate backup export, monitoring and a recovery decision using a simulated provider incident.
 
