@@ -202,3 +202,32 @@ for pin in 17.12 18.7; do
     run 1 "$pin" 7 "$tmp/session"
     check '^PASS durability$'
 done
+
+# A blind submission includes two updates and a prevention query that changes verdict.
+mkdir "$tmp/input"
+echo "$index" > "$tmp/input/shift.sql"
+for section in Triage Containment 'Opening update' Recovery 'Closing update' Postmortem; do
+    printf '## %s\nEvidence for review\n' "$section"
+done > "$tmp/input/response.md"
+echo "select to_regclass('tickets') is not null;" > "$tmp/input/prevention.sql"
+submit() { python3 fieldwork/submit-incident.py "$pin" 7 "$tmp/input" "$tmp/$1" 35824; }
+for pin in 17.12 18.7; do
+    folder=$tmp/response-$pin
+    submit "response-$pin"
+    cmp "$tmp/input/response.md" "$folder/response.md"
+    grep -q '^PASS durability$' "$folder/first.log"
+    grep -q '^Prevention f$' "$folder/regression.log"
+    grep -q '^Prevention t$' "$folder/regression.log"
+    read -r release repeat < "$folder/repeat.txt"
+    [ "$release" = "$pin" ] && [ "$repeat" != 35824 ] && [ "$((repeat % 20))" != 7 ] || exit 1
+    ./fieldwork/run.sh incidents "$pin" "$repeat" > "$log"
+    check "^Dispatch $pin / $repeat "
+    if grep -Eq '^(PASS |FAIL |Original fault)' "$log"; then exit 1; fi
+done
+echo 'select true;' > "$tmp/input/prevention.sql"
+if submit insensitive > "$log" 2>&1; then exit 1; fi
+check '^Expected false before repair'
+[ ! -e "$tmp/insensitive/repeat.txt" ]
+sed -i '$d' "$tmp/input/response.md"
+if submit missing > "$log" 2>&1; then exit 1; fi
+check 'populated ## Postmortem'

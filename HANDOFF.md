@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 65 of 71 engineering tasks complete, 6 remaining, 622 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 66 of 71 engineering tasks complete, 5 remaining, 622 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Run the Incident Room
+## Assess independent production readiness
 
-1. Continue [§14](TODO.md#14-run-the-incident-room) with incident response deliverables, a human review rubric and an
-   unseen repeat without hints.
+1. Start [§15](TODO.md#15-assess-independent-production-readiness) with the unfamiliar application, concurrent traffic,
+   correctness and recovery budgets, performance fix, compatible migration, outage and deployment rollback.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,9 +17,10 @@ development is complete.
 
 ## Last verified work
 
-The [Incident Room](fieldwork/incidents.md) continues §14. With both images cached run `sh tests/incidents.sh`. Both
-pins checked twenty repairs, incomplete fixes and controls. The replay caught masked loss before debrief and the crash
-check rejected unlogged orders. Pass a seed to validate an assigned shift.
+The [Incident Room](fieldwork/incidents.md) finishes §14. With both images cached run `sh tests/incidents.sh`. Both pins
+checked twenty repairs, incomplete fixes and controls. The replay caught masked loss before debrief and the crash check
+rejected unlogged orders. Pass a seed to validate an assigned shift. The submission checks cover response sections, a
+false → true prevention query and fresh blind assignments. Leave judgment to the human rubric.
 
 The [upstream review](fieldwork/upstream.md) finishes §13. With debug builds, gettext, DocBook tools and both source
 archives, run `sh tests/upstream.sh ARCHIVE_DIRECTORY`. Both pins caught the synthetic pg_config regression and passed

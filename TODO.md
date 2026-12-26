@@ -331,7 +331,7 @@ section 10.
 - [x] Validate each seed with a known repair, a tempting incomplete fix and a clean control. Grade resulting state,
       durable writes, availability, latency, permissions and recovery budgets from independent probes. Reject data loss
       masked by a healthy endpoint. Preserve timelines and replay failures before revealing the diagnosis.
-- [ ] Require triage, containment, recovery, stakeholder updates, a postmortem and a prevention test. Supply a rubric
+- [x] Require triage, containment, recovery, stakeholder updates, a postmortem and a prevention test. Supply a rubric
       for later human review of tradeoffs and escalation decisions. Provide an unseen seed for a repeat without hints.
 
 ## 15. Assess independent production readiness

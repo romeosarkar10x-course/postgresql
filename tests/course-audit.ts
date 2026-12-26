@@ -148,8 +148,8 @@ const terminal = {
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
     incidents: [
-        "Investigate a seeded Dispatch incident using live client requests and a replayable SQL session",
-        "Twenty repairs, incomplete fixes and controls, masked loss, crash durability and failure replay on both releases (tests/incidents.sh)",
+        "Triage, contain and recover Dispatch, communicate impact and test prevention on a blind repeat",
+        "Twenty repairs, incomplete fixes and controls, masked loss, crash durability, replay, response files, prevention query and blind repeat assignment on both releases (tests/incidents.sh)",
     ],
     upstream: [
         "Report and repair a synthetic pg_config regression with a portable test and documentation patch",

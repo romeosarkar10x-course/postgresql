@@ -198,7 +198,8 @@ def fingerprint(version, entry, review, course_rows, root):
     files = {row[field] for row in course_rows for field in ("runner", "check_source")}
     if "fieldwork/incidents.sh" in files:
         files.update(("fieldwork/incidents.md", "fieldwork/cluster.sh", "fieldwork/single.sh",
-                      "fieldwork/offline.sh", "fieldwork/replay-incident.sh", "tests/incidents.sh"))
+                      "fieldwork/offline.sh", "fieldwork/replay-incident.sh",
+                      "fieldwork/submit-incident.py", "tests/incidents.sh"))
     if "fieldwork/upstream.sh" in files:
         files.update(("fieldwork/upstream.md", "tests/upstream.sh", "manual/SHA256SUMS",
                       "fieldwork/build-source.sh", "fieldwork/build-pgxs.sh"))
