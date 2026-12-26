@@ -1138,3 +1138,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	pgbuffercache-pg-buffercache			6	relation files	wal	wal	guided	Track the stock buffer and dirty flag through a checkpoint and later writes
 18.7	pgbuffercache-pg-buffercache-evict			6	shared buffers	wal	wal	guided	Evict a clean buffer and contrast reload reads with repeat hits
 18.7	pgwalinspect-funcs			6	WAL positions	wal	wal	guided	Compare record and image bytes against pg_waldump over both update ranges
+17.12	pgbench-run-options			7	client concurrency	load	load	guided	Explain the client sweep, transaction count and connection time exclusion
+17.12	pgbench/notes/custom-scripts			7	transactions and psql variables	load	load	guided	Compare one-statement writes with read then update scripts on skewed keys
+17.12	pgbench/notes/per-transaction-logging			7	ordered-set aggregates	load	load	guided	Reconcile both worker logs and compute nearest-rank percentiles for successful transactions
+17.12	failures-and-retries			7	serialization failures	load	load	guided	Distinguish failed transactions, retried transactions and total retries in a new log
+18.7	pgbench-run-options			7	client concurrency	load	load	guided	Explain the client sweep, transaction count and connection time exclusion
+18.7	pgbench/notes/custom-scripts			7	transactions and psql variables	load	load	guided	Compare one-statement writes with read then update scripts on skewed keys
+18.7	pgbench/notes/per-transaction-logging			7	ordered-set aggregates	load	load	guided	Reconcile both worker logs and compute nearest-rank percentiles for successful transactions
+18.7	failures-and-retries			7	serialization failures	load	load	guided	Distinguish failed transactions, retried transactions and total retries in a new log

@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    load: [
+        "Find saturation across read, write and mixed workloads on two million skewed orders",
+        "Repeated cold and warm pgbench sweeps, latency percentiles, errors, retries, counter totals and accepted and rejected views on both releases (tests/load.sh)",
+    ],
     wal: [
         "Trace stock through buffer eviction, checkpoint images and crash recovery",
         "Dirty flags, shared reads and hits, WAL ranges, images in both tools, committed and pending rows after restart and accepted and rejected views on both releases (tests/wal.sh)",

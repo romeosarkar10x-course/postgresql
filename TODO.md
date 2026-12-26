@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 589 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 590 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -178,9 +178,11 @@ They describe planned coverage. Measure actual coverage at the level of individu
 
 ## 7. Diagnose performance under load
 
-- [ ] Generate millions of skewed rows and reproducible read, write and mixed pgbench scripts. Sweep 5, 10, 25, 50, 100
+- [x] Generate millions of skewed rows and reproducible read, write and mixed pgbench scripts. Sweep 5, 10, 25, 50, 100
       and 200 concurrent clients. Repeat cold and warm runs with documented cache conditions and warmup. Compute p50,
-      p95 and p99 from transaction logs. Report throughput, errors, retries and the saturation point.
+      p95 and p99 from transaction logs. Report throughput, errors, retries and the saturation point. The
+      [load lab](fieldwork/load.md) and [checks](tests/load.sh) reconcile both worker logs and committed totals on both
+      pins.
 - [ ] Isolate CPU, disk and lock bottlenecks. Correlate OS counters, wait events, pg_stat_io, pg_stat_statements,
       sampled auto_explain output and EXPLAIN ANALYZE buffers, WAL, estimates and loops. Reproduce a regression and
       verify the fix on held-out inputs with equal results and comparable load.

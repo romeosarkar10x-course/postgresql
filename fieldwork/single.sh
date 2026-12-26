@@ -28,7 +28,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -125,6 +125,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 trap 'exit 129' HUP
 
+if [ "$script" = load ]; then limit=${DRILL_TIMEOUT:-180}; fi
 set -- "$image" timeout -k 3 "$limit" "$shell" "/fieldwork/$script.sh" "$@"
 case "$script" in
     portability)
@@ -162,10 +163,14 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
+        fi
+        if [ "$script" = load ]; then
+            offline_memory=1792m
+            offline_pids=256
         fi
         if [ "$script" = storage ]; then
             offline_memory=1792m

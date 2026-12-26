@@ -15,12 +15,12 @@ handles `availability`, `backfill`, `benchmark`, `connections`, `contention`, `c
 `TARGET=late_boat ./fieldwork/run.sh recovery` for the second recovery point. The Compose commands below remain
 available for benchmark and recovery with the same image and resource limits.
 
-Each run gets two CPUs, 1280 MiB RAM including a 1 GiB temporary workspace, 32 MiB shared memory, 96 processes and 90
-seconds. The runner accepts `DRILL_TIMEOUT` from 1 to 90 seconds, with three seconds for forced termination. PostgreSQL
-runs as an unprivileged OS user on a read-only root with no external network. Only required scripts and synthetic
-fixtures or a snapshot of your submission (under 128 KiB) are mounted read-only. Keep credentials and real data out of
-submissions. Local connections use a private socket. Availability and authentication also use loopback with newly
-generated certificates and passwords.
+By default each run gets two CPUs, 1280 MiB RAM including a 1 GiB temporary workspace, 32 MiB shared memory, 96
+processes and 90 seconds. The runner accepts `DRILL_TIMEOUT` from 1 to 90 seconds, with three seconds for forced
+termination. PostgreSQL runs as an unprivileged OS user on a read-only root with no external network. Only required
+scripts and synthetic fixtures or a snapshot of your submission (under 128 KiB) are mounted read-only. Keep credentials
+and real data out of submissions. Local connections use a private socket. Availability and authentication also use
+loopback with newly generated certificates and passwords.
 
 The [cluster setup](cluster.sh) checks for temporary storage, read-only root and loopback isolation before
 initialization. It verifies the connected server's data directory against the new cluster before the exercise starts.
@@ -532,6 +532,9 @@ off, expand posting lists and check the trees with amcheck.
 
 In the [stock lab](wal.md), evict a clean buffer, compare first and subsequent WAL images and check which rows survive a
 controlled server crash.
+
+In the [load lab](load.md), find saturation for three pgbench scripts. This lab allows 256 processes, 1792 MiB RAM and
+180 seconds by default to cover 200 clients and repeated sweeps. Explicit `DRILL_TIMEOUT` values still use 1–90 seconds.
 
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.

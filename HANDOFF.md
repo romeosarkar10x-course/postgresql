@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 29 of 71 engineering tasks complete, 42 remaining, 589 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 30 of 71 engineering tasks complete, 41 remaining, 590 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with load testing
 
-1. Start the first [§7](TODO.md#7-diagnose-performance-under-load) task. Generate millions of skewed rows and
-   reproducible read, write and mixed pgbench scripts. Sweep 5 to 200 clients with cold and warm runs. Use transaction
-   logs for latency percentiles and report throughput, errors, retries and saturation.
+1. Continue [§7](TODO.md#7-diagnose-performance-under-load) with CPU, disk and lock bottlenecks. Correlate OS and
+   PostgreSQL evidence, reproduce a regression and verify the fix on held-out inputs under comparable load. The
+   [load lab](fieldwork/load.md) uses tmpfs and cannot establish physical disk performance.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [load lab](fieldwork/load.md) starts §7. Run `sh tests/load.sh` with both images cached and 1792 MiB available to
+Docker. All 12 scenarios passed across PostgreSQL 17.12 and 18.7. Compare repeated cold and warm pgbench runs,
+transaction percentiles and saturation against committed counter totals. All 42 manual tests passed.
 
 The [stock lab](fieldwork/wal.md) finishes §6. Run `sh tests/wal.sh` with both images cached. All 18 scenarios passed
 across PostgreSQL 17.12 and 18.7. Track buffer eviction, checkpoint positions and first-write images, then verify
