@@ -90,7 +90,8 @@ case "$script" in
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$2" in reconnect | loss | gap) ;; *) exit 2 ;; esac
         ;;
-    gss | portability)
+    oauth | gss | portability)
+        if [ "$script" = oauth ]; then [ "${1:-}" = 18.7 ] || exit 2; fi
         [ "$#" = 2 ] || exit 2
         release=$1
         image=$(sh manual/postgres-image.sh "$1")
@@ -290,7 +291,7 @@ case "$script" in
             --tmpfs /stage:size=700m,nosuid,nodev,exec \
             --mount "type=bind,src=$scratch/packages,dst=/packages,readonly" "$@"
         ;;
-    pgxs | modules | callbacks)
+    oauth | pgxs | modules | callbacks)
         set -- --mount "type=bind,src=$PWD/.debug/$release/opt/course,dst=/opt/course,readonly" \
             --mount "type=bind,src=$PWD/fieldwork/$script,dst=/fieldwork/$script,readonly" "$@"
         ;;
@@ -391,9 +392,9 @@ case "$script" in
         ;;
 esac
 
-if [ "$script" = capstone ] || [ "$script" = patch ] || [ "$script" = service ] || [ "$script" = pooling ] || [ "$script" = replay ] || [ "$script" = outbox ]; then
+if [ "$script" = oauth ] || [ "$script" = capstone ] || [ "$script" = patch ] || [ "$script" = service ] || [ "$script" = pooling ] || [ "$script" = replay ] || [ "$script" = outbox ]; then
     node_path=$(node -p 'process.execPath')
-    if [ "$script" = capstone ]; then
+    if [ "$script" = capstone ] || [ "$script" = oauth ]; then
         # Host file capabilities can make exec fail under --cap-drop ALL.
         cat "$node_path" > "$scratch/node"
         chmod 755 "$scratch/node"

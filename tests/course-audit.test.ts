@@ -67,6 +67,7 @@ test("every fieldwork script has a mapping or a documented parent", () => {
         "pair",
         "cluster",
         "replay-incident",
+        "oauth", // Separate HTTPS issuer on 18.7 for the authentication objective.
         "gss", // Separate Kerberos fixture for the authentication objective.
         "backup-stage",
         "selective",

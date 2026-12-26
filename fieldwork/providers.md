@@ -64,13 +64,49 @@ Read the `PAM` lines after each connection. Match them to the PostgreSQL server 
 Run the [Kerberos exercise](gss.md) separately on both releases. Compare a denied role mapping with a KDC outage, then
 test reconnects with different cached tickets.
 
-## Designs only
+## Trace an OAuth grant
 
-The [18.7 validator](modules.md) tests tokens without a full OAuth issuer. For
-[OAuth](https://www.postgresql.org/docs/18/auth-oauth.html) on 18.7, use a private HTTPS issuer with no route to
-existing identity services, a configured validator from oauth_validator_libraries and a client built with OAuth support.
-Check a scoped token mapped to a synthetic role, then a wrong audience and an unavailable validation service if the
-validator uses one. Use fresh client sessions. No full provider is supplied here.
+On 18.7, predict which fresh sessions can start when a client still holds a valid grant but the issuer has stopped. Then
+predict what changes if the validator loses its copy of the grant. This exercise uses the
+[OAuth method](https://www.postgresql.org/docs/18/auth-oauth.html) and a real HTTPS token request. Compare the
+[server module lab](modules.md), where the client supplies fixed strings.
+
+Use the [PGXS prerequisites](pgxs.md#build-and-run), Node 26 for Linux amd64 and the repository dependencies installed
+with `pnpm install --frozen-lockfile`. The builder stages both debug servers and builds the OAuth binaries only on 18.7.
+Run from the repository root. Omit the archive directory if both builds are cached.
+
+```sh
+sh fieldwork/build-pgxs.sh /path/to/archives
+./fieldwork/run.sh oauth 18.7 harbour
+```
+
+The [runner](oauth.sh) checks the release and uses the private socket of an ephemeral cluster. Docker disables external
+networking. The [issuer and client](oauth.cjs) share a Node process on container loopback. The client trusts a newly
+generated certificate for 127.0.0.1, authenticates with a temporary secret and requests a client credentials grant at
+`https://127.0.0.1:8443/token`. This is a machine identity. There is no browser or device flow. The fixture uses an
+audience parameter and stores just the latest opaque token with its claims in a private file. A new grant replaces the
+previous one. Keys, grants and the cluster disappear with the container. Never run these helpers on a live cluster or
+supply a real identity, secret or provider.
+
+1. Check that a bad client credential gets HTTP 401 before any database login. Then trace a successful request for the
+   postgres audience with dispatch scope. The client pipes the bearer to a fresh [libpq process](oauth/issuer_login.c)
+   through standard input. Its hook supplies the token and `require_auth=oauth` requires the OAuth exchange.
+2. Find the issuer, scope and crew map on the OAuth rule. The [validator](oauth/lab_issuer.c) in
+   `oauth_validator_libraries` checks the registry entry, issuer, expiry, audience and scope. PostgreSQL maps pilot to
+   courier. Match `Connected courier|oauth:pilot` to current_user and system_user in the client query.
+3. Compare the next two issued grants. One targets reports, the other permits audit. Both cause the same client
+   authentication failure. The runner checks the new server log lines for each attempt before reporting which claim
+   failed. Explain why issuing a token alone cannot guarantee access.
+4. After a new successful grant, the issuer closes its socket. Check ECONNREFUSED on the next HTTPS request, then
+   compare the fresh database login with the cached token. It expires after 120 seconds. The server uses local state and
+   needs no HTTPS call to validate it.
+5. The runner moves the registry away and tries the same token again. Match the refusal to `registry unavailable`. It
+   restores the file and repeats the login with the issuer still down. What does this control rule out?
+
+Close the walkthrough and run `./fieldwork/run.sh oauth 18.7 depot` independently. Predict the mapping for driver, the
+required unload scope and the effect of each outage. Record the release, command, predictions, issued claims, role and
+authenticated identity, rejection reasons, recovery evidence and cleanup. Keep bearer values out of your notes. Check
+both transcripts and container removal with `sh tests/oauth.sh`.
 
 ## Optional reading for other platforms
 
@@ -84,6 +120,5 @@ each manual inventory as explained material. Neither requires a live exercise in
 Close the walkthrough and repeat with the depot policy on both versions. For sorter, record which attempts reached the
 account check and which failed despite having the correct password. From the transcript, classify each external failure
 by layer. Explain which evidence rules out a bad local verifier and how you would distinguish a recovered directory from
-a changed policy. For OAuth specify the build, isolation boundary, positive control and evidence needed before claiming
-an outage test. Keep predictions, release, fixture name, command, client and server observations, reasoning and cleanup
-in your own record. Rerun to reset. The scripted checks never write learner progress.
+a changed policy. Keep predictions, release, fixture name, command, client and server observations, reasoning and
+cleanup in your own record. Rerun to reset. The scripted checks never write learner progress.

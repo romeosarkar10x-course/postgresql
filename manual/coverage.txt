@@ -52,11 +52,11 @@ Recorded version exclusions for 17.12 — 1
 623 distinct course objectives linked to 795 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14975          14184          10         781           0
+total                       0/14975          14184           9         782           0
 front                       0/14                13           0           1           0
 tutorial                    0/26                25           0           1           0
 sql                         0/2472            2278           3         191           0
-admin                       0/906              817           4          85           0
+admin                       0/906              817           3          86           0
 client-interfaces           0/750              731           0          19           0
 server-programming          0/694              640           2          52           0
 reference                   0/4699            4461           1         237           0
@@ -64,7 +64,7 @@ internals                   0/3200            3148           0          52      
 appendixes                  0/2209            2066           0         143           0
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
-#2                          0/1215            1165           3          47           0
+#2                          0/1215            1165           2          48           0
 #3                          0/8613            8274           2         337           0
 #4                          0/133              100           1          32           0
 #5                          0/260              201           3          56           0
@@ -88,7 +88,6 @@ Mapped gaps below guided level and all blocked entries
   missing indexes-examine — Verify on 18.7 — Compare representative workloads before retiring an index
   explained sspi-auth — Optional reading on Linux — explain Windows SSPI account mapping and refusal
   explained auth-bsd — Optional reading on Linux — explain OpenBSD login styles and helper failure
-  explained auth-oauth — Test a private issuer and validator with valid and wrong-audience tokens
   missing backup-dump-restore — Verify on 18.7 — Reconcile selected objects without overwriting newer rows
   missing monitoring-stats — Verify on 18.7 — Detect resets and stale samples before deriving rates
   explained plpgsql-declaration-type — Check inherited type and constraints separately

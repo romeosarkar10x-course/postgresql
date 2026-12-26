@@ -61,14 +61,15 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Trace settings through configuration includes, command line, ALTER SYSTEM, role, database and session overrides.
       Diagnose a rejected edit, verify reload versus restart through pg_settings and restore the baseline. See the
       [settings lab](fieldwork/operations.md#trace-settings-across-a-restart) for both pinned releases.
-- [ ] Configure sockets, listeners, TLS and ordered pg_hba.conf rules. Test local peer mapping, SCRAM, certificates,
+- [x] Configure sockets, listeners, TLS and ordered pg_hba.conf rules. Test local peer mapping, SCRAM, certificates,
       expired credentials and rejected clients. Rotate keys and verify reconnects. Map other authentication methods to
       isolated test providers and check provider failure. See the
       [local authentication lab](fieldwork/operations.md#authenticate-local-clients) and the
       [provider exercise](fieldwork/providers.md) for both pinned releases. LDAP bind and outage, Ident refusal, RADIUS
       timeout and PAM authentication, account and store failures have scripted tests. The [GSSAPI lab](fieldwork/gss.md)
-      checks role mapping and cached tickets during KDC loss. Linux still needs
-      [a full 18.7 OAuth provider](fieldwork/providers.md#designs-only). SSPI and BSD authentication are
+      checks role mapping and cached tickets during KDC loss. The
+      [18.7 OAuth lab](fieldwork/providers.md#trace-an-oauth-grant) checks HTTPS grants, audience, scope and provider
+      loss. SSPI and BSD authentication are
       [optional reading](fieldwork/providers.md#optional-reading-for-other-platforms).
 - [x] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
       schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets. See

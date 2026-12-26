@@ -201,6 +201,10 @@ def fingerprint(version, entry, review, course_rows, root):
                       "fieldwork/ledger-pam", "fieldwork/pam.pl", "fieldwork/cluster.sh",
                       "fieldwork/gss.md", "fieldwork/gss.sh", "fieldwork/gss.sha256", "tests/gss.sh",
                       "fieldwork/single.sh", "fieldwork/offline.sh", "tests/authentication.sh"))
+        if version == "18.7":
+            files.update(("fieldwork/oauth.sh", "fieldwork/oauth.cjs", "fieldwork/build-source.sh",
+                          "fieldwork/build-pgxs.sh", "manual/SHA256SUMS", "tests/oauth.sh"))
+            files.update(str(p.relative_to(root)) for p in (root / "fieldwork/oauth").glob("*") if p.is_file())
     if "fieldwork/capstone.sh" in files:
         files.update(("fieldwork/capstone.md", "fieldwork/capstone.cjs", "fieldwork/grade-capstone.cjs",
                       "tests/capstone-grade.cjs", "fieldwork/cluster.sh",

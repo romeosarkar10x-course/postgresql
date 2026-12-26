@@ -544,7 +544,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sspi-auth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Optional reading on Linux — explain Windows SSPI account mapping and refusal
 18.7	auth-pam			2	ordered host rules and synthetic logins	authentication	authentication	guided	Distinguish a bad password, a disabled account and a missing PAM credential store
 18.7	auth-bsd			2	ordered host rules and synthetic logins	authentication	authentication	explained	Optional reading on Linux — explain OpenBSD login styles and helper failure
-18.7	auth-oauth			2	ordered host rules and synthetic logins	authentication	authentication	explained	Test a private issuer and validator with valid and wrong-audience tokens
+18.7	auth-oauth			2	ordered host rules and synthetic logins	authentication	authentication	guided	Distinguish OAuth issuer loss from registry failure and audience or scope denial
 18.7	auth-username-maps			2	login roles and local connections	authentication	authentication	guided	Map an OS identity to one permitted role and diagnose an unmapped login
 18.7	auth-peer			2	login roles and local connections	authentication	authentication	guided	Distinguish peer authentication failure from a rejected socket connection
 18.7	auth-password			2	login roles and local connections	authentication	authentication	guided	Diagnose expired SCRAM credentials with server and client evidence

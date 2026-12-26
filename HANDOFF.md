@@ -1,19 +1,22 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 69 of 71 engineering tasks complete, 2 remaining, 623 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 70 of 71 engineering tasks complete, 1 remaining, 623 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Finish Linux fixtures and evidence checks
+## Finish evidence checks
 
-1. Finish §2 with a full OAuth provider on 18.7. See the [provider designs](fieldwork/providers.md#designs-only). SSPI
-   and BSD authentication are optional reading.
-2. Continue §1 evidence checks across the remaining formats. Keep learner assessment deferred.
-3. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
+1. Continue §1 evidence checks across the remaining formats. Keep learner assessment deferred.
+2. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
    updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 
 ## Last verified work
+
+The [OAuth exercise](fieldwork/providers.md#trace-an-oauth-grant) finishes §2 on Linux. Run `sh tests/oauth.sh` with
+both debug builds cached and Node 26. On 18.7 both fixtures checked HTTPS client credentials, a mapped identity,
+audience and scope denials, cached login after issuer loss and rejection during registry loss. SSPI and BSD
+authentication remain optional reading.
 
 The [GSSAPI exercise](fieldwork/gss.md) continues §2. Run `sh tests/gss.sh` with both images and the packages in `.gss`
 cached. Both releases checked mapped and denied logins, a cached service ticket after KDC shutdown and failed requests

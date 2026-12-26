@@ -633,8 +633,6 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
             designs = {"sspi-auth", "auth-bsd"}
-            if version == "18.7":
-                designs.add("auth-oauth")
             manual = (ledger.ROOT / f"manual/{version}.tsv").read_text(encoding="utf-8")
             topics = {line.split("\t")[0] for line in manual.splitlines()
                       if line.split("\t")[1] == "client-authentication"}
