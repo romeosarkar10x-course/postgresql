@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    upstream: [
+        "Report and repair a synthetic pg_config regression with a portable test and documentation patch",
+        "Local Git patch replay, failing then passing TAP, German help, HTML references, color controls, boolean regression and deadlock isolation on both releases (tests/upstream.sh)",
+    ],
     internals: [
         "Trace integer equality from bootstrap through selectivity and verify a dispatch backup",
         "Catalog OIDs, estimates, GDB return value and manifest checks against clean and damaged backups on both debug builds (tests/internals.sh)",

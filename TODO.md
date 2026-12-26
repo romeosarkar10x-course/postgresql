@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 620 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 621 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -317,9 +317,10 @@ section 10.
 - [x] Trace catalog declarations through initialization and inspect planner selectivity calculations. Follow a backend
       with a debugger. Decode a backup manifest and compare findings with a verifier. See the
       [backend trace](fieldwork/internals.md).
-- [ ] Use the source repository, coding conventions, native language support and documentation build. Produce a minimal
+- [x] Use the source repository, coding conventions, native language support and documentation build. Produce a minimal
       bug report, failing test, patch, documentation change and review response. Run regression, isolation and TAP tests
-      and explain platform differences. Check glossary, acronyms, color output and reference links.
+      and explain platform differences. Check glossary, acronyms, color output and reference links. See the
+      [upstream review](fieldwork/upstream.md).
 
 ## 14. Run the Incident Room
 

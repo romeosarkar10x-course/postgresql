@@ -1530,6 +1530,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	archive-module-archive			13	PGXS, WAL and server processes	modules	modules	guided	Compare a retried segment with the original WAL and explain the limits of this copy
 18.7	archive-module-shutdown			13	PGXS, WAL and server processes	modules	modules	guided	Identify archiver shutdown after a successful retry
 18.7	oauth-validator-callback-validate			13	PGXS, WAL and server processes	modules	modules	guided	Distinguish validator completion from authorization for two synthetic identities
+17.12	bug-reporting-what-to-report			13	C builds, Git and private clusters	upstream	upstream	guided	Reduce a client failure to reproducible commands and report the platform and control
+17.12	sourcerepo			13	C builds, Git and private clusters	upstream	upstream	guided	Distinguish a release snapshot from repository history and replay a review diff
+17.12	source-format			13	C builds, Git and private clusters	upstream	upstream	guided	Match the neighboring C initializer and check patch whitespace
+17.12	regress-run-existing-inst			13	C builds, Git and private clusters	upstream	upstream	guided	Run the boolean regression against a private server and interpret a difference
+17.12	regress-additional			13	C builds, Git and private clusters	upstream	upstream	guided	Predict which lock upgrade waits and which deadlocks
+17.12	regress-tap			13	C builds, Git and private clusters	upstream	upstream	guided	Explain the failing assertion and replace a path assumption with a portable comparison
+17.12	nls-mechanics			13	C builds, Git and private clusters	upstream	upstream	guided	Follow a marked help string to an installed German message catalog
+17.12	docguide-build-html			13	C builds, Git and private clusters	upstream	upstream	guided	Build the single-page manual and verify the new reference anchor
+17.12	acronyms			13	C builds, Git and private clusters	upstream	upstream	guided	Expand WAL and follow its chapter link in the rendered manual
+17.12	glossary			13	C builds, Git and private clusters	upstream	upstream	guided	Distinguish the write-ahead log from a single WAL record
+17.12	color-when			13	C builds, Git and private clusters	upstream	upstream	guided	Compare escape sequences in redirected diagnostics under forced and disabled color
 17.12	system-catalog-declarations			13	debug builds, statistics and base backups	internals	internals	guided	Explain the lookup annotation on the restriction estimator field
 17.12	system-catalog-initial-data			13	debug builds, statistics and base backups	internals	internals	guided	Resolve the integer equality operator and estimator from the two data files
 17.12	bki-format			13	debug builds, statistics and base backups	internals	internals	guided	Match the generated operator insert with the initialized catalog row
@@ -1543,6 +1554,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	tableam			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match heap slot callbacks to visible candidates and end of scan
 17.12	index-functions			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Explain the GiST tuple identifier callback and compare the result with the ordinary index
 17.12	custom-rmgr			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match a flushed marker to the redo LSN and explain why an earlier marker is absent
+18.7	bug-reporting-what-to-report			13	C builds, Git and private clusters	upstream	upstream	guided	Reduce a client failure to reproducible commands and report the platform and control
+18.7	sourcerepo			13	C builds, Git and private clusters	upstream	upstream	guided	Distinguish a release snapshot from repository history and replay a review diff
+18.7	source-format			13	C builds, Git and private clusters	upstream	upstream	guided	Match the neighboring C initializer and check patch whitespace
+18.7	regress-run-existing-inst			13	C builds, Git and private clusters	upstream	upstream	guided	Run the boolean regression against a private server and interpret a difference
+18.7	regress-additional			13	C builds, Git and private clusters	upstream	upstream	guided	Predict which lock upgrade waits and which deadlocks
+18.7	regress-tap			13	C builds, Git and private clusters	upstream	upstream	guided	Explain the failing assertion and replace a path assumption with a portable comparison
+18.7	nls-mechanics			13	C builds, Git and private clusters	upstream	upstream	guided	Follow a marked help string to an installed German message catalog
+18.7	docguide-build-html			13	C builds, Git and private clusters	upstream	upstream	guided	Build the single-page manual and verify the new reference anchor
+18.7	acronyms			13	C builds, Git and private clusters	upstream	upstream	guided	Expand WAL and follow its chapter link in the rendered manual
+18.7	glossary			13	C builds, Git and private clusters	upstream	upstream	guided	Distinguish the write-ahead log from a single WAL record
+18.7	color-when			13	C builds, Git and private clusters	upstream	upstream	guided	Compare escape sequences in redirected diagnostics under forced and disabled color
 18.7	system-catalog-declarations			13	debug builds, statistics and base backups	internals	internals	guided	Explain the lookup annotation on the restriction estimator field
 18.7	system-catalog-initial-data			13	debug builds, statistics and base backups	internals	internals	guided	Resolve the integer equality operator and estimator from the two data files
 18.7	bki-format			13	debug builds, statistics and base backups	internals	internals	guided	Match the generated operator insert with the initialized catalog row

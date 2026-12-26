@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-26 the course has **620 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-26 the course has **621 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -20,6 +20,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Index methods](../tests/indexes.sh) verified six methods, scan results, BRIN rechecks, key order, expressions, partial uniqueness, INCLUDE, heap fetches, size and insert WAL on both releases.                                               |
 | scripted  |   1 | [Multilingual search](../tests/search.sh) checked English and Spanish stems, stop words, phrase scores, highlights, updates, trigram precision and both GIN indexes on both releases.                                                          |
 | scripted  |   1 | [JSON storage](../tests/json.sh) checked JSON_TABLE, validation, nulls, line updates and equivalent path and containment queries against relational rows with both GIN classes on both releases.                                               |
+| scripted  |   1 | [Upstream review](../tests/upstream.sh) checked a synthetic failure and reapplied patch, TAP, boolean regression, isolation, translated help, color and rendered documentation links on both releases.                                         |
 | scripted  |   1 | [Backend trace](../tests/internals.sh) checked bootstrap OIDs, planner estimates, a GDB return value and verifier results on clean and damaged backups on both releases.                                                                       |
 | scripted  |   1 | [Scan callbacks](../tests/callbacks.sh) checked five scan interfaces, built-in controls and extension WAL replay across a checkpoint on both debug builds.                                                                                     |
 | scripted  |   1 | [Server modules](../tests/modules.sh) checked language errors, worker exit, slot recovery and WAL retry on both releases and synthetic OAuth rejection on 18.                                                                                  |
@@ -146,7 +147,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 620 objectives by the evidence still needed. Use the
+The `next_review` column groups the 621 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -156,7 +157,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 71 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 72 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -201,7 +202,9 @@ With both images cached, run `sh tests/pgxs.sh ARCHIVE_DIRECTORY` and [server mo
 `sh tests/modules.sh ARCHIVE_DIRECTORY` using the [parcel counter sources](../fieldwork/pgxs.md). Omit the directory to
 reuse both debug builds. Run `sh tests/callbacks.sh` with the same builds for
 [scan callbacks and recovery](../fieldwork/callbacks.md). With GDB and local child tracing enabled, run
-`sh tests/internals.sh` for the [backend trace](../fieldwork/internals.md).
+`sh tests/internals.sh` for the [backend trace](../fieldwork/internals.md). With both debug builds, source archives,
+gettext and DocBook tools, run `sh tests/upstream.sh ARCHIVE_DIRECTORY` for the
+[upstream review](../fieldwork/upstream.md).
 
 Cache both images and the [pg_cron packages](../fieldwork/series.md). Run `sh tests/series.sh` to compare refresh
 policies and check hourly totals and archived readings on both releases.

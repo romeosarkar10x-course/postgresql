@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 62 of 71 engineering tasks complete, 9 remaining, 620 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 63 of 71 engineering tasks complete, 8 remaining, 621 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Develop extensions and contribute upstream
+## Run the Incident Room
 
-1. Finish [§13](TODO.md#13-develop-extensions-and-contribute-upstream) with an upstream patch exercise. Include the
-   source repository, conventions, translations, documentation, review and regression, isolation and TAP tests.
+1. Start [§14](TODO.md#14-run-the-incident-room) with 20–30 blind incidents. Randomize symptoms, data and timing with
+   replayable seeds and expose only the service brief, dashboards, logs and permitted tools.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    OAuth provider fixture.
 
 ## Last verified work
+
+The [upstream review](fieldwork/upstream.md) finishes §13. With debug builds, gettext, DocBook tools and both source
+archives, run `sh tests/upstream.sh ARCHIVE_DIRECTORY`. Both pins caught the synthetic pg_config regression and passed
+the reapplied patch, TAP, boolean regression, deadlock isolation, translation, documentation and color checks.
 
 The [backend trace](fieldwork/internals.md) continues §13. Run `sh tests/internals.sh` with both debug builds cached and
 GDB child tracing allowed. Both versions matched the bootstrap IDs, frequency estimates and GDB return value. The

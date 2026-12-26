@@ -2,6 +2,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
+    upstream)
+        shift
+        exec sh fieldwork/upstream.sh "$@"
+        ;;
     internals)
         shift
         exec sh fieldwork/internals.sh "$@"
