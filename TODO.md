@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 576 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 577 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -121,7 +121,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
 
 - [ ] Compare B-tree, hash, GiST, SP-GiST, GIN and BRIN with suitable operators and data distributions. Test operator
       classes, multicolumn order, expressions, partial predicates, INCLUDE, uniqueness and index-only visibility.
-      Confirm results against a scan and measure space and write cost.
+      Confirm results against a scan and measure space and write cost. The [index lab](fieldwork/indexes.md) and
+      [checks](tests/indexes.sh) cover the six methods, operator classes, distributions and costs on both pins.
+      Multicolumn order through index-only visibility remain open.
 - [ ] Build multilingual full text search from parsers, dictionaries, configurations, tsvector and tsquery. Test
       stemming, stop words, phrases, ranking, highlighting and updates against a labeled corpus. Compare pg_trgm typo
       matching, precision and index size.

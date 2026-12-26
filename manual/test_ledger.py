@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 576)
+        self.assertEqual(len(courses), 577)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -38,6 +38,16 @@ class ReleaseTest(unittest.TestCase):
         count = sum(change["action"] == "retest" for change in changes)
         guide = (ledger.ROOT / "manual/LEDGER.md").read_text(encoding="utf-8")
         self.assertIn(f" {count} unchanged mapped rows to retest", " ".join(guide.split()))
+
+    def test_index_methods(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            methods = {key for key, row in entries.items() if row["parent"] == "indexes-types"}
+            self.assertEqual(len(methods), 6)
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "4"
+                      and "indexes" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, methods | {"indexes-opclass"}, version)
 
     def test_portability_appendices(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))

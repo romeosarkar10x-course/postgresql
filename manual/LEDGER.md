@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 576 [course objectives](../audit/course.tsv) to 503 core entries on 17.12 and 504
+The [mappings](reviews.tsv) link all 577 [course objectives](../audit/course.tsv) to 506 core entries on 17.12 and 507
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -103,6 +103,9 @@ The [SQLite port](../fieldwork/portability.md) adds five guided entries per rele
 supported SQL features and identifier limits. The [cases](../fieldwork/portability) include four minimal probes and a
 dispatch report checked before and after adding shipments. They contribute to the lab fingerprint.
 
+The [index lab](../fieldwork/indexes.md) adds three guided entries per release for B-tree, SP-GiST and GIN. It extends
+hash, GiST, BRIN and operator class practice with executed plans, scan comparisons and write measurements.
+
 Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to
 reach a core entry in both reviewed releases.
@@ -176,7 +179,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 488 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 491 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

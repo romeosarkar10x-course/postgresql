@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 16 of 71 engineering tasks complete, 55 remaining, 576 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 16 of 71 engineering tasks complete, 55 remaining, 577 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with index access methods
+## Continue with index design
 
-1. Start [§4](TODO.md#4-search-and-access-paths) by comparing B-tree, hash, GiST, SP-GiST, GIN and BRIN. Cover operator
-   classes, column order, expressions, partial predicates, INCLUDE, uniqueness and index-only visibility. Verify results
-   against scans and measure space and write costs.
+1. Finish the first [§4](TODO.md#4-search-and-access-paths) task with multicolumn order, expressions, partial
+   predicates, INCLUDE, uniqueness and index-only visibility. Verify results against scans and measure space and write
+   costs.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [index lab](fieldwork/indexes.md) compares six access methods and operator classes on ordered and shuffled heaps.
+Run `sh tests/indexes.sh` with both images cached. Check executed plans, exact matches, BRIN rechecks, index bytes and
+batch WAL against an unindexed baseline. The first §4 task remains open for the design cases above.
 
 The [SQLite port](fieldwork/portability.md) completes §3. Run `sh tests/portability.sh` with both images cached, Python
 3.11+ and SQLite 3.31+. The checks compare ordered dispatch reports across two fixtures, reproduce four differences,
