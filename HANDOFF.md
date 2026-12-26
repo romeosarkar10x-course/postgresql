@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 17 of 71 engineering tasks complete, 54 remaining, 577 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 18 of 71 engineering tasks complete, 53 remaining, 578 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with multilingual full text search
+## Continue with JSON storage and queries
 
-1. Start the second [§4](TODO.md#4-search-and-access-paths) task. Build a labeled multilingual corpus and test parsers,
-   dictionaries, configurations, tsvector, tsquery, stemming, stop words, phrases, ranking, highlighting and updates.
-   Compare pg_trgm typo matching, precision and index size.
+1. Start the final [§4](TODO.md#4-search-and-access-paths) task. Compare JSON, JSONB, SQL/JSON paths, JSON_TABLE and
+   relational storage. Test missing keys versus JSON null, containment, updates, validation and competing GIN strategies
+   with equivalent queries.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,11 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [search lab](fieldwork/search.md) in `32b6124` completes the second §4 task. Run `sh tests/search.sh` with both
+images cached. All 24 Docker scenarios passed across PostgreSQL 17.12 and 18.7. Compare English and Spanish stems,
+phrase scores, highlights and typo precision before and after corrections. Check both GIN plans and index sizes. All 30
+manual tests passed.
 
 The [index lab](fieldwork/indexes.md) compares six access methods and operator classes on ordered and shuffled heaps.
 Run `sh tests/indexes.sh` with both images cached. Check executed plans, exact matches, BRIN rechecks, index bytes and

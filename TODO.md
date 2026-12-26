@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 577 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 578 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -124,9 +124,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       Confirm results against a scan and measure space and write cost. The [index lab](fieldwork/indexes.md) and
       [checks](tests/indexes.sh) compare both layouts, check uniqueness and track heap fetches across an update and
       vacuum in 26 scenarios across PostgreSQL 17.12 and 18.7.
-- [ ] Build multilingual full text search from parsers, dictionaries, configurations, tsvector and tsquery. Test
+- [x] Build multilingual full text search from parsers, dictionaries, configurations, tsvector and tsquery. Test
       stemming, stop words, phrases, ranking, highlighting and updates against a labeled corpus. Compare pg_trgm typo
-      matching, precision and index size.
+      matching, precision and index size. The [search lab](fieldwork/search.md) and [checks](tests/search.sh) verify
+      English and Spanish results before and after corrections in 24 scenarios across PostgreSQL 17.12 and 18.7.
 - [ ] Compare JSON, JSONB, SQL/JSON paths, JSON_TABLE and relational storage. Test missing keys versus JSON null,
       containment, updates, validation and competing GIN strategies with equivalent queries.
 

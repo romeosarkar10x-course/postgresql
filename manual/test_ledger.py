@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 577)
+        self.assertEqual(len(courses), 578)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -50,6 +50,19 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(mapped, methods | {"indexes-opclass", "indexes-multicolumn", "indexes-ordering",
                                                "indexes-unique", "indexes-expressional", "indexes-partial",
                                                "indexes-index-only-scans"}, version)
+
+    def test_multilingual_search(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            controls = {key for key, row in entries.items() if row["parent"] == "textsearch-controls"}
+            self.assertEqual(len(controls), 4)
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "4"
+                      and "search" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, controls | {"textsearch-configuration-testing", "textsearch-indexes",
+                                                "textsearch-parsers", "textsearch-snowball-dictionary",
+                                                "textsearch-stopwords", "textsearch-tables-index",
+                                                "pgtrgm-funcs-ops", "pgtrgm-index"}, version)
 
     def test_portability_appendices(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))

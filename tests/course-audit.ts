@@ -135,6 +135,10 @@ const terminal = {
         "Compare six index methods and design ordered, expression and partial covering indexes",
         "Executed plans, operator classes, scan comparisons, BRIN rechecks across two layouts, key order, expression and predicate matching, unique conflicts, INCLUDE, heap fetches, size and insert WAL with alternative and rejected designs on both releases (tests/indexes.sh)",
     ],
+    search: [
+        "Rank and highlight multilingual phrases and compare typo precision and storage with pg_trgm",
+        "Parser tokens, dictionaries, stems, stop words, phrase distances, exact scores, highlights, labeled hits and precision before and after updates, both GIN paths and sizes, alternative and rejected designs on both releases (tests/search.sh)",
+    ],
     schema: [
         "Rebuild a manifest as owner and column reader and explain metadata visibility",
         "Two logins, exact information schema and catalog reports, reconstructed columns and constraints, local foreign key and rejected submissions on both releases (tests/schema.sh)",

@@ -354,10 +354,20 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	indexes-types-brin			4	heap locality	sorted-log archive-brin indexes	sorted-log	guided	Measure rechecks after disrupting physical order
 17.12	indexes-types-hash			4	equality operators	digest-probe digest-equality indexes	digest-probe	guided	Measure equality lookups and demonstrate range limitations
 17.12	json-indexing			4	jsonb operators	cargo-terms manifest-gin	cargo-terms	guided	Compare index support for existence and containment
+17.12	pgtrgm-funcs-ops			4	word similarity	search	search	guided	Explain a false positive and compare word and whole-string similarity
+17.12	pgtrgm-index			4	GIN operator classes	search	search	guided	Verify the trigram index condition and measure bytes on a new corpus
 17.12	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges
 17.12	sql-createindex-concurrently			4	transactions and indexes	failed-build	failed-build	explained	Identify invalid indexes and recover after a failed build
-17.12	textsearch-parsing-documents			4	lexemes	search-stems	search-stems	guided	Compare stemming and stop words under different configurations
-17.12	textsearch-parsing-queries			4	tsvector	search-phrase	search-phrase	guided	Verify phrase positions and stop words
+17.12	textsearch-configuration-testing			4	text search configurations	search	search	guided	Trace a token through ts_debug under two languages
+17.12	textsearch-headline			4	query lexemes	search	search	guided	Predict highlights for inflected words and explain safe display
+17.12	textsearch-indexes			4	GIN and heap rechecks	search	search	guided	Explain why a phrase match needs positions outside the index
+17.12	textsearch-parsers			4	tokens and lexemes	search	search	guided	Predict token types and distinguish parser output from dictionary output
+17.12	textsearch-parsing-documents			4	lexemes	search-stems search	search-stems	guided	Compare stemming and stop words under different configurations
+17.12	textsearch-parsing-queries			4	tsvector	search-phrase search	search-phrase	guided	Verify phrase positions and stop words
+17.12	textsearch-ranking			4	positional vectors	search	search	guided	Predict cover density scores and resolve ties on fresh data
+17.12	textsearch-snowball-dictionary			4	language configurations	search	search	guided	Trace stem changes after retagging a document
+17.12	textsearch-stopwords			4	phrase operators	search	search	guided	Explain a position gap and an empty query
+17.12	textsearch-tables-index			4	generated columns	search	search	guided	Verify stored vectors after both text and language changes
 17.12	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope	single-settler	guided	Test cooperating sessions across commit and disconnect
 17.12	locking-deadlocks			5	two-session locking	deadlock-order victim-retry	deadlock-order	explained	Force opposite lock order and retry the victim safely
 17.12	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
@@ -826,10 +836,20 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	indexes-types-brin			4	heap locality	sorted-log archive-brin indexes	sorted-log	guided	Measure rechecks after disrupting physical order
 18.7	indexes-types-hash			4	equality operators	digest-probe digest-equality indexes	digest-probe	guided	Measure equality lookups and demonstrate range limitations
 18.7	json-indexing			4	jsonb operators	cargo-terms manifest-gin	cargo-terms	guided	Compare index support for existence and containment
+18.7	pgtrgm-funcs-ops			4	word similarity	search	search	guided	Explain a false positive and compare word and whole-string similarity
+18.7	pgtrgm-index			4	GIN operator classes	search	search	guided	Verify the trigram index condition and measure bytes on a new corpus
 18.7	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges
 18.7	sql-createindex-concurrently			4	transactions and indexes	failed-build	failed-build	explained	Identify invalid indexes and recover after a failed build
-18.7	textsearch-parsing-documents			4	lexemes	search-stems	search-stems	guided	Compare stemming and stop words under different configurations
-18.7	textsearch-parsing-queries			4	tsvector	search-phrase	search-phrase	guided	Retest on 18.7 — Verify phrase positions and stop words
+18.7	textsearch-configuration-testing			4	text search configurations	search	search	guided	Trace a token through ts_debug under two languages
+18.7	textsearch-headline			4	query lexemes	search	search	guided	Predict highlights for inflected words and explain safe display
+18.7	textsearch-indexes			4	GIN and heap rechecks	search	search	guided	Explain why a phrase match needs positions outside the index
+18.7	textsearch-parsers			4	tokens and lexemes	search	search	guided	Predict token types and distinguish parser output from dictionary output
+18.7	textsearch-parsing-documents			4	lexemes	search-stems search	search-stems	guided	Compare stemming and stop words under different configurations
+18.7	textsearch-parsing-queries			4	tsvector	search-phrase search	search-phrase	guided	Verify phrase positions and stop words
+18.7	textsearch-ranking			4	positional vectors	search	search	guided	Predict cover density scores and resolve ties on fresh data
+18.7	textsearch-snowball-dictionary			4	language configurations	search	search	guided	Trace stem changes after retagging a document
+18.7	textsearch-stopwords			4	phrase operators	search	search	guided	Explain a position gap and an empty query
+18.7	textsearch-tables-index			4	generated columns	search	search	guided	Verify stored vectors after both text and language changes
 18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope	single-settler	guided	Test cooperating sessions across commit and disconnect
 18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry	deadlock-order	explained	Force opposite lock order and retry the victim safely
 18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
