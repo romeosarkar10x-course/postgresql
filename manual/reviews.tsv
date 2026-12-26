@@ -1070,3 +1070,21 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	rules-triggers			5	rewrite actions and row triggers	triggers	triggers	guided	Explain the difference between requested and normalized units
 18.7	event-trigger-definition			5	transactional DDL	triggers	triggers	guided	Distinguish tentative DDL events from committed records and filter by tag
 18.7	plpgsql-event-trigger			5	PL/pgSQL and command tags	triggers	triggers	guided	Capture table identities at ddl_command_end with an event trigger function
+17.12	plpgsql-statements-returning-return			5	integer arithmetic	languages	languages	guided	Explain why widening the return type alone fails at the largest input
+17.12	plpgsql-errors-and-messages			5	PL/pgSQL conditions	languages	languages	guided	Compare the exception SQLSTATE with each interpreter error
+17.12	pltcl-functions			5	SQL NULL and Tcl arguments	languages	languages	guided	Preserve unknown units using argisnull and return_null
+17.12	pltcl-data			5	Tcl expressions	languages	languages	guided	Explain the conversions from SQL integer to Tcl and back to bigint
+17.12	plperl-funcs			5	Perl scalars and SQL NULL	languages	languages	guided	Distinguish an undefined argument from zero before computing a charge
+17.12	plperl-trusted			5	language usage and function execution	languages	languages	guided	Identify when trusted Perl rejects file access and why an execution grant is different
+17.12	plpython-funcs			5	function ownership and SQL privileges	languages	languages	guided	Compare creation and execution of an untrusted function under different roles
+17.12	plpython-data-type-mapping			5	Python integers	languages	languages	guided	Trace maximum integer input through Python arithmetic to SQL bigint
+17.12	plpython-data-null			5	NULL and non-strict functions	languages	languages	guided	Preserve None through a numeric transformation without losing zero
+18.7	plpgsql-statements-returning-return			5	integer arithmetic	languages	languages	guided	Explain why widening the return type alone fails at the largest input
+18.7	plpgsql-errors-and-messages			5	PL/pgSQL conditions	languages	languages	guided	Compare the exception SQLSTATE with each interpreter error
+18.7	pltcl-functions			5	SQL NULL and Tcl arguments	languages	languages	guided	Preserve unknown units using argisnull and return_null
+18.7	pltcl-data			5	Tcl expressions	languages	languages	guided	Explain the conversions from SQL integer to Tcl and back to bigint
+18.7	plperl-funcs			5	Perl scalars and SQL NULL	languages	languages	guided	Distinguish an undefined argument from zero before computing a charge
+18.7	plperl-trusted			5	language usage and function execution	languages	languages	guided	Identify when trusted Perl rejects file access and why an execution grant is different
+18.7	plpython-funcs			5	function ownership and SQL privileges	languages	languages	guided	Compare creation and execution of an untrusted function under different roles
+18.7	plpython-data-type-mapping			5	Python integers	languages	languages	guided	Trace maximum integer input through Python arithmetic to SQL bigint
+18.7	plpython-data-null			5	NULL and non-strict functions	languages	languages	guided	Preserve None through a numeric transformation without losing zero

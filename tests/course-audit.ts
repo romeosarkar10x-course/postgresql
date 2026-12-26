@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    languages: [
+        "Calculate dispatch charges in PL/pgSQL, PL/Tcl, PL/Perl and PL/Python",
+        "Stored bigint charges, NULL handling, error codes, creation and execution rights, file access and alternative and rejected functions on both isolated builds (tests/languages.sh)",
+    ],
     triggers: [
         "Trace dispatch changes through rewrite rules, row and statement triggers and notifications",
         "Rewrite plans, trigger order and recursion, transition tables, deferred and DDL records, rollback, client delivery and reconnect on both pins",

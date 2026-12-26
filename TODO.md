@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 583 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 584 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -151,8 +151,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       Check ordering, recursion, bulk changes and rollback. Test LISTEN and NOTIFY across commit and disconnect. The
       [dispatch alerts lab](fieldwork/triggers.md) and [checks](tests/triggers.sh) verify stored rows and live client
       replies across 24 scenarios on 17.12 and 18.7.
-- [ ] Implement one transformation in PL/Tcl, PL/Perl and PL/Python on isolated builds. Compare type conversion, errors,
-      permissions and trusted-language boundaries with PL/pgSQL.
+- [x] Implement one transformation in PL/Tcl, PL/Perl and PL/Python on isolated builds. Compare type conversion, errors,
+      permissions and trusted-language boundaries with PL/pgSQL. The [dispatch charge lab](fieldwork/languages.md) and
+      [checks](tests/languages.sh) verify stored fees, errors, role grants and file access in 20 scenarios across 17.12
+      and 18.7.
 
 ## 6. Observe storage, processes and durability
 

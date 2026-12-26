@@ -1,14 +1,15 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 23 of 71 engineering tasks complete, 48 remaining, 583 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 24 of 71 engineering tasks complete, 47 remaining, 584 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with procedural languages
+## Continue with query execution and server processes
 
-1. Start the fifth [§5](TODO.md#5-transactions-and-server-side-code) task. Implement one transformation in PL/Tcl,
-   PL/Perl and PL/Python on isolated builds. Compare type conversion, errors, permissions and trusted-language
-   boundaries with PL/pgSQL.
+1. Start the first [§6](TODO.md#6-observe-storage-processes-and-durability) task. Extend the
+   [executor tour](fieldwork/executor.md) from connection through parse, rewrite, plan and execution. Correlate backend
+   PIDs, background workers, checkpointer, writer, WAL processes and autovacuum with activity, waits, logs and
+   operating-system samples.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +18,12 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [dispatch charge lab](fieldwork/languages.md) completes §5. Follow the
+[build instructions](fieldwork/languages.md#prepare-once) and run `sh tests/languages.sh "$archives"`. A damaged package
+copy was rejected and all 20 Docker scenarios passed across 17.12 and 18.7. Compare PL/pgSQL, PL/Tcl, PL/Perl and
+PL/Python on integer conversion, NULL, negative charges, creation and execution privileges and interpreter file access.
+All 36 manual tests passed.
 
 The [dispatch alerts lab](fieldwork/triggers.md) continues §5. Run `sh tests/triggers.sh` with both images cached. All
 24 Docker scenarios passed across PostgreSQL 17.12 and 18.7. Check rewrite plans, trigger order, recursion, transition

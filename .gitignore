@@ -13,3 +13,4 @@ project-attempts.tsv
 
 .ecpg/
 .seclabel/
+.languages/

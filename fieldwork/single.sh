@@ -28,7 +28,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -42,6 +42,13 @@ case "$script" in
                 echo 'First run sh fieldwork/build-seclabel.sh ARCHIVE_DIRECTORY' >&2
                 exit 2
             }
+        fi
+        if [ "$script" = languages ]; then
+            image=$(cat ".languages/$1") || {
+                echo 'First run sh fieldwork/build-languages.sh ARCHIVE_DIRECTORY' >&2
+                exit 2
+            }
+            echo "$image" | grep -Eq '^sha256:[0-9a-f]{64}$' || exit 2
         fi
         answer=$3
         set -- "$1" "$2"
@@ -155,7 +162,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
