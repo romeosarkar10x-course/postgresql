@@ -196,6 +196,8 @@ def inventory(folder, version):
 
 def fingerprint(version, entry, review, course_rows, root):
     files = {row[field] for row in course_rows for field in ("runner", "check_source")}
+    if "fieldwork/patroni.sh" in files:
+        files.update(("fieldwork/patroni.py", "fieldwork/patroni.sha256"))
     for lab in ("reference", "types", "functions", "locale", "portability"):
         if f"fieldwork/{lab}.sh" in files:
             files.update(str(p.relative_to(root)) for p in (root / "fieldwork" / lab).glob("*.case"))

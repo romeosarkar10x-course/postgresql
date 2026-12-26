@@ -19,17 +19,18 @@ case "$script" in
         case "${2-normal}" in normal | wrong-unit) ;; *) exit 2 ;; esac
         set -- "$release" "${2-normal}"
         ;;
-    integrity | pitr)
+    integrity | pitr | patroni)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             events='table|truncate|update|delete|database'
             if [ "$script" = integrity ]; then events='index|heap'; fi
+            if [ "$script" = patroni ]; then events='leader|minority|quorum'; fi
             echo "Usage: $script RELEASE $events FILE" >&2
             exit 2
         }
         image=$(sh manual/postgres-image.sh "$1")
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$script/$2" in
-            integrity/index | integrity/heap | pitr/table | pitr/truncate | pitr/update | pitr/delete | pitr/database) ;;
+            patroni/leader | patroni/minority | patroni/quorum | integrity/index | integrity/heap | pitr/table | pitr/truncate | pitr/update | pitr/delete | pitr/database) ;;
             *) exit 2 ;;
         esac
         answer=$3
@@ -219,13 +220,32 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | slots | quota | integrity | pitr | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | cdc | fence | quorum | maintenance | incremental | reference | authentication | psql)
+    programs/check | projects/assess | initialize | slots | quota | patroni | integrity | pitr | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | cdc | fence | quorum | maintenance | incremental | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
         fi
         if [ "$script" = libpq ]; then
             set -- --mount "type=bind,src=$clients,dst=/clients,readonly" "$@"
+        fi
+        if [ "$script" = patroni ]; then
+            offline_pids=192
+            mkdir "$scratch/patroni"
+            chmod 755 "$scratch/patroni"
+            while read -r hash path; do
+                file=${path##*/}
+                src=${PATRONI_PACKAGES:-.patroni}/$file
+                [ -f "$src" ] || {
+                    echo "Missing $src. Follow fieldwork/patroni.md" >&2
+                    exit 2
+                }
+                head -c 16777216 < "$src" > "$scratch/patroni/$file"
+                chmod 644 "$scratch/patroni/$file"
+                echo "$hash  $scratch/patroni/$file" | sha256sum --quiet -c -
+            done < fieldwork/patroni.sha256
+            set -- --init --mount "type=bind,src=$scratch/patroni,dst=/packages,readonly" \
+                --mount "type=bind,src=$PWD/fieldwork/patroni.py,dst=/lab.py,readonly" \
+                --tmpfs /runtime:size=128m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
         fi
         if [ "$script" = pooling ]; then
             mkdir "$scratch/pool"

@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Patroni.** [Lose a leader or etcd voters](fieldwork/patroni.md), time the next sale and check the writer lease,
+  fencing and rejoin against manual promotion.
 - **Fencing.** [Cut the replication link](fieldwork/fence.md), prove the old writer is stopped, compare timelines and
   reconcile sales after rewind or a full reseed.
 - **Change data capture.** [Replay credits after interruption](fieldwork/cdc.md), reconcile duplicate commits and

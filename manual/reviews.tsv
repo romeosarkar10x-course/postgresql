@@ -460,7 +460,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
-17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence	fence	guided	Fence the former writer and reconcile acknowledged requests
+17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence patroni	fence	guided	Fence the former writer and reconcile acknowledged requests
 17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
 17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
 17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
@@ -981,7 +981,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
-18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence	fence	guided	Fence the former writer and reconcile acknowledged requests
+18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence patroni	fence	guided	Fence the former writer and reconcile acknowledged requests
 18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
 18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
 18.7	pgupgrade			11	cluster backups	compare utilities	compare	guided	Demonstrate extension compatibility and rollback

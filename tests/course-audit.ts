@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    patroni: [
+        "Route sales through Patroni after a leader crash or loss of one or two etcd voters",
+        "Lease and writer checks, fencing, elapsed time, retry count, rejected and alternative SQL, streaming rejoin and reconciled receipts on both releases (tests/patroni.sh)",
+    ],
     fence: [
         "Fence the isolated primary, rejoin it on the promoted timeline and reconcile acknowledged sales",
         "TCP partition, rejected and alternative promotion decisions, stopped writer, timeline history, pg_rewind, full reseed, read-only probe and ledger retries on both releases (tests/fence.sh)",

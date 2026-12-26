@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 608 [course objectives](../audit/course.tsv) to 633 core entries on 17.12 and 634
+The [mappings](reviews.tsv) link all 609 [course objectives](../audit/course.tsv) to 633 core entries on 17.12 and 634
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -196,6 +196,9 @@ clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies t
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
 
+The [Patroni lab](../fieldwork/patroni.md) extends the guided failover entry on both pins. Check the writer lease,
+direct probes, retry count and elapsed time for three separate faults and verify streaming after rejoin.
+
 The [fencing lab](../fieldwork/fence.md) adds two guided entries per release for timeline history and rewind notes. It
 extends pg_rewind practice on both pins and brings failover to guided on 18.7. Test the old endpoint before promotion
 and after rejoin, then match both servers to the client ledger.
@@ -266,12 +269,12 @@ interpreting absence as a version restriction.
 Track these [roadmap](../TODO.md) tasks separately. No external installations or passes are assumed. Entries about
 external projects in Appendix H still count as manual material. Bundled modules such as hstore remain in scope.
 
-| Section | Optional dependency           | Pending skill                                   |
-| ------- | ----------------------------- | ----------------------------------------------- |
-| 8       | PgBouncer                     | Compare pooling modes and session state         |
-| 10      | Patroni and a consensus store | Fence and rejoin a former primary               |
-| 12      | PostGIS                       | Verify spatial distances and coordinate systems |
-| 12      | pgvector                      | Compare nearest-neighbor results                |
+| Section | Optional dependency                         | Skill to demonstrate                            |
+| ------- | ------------------------------------------- | ----------------------------------------------- |
+| 8       | PgBouncer                                   | Compare pooling modes and session state         |
+| 10      | [Patroni and etcd](../fieldwork/patroni.md) | Fence and rejoin a former primary               |
+| 12      | PostGIS                                     | Verify spatial distances and coordinate systems |
+| 12      | pgvector                                    | Compare nearest-neighbor results                |
 
 ## Review an entry
 

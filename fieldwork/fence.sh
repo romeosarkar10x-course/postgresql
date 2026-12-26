@@ -73,6 +73,7 @@ link 5432
 follow "$standby" 5433 1
 sale 5432 1 150
 PGPORT=5433 await_sql 'SELECT count(*)=1 FROM sales'
+start=$(date +%s%3N)
 kill "$relay"
 wait "$relay" 2> /dev/null || [ "$?" = 143 ]
 await_sql 'SELECT count(*)=0 FROM pg_stat_replication'
@@ -107,6 +108,7 @@ new 'CHECKPOINT'
 [ "$(awk '$1==1 {print $2}' "$standby/pg_wal/00000002.history")" = "$fork" ]
 echo "new_tli=2 parent=1 fork=$fork"
 sale 5433 3 390
+echo "manual elapsed_ms=$(($(date +%s%3N) - start))"
 new "$rows" > "$work/survived"
 [ "$(cat "$work/survived")" = "$(sed -n '1p;3p' "$work/ledger")" ]
 echo "missing=$(sed -n '2p' "$work/ledger")"

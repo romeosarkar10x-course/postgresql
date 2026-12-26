@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 608 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 609 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -272,8 +272,9 @@ section 10.
       endpoint after reconnection. Compare timelines, use pg_rewind when prerequisites hold and rehearse a full reseed
       otherwise. Reconcile the client ledger. See the [fencing lab](fieldwork/fence.md) and [checks](tests/fence.sh) on
       both pins.
-- [ ] Repeat with Patroni and a disposable consensus store. Lose a leader, minority and quorum independently. Check
-      routing, fencing, failover time, client retries and clean rejoin against the manual procedure.
+- [x] Repeat with Patroni and a disposable consensus store. Lose a leader, minority and quorum independently. Check
+      routing, fencing, failover time, client retries and clean rejoin against the manual procedure. See the
+      [Patroni lab](fieldwork/patroni.md) and [checks](tests/patroni.sh) on both pins.
 
 ## 11. Move and upgrade a live database
 

@@ -37,6 +37,7 @@ run() {
          /25006:/ {probe=NR}
          /^ack=4 cents=425 port=5433$/ {last=NR}
          END {exit !(sale && sale<stop && stop<promotion && promotion<nextsale && nextsale<probe && probe<last)}' "$log"
+    grep -Eq '^manual elapsed_ms=[1-9][0-9]*$' "$log"
     grep -Fxq 'missing=2,275' "$log"
     case "$site" in
         harbour)

@@ -1,14 +1,15 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 50 of 71 engineering tasks complete, 21 remaining, 608 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 51 of 71 engineering tasks complete, 20 remaining, 609 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with replication and high availability
+## Continue with moves and upgrades
 
-1. Finish [§10](TODO.md#10-replication-and-high-availability) with Patroni and a disposable consensus store. Lose a
-   leader, minority and quorum independently. Compare routing, fencing, failover time, client retries and clean rejoin
-   against the manual procedure.
+1. Start [§11](TODO.md#11-move-and-upgrade-a-live-database) by extending the
+   [server moves](fieldwork/operations.md#moving-between-servers) with ongoing application traffic. Compare offline
+   restore, same-major physical cutover, cross-major logical migration and pg_upgrade. Include extensions, collations,
+   statistics, sequences and lag. Verify rollback after writes resume.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +18,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [Patroni lab](fieldwork/patroni.md) finishes §10. Cache the Debian packages and both images, then run
+`sh tests/patroni.sh`. Compare a leader crash and loss of one or two etcd voters with manual fencing. Check routing,
+elapsed time, client retries and both copies after rejoin.
 
 The [fencing lab](fieldwork/fence.md) continues §10. Run `sh tests/fence.sh` with both images cached. All 16 scenarios
 passed across 17.12 and 18.7. Cut replication, fence the old writer, check the timeline fork and reconcile both copies

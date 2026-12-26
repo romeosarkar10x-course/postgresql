@@ -16,3 +16,4 @@ project-attempts.tsv
 .languages/
 .libpq/
 .pgbouncer/
+.patroni/

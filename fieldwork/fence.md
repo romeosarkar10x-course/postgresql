@@ -58,3 +58,6 @@ SQL
 
 Keep predictions, SQL, logs, the fork point, missing amount and proof of one writer. For a fresh attempt, explain your
 decision when a controller times out while the old endpoint is unreachable.
+
+Compare `manual elapsed_ms` from the link cut through sale 3 with the [Patroni lab](patroni.md). Separate the time spent
+confirming divergence and shutdown from the automatic client's wait for the writer lease.
