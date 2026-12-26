@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Incremental backups.** [Protect a backup chain](fieldwork/incremental.md) and restore the newest reachable receipts
+  after losing a parent, a file or a WAL segment.
 - **Full volumes.** [Recover a full volume](fieldwork/quota.md) after table, temporary, log and WAL growth. Trace
   monitor downtime, alert delivery and recovery after restart.
 - **Routine maintenance.** [Recover a pinned parcel table](fieldwork/maintenance.md), set age warnings and compare

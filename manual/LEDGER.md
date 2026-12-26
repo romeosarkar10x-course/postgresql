@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 601 [course objectives](../audit/course.tsv) to 612 core entries on 17.12 and 613
+The [mappings](reviews.tsv) link all 602 [course objectives](../audit/course.tsv) to 614 core entries on 17.12 and 615
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -186,6 +186,10 @@ The [booking replay lab](../fieldwork/replay.md) links four existing guided entr
 INSERT, reconcile a lost COMMIT response, check rollback on a rejected debit and retry the whole transaction after a
 serialization failure.
 
+The [incremental backup lab](../fieldwork/incremental.md) adds guided entries for incremental backups and WAL
+summarization on both releases. It also links three existing utility entries for capture, reconstruction and
+verification.
+
 The [backup rehearsal](../fieldwork/operations.md#losing-the-order-server) adds four links per release and moves cluster
 globals from explained to guided. Capture a base, archive completed segments, verify the manifest and restore the
 clerk's privileges. The separate primary recovery exercise still needs review on 18.7.
@@ -281,7 +285,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 568 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 570 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

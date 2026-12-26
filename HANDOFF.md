@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 43 of 71 engineering tasks complete, 28 remaining, 601 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 44 of 71 engineering tasks complete, 27 remaining, 602 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with operations and recovery
 
-1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with full and incremental backups, WAL summaries,
-   pg_combinebackup, pg_verifybackup and a real restore. Break a parent, file and WAL segment separately, identify the
-   last reachable target and check alerts before retention can remove a required dependency.
+1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with independent point-in-time recoveries for five
+   destructive events. Restore separately, merge only intended repairs, reconcile later valid writes and measure loss
+   and elapsed time against the recovery objectives.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [incremental backup lab](fieldwork/incremental.md) continues §9. Run `sh tests/incremental.sh` with both images
+cached. All 16 scenarios passed across 17.12 and 18.7. Protect two increments and their dependencies, verify and boot
+the reconstructed backup and find the newest recoverable receipts after separate parent, file and WAL faults.
 
 The [backup rehearsal](fieldwork/operations.md#losing-the-order-server) continues §9. Run `sh tests/backups.sh` with
 both images cached. All 12 scenarios passed across 17.12 and 18.7. Compare two clean restores and an older dump, recover

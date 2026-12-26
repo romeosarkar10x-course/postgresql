@@ -449,6 +449,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/max_connections			8	connection roles	connections connection-reserve budget service	connections	guided	Demonstrate reserved access under saturated pools
 17.12	sql-commit			8	transaction lifecycle	unknown-commit reference replay outbox	reference	guided	Reconcile a lost acknowledgment without double submission
 17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger maintenance	churn-settings	guided	Compute and validate per-table thresholds under churn
+17.12	backup-incremental-backup			9	base backups and WAL ranges	incremental	incremental	guided	Plan and restore a new chain with different dependencies
+17.12	runtime-config-wal-summarization			9	base backups and WAL ranges	incremental	incremental	guided	Choose summary retention and diagnose a gap before the next backup
 17.12	backup-archiving-wal			9	base backups	wal-continuity backups	wal-continuity	guided	Locate missing segments and prove archive continuity
 17.12	backup-dump-all			9	cluster roles	dump-roles backups	backups	guided	Restore owners and privileges into a fresh cluster
 17.12	backup-dump-restore			9	dump formats	rescue	rescue	guided	Reconcile selected objects without overwriting newer rows
@@ -492,16 +494,16 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	lo-unlink			8	C pointers and SQL transactions	libpq	libpq	guided	Reclaim orphans while preserving a second reference
 17.12	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
 17.12	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
-17.12	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities backups	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
+17.12	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
 17.12	pgbench			7	connection options and transaction counts	utilities	utilities	guided	Choose and justify a safe pgbench invocation and diagnose a new failure
-17.12	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
+17.12	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities incremental	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
 17.12	app-pgconfig			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_config invocation and diagnose a new failure
 17.12	app-pg-dumpall			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_dumpall invocation and diagnose a new failure
 17.12	app-pg-isready			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_isready invocation and diagnose a new failure
 17.12	app-pgreceivewal			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_receivewal invocation and diagnose a new failure
 17.12	app-pgrecvlogical			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_recvlogical invocation and diagnose a new failure
 17.12	app-pgrestore			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_restore invocation and diagnose a new failure
-17.12	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities backups	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
+17.12	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
 17.12	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
 17.12	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
 17.12	pgarchivecleanup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_archivecleanup invocation and diagnose a new failure
@@ -967,6 +969,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/max_connections			8	connection roles	connections connection-reserve budget service	service	guided	Demonstrate reserved access under saturated pools
 18.7	sql-commit			8	transaction lifecycle	unknown-commit reference replay outbox	reference	guided	Reconcile a lost acknowledgment without double submission
 18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger maintenance	churn-settings	guided	Compute and validate per-table thresholds under churn
+18.7	backup-incremental-backup			9	base backups and WAL ranges	incremental	incremental	guided	Plan and restore a new chain with different dependencies
+18.7	runtime-config-wal-summarization			9	base backups and WAL ranges	incremental	incremental	guided	Choose summary retention and diagnose a gap before the next backup
 18.7	backup-archiving-wal			9	base backups	wal-continuity backups	wal-continuity	guided	Locate missing segments and prove archive continuity
 18.7	backup-dump-all			9	cluster roles	dump-roles backups	backups	guided	Restore owners and privileges into a fresh cluster
 18.7	backup-dump-restore			9	dump formats	rescue	rescue	missing	Verify on 18.7 — Reconcile selected objects without overwriting newer rows
@@ -1012,15 +1016,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	lo-unlink			8	C pointers and SQL transactions	libpq	libpq	guided	Reclaim orphans while preserving a second reference
 18.7	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
 18.7	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
-18.7	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities backups	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
+18.7	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
 18.7	pgbench			7	connection options and transaction counts	utilities	utilities	guided	Choose and justify a safe pgbench invocation and diagnose a new failure
-18.7	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
+18.7	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities incremental	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
 18.7	app-pgconfig			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_config invocation and diagnose a new failure
 18.7	app-pg-dumpall			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_dumpall invocation and diagnose a new failure
 18.7	app-pg-isready			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_isready invocation and diagnose a new failure
 18.7	app-pgreceivewal			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_receivewal invocation and diagnose a new failure
 18.7	app-pgrecvlogical			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_recvlogical invocation and diagnose a new failure
-18.7	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities backups	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
+18.7	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
 18.7	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
 18.7	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
 18.7	pgarchivecleanup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_archivecleanup invocation and diagnose a new failure
