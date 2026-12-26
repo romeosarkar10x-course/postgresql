@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 44 of 71 engineering tasks complete, 27 remaining, 602 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 45 of 71 engineering tasks complete, 26 remaining, 603 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with operations and recovery
 
-1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with independent point-in-time recoveries for five
-   destructive events. Restore separately, merge only intended repairs, reconcile later valid writes and measure loss
-   and elapsed time against the recovery objectives.
+1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with separate offline index and heap corruption
+   fixtures. Compare amcheck, pg_amcheck and checksum evidence, choose rebuild or restore and verify structural
+   integrity and application invariants after repair.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [point-in-time lab](fieldwork/pitr.md) continues §9. Run `sh tests/pitr.sh` with both images cached. All 20
+scenarios passed across 17.12 and 18.7. Recover five destructive changes separately, verify replay of the deletion,
+preserve later sales and compare loss and elapsed time against both objectives.
 
 The [incremental backup lab](fieldwork/incremental.md) continues §9. Run `sh tests/incremental.sh` with both images
 cached. All 16 scenarios passed across 17.12 and 18.7. Protect two increments and their dependencies, verify and boot

@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 602 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 603 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -246,9 +246,10 @@ section 10.
       pg_verifybackup and a real restore. Break a parent, backup file and WAL segment separately. Identify the last
       reachable target and prove alerts fire before retention removes a required dependency. See the
       [incremental backup lab](fieldwork/incremental.md) and [checks](tests/incremental.sh) on both pins.
-- [ ] Run independent recoveries for a dropped table with dependents, TRUNCATE, bad UPDATE, mass deletion already
+- [x] Run independent recoveries for a dropped table with dependents, TRUNCATE, bad UPDATE, mass deletion already
       replayed on replicas and a dropped database. Restore to a separate cluster just before each event. Merge only
       intended repairs, reconcile later valid writes and measure actual loss and elapsed time against both objectives.
+      See the [point-in-time lab](fieldwork/pitr.md) and [checks](tests/pitr.sh) on both pins.
 - [ ] Supply separate index and heap corruption fixtures on offline disposable copies. Compare amcheck, pg_amcheck and
       checksum evidence. Distinguish when rebuilding an index suffices from when to restore data. Recheck structural
       integrity and application invariants after repair.

@@ -454,7 +454,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	backup-archiving-wal			9	base backups	wal-continuity backups	wal-continuity	guided	Locate missing segments and prove archive continuity
 17.12	backup-dump-all			9	cluster roles	dump-roles backups	backups	guided	Restore owners and privileges into a fresh cluster
 17.12	backup-dump-restore			9	dump formats	rescue	rescue	guided	Reconcile selected objects without overwriting newer rows
-17.12	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives	recovery	guided	Choose a recovery target and verify the restored boundary
+17.12	runtime-config-wal-recovery-target			9	WAL archive and restore points	pitr	pitr	guided	Choose a safe boundary without a named restore point
+17.12	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives pitr	pitr	guided	Recover a new incident and justify the rows selected for repair
 17.12	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon maintenance	maintenance	guided	Identify the transaction delaying cleanup
 17.12	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
@@ -974,7 +975,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	backup-archiving-wal			9	base backups	wal-continuity backups	wal-continuity	guided	Locate missing segments and prove archive continuity
 18.7	backup-dump-all			9	cluster roles	dump-roles backups	backups	guided	Restore owners and privileges into a fresh cluster
 18.7	backup-dump-restore			9	dump formats	rescue	rescue	missing	Verify on 18.7 — Reconcile selected objects without overwriting newer rows
-18.7	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives	recovery	missing	Verify on 18.7 — Choose a recovery target and verify the restored boundary
+18.7	runtime-config-wal-recovery-target			9	WAL archive and restore points	pitr	pitr	guided	Choose a safe boundary without a named restore point
+18.7	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives pitr	pitr	guided	Recover a new incident and justify the rows selected for repair
 18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon maintenance	maintenance	guided	Identify the transaction delaying cleanup
 18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover

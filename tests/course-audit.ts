@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    pitr: [
+        "Recover five destructive changes while preserving later sales",
+        "Separate WAL recovery targets, standby replay, dependent views, clerk reads, measured loss and elapsed time, alternative and rejected repairs on both releases (tests/pitr.sh)",
+    ],
     incremental: [
         "Protect an incremental backup chain and recover the latest reachable receipts",
         "WAL summaries, two increments, manifest and WAL verification, restores after parent, file and WAL loss, alternative and rejected retention policies on both releases (tests/incremental.sh)",
