@@ -28,7 +28,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -168,7 +168,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"

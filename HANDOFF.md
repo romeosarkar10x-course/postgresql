@@ -1,13 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 31 of 71 engineering tasks complete, 40 remaining, 591 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 32 of 71 engineering tasks complete, 39 remaining, 592 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with plan selection
+## Continue with resource budgets
 
-1. Continue [§7](TODO.md#7-diagnose-performance-under-load) with skew, statistics targets and extended statistics.
-   Predict plan choices and spills, vary one factor at a time and reverse each change.
+1. Finish [§7](TODO.md#7-diagnose-performance-under-load) with memory and connection budgets under sustained churn.
+   Track peaks, temporary files, bloat and vacuum progress. Set thresholds from repeated baselines and reject lost
+   writes and resource overruns.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [planner lab](fieldwork/planner.md) continues §7. Run `sh tests/planner.sh` with both images cached. All 16
+scenarios passed across 17.12 and 18.7. Check executed plans and results through ten reversible changes, from route skew
+to parallel worker scarcity. All 44 manual tests passed.
 
 The [diagnosis lab](fieldwork/diagnose.md) continues §7. Run `sh tests/diagnose.sh` with both images cached on a
 disk-backed Linux checkout with direct I/O and 64 MiB free. All 12 scenarios passed across 17.12 and 18.7. Match backend

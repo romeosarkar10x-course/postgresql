@@ -432,14 +432,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	storage-toast			6	variable-length types	toast-map storage	toast-map	guided	Link overflow relations to their owning heap
 17.12	wal-configuration			6	WAL statistics	checkpoint-pressure wal	wal	guided	Reconcile the checkpoint redo pointer with first-write images and recovery
 17.12	wal-intro			6	transactions and LSNs	last-commit wal	last-commit	guided	Separate WAL advancement from committed visibility
-17.12	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions	partitions	guided	Compare constant predicates with pruning at execution time
-17.12	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
-17.12	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Verify corrected estimates for common combinations
+17.12	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions planner	partitions	guided	Compare constant predicates with pruning at execution time
+17.12	how-parallel-query-works			7	Gather plans	parallel-shortfall planner	planner	guided	Explain worker scarcity and leader participation
+17.12	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew planner	joint-frequencies	guided	Verify corrected estimates for common combinations
 17.12	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups
-17.12	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity	fair-skew	guided	Estimate uncommon and frequent values on skewed data
-17.12	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew	planner-desk	guided	Compare custom and generic plans under skew
-17.12	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget	sort-spill	guided	Verify actual spill and budget for concurrent workers
-17.12	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
+17.12	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity planner	fair-skew	guided	Estimate uncommon and frequent values on skewed data
+17.12	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew planner	planner-desk	guided	Compare custom and generic plans under skew
+17.12	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget planner	sort-spill	guided	Verify actual spill and budget for concurrent workers
+17.12	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans planner	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
 17.12	app-psql			2	script transactions	psql-rollback psql	psql	guided	Diagnose partial commits and replay the transfer independently
 17.12	app-psql/exit-status			2	shell exit codes	psql	psql	guided	Distinguish script failure from a successful client exit after an error
 17.12	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
@@ -927,14 +927,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	storage-toast			6	variable-length types	toast-map storage	toast-map	guided	Link overflow relations to their owning heap
 18.7	wal-configuration			6	WAL statistics	checkpoint-pressure wal	wal	guided	Reconcile the checkpoint redo pointer with first-write images and recovery
 18.7	wal-intro			6	transactions and LSNs	last-commit wal	last-commit	guided	Separate WAL advancement from committed visibility
-18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions	partitions	guided	Compare constant predicates with pruning at execution time
-18.7	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
-18.7	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Retest on 18.7 — Verify corrected estimates for common combinations
+18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions planner	partitions	guided	Compare constant predicates with pruning at execution time
+18.7	how-parallel-query-works			7	Gather plans	parallel-shortfall planner	planner	guided	Explain worker scarcity and leader participation
+18.7	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew planner	joint-frequencies	guided	Retest on 18.7 — Verify corrected estimates for common combinations
 18.7	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups
-18.7	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity	fair-skew	guided	Estimate uncommon and frequent values on skewed data
-18.7	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew	planner-desk	guided	Compare custom and generic plans under skew
-18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget	sort-spill	guided	Retest on 18.7 — Verify actual spill and budget for concurrent workers
-18.7	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
+18.7	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity planner	fair-skew	guided	Estimate uncommon and frequent values on skewed data
+18.7	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew planner	planner-desk	guided	Compare custom and generic plans under skew
+18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget planner	sort-spill	guided	Retest on 18.7 — Verify actual spill and budget for concurrent workers
+18.7	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans planner	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
 18.7	app-psql			2	script transactions	psql-rollback psql	psql	guided	Diagnose partial commits and replay the transfer independently
 18.7	app-psql/exit-status			2	shell exit codes	psql	psql	guided	Distinguish script failure from a successful client exit after an error
 18.7	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
@@ -1152,3 +1152,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	monitoring-pg-stat-io-view			7	shared buffers	diagnose	diagnose	guided	Reconcile client read deltas with statement blocks and Linux read bytes
 18.7	pgstatstatements-pg-stat-statements			7	query IDs	diagnose	diagnose	guided	Match a live query with statement costs and compare equal warm replays
 18.7	auto-explain-configuration-parameters			7	plan nodes	diagnose	diagnose	guided	Scope sampling to a probe and reconcile logged loops, buffers and WAL
+17.12	jit-decision			7	plan costs	planner	planner	guided	Explain compilation overhead when a low threshold enables JIT
+17.12	setting/geqo_threshold			7	join search	planner	planner	guided	Compare scan orders at a fixed seed across the GEQO threshold
+18.7	jit-decision			7	plan costs	planner	planner	guided	Explain compilation overhead when a low threshold enables JIT
+18.7	setting/geqo_threshold			7	join search	planner	planner	guided	Compare scan orders at a fixed seed across the GEQO threshold

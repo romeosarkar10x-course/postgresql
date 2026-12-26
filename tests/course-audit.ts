@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    planner: [
+        "Predict and reverse ticket plan changes under skew, memory limits and worker scarcity",
+        "Executed plans, results and reversals for ten experiments with alternate and rejected reports on both releases (tests/planner.sh)",
+    ],
     diagnose: [
         "Distinguish CPU, disk and lock delays and repair a ticket lookup regression",
         "Backend CPU ticks, disk bytes, wait samples, statement and I/O counters, logged plans and equal warm replays with alternative and rejected views on both releases (tests/diagnose.sh)",

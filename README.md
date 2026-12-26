@@ -78,6 +78,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   and find where throughput levels off for reads, writes and mixed transactions.
 - **Performance diagnosis.** [Distinguish CPU, disk and lock delays](fieldwork/diagnose.md) and verify a ticket lookup
   repair with the same requests, results and cache conditions.
+- **Plan selection.** [Compare ticket plans](fieldwork/planner.md) through ten reversible changes. Predict join choices,
+  spills and worker launches and check the results on both releases.
 - **Crash recovery.** [Track a stock count](fieldwork/wal.md) through buffer eviction and two deliveries. Compare WAL
   images and recover committed stock after an immediate stop.
 - **Server processes.** [Follow a live query](fieldwork/executor.md#follow-a-live-query) through view expansion and

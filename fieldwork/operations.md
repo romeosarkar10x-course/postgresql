@@ -539,6 +539,9 @@ In the [load lab](load.md), find saturation for three pgbench scripts. This lab 
 The [diagnosis lab](diagnose.md) also mounts one writable disposable file for a 48 MiB synthetic heap. Use a disk-backed
 checkout with direct I/O. The runner limits file size to 64 MiB and removes the file on exit.
 
+In the [planner lab](planner.md), vary one factor at a time. Compare executed plans and scalar results before, during
+and after each change to skew, statistics or settings.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 
