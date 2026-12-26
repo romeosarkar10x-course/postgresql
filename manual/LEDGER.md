@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 595 [course objectives](../audit/course.tsv) to 606 core entries on 17.12 and 607
+The [mappings](reviews.tsv) link all 596 [course objectives](../audit/course.tsv) to 606 core entries on 17.12 and 607
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -177,6 +177,10 @@ asynchronous and pipeline calls, COPY in both directions, ECPG host variables an
 The [Node service lab](../fieldwork/service.md) adds a guided superuser connection reserve check on both releases and
 verifies max_connections on 18.7. It also exercises statement timeouts, exact numeric values and timestamps in HTTP
 requests.
+
+The [pooling lab](../fieldwork/pooling.md) links six existing guided entries per release. Follow a setting, temporary
+table, SQL prepared statement and advisory lock across reuse. Compare DISCARD ALL with transaction cleanup and trace
+named protocol statements through PgBouncer.
 
 Six entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to

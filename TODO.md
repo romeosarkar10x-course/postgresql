@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 595 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 596 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -209,9 +209,10 @@ section 10.
       parameter binding, numeric and timestamp round trips, transaction affinity, pool leaks and N+1 queries. Assert
       request-level query budgets, bounded queues, timeouts and an administrative connection reserve. See the
       [service lab](fieldwork/service.md) and [checks](tests/service.sh) on both pins.
-- [ ] Compare direct connections and PgBouncer session, transaction and statement modes. Test session settings,
+- [x] Compare direct connections and PgBouncer session, transaction and statement modes. Test session settings,
       temporary tables, prepared statements, advisory locks and multi-statement transactions. Record supported behavior
-      by version and configuration. Verify tenant isolation after connection reuse.
+      by version and configuration. Verify tenant isolation after connection reuse. See the
+      [pooling lab](fieldwork/pooling.md) and [checks](tests/pooling.sh) on both pins.
 - [ ] Lose a commit acknowledgement and replay a request. Use idempotency keys and reconciliation to prove one durable
       effect. Bound whole-transaction retries with backoff and jitter. Distinguish transient failures from constraint
       violations and unknown outcomes.

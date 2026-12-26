@@ -188,19 +188,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
 17.12	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
 17.12	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
-17.12	sql-prepare			3	typed parameters	reference	reference	guided	Inspect prepared parameter types and handle a duplicate name
+17.12	sql-prepare			3	typed parameters	reference pooling	reference	guided	Inspect prepared parameter types and handle a duplicate name
 17.12	sql-execute			3	prepared statements	reference	reference	guided	Bind arguments and verify the stored rows after an arity error
 17.12	sql-deallocate			3	prepared statements	reference	reference	guided	Release one statement or all statements and check the remaining names
 17.12	sql-explain			3	INSERT with RETURNING	reference	reference	guided	Distinguish planning from execution and verify actual rows
-17.12	sql-set			3	transaction boundaries	reference	reference	guided	Predict how long a local setting survives
+17.12	sql-set			3	transaction boundaries	reference pooling	reference	guided	Predict how long a local setting survives
 17.12	sql-show			3	configuration units	reference	reference	guided	Check effective settings and interpret normalized units
 17.12	sql-reset			3	session settings	reference	reference	guided	Recover the startup value of an overridden timeout
-17.12	sql-discard			3	session settings and prepared statements	reference	reference	guided	Clear session state outside a transaction
+17.12	sql-discard			3	session settings and prepared statements	reference pooling	reference	guided	Clear session state outside a transaction
 17.12	sql-unlisten			3	LISTEN and commit	reference	reference	guided	Roll back a cancellation and remove one or all subscriptions
 17.12	sql-createschema			3	qualified names	reference	reference	guided	Create a schema and verify its embedded table and default
 17.12	sql-alterschema			3	schema qualification	reference	reference	guided	Rename a schema and locate its table under the new name
 17.12	sql-dropschema			3	schema contents	reference	reference	guided	Contrast RESTRICT with removing the namespace and its contents
-17.12	sql-createtable			3	defaults and expressions	reference	reference	guided	Check stored generated values and reject duplicate columns
+17.12	sql-createtable			3	defaults and expressions	reference pooling	reference	guided	Check stored generated values and reject duplicate columns
 17.12	sql-createtableas			3	query results and keys	reference	reference	guided	Compare a populated copy with an empty one and check constraints
 17.12	sql-selectinto			3	query results	reference	reference	guided	Inspect the persistence and contents of a query destination
 17.12	sql-droptable			3	view dependencies	reference	reference	guided	Remove a table and its dependent report
@@ -372,7 +372,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	textsearch-snowball-dictionary			4	language configurations	search	search	guided	Trace stem changes after retagging a document
 17.12	textsearch-stopwords			4	phrase operators	search	search	guided	Explain a position gap and an empty query
 17.12	textsearch-tables-index			4	generated columns	search	search	guided	Verify stored vectors after both text and language changes
-17.12	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope locks	single-settler	guided	Test cooperating sessions across commit and disconnect
+17.12	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope locks pooling	single-settler	guided	Test cooperating sessions across commit and disconnect
 17.12	locking-deadlocks			5	two-session locking	deadlock-order victim-retry locks	locks	guided	Diagnose a new cycle and verify a bounded whole-transaction retry
 17.12	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
 17.12	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
@@ -470,7 +470,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-dropuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropuser invocation and diagnose a new failure
 17.12	protocol-flow-start-up			8	Unix sockets and SQL sessions	libpq	libpq	guided	Identify SCRAM phases and explain why the cancellation key stays private
 17.12	protocol-flow-simple-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Match the simple query to its rows and final idle state
-17.12	protocol-flow-ext-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Decode text and binary binds and match portal execution to results
+17.12	protocol-flow-ext-query			8	Unix sockets and SQL sessions	libpq pooling	libpq	guided	Decode text and binary binds and match portal execution to results
 17.12	protocol-flow-pipelining			8	Unix sockets and SQL sessions	libpq	libpq	guided	Mark recovery boundaries in a changed sequence of messages
 17.12	protocol-flow-canceling-requests			8	Unix sockets and SQL sessions	libpq	libpq	guided	Distinguish dispatched cancellation from an interrupted command
 17.12	protocol-copy			8	Unix sockets and SQL sessions	libpq	libpq	guided	Reconcile COPY messages with committed row counts
@@ -706,19 +706,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
 18.7	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
 18.7	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
-18.7	sql-prepare			3	typed parameters	reference	reference	guided	Inspect prepared parameter types and handle a duplicate name
+18.7	sql-prepare			3	typed parameters	reference pooling	reference	guided	Inspect prepared parameter types and handle a duplicate name
 18.7	sql-execute			3	prepared statements	reference	reference	guided	Bind arguments and verify the stored rows after an arity error
 18.7	sql-deallocate			3	prepared statements	reference	reference	guided	Release one statement or all statements and check the remaining names
 18.7	sql-explain			3	INSERT with RETURNING	reference	reference	guided	Distinguish planning from execution and verify actual rows
-18.7	sql-set			3	transaction boundaries	reference	reference	guided	Predict how long a local setting survives
+18.7	sql-set			3	transaction boundaries	reference pooling	reference	guided	Predict how long a local setting survives
 18.7	sql-show			3	configuration units	reference	reference	guided	Check effective settings and interpret normalized units
 18.7	sql-reset			3	session settings	reference	reference	guided	Recover the startup value of an overridden timeout
-18.7	sql-discard			3	session settings and prepared statements	reference	reference	guided	Clear session state outside a transaction
+18.7	sql-discard			3	session settings and prepared statements	reference pooling	reference	guided	Clear session state outside a transaction
 18.7	sql-unlisten			3	LISTEN and commit	reference	reference	guided	Roll back a cancellation and remove one or all subscriptions
 18.7	sql-createschema			3	qualified names	reference	reference	guided	Create a schema and verify its embedded table and default
 18.7	sql-alterschema			3	schema qualification	reference	reference	guided	Rename a schema and locate its table under the new name
 18.7	sql-dropschema			3	schema contents	reference	reference	guided	Contrast RESTRICT with removing the namespace and its contents
-18.7	sql-createtable			3	defaults and expressions	reference	reference	guided	Check stored generated values and reject duplicate columns
+18.7	sql-createtable			3	defaults and expressions	reference pooling	reference	guided	Check stored generated values and reject duplicate columns
 18.7	sql-createtableas			3	query results and keys	reference	reference	guided	Compare a populated copy with an empty one and check constraints
 18.7	sql-selectinto			3	query results	reference	reference	guided	Inspect the persistence and contents of a query destination
 18.7	sql-droptable			3	view dependencies	reference	reference	guided	Remove a table and its dependent report
@@ -890,7 +890,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	textsearch-snowball-dictionary			4	language configurations	search	search	guided	Trace stem changes after retagging a document
 18.7	textsearch-stopwords			4	phrase operators	search	search	guided	Explain a position gap and an empty query
 18.7	textsearch-tables-index			4	generated columns	search	search	guided	Verify stored vectors after both text and language changes
-18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope locks	single-settler	guided	Test cooperating sessions across commit and disconnect
+18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope locks pooling	single-settler	guided	Test cooperating sessions across commit and disconnect
 18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry locks	locks	guided	Diagnose a new cycle and verify a bounded whole-transaction retry
 18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
 18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
@@ -990,7 +990,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-dropuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropuser invocation and diagnose a new failure
 18.7	protocol-flow-start-up			8	Unix sockets and SQL sessions	libpq	libpq	guided	Identify SCRAM phases and explain why the cancellation key stays private
 18.7	protocol-flow-simple-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Match the simple query to its rows and final idle state
-18.7	protocol-flow-ext-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Decode text and binary binds and match portal execution to results
+18.7	protocol-flow-ext-query			8	Unix sockets and SQL sessions	libpq pooling	libpq	guided	Decode text and binary binds and match portal execution to results
 18.7	protocol-flow-pipelining			8	Unix sockets and SQL sessions	libpq	libpq	guided	Mark recovery boundaries in a changed sequence of messages
 18.7	protocol-flow-canceling-requests			8	Unix sockets and SQL sessions	libpq	libpq	guided	Distinguish dispatched cancellation from an interrupted command
 18.7	protocol-copy			8	Unix sockets and SQL sessions	libpq	libpq	guided	Reconcile COPY messages with committed row counts

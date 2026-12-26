@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    pooling: [
+        "Keep tenant ticket lookups isolated across backend reuse",
+        "Direct and PgBouncer session, transaction and statement routes, SQL and protocol statements, temporary tables, settings, locks, transaction boundaries, alternative and rejected lookups on both releases (tests/pooling.sh)",
+    ],
     service: [
         "Bound HTTP query counts and recover dispatch capacity after a pool leak",
         "Node HTTP and worker traffic, migrations, bound exact values, transaction affinity, N+1 queries, queue and statement timeouts, administrative reserve, alternative and rejected views on both releases (tests/service.sh)",

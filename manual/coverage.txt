@@ -1,7 +1,7 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
 
 17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
-595 distinct course objectives linked to 606 core entries
+596 distinct course objectives linked to 606 core entries
 18765 rows including 1537 forms and 2517 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
 total                       0/14711          14105          16         590           0
@@ -32,7 +32,7 @@ back                        0/5                  5           0           0      
 #15                         0/0                  0           0           0           0
 
 18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
-595 distinct course objectives linked to 607 core entries
+596 distinct course objectives linked to 607 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
 total                       0/14975          14374          17         584           0

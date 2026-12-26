@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 35 of 71 engineering tasks complete, 36 remaining, 595 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 36 of 71 engineering tasks complete, 35 remaining, 596 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with client behavior
 
-1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with direct and PgBouncer connections. Compare session,
-   transaction and statement modes and verify tenant isolation after reuse.
+1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with a lost commit acknowledgement. Reconcile an
+   idempotency key and bound whole-transaction retries with backoff and jitter.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [pooling lab](fieldwork/pooling.md) continues §8. Cache the three pinned Debian packages alongside the Node service
+prerequisites and run `sh tests/pooling.sh`. All ten scenarios passed across both releases. Compare direct sessions and
+three PgBouncer modes, check state after reuse and reject cross-tenant lookups.
 
 The [Node service lab](fieldwork/service.md) continues §8. Run `sh tests/service.sh` with both images cached, Node 26
 and dependencies installed. The 12 scenarios cover HTTP round trips, worker publication, migrations, query budgets, pool

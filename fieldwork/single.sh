@@ -28,7 +28,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -175,7 +175,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
@@ -183,17 +183,33 @@ case "$script" in
         if [ "$script" = libpq ]; then
             set -- --mount "type=bind,src=$clients,dst=/clients,readonly" "$@"
         fi
-        if [ "$script" = service ]; then
+        if [ "$script" = pooling ]; then
+            mkdir "$scratch/pool"
+            chmod 755 "$scratch/pool"
+            while read -r hash file; do
+                src=${POOL_PACKAGES:-.pgbouncer}/$file
+                [ -f "$src" ] || {
+                    echo "Missing $src. Follow fieldwork/pooling.md" >&2
+                    exit 2
+                }
+                head -c 524288 < "$src" > "$scratch/pool/$file"
+                chmod 644 "$scratch/pool/$file"
+                echo "$hash  $scratch/pool/$file" | sha256sum -c -
+            done < fieldwork/pooling.sha256
+            set -- --mount "type=bind,src=$scratch/pool,dst=/packages,readonly" \
+                --tmpfs /pool:size=8m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
+        fi
+        if [ "$script" = service ] || [ "$script" = pooling ]; then
             node_path=$(node -p 'process.execPath')
             atomic=$(ldd "$node_path" | awk '$1=="libatomic.so.1" {print $3}')
             if [ -f "$atomic" ]; then
                 set -- --mount "type=bind,src=$(realpath "$atomic"),dst=/runtime/libatomic.so.1,readonly" "$@"
             fi
-            node_modules/.bin/esbuild fieldwork/service.cjs --platform=node --bundle --external:pg-native \
-                --outfile="$scratch/service.cjs" --log-level=warning
-            chmod 644 "$scratch/service.cjs"
+            node_modules/.bin/esbuild "fieldwork/$script.cjs" --platform=node --bundle --external:pg-native \
+                --outfile="$scratch/$script.cjs" --log-level=warning
+            chmod 644 "$scratch/$script.cjs"
             set -- --mount "type=bind,src=$node_path,dst=/node,readonly" \
-                --mount "type=bind,src=$scratch/service.cjs,dst=/service.cjs,readonly" "$@"
+                --mount "type=bind,src=$scratch/$script.cjs,dst=/$script.cjs,readonly" "$@"
         fi
         if [ "$script" = load ]; then
             offline_memory=1792m
