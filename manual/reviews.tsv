@@ -467,6 +467,28 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-createuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createuser invocation and diagnose a new failure
 17.12	app-dropdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropdb invocation and diagnose a new failure
 17.12	app-dropuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropuser invocation and diagnose a new failure
+17.12	protocol-flow-start-up			8	Unix sockets and SQL sessions	libpq	libpq	guided	Identify SCRAM phases and explain why the cancellation key stays private
+17.12	protocol-flow-simple-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Match the simple query to its rows and final idle state
+17.12	protocol-flow-ext-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Decode text and binary binds and match portal execution to results
+17.12	protocol-flow-pipelining			8	Unix sockets and SQL sessions	libpq	libpq	guided	Mark recovery boundaries in a changed sequence of messages
+17.12	protocol-flow-canceling-requests			8	Unix sockets and SQL sessions	libpq	libpq	guided	Distinguish dispatched cancellation from an interrupted command
+17.12	protocol-copy			8	Unix sockets and SQL sessions	libpq	libpq	guided	Reconcile COPY messages with committed row counts
+17.12	libpq-exec-main			8	C pointers and SQL transactions	libpq	libpq	guided	Bind a different ticket and decode the returned int4
+17.12	libpq-async			8	C pointers and SQL transactions	libpq	libpq	guided	Drain a query after interruption and prove connection reuse
+17.12	libpq-cancel-functions			8	C pointers and SQL transactions	libpq	libpq	guided	Handle a cancellation race with normal completion
+17.12	libpq-pipeline-sending			8	C pointers and SQL transactions	libpq	libpq	guided	Queue a second batch before consuming results
+17.12	libpq-pipeline-results			8	C pointers and SQL transactions	libpq	libpq	guided	Match each result and synchronization marker to its request
+17.12	libpq-pipeline-errors			8	C pointers and SQL transactions	libpq	libpq	guided	Predict rollback and skipped work with a changed synchronization point
+17.12	libpq-copy-send			8	C pointers and SQL transactions	libpq	libpq	guided	Check completion after the last input block
+17.12	libpq-copy-receive			8	C pointers and SQL transactions	libpq	libpq	guided	Verify ordered output across a different number of rows
+17.12	ecpg-declare-sections			8	C pointers and SQL transactions	libpq	libpq	guided	Bind an additional input using a declared host variable
+17.12	ecpg-retrieving			8	C pointers and SQL transactions	libpq	libpq	guided	Compare SELECT INTO and libpq results for a missing ticket
+17.12	lo-create			8	C pointers and SQL transactions	libpq	libpq	guided	Retain the new object identifier with its referencing row
+17.12	lo-open			8	C pointers and SQL transactions	libpq	libpq	guided	Explain transaction scope and repair a denied read
+17.12	lo-write			8	C pointers and SQL transactions	libpq	libpq	guided	Verify a rolled back overwrite across a block boundary
+17.12	lo-read			8	C pointers and SQL transactions	libpq	libpq	guided	Validate every byte including a partial last block
+17.12	lo-close			8	C pointers and SQL transactions	libpq	libpq	guided	Close descriptors and explain what rollback invalidates
+17.12	lo-unlink			8	C pointers and SQL transactions	libpq	libpq	guided	Reclaim orphans while preserving a second reference
 17.12	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
 17.12	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
 17.12	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
@@ -964,6 +986,28 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-createuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createuser invocation and diagnose a new failure
 18.7	app-dropdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropdb invocation and diagnose a new failure
 18.7	app-dropuser			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe dropuser invocation and diagnose a new failure
+18.7	protocol-flow-start-up			8	Unix sockets and SQL sessions	libpq	libpq	guided	Identify SCRAM phases and explain why the cancellation key stays private
+18.7	protocol-flow-simple-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Match the simple query to its rows and final idle state
+18.7	protocol-flow-ext-query			8	Unix sockets and SQL sessions	libpq	libpq	guided	Decode text and binary binds and match portal execution to results
+18.7	protocol-flow-pipelining			8	Unix sockets and SQL sessions	libpq	libpq	guided	Mark recovery boundaries in a changed sequence of messages
+18.7	protocol-flow-canceling-requests			8	Unix sockets and SQL sessions	libpq	libpq	guided	Distinguish dispatched cancellation from an interrupted command
+18.7	protocol-copy			8	Unix sockets and SQL sessions	libpq	libpq	guided	Reconcile COPY messages with committed row counts
+18.7	libpq-exec-main			8	C pointers and SQL transactions	libpq	libpq	guided	Bind a different ticket and decode the returned int4
+18.7	libpq-async			8	C pointers and SQL transactions	libpq	libpq	guided	Drain a query after interruption and prove connection reuse
+18.7	libpq-cancel-functions			8	C pointers and SQL transactions	libpq	libpq	guided	Handle a cancellation race with normal completion
+18.7	libpq-pipeline-sending			8	C pointers and SQL transactions	libpq	libpq	guided	Queue a second batch before consuming results
+18.7	libpq-pipeline-results			8	C pointers and SQL transactions	libpq	libpq	guided	Match each result and synchronization marker to its request
+18.7	libpq-pipeline-errors			8	C pointers and SQL transactions	libpq	libpq	guided	Predict rollback and skipped work with a changed synchronization point
+18.7	libpq-copy-send			8	C pointers and SQL transactions	libpq	libpq	guided	Check completion after the last input block
+18.7	libpq-copy-receive			8	C pointers and SQL transactions	libpq	libpq	guided	Verify ordered output across a different number of rows
+18.7	ecpg-declare-sections			8	C pointers and SQL transactions	libpq	libpq	guided	Bind an additional input using a declared host variable
+18.7	ecpg-retrieving			8	C pointers and SQL transactions	libpq	libpq	guided	Compare SELECT INTO and libpq results for a missing ticket
+18.7	lo-create			8	C pointers and SQL transactions	libpq	libpq	guided	Retain the new object identifier with its referencing row
+18.7	lo-open			8	C pointers and SQL transactions	libpq	libpq	guided	Explain transaction scope and repair a denied read
+18.7	lo-write			8	C pointers and SQL transactions	libpq	libpq	guided	Verify a rolled back overwrite across a block boundary
+18.7	lo-read			8	C pointers and SQL transactions	libpq	libpq	guided	Validate every byte including a partial last block
+18.7	lo-close			8	C pointers and SQL transactions	libpq	libpq	guided	Close descriptors and explain what rollback invalidates
+18.7	lo-unlink			8	C pointers and SQL transactions	libpq	libpq	guided	Reclaim orphans while preserving a second reference
 18.7	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
 18.7	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
 18.7	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure

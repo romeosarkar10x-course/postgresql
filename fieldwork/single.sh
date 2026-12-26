@@ -28,7 +28,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -36,6 +36,13 @@ case "$script" in
         image=$(sh manual/postgres-image.sh "$1")
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$2" in harbour | depot) ;; *) exit 2 ;; esac
+        if [ "$script" = libpq ]; then
+            clients=$PWD/.libpq/$1
+            [ -x "$clients/client" ] && [ -x "$clients/embedded" ] || {
+                echo 'First run sh fieldwork/build-libpq.sh ARCHIVE_DIRECTORY' >&2
+                exit 2
+            }
+        fi
         if [ "$script" = reference ]; then
             provider=$PWD/.seclabel/$1.so
             [ -f "$provider" ] || {
@@ -168,10 +175,13 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
+        fi
+        if [ "$script" = libpq ]; then
+            set -- --mount "type=bind,src=$clients,dst=/clients,readonly" "$@"
         fi
         if [ "$script" = load ]; then
             offline_memory=1792m

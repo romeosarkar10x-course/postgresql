@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 593 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 594 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -201,9 +201,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
 Reuse the [physical replication lab](fieldwork/operations.md#physical-cutover-on-postgresql-17) for replica reads until
 section 10.
 
-- [ ] Trace simple and extended protocol messages, startup, authentication, binding, text and binary formats,
+- [x] Trace simple and extended protocol messages, startup, authentication, binding, text and binary formats,
       cancellation, errors, synchronization and COPY. Build libpq blocking, asynchronous and pipeline clients. Compare
-      an ECPG program and exercise large-object streaming, permissions, rollback and orphan cleanup.
+      an ECPG program and exercise large-object streaming, permissions, rollback and orphan cleanup. See the
+      [client lab](fieldwork/libpq.md) and [checks](tests/libpq.sh) on both pins.
 - [ ] Build a running Node.js service with HTTP requests, workers, migrations and a real PostgreSQL driver. Test
       parameter binding, numeric and timestamp round trips, transaction affinity, pool leaks and N+1 queries. Assert
       request-level query budgets, bounded queues, timeouts and an administrative connection reserve.

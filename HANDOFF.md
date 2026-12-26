@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 33 of 71 engineering tasks complete, 38 remaining, 593 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 34 of 71 engineering tasks complete, 37 remaining, 594 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with client behavior
 
-1. Start [§8](TODO.md#8-test-client-behavior-under-failure) with protocol traces and blocking, asynchronous and pipeline
-   libpq clients. Compare ECPG and check large-object streaming, permissions, rollback and orphan cleanup.
+1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with the running Node.js service, HTTP requests, workers,
+   migrations, pool and query budgets. Check transaction affinity, binding and type round trips.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,11 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [client lab](fieldwork/libpq.md) starts §8. Run `sh tests/libpq.sh ARCHIVE_DIRECTORY` with both source archives and
+images cached. Omit the directory to reuse `.libpq`. All 12 cases checked the example, an alternative and four rejected
+views per pin. The static clients exercise SCRAM, binding, cancellation, pipeline recovery, COPY, ECPG and large
+objects.
 
 The [budget lab](fieldwork/budget.md) finishes §7. Run `sh tests/budget.sh` with both images cached. All 24 scenarios
 passed across 17.12 and 18.7. Measure stock churn, temporary files, peak backend memory, connections, bloat and live

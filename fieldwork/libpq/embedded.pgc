@@ -1,0 +1,24 @@
+#include <stdio.h>
+#include <stdlib.h>
+EXEC SQL INCLUDE sqlca;
+
+int main(int argc, char **argv)
+{
+    EXEC SQL BEGIN DECLARE SECTION;
+    int ticket, units;
+    EXEC SQL END DECLARE SECTION;
+
+    if (argc != 2) return 1;
+    ticket = atoi(argv[1]);
+    EXEC SQL WHENEVER SQLERROR GOTO failed;
+    EXEC SQL WHENEVER NOT FOUND GOTO failed;
+    EXEC SQL CONNECT TO postgres;
+    EXEC SQL SELECT units INTO :units FROM tickets WHERE id = :ticket;
+    EXEC SQL COMMIT;
+    EXEC SQL DISCONNECT ALL;
+    printf("embedded %d\n", units);
+    return 0;
+failed:
+    fprintf(stderr, "ECPG SQLSTATE %.5s\n", sqlca.sqlstate);
+    return 1;
+}
