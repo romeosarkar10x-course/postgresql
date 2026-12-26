@@ -1124,3 +1124,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	pageinspect-general-funcs			6	physical relation layout	heap	heap	guided	Read block zero and explain the page header before and after writes
 18.7	pageinspect-heap-funcs			6	tuple versions	heap	heap	guided	Decode HOT and non-HOT links and frozen headers
 18.7	pgvisibility-funcs			6	index-only scans	heap	heap	guided	Compare both map bits with measured heap fetches through vacuum
+17.12	btree-structure			6	index pages	btree	btree	guided	Follow sibling links and compare leaf growth, free space and height at two fillfactors
+17.12	btree-deduplication			6	duplicate keys	btree	btree	guided	Reconcile posting lists and single TIDs with the queue manifest
+17.12	pageinspect-b-tree-funcs			6	heap tuple locations	btree	btree	guided	Read leaf statistics and posting lists before and after churn
+17.12	amcheck-functions			6	index structure	btree	btree	guided	Check parent links, root descent and heap coverage on an idle copy
+18.7	btree-structure			6	index pages	btree	btree	guided	Follow sibling links and compare leaf growth, free space and height at two fillfactors
+18.7	btree-deduplication			6	duplicate keys	btree	btree	guided	Reconcile posting lists and single TIDs with the queue manifest
+18.7	pageinspect-b-tree-funcs			6	heap tuple locations	btree	btree	guided	Read leaf statistics and posting lists before and after churn
+18.7	amcheck-functions			6	index structure	btree	btree	guided	Check parent links, root descent and heap coverage on an idle copy

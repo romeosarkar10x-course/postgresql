@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 27 of 71 engineering tasks complete, 44 remaining, 587 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 28 of 71 engineering tasks complete, 43 remaining, 588 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with B-tree pages
+## Continue with buffers, WAL and recovery
 
-1. Start the fourth [§6](TODO.md#6-observe-storage-processes-and-durability) task. Force B-tree splits and deduplication
-   on separate fixtures. Inspect leaf links, posting lists, tree height and fillfactor effects before and after churn.
-   Validate results and structure.
+1. Start the fifth [§6](TODO.md#6-observe-storage-processes-and-durability) task. Use pg_buffercache to track dirty
+   buffers and eviction separately from OS reads. Observe checkpoints, compare WAL records and full-page images for
+   first and subsequent writes with pg_waldump and pg_walinspect over recorded LSN ranges, then verify crash recovery.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [ticket index lab](fieldwork/btree.md) continues §6. Run `sh tests/btree.sh` with both images cached. All 18
+scenarios passed across PostgreSQL 17.12 and 18.7. Compare leaf splits at two fillfactors, expand posting lists and
+check tree height, sibling links, heap references and logical results through churn. All 40 manual tests passed.
 
 The [parcel heap lab](fieldwork/heap.md) continues §6. Run `sh tests/heap.sh` with both images cached. All 18 scenarios
 passed across PostgreSQL 17.12 and 18.7. Compare retained and fresh snapshots, follow HOT and indexed updates and

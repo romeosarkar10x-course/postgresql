@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 587 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 588 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -168,8 +168,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Use pageinspect to follow heap pages, line pointers, tuple headers, ctid, xmin and xmax across MVCC snapshots,
       rollback, HOT and non-HOT updates, pruning and freezing. Compare visibility map bits with heap fetches. The
       [parcel heap lab](fieldwork/heap.md) and [checks](tests/heap.sh) cover both pinned releases.
-- [ ] Force B-tree page splits and deduplication on separate fixtures. Inspect leaf links, posting lists, tree height
-      and fillfactor effects before and after churn. Validate results and structure.
+- [x] Force B-tree page splits and deduplication on separate fixtures. Inspect leaf links, posting lists, tree height
+      and fillfactor effects before and after churn. Validate results and structure. The
+      [ticket index lab](fieldwork/btree.md) and [checks](tests/btree.sh) compare both fixtures on both releases.
 - [ ] Use pg_buffercache to track shared buffers, dirty pages and eviction. Separate cache observations from OS reads.
       Observe checkpoints and compare WAL records and full-page images for first and subsequent writes with pg_waldump
       and pg_walinspect over recorded LSN ranges. Verify recovery after a controlled crash.

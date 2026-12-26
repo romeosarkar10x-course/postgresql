@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    btree: [
+        "Reconstruct ticket index splits and compare posting lists and fillfactor effects through churn",
+        "Leaf links, free space, height, posting lists, heap TIDs, amcheck, exact logical rows and alternative and rejected views on both releases (tests/btree.sh)",
+    ],
     heap: [
         "Follow parcel versions across snapshots, rollback, pruning and freezing",
         "Raw tuple headers, HOT redirects, indexed updates, retained versions, visibility bits, measured index-only heap fetches and accepted and rejected views on both releases (tests/heap.sh)",

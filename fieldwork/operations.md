@@ -527,6 +527,9 @@ tablespace mount to cross the 1 GiB segment boundary.
 In the [heap lab](heap.md), match raw line pointers and tuple headers to two readers. Track visibility map bits and
 index-only heap fetches through pruning and freezing.
 
+In the [B-tree lab](btree.md), follow leaf splits at two fillfactors. Compare duplicate keys with deduplication on and
+off, expand posting lists and check the trees with amcheck.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 
