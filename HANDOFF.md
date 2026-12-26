@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 34 of 71 engineering tasks complete, 37 remaining, 594 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 35 of 71 engineering tasks complete, 36 remaining, 595 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with client behavior
 
-1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with the running Node.js service, HTTP requests, workers,
-   migrations, pool and query budgets. Check transaction affinity, binding and type round trips.
+1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with direct and PgBouncer connections. Compare session,
+   transaction and statement modes and verify tenant isolation after reuse.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [Node service lab](fieldwork/service.md) continues §8. Run `sh tests/service.sh` with both images cached, Node 26
+and dependencies installed. The 12 scenarios cover HTTP round trips, worker publication, migrations, query budgets, pool
+leaks, checkout and statement timeouts and reserved access on both releases.
 
 The [client lab](fieldwork/libpq.md) starts §8. Run `sh tests/libpq.sh ARCHIVE_DIRECTORY` with both source archives and
 images cached. Omit the directory to reuse `.libpq`. All 12 cases checked the example, an alternative and four rejected

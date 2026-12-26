@@ -38,7 +38,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	datatype-bit			3	bit literals and casts	types	types	guided	Predict assignment failures and padding or truncation on explicit casts
 17.12	datatype-boolean			3	NULL and logical operators	types	types	guided	Predict three-valued logic and recognize ambiguous input
 17.12	datatype-character			3	column widths and casts	types	types	guided	Compare UTF-8 byte length with character limits and blank padding
-17.12	datatype-datetime			3	typed literals and time zones	types	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
+17.12	datatype-datetime			3	typed literals and time zones	types service	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
 17.12	datatype-enum			3	CREATE TYPE and comparisons	types	types	guided	Compare declaration order and check case-sensitive labels
 17.12	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 17.12	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
@@ -49,7 +49,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	datatype-jsonpath			3	JSON arrays and path evaluation	types	types	guided	Compare strict and lax handling of missing array elements
 17.12	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
 17.12	datatype-net-types			3	address prefixes and casts	types	types	guided	Distinguish network input from host conversion and validate address widths
-17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types service	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
 17.12	datatype-oid			3	catalog names and casts	types	types	guided	Check unsigned OID width and resolve missing relation names
 17.12	datatype-pg-lsn			3	hexadecimal and WAL offsets	types	types	guided	Measure byte distances across a WAL position carry
 17.12	datatype-pseudo			3	function signatures and column definitions	types	types	guided	Distinguish polymorphic signatures from storable column types
@@ -411,7 +411,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Verify own writes and the exact snapshot boundary
 17.12	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
 17.12	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
-17.12	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks	locks	guided	Distinguish statement expiry from explicit cancellation
+17.12	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks service	locks	guided	Distinguish statement expiry from explicit cancellation
 17.12	two-phase			5	transaction boundaries and global identifiers	locks	locks	guided	Reconcile an interrupted recovery against a durable coordinator log
 17.12	view-pg-locks			5	lock modes and backend identifiers	locks	locks	guided	Match live lock requests to a new queue and cycle
 17.12	view-pg-prepared-xacts			5	two-phase commit	locks	locks	guided	Account for unresolved work across databases and owners
@@ -445,7 +445,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
 17.12	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
 17.12	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
-17.12	setting/max_connections			8	connection roles	connections connection-reserve budget	connections	guided	Demonstrate reserved access under saturated pools
+17.12	setting/superuser_reserved_connections			8	login roles and pool limits	service	service	guided	Budget worker and HTTP pools and prove administrative access after a leak
+17.12	setting/max_connections			8	connection roles	connections connection-reserve budget service	connections	guided	Demonstrate reserved access under saturated pools
 17.12	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
 17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 17.12	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
@@ -555,7 +556,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	datatype-bit			3	bit literals and casts	types	types	guided	Predict assignment failures and padding or truncation on explicit casts
 18.7	datatype-boolean			3	NULL and logical operators	types	types	guided	Predict three-valued logic and recognize ambiguous input
 18.7	datatype-character			3	column widths and casts	types	types	guided	Compare UTF-8 byte length with character limits and blank padding
-18.7	datatype-datetime			3	typed literals and time zones	types	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
+18.7	datatype-datetime			3	typed literals and time zones	types service	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
 18.7	datatype-enum			3	CREATE TYPE and comparisons	types	types	guided	Compare declaration order and check case-sensitive labels
 18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 18.7	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
@@ -566,7 +567,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	datatype-jsonpath			3	JSON arrays and path evaluation	types	types	guided	Compare strict and lax handling of missing array elements
 18.7	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
 18.7	datatype-net-types			3	address prefixes and casts	types	types	guided	Distinguish network input from host conversion and validate address widths
-18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types service	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
 18.7	datatype-oid			3	catalog names and casts	types	types	guided	Check unsigned OID width and resolve missing relation names
 18.7	datatype-pg-lsn			3	hexadecimal and WAL offsets	types	types	guided	Measure byte distances across a WAL position carry
 18.7	datatype-pseudo			3	function signatures and column definitions	types	types	guided	Distinguish polymorphic signatures from storable column types
@@ -928,7 +929,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
 18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
 18.7	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
-18.7	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks	locks	guided	Distinguish statement expiry from explicit cancellation
+18.7	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks service	locks	guided	Distinguish statement expiry from explicit cancellation
 18.7	two-phase			5	transaction boundaries and global identifiers	locks	locks	guided	Reconcile an interrupted recovery against a durable coordinator log
 18.7	view-pg-locks			5	lock modes and backend identifiers	locks	locks	guided	Match live lock requests to a new queue and cycle
 18.7	view-pg-prepared-xacts			5	two-phase commit	locks	locks	guided	Account for unresolved work across databases and owners
@@ -962,7 +963,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
 18.7	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
 18.7	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
-18.7	setting/max_connections			8	connection roles	connections connection-reserve budget	connections	missing	Verify on 18.7 — Demonstrate reserved access under saturated pools
+18.7	setting/superuser_reserved_connections			8	login roles and pool limits	service	service	guided	Budget worker and HTTP pools and prove administrative access after a leak
+18.7	setting/max_connections			8	connection roles	connections connection-reserve budget service	service	guided	Demonstrate reserved access under saturated pools
 18.7	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
 18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity

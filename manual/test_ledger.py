@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 594)
+        self.assertEqual(len(courses), 595)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -71,6 +71,14 @@ class ReleaseTest(unittest.TestCase):
                       and "isolation" in r["existing"].split() and r["status"] in ("guided", "passed")}
             self.assertEqual(mapped, {"transaction-iso", "xact-read-committed", "xact-repeatable-read",
                                       "xact-serializable", "mvcc-serialization-failure-handling"}, version)
+
+    def test_service(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version
+                      and "service" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, {"datatype-numeric-decimal", "datatype-datetime", "setting/statement_timeout",
+                                      "setting/max_connections", "setting/superuser_reserved_connections"}, version)
 
     def test_libpq(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))

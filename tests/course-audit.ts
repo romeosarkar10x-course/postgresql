@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    service: [
+        "Bound HTTP query counts and recover dispatch capacity after a pool leak",
+        "Node HTTP and worker traffic, migrations, bound exact values, transaction affinity, N+1 queries, queue and statement timeouts, administrative reserve, alternative and rejected views on both releases (tests/service.sh)",
+    ],
     libpq: [
         "Trace a bound ticket lookup, recover from cancellation and pipeline failure and reclaim orphaned receipts",
         "SCRAM and query traces, text and binary binds, async cancellation, pipeline rollback, COPY, ECPG, large-object permissions and streaming, alternative and rejected cleanup views on both releases (tests/libpq.sh)",
