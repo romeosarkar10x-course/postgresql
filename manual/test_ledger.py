@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 606)
+        self.assertEqual(len(courses), 607)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -71,6 +71,17 @@ class ReleaseTest(unittest.TestCase):
                       and "isolation" in r["existing"].split() and r["status"] in ("guided", "passed")}
             self.assertEqual(mapped, {"transaction-iso", "xact-read-committed", "xact-repeatable-read",
                                       "xact-serializable", "mvcc-serialization-failure-handling"}, version)
+
+    def test_cdc(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "10"
+                      and "cdc" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, {"logicaldecoding-sql", "replication-origins",
+                                      "logical-replication-row-filter-initial-data-sync",
+                                      "logical-replication-row-filter-partitioned-table",
+                                      "logical-replication-row-filter-restrictions",
+                                      "logical-replication-col-lists", "logical-replication-conflicts"}, version)
 
     def test_slots(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))

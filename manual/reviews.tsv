@@ -1248,3 +1248,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	streaming-replication-slots			10	standby recovery	slots	slots	guided	Reseed a standby after slot loss and reconcile its receipts
 18.7	logicaldecoding-replication-slots			10	logical decoding	slots	slots	guided	Trace the catalog horizon and quantify events missed by a new slot
 18.7	view-pg-replication-slots			10	WAL positions	slots	slots	guided	Forecast disk exhaustion and distinguish a retention warning from invalidation
+17.12	logicaldecoding-sql			10	logical slots	cdc	cdc	guided	Acknowledge only the complete transaction after durable apply
+17.12	replication-origins			10	WAL positions	cdc	cdc	guided	Compare durable origin progress and saved offset after restart
+17.12	logical-replication-row-filter-initial-data-sync			10	publication filters	cdc	cdc	guided	Verify the initial copy excludes the other shop
+17.12	logical-replication-row-filter-partitioned-table			10	partitioning	cdc	cdc	guided	Route filtered changes into a different partition layout
+17.12	logical-replication-row-filter-restrictions			10	replica identity	cdc	cdc	guided	Restore the identity needed by the filter before retrying an update
+17.12	logical-replication-col-lists			10	subscriptions	cdc	cdc	guided	Distinguish a subscriber default from a published field and repair column drift
+17.12	logical-replication-conflicts			10	unique constraints	cdc	cdc	guided	Resolve a local collision and prove whole transaction replay
+18.7	logicaldecoding-sql			10	logical slots	cdc	cdc	guided	Acknowledge only the complete transaction after durable apply
+18.7	replication-origins			10	WAL positions	cdc	cdc	guided	Compare durable origin progress and saved offset after restart
+18.7	logical-replication-row-filter-initial-data-sync			10	publication filters	cdc	cdc	guided	Verify the initial copy excludes the other shop
+18.7	logical-replication-row-filter-partitioned-table			10	partitioning	cdc	cdc	guided	Route filtered changes into a different partition layout
+18.7	logical-replication-row-filter-restrictions			10	replica identity	cdc	cdc	guided	Restore the identity needed by the filter before retrying an update
+18.7	logical-replication-col-lists			10	subscriptions	cdc	cdc	guided	Distinguish a subscriber default from a published field and repair column drift
+18.7	logical-replication-conflicts			10	unique constraints	cdc	cdc	guided	Resolve a local collision and prove whole transaction replay

@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    cdc: [
+        "Reconcile replayed credits and repair a filtered subscription after schema drift and conflicting writes",
+        "Interrupted apply, durable offsets and origins, duplicate delivery, initial copy, partition routing, identity, column lists, sequence repair, alternative and rejected decisions on both releases (tests/cdc.sh)",
+    ],
     slots: [
         "Forecast WAL disk pressure and reconcile receipts after losing a physical or logical slot",
         "Capped volumes, retained WAL, catalog age, measured allocation rates, checkpoint invalidation, standby reseed, decoded gaps, alternative and rejected alerts on both releases (tests/slots.sh)",

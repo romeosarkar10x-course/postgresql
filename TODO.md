@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 606 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 607 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -264,9 +264,10 @@ section 10.
 - [x] Stall physical and logical slots on capped volumes. Measure WAL retention, catalog horizons and disk forecasts.
       Test warning thresholds, invalidation and consumer rebuild. Prove continuity or quantify the gap. See the
       [slot lab](fieldwork/slots.md) and [checks](tests/slots.sh) on both pins.
-- [ ] Build a logical decoding CDC consumer. Persist offsets and replication origins, restart mid-transaction and
+- [x] Build a logical decoding CDC consumer. Persist offsets and replication origins, restart mid-transaction and
       reconcile duplicates. Test publications, row filters, column lists, partition routing, replica identity, schema
-      drift, conflicting writes, initial copy and sequence handling. Verify subscriber convergence.
+      drift, conflicting writes, initial copy and sequence handling. Verify subscriber convergence. See the
+      [CDC lab](fieldwork/cdc.md) and [checks](tests/cdc.sh) on both pins.
 - [ ] Simulate a network partition with a split-brain risk. Prove fencing before promotion and a single writable
       endpoint after reconnection. Compare timelines, use pg_rewind when prerequisites hold and rehearse a full reseed
       otherwise. Reconcile the client ledger.

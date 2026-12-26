@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Change data capture.** [Replay credits after interruption](fieldwork/cdc.md), reconcile duplicate commits and
+  recover a filtered subscription after a schema change and a conflicting local write.
 - **Replication slots.** [Forecast WAL pressure](fieldwork/slots.md), track a stalled catalog horizon and account for
   missing receipts after rebuilding each consumer.
 - **Replication.** [Reconcile the till after promotion](fieldwork/quorum.md). Compare commit waits, route fresh reads
