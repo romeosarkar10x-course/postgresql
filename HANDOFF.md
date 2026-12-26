@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 16 of 71 engineering tasks complete, 55 remaining, 577 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 17 of 71 engineering tasks complete, 54 remaining, 577 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with index design
+## Continue with multilingual full text search
 
-1. Finish the first [§4](TODO.md#4-search-and-access-paths) task with multicolumn order, expressions, partial
-   predicates, INCLUDE, uniqueness and index-only visibility. Verify results against scans and measure space and write
-   costs.
+1. Start the second [§4](TODO.md#4-search-and-access-paths) task. Build a labeled multilingual corpus and test parsers,
+   dictionaries, configurations, tsvector, tsquery, stemming, stop words, phrases, ranking, highlighting and updates.
+   Compare pg_trgm typo matching, precision and index size.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -20,7 +20,8 @@ development is complete.
 
 The [index lab](fieldwork/indexes.md) compares six access methods and operator classes on ordered and shuffled heaps.
 Run `sh tests/indexes.sh` with both images cached. Check executed plans, exact matches, BRIN rechecks, index bytes and
-batch WAL against an unindexed baseline. The first §4 task remains open for the design cases above.
+batch WAL against unindexed baselines. The lab completes the first §4 task with key order, expression matching, partial
+uniqueness, INCLUDE and index-only heap fetches before and after an update and vacuum.
 
 The [SQLite port](fieldwork/portability.md) completes §3. Run `sh tests/portability.sh` with both images cached, Python
 3.11+ and SQLite 3.31+. The checks compare ordered dispatch reports across two fixtures, reproduce four differences,

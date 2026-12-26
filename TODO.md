@@ -119,11 +119,11 @@ They describe planned coverage. Measure actual coverage at the level of individu
 
 ## 4. Search and access paths
 
-- [ ] Compare B-tree, hash, GiST, SP-GiST, GIN and BRIN with suitable operators and data distributions. Test operator
+- [x] Compare B-tree, hash, GiST, SP-GiST, GIN and BRIN with suitable operators and data distributions. Test operator
       classes, multicolumn order, expressions, partial predicates, INCLUDE, uniqueness and index-only visibility.
       Confirm results against a scan and measure space and write cost. The [index lab](fieldwork/indexes.md) and
-      [checks](tests/indexes.sh) cover the six methods, operator classes, distributions and costs on both pins.
-      Multicolumn order through index-only visibility remain open.
+      [checks](tests/indexes.sh) compare both layouts, check uniqueness and track heap fetches across an update and
+      vacuum on both pins.
 - [ ] Build multilingual full text search from parsers, dictionaries, configurations, tsvector and tsquery. Test
       stemming, stop words, phrases, ranking, highlighting and updates against a labeled corpus. Compare pg_trgm typo
       matching, precision and index size.

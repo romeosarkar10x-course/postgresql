@@ -345,11 +345,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	tutorial-window			3	ORDER BY	first-three	first-three	guided	Explain peer groups and compare window frames
 17.12	indexes-bitmap-scans			4	EXPLAIN	bitmap-recheck bitmap-order	bitmap-recheck	explained	Distinguish lossy rechecks from lost index order
 17.12	indexes-examine			4	EXPLAIN ANALYZE	benchmark index-retirement	benchmark	guided	Compare representative workloads before retiring an index
-17.12	indexes-expressional			4	immutable functions	normalized-address folded-lookup telemetry-deltas	normalized-address	guided	Check expression matching and update costs
-17.12	indexes-index-only-scans			4	visibility map and VACUUM	lookup-cover heap-visit visibility-debt	lookup-cover	guided	Explain heap fetches after updates and vacuum
+17.12	indexes-expressional			4	immutable functions	normalized-address folded-lookup telemetry-deltas indexes	normalized-address	guided	Check expression matching and update costs
+17.12	indexes-index-only-scans			4	visibility map and VACUUM	lookup-cover heap-visit visibility-debt indexes	lookup-cover	guided	Explain heap fetches after updates and vacuum
 17.12	indexes-opclass			4	collation and B-tree	prefix-repair indexes	prefix-repair	guided	Show a prefix range in the plan under a nondefault collation
-17.12	indexes-ordering			4	B-tree and ORDER BY	ordered-receipts receipt-seek	ordered-receipts	guided	Show when a backward scan can replace sorting
-17.12	indexes-partial			4	predicates and B-tree	partial-queue gate-index open-permit partial-proof one-default	partial-queue	guided	Show why a parameterized query may miss a partial index
+17.12	indexes-ordering			4	B-tree and ORDER BY	ordered-receipts receipt-seek indexes	ordered-receipts	guided	Show when a backward scan can replace sorting
+17.12	indexes-partial			4	predicates and B-tree	partial-queue gate-index open-permit partial-proof one-default indexes	partial-queue	guided	Show why a parameterized query may miss a partial index
 17.12	indexes-type-gist			4	distance operators	crane-distance dock-nearest indexes	crane-distance	guided	Verify nearest candidates and ties against exhaustive ordering
 17.12	indexes-types-brin			4	heap locality	sorted-log archive-brin indexes	sorted-log	guided	Measure rechecks after disrupting physical order
 17.12	indexes-types-hash			4	equality operators	digest-probe digest-equality indexes	digest-probe	guided	Measure equality lookups and demonstrate range limitations
@@ -817,11 +817,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	tutorial-window			3	ORDER BY	first-three	first-three	guided	Explain peer groups and compare window frames
 18.7	indexes-bitmap-scans			4	EXPLAIN	bitmap-recheck bitmap-order	bitmap-recheck	explained	Distinguish lossy rechecks from lost index order
 18.7	indexes-examine			4	EXPLAIN ANALYZE	benchmark index-retirement	benchmark	missing	Verify on 18.7 — Compare representative workloads before retiring an index
-18.7	indexes-expressional			4	immutable functions	normalized-address folded-lookup telemetry-deltas	normalized-address	guided	Check expression matching and update costs
-18.7	indexes-index-only-scans			4	visibility map and VACUUM	lookup-cover heap-visit visibility-debt	lookup-cover	guided	Explain heap fetches after updates and vacuum
+18.7	indexes-expressional			4	immutable functions	normalized-address folded-lookup telemetry-deltas indexes	normalized-address	guided	Check expression matching and update costs
+18.7	indexes-index-only-scans			4	visibility map and VACUUM	lookup-cover heap-visit visibility-debt indexes	lookup-cover	guided	Explain heap fetches after updates and vacuum
 18.7	indexes-opclass			4	collation and B-tree	prefix-repair indexes	prefix-repair	guided	Show a prefix range in the plan under a nondefault collation
-18.7	indexes-ordering			4	B-tree and ORDER BY	ordered-receipts receipt-seek	ordered-receipts	guided	Show when a backward scan can replace sorting
-18.7	indexes-partial			4	predicates and B-tree	partial-queue gate-index open-permit partial-proof one-default	partial-queue	guided	Show why a parameterized query may miss a partial index
+18.7	indexes-ordering			4	B-tree and ORDER BY	ordered-receipts receipt-seek indexes	ordered-receipts	guided	Show when a backward scan can replace sorting
+18.7	indexes-partial			4	predicates and B-tree	partial-queue gate-index open-permit partial-proof one-default indexes	partial-queue	guided	Show why a parameterized query may miss a partial index
 18.7	indexes-type-gist			4	distance operators	crane-distance dock-nearest indexes	crane-distance	guided	Retest on 18.7 — Verify nearest candidates and ties against exhaustive ordering
 18.7	indexes-types-brin			4	heap locality	sorted-log archive-brin indexes	sorted-log	guided	Measure rechecks after disrupting physical order
 18.7	indexes-types-hash			4	equality operators	digest-probe digest-equality indexes	digest-probe	guided	Measure equality lookups and demonstrate range limitations
@@ -1012,3 +1012,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	indexes-types-btree			4	integer comparisons	indexes	indexes	guided	Check both range bounds and compare the matching IDs with a scan
 18.7	indexes-type-spgist			4	point containment	indexes	indexes	guided	Compare quadrant search with GiST on the same rectangle and check edge points
 18.7	indexes-types-gin			4	array containment	indexes	indexes	guided	Verify element lookup against a scan and explain deferred insert work
+17.12	indexes-multicolumn			4	composite keys and ordering	indexes	indexes	guided	Compare mixed directions and reversed keys against a sorted scan
+17.12	indexes-unique			4	key equality and predicates	indexes	indexes	guided	Verify uniqueness boundaries with changed payloads and inactive rows
+18.7	indexes-multicolumn			4	composite keys and ordering	indexes	indexes	guided	Compare mixed directions and reversed keys against a sorted scan
+18.7	indexes-unique			4	key equality and predicates	indexes	indexes	guided	Verify uniqueness boundaries with changed payloads and inactive rows

@@ -132,8 +132,8 @@ const terminal = {
         "Compare ordered rows before and after inserts on two fixtures with both PostgreSQL releases, four minimal probes, alternative and rejected queries and cleanup (tests/portability.sh)",
     ],
     indexes: [
-        "Choose six index methods and compare access paths, storage and batch insert costs",
-        "Executed plans, operator classes, exact IDs against scans, BRIN rechecks across two layouts, size and insert WAL with alternative and rejected designs on both releases (tests/indexes.sh)",
+        "Compare six index methods and design ordered, expression and partial covering indexes",
+        "Executed plans, operator classes, scan comparisons, BRIN rechecks across two layouts, key order, expression and predicate matching, unique conflicts, INCLUDE, heap fetches, size and insert WAL with alternative and rejected designs on both releases (tests/indexes.sh)",
     ],
     schema: [
         "Rebuild a manifest as owner and column reader and explain metadata visibility",

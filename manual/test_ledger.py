@@ -47,7 +47,9 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(len(methods), 6)
             mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "4"
                       and "indexes" in r["existing"].split() and r["status"] in ("guided", "passed")}
-            self.assertEqual(mapped, methods | {"indexes-opclass"}, version)
+            self.assertEqual(mapped, methods | {"indexes-opclass", "indexes-multicolumn", "indexes-ordering",
+                                               "indexes-unique", "indexes-expressional", "indexes-partial",
+                                               "indexes-index-only-scans"}, version)
 
     def test_portability_appendices(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))

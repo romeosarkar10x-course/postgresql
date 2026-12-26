@@ -52,7 +52,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
 - **SQL portability.** [Port a dispatch report to SQLite](fieldwork/portability.md) and compare results with both
   PostgreSQL releases before and after new shipments arrive. Requires Python 3.11+ with SQLite 3.31+.
 - **Index methods.** [Choose indexes for the dispatch desk](fieldwork/indexes.md) and compare actual plans, exact
-  matches, storage and insert WAL on ordered and shuffled heaps.
+  matches, storage and insert WAL on ordered and shuffled heaps. Test partial uniqueness and track heap fetches after an
+  update.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
