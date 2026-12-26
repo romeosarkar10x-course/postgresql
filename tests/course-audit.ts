@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    slots: [
+        "Forecast WAL disk pressure and reconcile receipts after losing a physical or logical slot",
+        "Capped volumes, retained WAL, catalog age, measured allocation rates, checkpoint invalidation, standby reseed, decoded gaps, alternative and rejected alerts on both releases (tests/slots.sh)",
+    ],
     quorum: [
         "Choose a fresh replica and reconcile synchronous and asynchronous receipts after promotion",
         "Priority and quorum waits, timed commits, cascading replay, snapshot cancellation, feedback bloat, exact surviving receipts, alternative and rejected routes on both releases (tests/quorum.sh)",

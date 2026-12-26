@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 47 of 71 engineering tasks complete, 24 remaining, 605 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 48 of 71 engineering tasks complete, 23 remaining, 606 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with replication and high availability
 
-1. Continue [§10](TODO.md#10-replication-and-high-availability) by stalling physical and logical slots on capped
-   volumes. Measure WAL retention, catalog horizons and disk forecasts. Test warnings, invalidation and consumer
-   rebuild. Prove continuity or quantify the gap.
+1. Continue [§10](TODO.md#10-replication-and-high-availability) with a logical decoding CDC consumer. Persist offsets
+   and replication origins, restart mid-transaction and reconcile duplicates. Test publication and schema changes,
+   conflicts, initial copy and sequences. Verify subscriber convergence.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [slot lab](fieldwork/slots.md) continues §10. Run `sh tests/slots.sh` with both images cached. All 14 scenarios
+passed across 17.12 and 18.7. Check retention and catalog horizons, forecast disk exhaustion, trigger checkpoint
+invalidation and reconcile a reseeded standby and a logical stream missing two events.
 
 The [replication lab](fieldwork/quorum.md) starts §10. Run `sh tests/quorum.sh` with both images cached. All 16
 scenarios passed across 17.12 and 18.7. Time commits, compare priority and quorum waits, check cascading read routes,

@@ -1242,3 +1242,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	synchronous-replication-multiple-standbys			10	standby names and WAL replay	quorum	quorum	guided	Explain which direct replicas must apply each receipt before acknowledgement
 18.7	synchronous-replication-performance			10	commit durability	quorum	quorum	guided	Compare measured commit time with and without an induced replay wait
 18.7	hot-standby-conflict			10	MVCC and vacuum	quorum	quorum	guided	Compare snapshot cancellation with retained tuple bytes under feedback
+17.12	streaming-replication-slots			10	standby recovery	slots	slots	guided	Reseed a standby after slot loss and reconcile its receipts
+17.12	logicaldecoding-replication-slots			10	logical decoding	slots	slots	guided	Trace the catalog horizon and quantify events missed by a new slot
+17.12	view-pg-replication-slots			10	WAL positions	slots	slots	guided	Forecast disk exhaustion and distinguish a retention warning from invalidation
+18.7	streaming-replication-slots			10	standby recovery	slots	slots	guided	Reseed a standby after slot loss and reconcile its receipts
+18.7	logicaldecoding-replication-slots			10	logical decoding	slots	slots	guided	Trace the catalog horizon and quantify events missed by a new slot
+18.7	view-pg-replication-slots			10	WAL positions	slots	slots	guided	Forecast disk exhaustion and distinguish a retention warning from invalidation
