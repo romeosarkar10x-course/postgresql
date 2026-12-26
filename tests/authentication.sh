@@ -27,6 +27,20 @@ run() {
         grep -Fq 'unknown ca' "$scratch/log"
         grep -Fq "Verified $release $1 authentication and key rotation." "$scratch/log"
         grep -Fq "Verified $release $1 provider failures and SCRAM controls." "$scratch/log"
+        case "$1" in
+            harbour) pam_user=porter ;;
+            depot) pam_user=sorter ;;
+        esac
+        [ "$(grep -Fxc "$pam_user|127.0.0.1/32|t|-" "$scratch/log")" = 2 ]
+        [ "$(grep -Fxc "Denied $pam_user (PAM authentication failed)" "$scratch/log")" = 3 ]
+        [ "$(grep '^PAM ' "$scratch/log")" = 'PAM auth allowed
+PAM account allowed
+PAM auth denied
+PAM auth allowed
+PAM account denied
+PAM auth unavailable' ]
+        grep -Fxq 'Confirmed pam_authenticate failed' "$scratch/log"
+        grep -Fxq 'Confirmed pam_acct_mgmt failed' "$scratch/log"
         grep -Fxq 'Confirmed Invalid credentials' "$scratch/log"
         grep -Fxq "Confirmed Can't contact LDAP server" "$scratch/log"
         grep -Fxq 'Confirmed could not connect to Ident server' "$scratch/log"

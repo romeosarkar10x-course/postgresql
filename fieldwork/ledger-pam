@@ -1,0 +1,2 @@
+auth required pam_exec.so expose_authtok /usr/bin/perl /fieldwork/pam.pl
+account required pam_exec.so /usr/bin/perl /fieldwork/pam.pl

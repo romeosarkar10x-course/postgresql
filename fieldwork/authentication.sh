@@ -6,8 +6,8 @@ lab_major=${release%%.*}
 . /fieldwork/cluster.sh
 umask 077
 case "$db" in
-    harbour) password_user=clerk cert_user=courier ;;
-    depot) password_user=courier cert_user=clerk ;;
+    harbour) password_user=clerk cert_user=courier pam_user=porter ;;
+    depot) password_user=courier cert_user=clerk pam_user=sorter ;;
     *) exit 2 ;;
 esac
 [ "$(sql "SELECT split_part(current_setting('server_version'),' ',1)")" = "$release" ]
@@ -140,6 +140,7 @@ echo "Verified $release $db authentication and key rotation."
 # follows each provider so a fallback would be visible as a successful login.
 psql -Xq -v ON_ERROR_STOP=1 << SQL
 SET password_encryption = 'scram-sha-256';
+CREATE ROLE $pam_user LOGIN PASSWORD '$password';
 CREATE ROLE directory LOGIN PASSWORD '$password';
 CREATE ROLE remoteid LOGIN PASSWORD '$password';
 CREATE ROLE dialin LOGIN PASSWORD '$password';
@@ -150,13 +151,14 @@ CREATE ROLE legacy LOGIN PASSWORD '$password';
 SQL
 cat > "$cluster/pg_hba.conf" << HBA
 local postgres postgres peer
+hostssl $db $pam_user 127.0.0.1/32 pam pamservice=ledger-pam
 hostssl $db directory 127.0.0.1/32 ldap ldapserver=127.0.0.1 ldapport=1389 ldapprefix=uid=
 hostssl $db remoteid 127.0.0.1/32 ident
 hostssl $db dialin 127.0.0.1/32 radius radiusservers=127.0.0.1 radiusports=18120 radiussecrets=$(openssl rand -hex 16)
 hostssl $db direct 127.0.0.1/32 password
 hostssl $db legacy 127.0.0.1/32 md5
 hostssl $db assumed 127.0.0.1/32 trust
-hostssl $db directory,remoteid,dialin 127.0.0.1/32 scram-sha-256
+hostssl $db directory,remoteid,dialin,$pam_user 127.0.0.1/32 scram-sha-256
 host all all 127.0.0.1/32 reject
 HBA
 sql 'SELECT line_number,error FROM pg_hba_file_rules WHERE error IS NOT NULL'
@@ -184,6 +186,35 @@ evidence() {
     grep -Fq "$1" "$work/log"
     echo "Confirmed $1"
 }
+# Only the private service may handle these credentials. Check the exact
+# sequence after each connection, including skipped account callbacks.
+[ -s /etc/pam.d/ledger-pam ] && [ -r /etc/pam.d/ledger-pam ] || exit 1
+pam=/tmp/ledger-pam
+mkdir "$pam"
+printf %s "$pam_user" > "$pam/role"
+printf %s "$password" > "$pam/password"
+touch "$pam/active"
+pam_events() {
+    [ "$(cat "$pam/events")" = "$1" ]
+    sed 's/^/PAM /' "$pam/events"
+    : > "$pam/events"
+}
+PGREQUIREAUTH=password tcp allow "$pam_user" "$identity"
+pam_events 'auth allowed
+account allowed'
+password=incorrect tcp deny 'PAM authentication failed' "$pam_user"
+pam_events 'auth denied'
+evidence 'pam_authenticate failed'
+rm "$pam/active"
+tcp deny 'PAM authentication failed' "$pam_user"
+pam_events 'auth allowed
+account denied'
+evidence 'pam_acct_mgmt failed'
+touch "$pam/active"
+mv "$pam/password" "$pam/offline"
+tcp deny 'PAM authentication failed' "$pam_user"
+pam_events 'auth unavailable'
+
 start_provider ldap
 tcp allow directory "$identity"
 password=incorrect tcp deny 'LDAP authentication failed' directory
@@ -202,10 +233,10 @@ grep -qx 'RADIUS request observed' "$work/events"
 evidence 'timeout waiting for RADIUS response from 127.0.0.1'
 
 # Remove only the unavailable providers. Retry the same credentials.
-sed -i '/ 127\.0\.0\.1\/32 \(ldap\|ident\|radius\)/d' "$cluster/pg_hba.conf"
+sed -i '/ 127\.0\.0\.1\/32 \(ldap\|ident\|radius\|pam\)/d' "$cluster/pg_hba.conf"
 pg_ctl -D "$cluster" -l "$work/log" -m fast -w restart > /dev/null
 verify_copy
-for role in directory remoteid dialin; do
+for role in directory remoteid dialin "$pam_user"; do
     PGREQUIREAUTH=scram-sha-256 tcp allow "$role" "$identity"
 done
 echo "Verified $release $db provider failures and SCRAM controls."

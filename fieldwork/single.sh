@@ -368,7 +368,9 @@ case "$script" in
             set -- --tmpfs /store:size=1088m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec "$@"
         fi
         if [ "$script" = authentication ]; then
-            set -- --mount "type=bind,src=$PWD/fieldwork/provider.pl,dst=/fieldwork/provider.pl,readonly" "$@"
+            set -- --mount "type=bind,src=$PWD/fieldwork/ledger-pam,dst=/etc/pam.d/ledger-pam,readonly" \
+                --mount "type=bind,src=$PWD/fieldwork/pam.pl,dst=/fieldwork/pam.pl,readonly" \
+                --mount "type=bind,src=$PWD/fieldwork/provider.pl,dst=/fieldwork/provider.pl,readonly" "$@"
         fi
         if [ "$script" = types ] || [ "$script" = functions ] || [ "$script" = locale ]; then
             set -- --mount "type=bind,src=$PWD/fieldwork/$script,dst=/fieldwork/$script,readonly" "$@"

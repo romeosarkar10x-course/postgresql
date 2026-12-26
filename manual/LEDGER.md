@@ -70,8 +70,8 @@ applications on each pin. It adds 32 guided entries on 17.12, including a local 
 compatibility open. It adds 29 on 18.7. The [five-role lab](../fieldwork/operations.md#separate-five-roles) adds guided
 membership, logging and schema path checks on both pins and verifies row security on 18.7. The
 [authentication lab](../fieldwork/operations.md#authenticate-local-clients) adds six entries and moves ordered
-authentication rules from explained to guided on each pin. The [provider exercise](../fieldwork/providers.md) adds six
-guided entries and four explained designs on both releases, plus one explained OAuth design on 18.7. The
+authentication rules from explained to guided on each pin. The [provider exercise](../fieldwork/providers.md) adds seven
+guided entries and three explained topics on both releases, plus one explained OAuth design on 18.7. The
 [source build](../fieldwork/operations.md#build-postgresql-from-source) adds three guided entries on each pin for Make,
 installation paths and shared libraries. The [package lab](../fieldwork/operations.md#install-postgresql-packages) adds
 a guided entry for binary installation on each release.
