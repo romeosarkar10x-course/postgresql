@@ -342,3 +342,65 @@ test("attempt export excludes previous runs and reports the current result", asy
         missing: ["explanation", "assistance", "cleanup"],
     });
 });
+
+for (const id of ["optional-code", "match-contracts"]) {
+    test("record recognition and changed-case reasoning for " + id, async ({ page }) => {
+        const q = quests.find((q) => q.id === id)!;
+        const matching = q.mode === "matching";
+        const correct: string[] = matching ? JSON.parse(q.solution) : [q.solution];
+        const wrong = matching ? [correct[1]!, correct[0]!, ...correct.slice(2)] : ["UNIQUE (stall_id, code)"];
+        const changed = matching ? "Read a different rate tomorrow." : "Allow many missing codes per stall.";
+        const alternative = matching
+            ? "A lookup can change between statements. STABLE allows that. STRICT skips calls on nulls."
+            : "Two missing codes collide only with NULLS NOT DISTINCT. Ordinary uniqueness suits the relaxed rule.";
+        const mistake = matching ? "IMMUTABLE skips calls on nulls." : "Ordinary uniqueness rejects a second NULL.";
+        await page.goto("/#/" + id);
+        await page.getByText("Attempt record", { exact: true }).click();
+        await page.getByLabel("Prediction", { exact: true }).fill(mistake);
+        await expect(button(page, "Start attempt")).toBeDisabled();
+        await page.getByLabel("Changed case · new assumption").fill(changed);
+        await button(page, "Start attempt").click();
+        await expect(page.getByLabel("Changed case · new assumption")).toBeDisabled();
+        const notes = page.getByLabel("Case notes (self-review)");
+        async function check(answers: string[], reasoning: string) {
+            if (matching) {
+                for (const [i, answer] of answers.entries())
+                    await page.locator(".pair select").nth(i).selectOption(answer);
+            } else await page.getByRole("radio", { name: answers[0]!, exact: true }).check();
+            await notes.fill(reasoning);
+            await button(page, matching ? "Check matches" : "Check response").click();
+        }
+        await check(wrong, mistake);
+        await expect(page.locator(".decision [role=status]")).toHaveAttribute("data-kind", "error");
+        await page.getByText("Field guide", { exact: true }).click();
+        await check(correct, alternative);
+        await expect(page.locator(".decision [role=status]")).toHaveAttribute("data-kind", "success");
+        await button(page, "Retry from blank").click();
+        await expect(notes).toHaveValue(alternative);
+        await expect(page.locator(".decision [role=status]")).toBeEmpty();
+        await page.getByText(/Attempt record · recording/).click();
+        await page.getByLabel("Explain both cases and cite the source").fill(alternative);
+        await page.getByLabel("Help used, including examples").fill("Field guide and feedback");
+        await page.getByLabel("Reset or remaining draft").fill("Cleared selections");
+        const record = JSON.parse(await exportAttempt(page));
+        expect(record).toMatchObject({
+            exercise: id,
+            postgresql: expect.stringMatching(/^\d+\.\d+/),
+            changedCase: changed,
+            prediction: mistake,
+            explanation: alternative,
+            fieldGuideSeen: true,
+            recognition: "passed",
+            retries: [expect.any(String)],
+            missing: ["after"],
+            submissions: [
+                { answers: wrong, reasoning: mistake, recognition: "failed" },
+                { answers: correct, reasoning: alternative, recognition: "passed" },
+            ],
+        });
+        await button(page, "Close").click();
+        await button(page, "Discard attempt").click();
+        await expect(page.getByLabel("Prediction", { exact: true })).toHaveValue("");
+        await expect(page.getByLabel("Changed case · new assumption")).toHaveValue("");
+    });
+}

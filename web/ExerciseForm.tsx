@@ -25,7 +25,7 @@ export function ExerciseForm({
     onRetry,
     onSubmit,
 }: {
-    onSubmit: (sql: string, passed: boolean | undefined) => void;
+    onSubmit: (sql: string, passed: boolean | undefined, reasoning?: string) => void;
     course: Course;
     q: Quest;
     onRetry: () => void;
@@ -44,7 +44,7 @@ export function ExerciseForm({
         setBusy(true);
         await course.save(q.id);
         const result = await request(q.mode, gradeSchema, { id: q.id, ...draft });
-        if (program) onSubmit(draft.sql, result.isOk() ? result.value.passed : undefined);
+        onSubmit(draft.sql, result.isOk() ? result.value.passed : undefined, program ? undefined : draft.note);
         setBusy(false);
         setPassed(result.isOk() && result.value.passed);
         if (result.isErr()) return setFeedback(result.error);
@@ -120,6 +120,13 @@ export function ExerciseForm({
                 )}
             </fieldset>
             <label htmlFor="reason">Case notes (self-review)</label>
+            {!program && (
+                <small>
+                    Before checking, justify {q.mode === "matching" ? "each pair" : "your choice"} and rule out a
+                    plausible alternative. While recording, each check includes these notes. The grader checks
+                    selections only.
+                </small>
+            )}
             <textarea
                 id="reason"
                 rows={4}

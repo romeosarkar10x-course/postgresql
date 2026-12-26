@@ -9,6 +9,7 @@ export const attemptContext = z.object({
 
 export type Submission = {
     sql: string;
+    reasoning?: string;
     outcome: "passed" | "failed" | "unknown";
     at: string;
 };
@@ -19,6 +20,7 @@ export type Attempt = {
     before: string;
     assistanceSeen: boolean;
     submissions: Submission[];
+    retries?: string[];
     rebuilds: { at: string; scale: string }[];
 };
 
@@ -96,5 +98,51 @@ export function attemptRecord(
         .map(([k]) => k);
     const commands = [...record.runs, ...record.submissions];
     if (!commands.length || commands.some((c) => !c.sql || c.sql === "[withheld]")) missing.push("commands");
+    return { ...record, missing };
+}
+
+// Only resolve answers from the public options. Do not export the private key or corrections.
+export function conceptRecord(
+    q: Pick<Quest, "id" | "mode" | "scene" | "task" | "prompts" | "choices">,
+    attempt: Attempt,
+    notes: { after: string; explanation: string; assistance: string; cleanup: string },
+) {
+    const submissions = attempt.submissions.map(({ sql, at, outcome, reasoning }) => {
+        const selected: unknown = q.mode === "matching" ? JSON.parse(sql) : [sql];
+        const answers =
+            Array.isArray(selected) &&
+            selected.length === (q.prompts?.length ?? 1) &&
+            new Set(selected).size === selected.length &&
+            selected.every((value) => q.choices?.includes(value))
+                ? selected
+                : null;
+        return { at, answers, recognition: outcome, reasoning: clean(reasoning ?? "") };
+    });
+    const record = {
+        format: "night-market-concept-v1",
+        review: "Unverified. Only recognition is checked. A reviewer must evaluate the reasoning and changed case.",
+        exercise: q.id,
+        mode: q.mode,
+        startedAt: attempt.startedAt,
+        exportedAt: new Date().toISOString(),
+        postgresql: attempt.context.version,
+        scope: "Course server version for context only. Static case, no SQL executed. Answers follow prompt order.",
+        fixture: { scene: q.scene, task: q.task, prompts: q.prompts, choices: q.choices },
+        changedCase: clean(attempt.before),
+        prediction: clean(attempt.prediction),
+        submissions,
+        recognition: submissions.at(-1)?.recognition ?? null,
+        after: clean(notes.after),
+        explanation: clean(notes.explanation),
+        assistance: clean(notes.assistance),
+        fieldGuideSeen: attempt.assistanceSeen,
+        retries: attempt.retries ?? [],
+        cleanup: clean(notes.cleanup),
+    };
+    const missing = Object.entries(record)
+        .filter(([, v]) => v === null || v === "[withheld]" || v === "unknown")
+        .map(([k]) => k);
+    if (!submissions.length || submissions.some((s) => !s.answers || !s.reasoning || s.reasoning === "[withheld]"))
+        missing.push("answers or reasoning at check");
     return { ...record, missing };
 }

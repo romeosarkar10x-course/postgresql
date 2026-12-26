@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { attemptContext, attemptRecord, type Attempt } from "../shared/attempt";
+import { attemptContext, attemptRecord, conceptRecord, type Attempt } from "../shared/attempt";
 import { historySchema, request, type Quest } from "./api";
 
 export function AttemptPanel({
@@ -13,12 +13,13 @@ export function AttemptPanel({
     setAttempt: Dispatch<SetStateAction<Attempt | undefined>>;
     assisted: boolean;
 }) {
+    const concept = q.mode === "decision" || q.mode === "matching";
     const [prediction, setPrediction] = useState("");
     const [before, setBefore] = useState("");
     const [notes, setNotes] = useState({ after: "", explanation: "", assistance: "", cleanup: "" });
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
-    const [preview, setPreview] = useState<ReturnType<typeof attemptRecord>>();
+    const [preview, setPreview] = useState<ReturnType<typeof attemptRecord | typeof conceptRecord>>();
     async function start() {
         setBusy(true);
         setError("");
@@ -37,6 +38,7 @@ export function AttemptPanel({
     }
     async function review() {
         if (!attempt) return;
+        if (concept) return setPreview(conceptRecord(q, attempt, notes));
         setBusy(true);
         setError("");
         const result = await request(
@@ -59,8 +61,10 @@ export function AttemptPanel({
         <details className="fold attempt">
             <summary>Attempt record{attempt && " · recording"}</summary>
             <p>
-                Start before running SQL. Use synthetic data only. Export before leaving this quest or reloading. These
-                fields stay in this tab.
+                {concept
+                    ? "Start before checking. Change one assumption and predict both outcomes without the field guide. For independent review, use a fresh case supplied by your reviewer."
+                    : "Start before running SQL."}{" "}
+                Use synthetic data only. Export before leaving this quest or reloading. These fields stay in this tab.
             </p>
             <label>
                 Prediction
@@ -72,7 +76,7 @@ export function AttemptPanel({
                 />
             </label>
             <label>
-                Before · starting state
+                {concept ? "Changed case · new assumption" : "Before · starting state"}
                 <textarea
                     rows={2}
                     value={before}
@@ -81,23 +85,32 @@ export function AttemptPanel({
                 />
             </label>
             {!attempt ? (
-                <button className="small" disabled={!prediction.trim() || busy} onClick={start}>
+                <button
+                    className="small"
+                    disabled={!prediction.trim() || (concept && !before.trim()) || busy}
+                    onClick={start}
+                >
                     Start attempt
                 </button>
             ) : (
                 <>
                     <p>
-                        Prediction locked. Wait for runs to finish before taking a snapshot. A rebuild applies to the
-                        workbench only.
+                        {concept
+                            ? "Prediction locked. Retry clears selections and feedback. Notes and recorded checks stay. Explain the rule and its limits, cite your evidence and apply it to the changed case."
+                            : "Prediction locked. Wait for runs to finish before taking a snapshot. A rebuild applies to the workbench only."}
                     </p>
                     {(["after", "explanation", "assistance", "cleanup"] as const).map((key) => (
                         <label key={key}>
                             {
                                 {
-                                    after: "After · measured result",
-                                    explanation: "Explain the difference",
+                                    after: concept
+                                        ? "After · compare feedback with your prediction"
+                                        : "After · measured result",
+                                    explanation: concept
+                                        ? "Explain both cases and cite the source"
+                                        : "Explain the difference",
                                     assistance: "Help used, including examples",
-                                    cleanup: "Cleanup performed",
+                                    cleanup: concept ? "Reset or remaining draft" : "Cleanup performed",
                                 }[key]
                             }
                             <textarea
@@ -138,8 +151,8 @@ export function AttemptPanel({
                                 </button>
                             </div>
                             <p>
-                                Check SQL and observations for secrets before sharing. Automatic filtering can miss
-                                them. A passing grade does not prove independent work.
+                                Check the snapshot for secrets before sharing. Automatic filtering can miss them. A
+                                passing grade does not prove independent work.
                             </p>
                             {!!preview.missing.length && <p>Missing or withheld · {preview.missing.join(", ")}</p>}
                             <button className="small" onClick={download}>

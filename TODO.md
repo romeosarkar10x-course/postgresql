@@ -43,8 +43,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       hidden checks and reset. Save version, seed, commands, before/after evidence, explanation and cleanup. Test a
       valid alternative and a plausible wrong answer. Grade durable state and client behavior. Provide explanation
       prompts and review criteria for conceptual material such as history, conventions, terminology and design limits.
-      The [SQL attempt export](README.md#save-a-sql-attempt) covers 393 tasks. Check the remaining formats for
-      equivalent evidence and reset support.
+      The [SQL attempt export](README.md#save-a-sql-attempt) covers 393 tasks. The
+      [concept record](README.md#save-a-decision-or-matching-attempt) covers 117 decisions and 19 matching sets. Check
+      the remaining formats for equivalent evidence and reset support.
 - [x] Provide a one-command disposable environment per topology with pinned versions, synthetic data, private networks,
       disposable secrets, bounded CPU, memory, disk and runtime. Keep host sockets, course data and real credentials out
       of labs. Test interruption, timeout, cleanup and a clean second run. Restrict destructive faults to positively

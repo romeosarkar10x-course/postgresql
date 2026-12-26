@@ -107,7 +107,11 @@ The runner and check source are paths from the repository root. Program rows lis
   report. Reset keeps the history and starts fresh evidence for grading. Review the full experiment and explanation.
   Samples retain up to four result rows and checks cover specific observations only. Equal plan cardinalities cannot
   establish equal values, and HOT counters can lag. Inspect the full plans, policy behavior, choice of controls and
-  reasoning independently. The 136 choice and matching tasks measure recognition.
+  reasoning independently.
+- **117 decisions and 19 matching sets** check recognition. The [record tests](../tests/attempt.test.ts) cover all
+  fixtures. [Browser checks](../tests/browser.spec.ts) exercise a mistaken explanation, alternative reasoning,
+  assistance, retry and export for one of each. Review [conceptual reasoning](../README.md#review-conceptual-reasoning)
+  on a changed case separately.
 - **Projects and fieldwork** need retained independent attempts and review. For example, `incident` checks restored
   output but prints plans without proving a performance improvement. Collect the plans and review the diagnosis.
 

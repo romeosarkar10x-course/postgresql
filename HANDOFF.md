@@ -6,12 +6,19 @@ development is complete.
 
 ## Finish evidence checks
 
-1. Continue §1 evidence checks across the remaining formats. Keep learner assessment deferred.
+1. Continue §1 evidence checks for the migration, rehearsals, projects, terminal drills and source tours. Keep learner
+   assessment deferred.
 2. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
    updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 
 ## Last verified work
+
+The [concept record](README.md#save-a-decision-or-matching-attempt) continues §1. Run
+`node --test tests/attempt.test.ts` and
+`pnpm test:browser --grep 'record recognition|schema decision|matching saves|attempt export'` with a disposable course
+database and a built app. On 17.12 and 18.7 the five browser checks covered decisions, matching, retries and exports
+including a SQL control. Leave explanations and changed cases to reviewers.
 
 The [OAuth exercise](fieldwork/providers.md#trace-an-oauth-grant) finishes §2 on Linux. Run `sh tests/oauth.sh` with
 both debug builds cached and Node 26. On 18.7 both fixtures checked HTTPS client credentials, a mapped identity,

@@ -14,10 +14,11 @@ const panes = ["SQL", "Plans", "Runs", "Notes"] as const;
 type Pane = (typeof panes)[number];
 export function QuestView({ course, q }: { course: Course; q: Quest }) {
     const [attempt, setAttempt] = useState<Attempt>();
-    function submitted(sql: string, passed: boolean | undefined) {
+    function submitted(sql: string, passed: boolean | undefined, reasoning?: string) {
         if (!attempt) return;
         const result: Submission = {
             sql,
+            ...(reasoning !== undefined && { reasoning }),
             at: new Date().toISOString(),
             outcome: passed === undefined ? "unknown" : passed ? "passed" : "failed",
         };
@@ -48,7 +49,8 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
             void course.save(q.id);
         };
     }, [course, q]);
-    const standalone = ["program", "matching", "decision"].includes(q.mode);
+    const concept = q.mode === "decision" || q.mode === "matching";
+    const standalone = concept || q.mode === "program";
     const draft = course.draft(q);
     const key = q.id + ":" + session;
 
@@ -159,16 +161,19 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                             {draft.conclusion ? "Review conclusion in Notes" : "Answer the question in Notes"}
                         </button>
                     )}
-                    {(!standalone || q.mode === "program") && (
-                        <AttemptPanel q={q} attempt={attempt} setAttempt={setAttempt} assisted={!!draft.assisted} />
-                    )}
+                    <AttemptPanel q={q} attempt={attempt} setAttempt={setAttempt} assisted={!!draft.assisted} />
                     {q.setup && (
                         <details className="fold">
                             <summary>Starting schema and data</summary>
                             <pre>{q.setup}</pre>
                         </details>
                     )}
-                    <details className="fold">
+                    <details
+                        className="fold"
+                        onToggle={(e) => {
+                            if (concept && e.currentTarget.open) markAssistance();
+                        }}
+                    >
                         <summary>Field guide</summary>
                         <div id="lesson">
                             {q.lesson.map((t) => (
@@ -259,7 +264,18 @@ export function QuestView({ course, q }: { course: Course; q: Quest }) {
                     )}
                 </article>
                 {standalone ? (
-                    <ExerciseForm onSubmit={submitted} course={course} q={q} onRetry={() => setHints(0)} />
+                    <ExerciseForm
+                        onSubmit={submitted}
+                        course={course}
+                        q={q}
+                        onRetry={() => {
+                            setHints(0);
+                            if (concept) {
+                                const at = new Date().toISOString();
+                                setAttempt((a) => a && { ...a, retries: [...(a.retries ?? []), at] });
+                            }
+                        }}
+                    />
                 ) : (
                     <section className="workbench" aria-label="SQL workbench">
                         <div className="panel-heading bench-heading">

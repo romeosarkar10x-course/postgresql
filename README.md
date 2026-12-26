@@ -199,6 +199,42 @@ some errors. The preview omits result values, full plans and grader messages. It
 credential patterns. Use synthetic data and check SQL and notes for secrets before sharing. Submissions and help flags
 describe this view. Reviewers still need to evaluate the explanation and establish independent work.
 
+### Save a decision or matching attempt
+
+Open **Attempt record** before checking an answer. Enter a changed assumption and predict both outcomes. For a blind
+repeat, have a reviewer assign the change before you open the field guide or feedback. Choose **Start attempt** to lock
+both fields. In **Case notes**, justify the choice or each pair and explain a tempting mistake. Each check captures
+those notes and the selections in prompt order. The app grades recognition only. Compare the feedback with your
+prediction, explain the changed case, cite a versioned source by section and disclose all help, including prior
+attempts. Describe the reset or what remains in the draft.
+
+**Retry from blank** clears selections, feedback and the current assistance flag. It keeps case notes, completion and
+the open record, including earlier checks, field guide use and retry times. **Preview attempt** and **Export attempt**
+before leaving. The JSON contains the static case and the course server version for context. No database changes need
+cleanup. Check the preview for secrets as you would for SQL. **Discard attempt** clears only the open record. Start a
+new record and clear old notes before a fresh case. The casebook saves notes separately.
+
+#### Review conceptual reasoning
+
+Review the original notes before reading corrections. Require an accurate claim, evidence tied to the relevant release,
+a rejected alternative and a prediction that follows from the changed facts. Accept equivalent reasoning in the
+learner’s own words. Ask for another blind case if the answer depends on hints, repeated guesses or a correction. Record
+any eventual decision under the [ledger rules](manual/LEDGER.md#review-an-entry).
+
+| Topic         | Ask the learner                                                   | Evidence to look for                                                                                   |
+| ------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| History       | What changed, when and why does that matter here?                 | A dated source, the earlier behavior and a consequence. Separate documented motivation from inference. |
+| Conventions   | Which part is customary and which part is required?               | A valid departure from the convention and a violation of an actual rule, with consequences for each.   |
+| Terminology   | How would you distinguish the two closest terms in a new example? | A defining property and a counterexample that separates the terms.                                     |
+| Design limits | Under what assumption does the design stop working?               | An explicit invariant, a boundary case and a defensible alternative with its trade-off.                |
+
+For `optional-code`, accept a trace showing that a second missing code collides within a stall while the first remains
+legal. A learner could also contrast the two duplicate policies using ordinary and null-equal uniqueness. If many
+missing codes are allowed, ordinary uniqueness works. Reject the claim that it already blocks a second NULL. For
+`match-contracts`, accept a lookup whose rate changes between statements as a reason to choose STABLE over IMMUTABLE.
+Reject an explanation that confuses a promise about repeatability with skipping calls on NULL input, even when the
+selected labels are correct.
+
 ### Practice and independent retests
 
 Each skill has a four-step path. Search for an ID below. Start with a **Focused** exercise and open its **Field guide**
@@ -280,9 +316,10 @@ casebook. For an integrated challenge, complete the
 
 ### Assistance and retries
 
-Revealing a hint or opening a worked solution marks the attempt assisted. **Assisted solves** shows quests whose latest
-successful attempt used that help. **Retry from blank** opens an empty SQL tab and keeps notes, prior tabs and
-completion. Assistance is a study aid based on what you open, not proctoring.
+Revealing a hint, opening a worked solution or reading the field guide in a decision or matching set marks the attempt
+assisted. **Assisted solves** shows quests whose latest successful attempt used that help. **Retry from blank** opens an
+empty SQL tab and keeps notes, prior tabs and completion. Assistance is a study aid based on what you open, not
+proctoring.
 
 The roadmap is a reading guide. For example, the alternative DISTINCT ON query in Three seals is optional, while The
 last good seal grades the chosen payment. Index design alternatives in reviews and source tracing remain self-study
