@@ -4,6 +4,79 @@ Niko needs three receipts. He can take the first three that reach his desk, or h
 Predict how many receipts the keeper must inspect for each request. Then follow the executor code that accounts for the
 difference.
 
+## Follow a live query
+
+The dispatch desk sees one sum. Which processes did the work? Cache
+[both pinned Docker images](operations.md#two-server-terminal-labs) and work from the repository root. This terminal
+investigation uses a new offline cluster each time. The source tour below is a separate exercise.
+
+### Predict and submit
+
+The harbour fixture loads IDs 1 through 30,000 into `receipts`. The view `unpaid` keeps the first half. A local psql
+client named `dispatch` runs `SELECT sum(gate(id)) FROM unpaid`. Each call returns the same ID after acquiring a shared
+transaction advisory lock. Another session holds the conflicting exclusive lock until the sample is complete. The
+[driver](processes.sh) requests two workers, disables leader participation in the scan and lowers parallel costs for
+this experiment. Predict the result, which PIDs will wait on the lock and which will remain after disconnect.
+
+Submit a view called `roster` with one row per selected process. Include only the dispatch client backend, parallel
+workers, checkpointer, background writer, WAL writer, autovacuum launcher and autovacuum workers. Return `pid`,
+`owner_pid` (the parallel leader for workers in its group, otherwise the process itself), `role` (exact backend type),
+`state`, `category` (wait type) and `event` (wait name). Preserve NULLs. The grader checks all rows, including
+duplicates, against fresh activity at multiple points. Use only your own trusted SQL in the disposable superuser
+session.
+
+### Worked harbour run
+
+```sh
+cat > harbour-processes.sql << 'SQL'
+CREATE VIEW roster AS
+SELECT pid, coalesce(leader_pid,pid) AS owner_pid, backend_type AS role,
+       state, wait_event_type AS category, wait_event AS event
+FROM pg_stat_activity
+WHERE backend_type IN ('parallel worker','background writer','checkpointer',
+                       'walwriter','autovacuum launcher','autovacuum worker')
+   OR (backend_type='client backend' AND application_name='dispatch');
+SQL
+./fieldwork/run.sh processes 17.12 harbour harbour-processes.sql
+./fieldwork/run.sh processes 18.7 harbour harbour-processes.sql
+```
+
+1. Start with `leader`. Match its PID to the connection authorization line for `dispatch`. The listening server accepts
+   a Unix socket connection and starts a backend for it. The local trust rule in this throwaway cluster allows the
+   session. Only the backend owning this connection sends the sum to the client.
+2. Follow that PID through the debug log. The parser recognizes SQL syntax, then analysis resolves names and types.
+   `debug_print_parse` shows the analyzed query tree. Find `unpaid` there. In the rewritten tree, the view's SELECT rule
+   introduces a subquery containing `receipts`. Skip any setup statements without the view alias.
+3. Locate `GATHER` in the planned tree. The optimizer can pull up the subquery and apply its filter directly at a
+   parallel scan. Find `id <= 15000` in the executed plan logged by auto_explain for the same SELECT. Compare Workers
+   Launched with the sampled workers. Scan rows are averages per loop. Partial aggregates feed Gather and the leader
+   combines them to return 112,507,500. Match the disconnection record and compare the next roster.
+4. In the blocked sample, look for two active workers on `Lock/advisory` with the same owner. Their leader can wait on
+   `IPC/ExecuteGather`. Match the PIDs to the container's Linux `/proc/PID/cmdline` and `status` samples. An OS state of
+   S means interruptible sleep. An active SQL statement can be asleep while waiting for a lock. Try reporting every
+   process as its own owner. The live comparison should fail even if all counts match.
+5. Read the maintenance sample. The driver enables autovacuum and deletes every even ID. It slows the vacuum with cost
+   settings so you can match `pg_stat_progress_vacuum` on `receipts` to a worker, its OS title and its completion
+   record. The launcher schedules workers and survives this job. A worker may show `Timeout/VacuumDelay`.
+6. Match the requested checkpoint completion log to the checkpointer PID. The checkpointer coordinates writing and
+   syncing dirty data at checkpoints. The background writer writes dirty buffers to make clean buffers available. The
+   WAL writer periodically writes WAL. Compare the WAL position before maintenance with the later flush position. Other
+   backends can flush WAL too. An advancing cluster-wide position cannot identify the flushing PID. Record the observed
+   waits, which can change between samples. Idle processes need not produce individual log lines.
+
+### Independent depot run
+
+Close the example. Implement the contract from scratch in `depot.sql`. Predict the outcome for 50,000 IDs and three
+requested workers. Run `./fieldwork/run.sh processes 18.7 depot depot.sql` and repeat on 17.12. Keep both versions,
+site, predictions, SQL, commands, output and exit statuses. Explain which relation the client named and which was
+scanned, account for the result from the plan, and use PIDs to distinguish query work from maintenance. A reviewer
+should require evidence before and after release, identify any mismatch and reject unsupported claims about who did I/O.
+
+Each run removes its container on success or failure. Check `docker ps -a --filter name=NAME` using the printed
+container name and save the empty listing. Rerun to reset. Keep the SQL with your evidence. The
+[regression checks](../tests/processes.sh) include an alternative solution and incomplete rosters. See the query path in
+[17](https://www.postgresql.org/docs/17/overview.html) and [18](https://www.postgresql.org/docs/18/overview.html).
+
 ## Collect the plans
 
 Open a PostgreSQL 17 session. From the course directory, `docker compose exec db psql -U course_admin -d night_market`

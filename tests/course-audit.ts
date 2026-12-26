@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    processes: [
+        "Trace a dispatch query and match PostgreSQL processes to Linux PIDs",
+        "Connection, analyzed tree, view rewrite, Gather, executed plan, worker waits, OS samples, vacuum and checkpoint logs, alternative and rejected rosters on both pins (tests/processes.sh)",
+    ],
     languages: [
         "Calculate dispatch charges in PL/pgSQL, PL/Tcl, PL/Perl and PL/Python",
         "Stored bigint charges, NULL handling, error codes, creation and execution rights, file access and alternative and rejected functions on both isolated builds (tests/languages.sh)",

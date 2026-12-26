@@ -68,6 +68,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   Reconcile audit records with notifications across rollback, commit and reconnect.
 - **Procedural languages.** [Calculate a dispatch charge](fieldwork/languages.md) in PL/pgSQL, PL/Tcl, PL/Perl and
   PL/Python. Compare type conversion, error codes and who can create or execute each function.
+- **Server processes.** [Follow a live query](fieldwork/executor.md#follow-a-live-query) through view expansion and
+  parallel execution. Match workers, maintenance processes and waits to Linux PIDs and server logs.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

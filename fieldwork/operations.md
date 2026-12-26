@@ -520,6 +520,9 @@ if omitted), index bytes, and WAL bytes for 50 rolled-back changes. Count work p
 rational on a small table. Re-run with a covering candidate in a copy, preserving both output checks. Report variation
 and maintenance cost before recommending it. No timing or plan shape earns credit by itself.
 
+Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
+compare activity with logs and Linux process samples on both pinned releases.
+
 For the [executor investigation](executor.md), change the sort key to the unique receipt ID, create a matching B-tree
 and repeat the ordered plan without disabling any scan. Predict and record the child row count for LIMIT 30. Explain
 what would make a full sort preferable.

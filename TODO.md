@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 584 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 585 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -158,9 +158,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
 
 ## 6. Observe storage, processes and durability
 
-- [ ] Follow a query from connection through parse, rewrite, plan and execution using the
+- [x] Follow a query from connection through parse, rewrite, plan and execution using the
       [executor tour](fieldwork/executor.md). Correlate backend PIDs, background workers, checkpointer, writer, WAL
-      processes and autovacuum with activity, waits, logs and operating-system samples.
+      processes and autovacuum with activity, waits, logs and operating-system samples. The [checks](tests/processes.sh)
+      cover live rosters and query traces in 14 scenarios across 17.12 and 18.7.
 - [ ] Map a relation to tablespace, files, segments and main, free space, visibility and initialization forks where
       applicable. Compare inline, compressed and external TOAST values. Explain size changes after update and vacuum.
 - [ ] Use pageinspect to follow heap pages, line pointers, tuple headers, ctid, xmin and xmax across MVCC snapshots,

@@ -425,7 +425,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 17.12	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
 17.12	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
-17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch	recovery-watch	guided	Distinguish idle transactions from active waits
+17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 17.12	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	guided	Detect resets and stale samples before deriving rates
 17.12	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 17.12	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
@@ -920,7 +920,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 18.7	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
 18.7	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
-18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch	recovery-watch	guided	Distinguish idle transactions from active waits
+18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 18.7	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	missing	Verify on 18.7 — Detect resets and stale samples before deriving rates
 18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
@@ -1088,3 +1088,17 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	plpython-funcs			5	function ownership and SQL privileges	languages	languages	guided	Compare creation and execution of an untrusted function under different roles
 18.7	plpython-data-type-mapping			5	Python integers	languages	languages	guided	Trace maximum integer input through Python arithmetic to SQL bigint
 18.7	plpython-data-null			5	NULL and non-strict functions	languages	languages	guided	Preserve None through a numeric transformation without losing zero
+17.12	query-path			6	views and aggregates	processes	processes	guided	Reconstruct a single query from its connection and tree logs through the returned sum
+17.12	connect-estab			6	local socket sessions	processes	processes	guided	Match the authorized dispatch connection to the client backend through disconnect
+17.12	parser-stage			6	SQL names and types	processes	processes	guided	Identify the resolved view in the analyzed tree and distinguish it from raw syntax
+17.12	rule-system			6	view definitions	processes	processes	guided	Locate the base relation added during rewriting
+17.12	planner-optimizer			6	parallel plans	processes	processes	guided	Trace the view predicate to the chosen scan below Gather
+17.12	monitoring-ps			6	Linux process IDs	processes	processes	guided	Match server process titles and OS states to PostgreSQL roles and waits
+17.12	vacuum-progress-reporting			6	table maintenance	processes	processes	guided	Match a live vacuum progress PID to the worker and completion log
+18.7	query-path			6	views and aggregates	processes	processes	guided	Reconstruct a single query from its connection and tree logs through the returned sum
+18.7	connect-estab			6	local socket sessions	processes	processes	guided	Match the authorized dispatch connection to the client backend through disconnect
+18.7	parser-stage			6	SQL names and types	processes	processes	guided	Identify the resolved view in the analyzed tree and distinguish it from raw syntax
+18.7	rule-system			6	view definitions	processes	processes	guided	Locate the base relation added during rewriting
+18.7	planner-optimizer			6	parallel plans	processes	processes	guided	Trace the view predicate to the chosen scan below Gather
+18.7	monitoring-ps			6	Linux process IDs	processes	processes	guided	Match server process titles and OS states to PostgreSQL roles and waits
+18.7	vacuum-progress-reporting			6	table maintenance	processes	processes	guided	Match a live vacuum progress PID to the worker and completion log

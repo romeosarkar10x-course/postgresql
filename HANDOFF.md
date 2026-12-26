@@ -1,15 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 24 of 71 engineering tasks complete, 47 remaining, 584 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 25 of 71 engineering tasks complete, 46 remaining, 585 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with query execution and server processes
+## Continue with relation files and TOAST
 
-1. Start the first [§6](TODO.md#6-observe-storage-processes-and-durability) task. Extend the
-   [executor tour](fieldwork/executor.md) from connection through parse, rewrite, plan and execution. Correlate backend
-   PIDs, background workers, checkpointer, writer, WAL processes and autovacuum with activity, waits, logs and
-   operating-system samples.
+1. Start the second [§6](TODO.md#6-observe-storage-processes-and-durability) task. Map tablespaces, files, segments and
+   relation forks. Compare inline, compressed and external TOAST values and explain size changes after update and
+   vacuum.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -18,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [live query trace](fieldwork/executor.md#follow-a-live-query) starts §6. Run `sh tests/processes.sh` with both
+images cached. All 14 scenarios passed across PostgreSQL 17.12 and 18.7. Match the connection, view rewrite and parallel
+plan to worker waits, Linux PIDs, vacuum progress and checkpoint logs. All 37 manual tests passed.
 
 The [dispatch charge lab](fieldwork/languages.md) completes §5. Follow the
 [build instructions](fieldwork/languages.md#prepare-once) and run `sh tests/languages.sh "$archives"`. A damaged package
