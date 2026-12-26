@@ -139,6 +139,10 @@ const terminal = {
         "Rank and highlight multilingual phrases and compare typo precision and storage with pg_trgm",
         "Parser tokens, dictionaries, stems, stop words, phrase distances, exact scores, highlights, labeled hits and precision before and after updates, both GIN paths and sizes, alternative and rejected designs on both releases (tests/search.sh)",
     ],
+    json: [
+        "Validate and edit shipment documents and compare JSON_TABLE and indexed JSONB queries with relational lines",
+        "Duplicate keys, absent and null notes, rejected shapes, exact lines and patches, containment and path hits with two GIN classes, existence plans, alternative and rejected designs on both releases (tests/json.sh)",
+    ],
     schema: [
         "Rebuild a manifest as owner and column reader and explain metadata visibility",
         "Two logins, exact information schema and catalog reports, reconstructed columns and constraints, local foreign key and rejected submissions on both releases (tests/schema.sh)",

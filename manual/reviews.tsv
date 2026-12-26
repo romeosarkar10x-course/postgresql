@@ -127,14 +127,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-posix-regexp			3	text matching	slug-cleanup scan-tokens	slug-cleanup	guided	Check repeated matches and no-match behavior
 17.12	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage functions	berth-gaps	guided	Reconcile disconnected differences with multiranges
 17.12	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Verify sequence state after aborted and replayed writes
-17.12	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
+17.12	functions-sqljson-table			3	JSON paths and table expressions	json-manifest json	json-manifest	guided	Preserve parent data when expanding missing children
 17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Verify endpoints, negative steps and missing periods
 17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions locale	port-routing-label	guided	Verify concatenation with NULL and multibyte input
 17.12	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 17.12	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 17.12	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
 17.12	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback functions	market-streaks	guided	Explain peer effects on distribution and ranking
-17.12	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags	catalogue-search	guided	Compare containment and existence for nested keys
+17.12	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags json	catalogue-search	guided	Compare containment and existence for nested keys
 17.12	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
 17.12	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
 17.12	queries-group			3	group keys and aggregate functions	reconcile-lines repeat-buyers district-diversity equal-instalments buyer-floor weighted-basket port-course-leader	reconcile-lines	guided	Compare pre-group filters with HAVING on duplicated facts
@@ -353,7 +353,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	indexes-type-gist			4	distance operators	crane-distance dock-nearest indexes	crane-distance	guided	Verify nearest candidates and ties against exhaustive ordering
 17.12	indexes-types-brin			4	heap locality	sorted-log archive-brin indexes	sorted-log	guided	Measure rechecks after disrupting physical order
 17.12	indexes-types-hash			4	equality operators	digest-probe digest-equality indexes	digest-probe	guided	Measure equality lookups and demonstrate range limitations
-17.12	json-indexing			4	jsonb operators	cargo-terms manifest-gin	cargo-terms	guided	Compare index support for existence and containment
+17.12	json-indexing			4	jsonb operators	cargo-terms manifest-gin json	cargo-terms	guided	Compare index support for existence and containment
+17.12	json-keys-elements			4	JSON input syntax	json	json	guided	Show which duplicate key survives conversion and how to reject duplicates
+17.12	json-doc-design			4	keys and child relations	json	json	guided	Explain the update and validation costs of storing all lines in one row
+17.12	functions-json-processing			4	JSONB extraction and arrays	json	json	guided	Patch one line while preserving numeric types and sibling fields
+17.12	functions-sqljson-path			4	array access and predicates	json	json	guided	Filter SKU and quantity on the same item and verify IDs against relational rows
 17.12	pgtrgm-funcs-ops			4	word similarity	search	search	guided	Explain a false positive and compare word and whole-string similarity
 17.12	pgtrgm-index			4	GIN operator classes	search	search	guided	Verify the trigram index condition and measure bytes on a new corpus
 17.12	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges
@@ -609,14 +613,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-posix-regexp			3	text matching	slug-cleanup scan-tokens	slug-cleanup	guided	Check repeated matches and no-match behavior
 18.7	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage functions	berth-gaps	guided	Reconcile disconnected differences with multiranges
 18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Retest on 18.7 — Verify sequence state after aborted and replayed writes
-18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
+18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest json	json-manifest	guided	Preserve parent data when expanding missing children
 18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
 18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions locale	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
 18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 18.7	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
 18.7	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback functions	market-streaks	guided	Explain peer effects on distribution and ranking
-18.7	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags	catalogue-search	guided	Compare containment and existence for nested keys
+18.7	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags json	catalogue-search	guided	Compare containment and existence for nested keys
 18.7	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
 18.7	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
 18.7	queries-group			3	group keys and aggregate functions	reconcile-lines repeat-buyers district-diversity equal-instalments buyer-floor weighted-basket port-course-leader	reconcile-lines	guided	Compare pre-group filters with HAVING on duplicated facts
@@ -835,7 +839,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	indexes-type-gist			4	distance operators	crane-distance dock-nearest indexes	crane-distance	guided	Retest on 18.7 — Verify nearest candidates and ties against exhaustive ordering
 18.7	indexes-types-brin			4	heap locality	sorted-log archive-brin indexes	sorted-log	guided	Measure rechecks after disrupting physical order
 18.7	indexes-types-hash			4	equality operators	digest-probe digest-equality indexes	digest-probe	guided	Measure equality lookups and demonstrate range limitations
-18.7	json-indexing			4	jsonb operators	cargo-terms manifest-gin	cargo-terms	guided	Compare index support for existence and containment
+18.7	json-indexing			4	jsonb operators	cargo-terms manifest-gin json	cargo-terms	guided	Compare index support for existence and containment
+18.7	json-keys-elements			4	JSON input syntax	json	json	guided	Show which duplicate key survives conversion and how to reject duplicates
+18.7	json-doc-design			4	keys and child relations	json	json	guided	Explain the update and validation costs of storing all lines in one row
+18.7	functions-json-processing			4	JSONB extraction and arrays	json	json	guided	Patch one line while preserving numeric types and sibling fields
+18.7	functions-sqljson-path			4	array access and predicates	json	json	guided	Filter SKU and quantity on the same item and verify IDs against relational rows
 18.7	pgtrgm-funcs-ops			4	word similarity	search	search	guided	Explain a false positive and compare word and whole-string similarity
 18.7	pgtrgm-index			4	GIN operator classes	search	search	guided	Verify the trigram index condition and measure bytes on a new corpus
 18.7	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges

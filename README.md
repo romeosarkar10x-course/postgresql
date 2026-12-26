@@ -56,6 +56,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   update.
 - **Multilingual search.** [Find a dispatch notice](fieldwork/search.md) in English or Spanish. Rank and highlight
   phrases, then compare typo precision and index sizes with pg_trgm.
+- **JSON storage.** [Correct a shipment](fieldwork/json.md) and compare JSON_TABLE with relational line items. Check
+  missing and null notes, validate incoming arrays and compare two GIN strategies for the same queries.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

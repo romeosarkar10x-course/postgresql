@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 578 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 579 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -128,8 +128,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       stemming, stop words, phrases, ranking, highlighting and updates against a labeled corpus. Compare pg_trgm typo
       matching, precision and index size. The [search lab](fieldwork/search.md) and [checks](tests/search.sh) verify
       English and Spanish results before and after corrections in 24 scenarios across PostgreSQL 17.12 and 18.7.
-- [ ] Compare JSON, JSONB, SQL/JSON paths, JSON_TABLE and relational storage. Test missing keys versus JSON null,
-      containment, updates, validation and competing GIN strategies with equivalent queries.
+- [x] Compare JSON, JSONB, SQL/JSON paths, JSON_TABLE and relational storage. Test missing keys versus JSON null,
+      containment, updates, validation and competing GIN strategies with equivalent queries. The
+      [shipment lab](fieldwork/json.md) and [checks](tests/json.sh) verify line reports and both indexed predicates
+      against relational rows before and after corrections in 24 scenarios across PostgreSQL 17.12 and 18.7.
 
 ## 5. Transactions and server-side code
 
