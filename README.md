@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Managed recovery.** [Respond to a simulated RDS failover](fieldwork/managed.md). Compare checkout receipts with a
+  live export and decide when to reconnect, replay or escalate.
 - **Upgrade rehearsal.** [Patch a restored copy and upgrade to 18](fieldwork/patch.md). Compare plans, generated totals
   and driver errors, then reject a failed write and return to the backup.
 - **Live server moves.** [Compare four cutover methods](fieldwork/cutover.md) under checkout traffic. Measure lag and

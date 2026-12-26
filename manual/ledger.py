@@ -196,6 +196,8 @@ def inventory(folder, version):
 
 def fingerprint(version, entry, review, course_rows, root):
     files = {row[field] for row in course_rows for field in ("runner", "check_source")}
+    if "fieldwork/managed.sh" in files:
+        files.update(("fieldwork/managed.md", "fieldwork/cluster.sh", "fieldwork/single.sh", "tests/managed.sh"))
     if "fieldwork/patch.sh" in files:
         files.update(("fieldwork/patch.cjs", "fieldwork/patch.sha256", "fieldwork/compare.Dockerfile",
                       "fieldwork/single.sh", "tests/patch.sh"))

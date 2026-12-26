@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 53 of 71 engineering tasks complete, 18 remaining, 611 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 54 of 71 engineering tasks complete, 17 remaining, 612 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with moves and upgrades
+## Continue with extensions and specialized workloads
 
-1. Finish [§11](TODO.md#11-move-and-upgrade-a-live-database) by mapping the runbooks to a managed service. Identify
-   restrictions, responsibilities and escalation points. Simulate an incident with backup export, monitoring and a
-   recovery decision.
+1. Start [§12](TODO.md#12-explore-extensions-and-specialized-workloads) by inventorying bundled modules and programs in
+   appendices F and G. Cover installation or build, permissions, use, failure and removal. Classify external projects
+   separately by supported version.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [managed incident](fieldwork/managed.md) finishes §11. With both images cached, run `sh tests/managed.sh`. Check a
+live export and session loss in an offline RDS simulation. Verify reconnect, authorized replay and escalation when
+replay is withheld on both pins.
 
 The [upgrade rehearsal](fieldwork/patch.md) continues §11. With the cached 17.11 package, both images and Node, run
 `sh tests/patch.sh`. Compare a minor restart and a 17 → 18 copy upgrade on restored clusters. Verify plan and driver

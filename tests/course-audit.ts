@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    managed: [
+        "Decide whether to reopen checkout after a simulated Amazon RDS failover",
+        "Restricted export, live transaction monitoring, receipt comparison, stale restore and authorized or withheld replay on both pins (tests/managed.sh)",
+    ],
     patch: [
         "Patch a restored cluster and gate a major upgrade on a driver canary",
         "17.11 to 17.12 restart and 17.12 to 18.7 pg_upgrade, release checks, removed monitoring column, generated totals, plans, driver SQLSTATE and fallback after a denied reservation (tests/patch.sh)",

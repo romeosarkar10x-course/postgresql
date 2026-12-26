@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 611 [course objectives](../audit/course.tsv) to 637 core entries on 17.12 and 639
+The [mappings](reviews.tsv) link all 612 [course objectives](../audit/course.tsv) to 637 core entries on 17.12 and 639
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -195,6 +195,9 @@ globals from explained to guided. Capture a base, archive completed segments, ve
 clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies the primary archive recovery exercise for
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
+
+The [managed incident](../fieldwork/managed.md) links pg_dump, pg_restore and pg_stat_activity on both releases. Compare
+a live export with receipts before choosing whether to reconnect or recover.
 
 The [patch lab](../fieldwork/patch.md) adds the minor migration warnings and memory context view on each release, plus
 the major migration notes on 18.7. Test generated totals, compare client errors and prove fallback after a denied write.

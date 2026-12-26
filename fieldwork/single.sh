@@ -56,6 +56,12 @@ case "$script" in
         answer=$3
         set -- "$1" "$2"
         ;;
+    managed)
+        [ "$#" = 2 ] || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in reconnect | loss | gap) ;; *) exit 2 ;; esac
+        ;;
     portability)
         [ "$#" = 2 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")

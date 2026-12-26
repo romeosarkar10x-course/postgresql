@@ -425,7 +425,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 17.12	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
 17.12	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
-17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes stream	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
+17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes stream managed	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 17.12	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	guided	Detect resets and stale samples before deriving rates
 17.12	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 17.12	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
@@ -461,7 +461,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence patroni	fence	guided	Fence the former writer and reconcile acknowledged requests
-17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
+17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities managed	utilities	guided	Verify source selection and compatibility with the migration target
 17.12	release-17-12-migration			11	server versions and catalog queries	patch	patch	guided	Assess index repairs and the need for a fresh full backup
 17.12	view-pg-backend-memory-contexts			11	server versions and catalog queries	patch	patch	guided	Select the supported hierarchy field and reject a stale probe
 17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover patch	upgrade	guided	Reject a failed canary and demonstrate fallback
@@ -507,7 +507,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-pg-isready			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe pg_isready invocation and diagnose a new failure
 17.12	app-pgreceivewal			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_receivewal invocation and diagnose a new failure
 17.12	app-pgrecvlogical			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_recvlogical invocation and diagnose a new failure
-17.12	app-pgrestore			11	plain SQL and archive formats	utilities	utilities	guided	Choose and justify a safe pg_restore invocation and diagnose a new failure
+17.12	app-pgrestore			11	plain SQL and archive formats	utilities managed	utilities	guided	Choose and justify a safe pg_restore invocation and diagnose a new failure
 17.12	app-pgverifybackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_verifybackup invocation and diagnose a new failure
 17.12	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
 17.12	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
@@ -950,7 +950,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 18.7	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
 18.7	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
-18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes stream	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
+18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes stream managed	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 18.7	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	missing	Verify on 18.7 — Detect resets and stale samples before deriving rates
 18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
@@ -986,8 +986,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
 18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence patroni	fence	guided	Fence the former writer and reconcile acknowledged requests
-18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
-18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
+18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities managed	migrate-shop	guided	Verify source selection and compatibility with the target
+18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities managed	migrate-shop	guided	Verify selective restore dependencies and ownership
 18.7	pgupgrade			11	cluster backups	compare utilities	compare	guided	Demonstrate extension compatibility and rollback
 18.7	release-18-7-migration			11	server versions and catalog queries	patch	patch	guided	Assess index repairs and the need for a fresh full backup
 18.7	view-pg-backend-memory-contexts			11	server versions and catalog queries	patch	patch	guided	Select the supported hierarchy field and reject a stale probe
