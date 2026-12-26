@@ -530,6 +530,9 @@ index-only heap fetches through pruning and freezing.
 In the [B-tree lab](btree.md), follow leaf splits at two fillfactors. Compare duplicate keys with deduplication on and
 off, expand posting lists and check the trees with amcheck.
 
+In the [stock lab](wal.md), evict a clean buffer, compare first and subsequent WAL images and check which rows survive a
+controlled server crash.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 

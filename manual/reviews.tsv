@@ -430,8 +430,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 17.12	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
 17.12	storage-toast			6	variable-length types	toast-map storage	toast-map	guided	Link overflow relations to their owning heap
-17.12	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
-17.12	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
+17.12	wal-configuration			6	WAL statistics	checkpoint-pressure wal	wal	guided	Reconcile the checkpoint redo pointer with first-write images and recovery
+17.12	wal-intro			6	transactions and LSNs	last-commit wal	last-commit	guided	Separate WAL advancement from committed visibility
 17.12	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions	partitions	guided	Compare constant predicates with pruning at execution time
 17.12	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
 17.12	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Verify corrected estimates for common combinations
@@ -490,7 +490,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	pgtestfsync			6	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_fsync invocation and diagnose a new failure
 17.12	pgtesttiming			7	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_timing invocation and diagnose a new failure
 17.12	pgupgrade			11	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_upgrade invocation and diagnose a new failure
-17.12	pgwaldump			6	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
+17.12	pgwaldump			6	WAL segments, summaries and backup manifests	utilities wal	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
 17.12	app-pgwalsummary			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_walsummary invocation and diagnose a new failure
 17.12	app-postgres			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe postgres invocation and diagnose a new failure
 18.7	config-setting-configuration-file			2	cluster initialization and file paths	settings	settings	guided	Trace includes and overrides through a rejected change
@@ -925,8 +925,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
 18.7	storage-toast			6	variable-length types	toast-map storage	toast-map	guided	Link overflow relations to their owning heap
-18.7	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
-18.7	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
+18.7	wal-configuration			6	WAL statistics	checkpoint-pressure wal	wal	guided	Reconcile the checkpoint redo pointer with first-write images and recovery
+18.7	wal-intro			6	transactions and LSNs	last-commit wal	last-commit	guided	Separate WAL advancement from committed visibility
 18.7	ddl-partition-pruning			7	range partitions and EXPLAIN	prune-months partitions	partitions	guided	Compare constant predicates with pruning at execution time
 18.7	how-parallel-query-works			7	Gather plans	parallel-shortfall	parallel-shortfall	explained	Explain worker scarcity and leader participation
 18.7	planner-stats-extended-mcv-lists			7	CREATE STATISTICS	joint-frequencies district-skew	joint-frequencies	guided	Retest on 18.7 — Verify corrected estimates for common combinations
@@ -985,7 +985,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-pgrewind			10	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_rewind invocation and diagnose a new failure
 18.7	pgtestfsync			6	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_fsync invocation and diagnose a new failure
 18.7	pgtesttiming			7	elapsed time and temporary storage	utilities	utilities	guided	Choose and justify a safe pg_test_timing invocation and diagnose a new failure
-18.7	pgwaldump			6	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
+18.7	pgwaldump			6	WAL segments, summaries and backup manifests	utilities wal	utilities	guided	Choose and justify a safe pg_waldump invocation and diagnose a new failure
 18.7	app-pgwalsummary			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_walsummary invocation and diagnose a new failure
 18.7	app-postgres			2	data directories and Unix sockets	utilities	utilities	guided	Choose and justify a safe postgres invocation and diagnose a new failure
 17.12	install-procedure-make			2	shell commands and release checksums	source-build	source-build	guided	Build the requested release and prove the running binary came from the archive
@@ -1132,3 +1132,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	btree-deduplication			6	duplicate keys	btree	btree	guided	Reconcile posting lists and single TIDs with the queue manifest
 18.7	pageinspect-b-tree-funcs			6	heap tuple locations	btree	btree	guided	Read leaf statistics and posting lists before and after churn
 18.7	amcheck-functions			6	index structure	btree	btree	guided	Check parent links, root descent and heap coverage on an idle copy
+17.12	pgbuffercache-pg-buffercache			6	relation files	wal	wal	guided	Track the stock buffer and dirty flag through a checkpoint and later writes
+17.12	pgbuffercache-pg-buffercache-evict			6	shared buffers	wal	wal	guided	Evict a clean buffer and contrast reload reads with repeat hits
+17.12	pgwalinspect-funcs			6	WAL positions	wal	wal	guided	Compare record and image bytes against pg_waldump over both update ranges
+18.7	pgbuffercache-pg-buffercache			6	relation files	wal	wal	guided	Track the stock buffer and dirty flag through a checkpoint and later writes
+18.7	pgbuffercache-pg-buffercache-evict			6	shared buffers	wal	wal	guided	Evict a clean buffer and contrast reload reads with repeat hits
+18.7	pgwalinspect-funcs			6	WAL positions	wal	wal	guided	Compare record and image bytes against pg_waldump over both update ranges

@@ -74,6 +74,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   compare visibility bits with index-only heap fetches before and after vacuum.
 - **B-tree pages.** [Trace ticket index splits](fieldwork/btree.md) at two fillfactors and unpack duplicate queue keys
   into heap locations before and after churn.
+- **Crash recovery.** [Track a stock count](fieldwork/wal.md) through buffer eviction and two deliveries. Compare WAL
+  images and recover committed stock after an immediate stop.
 - **Server processes.** [Follow a live query](fieldwork/executor.md#follow-a-live-query) through view expansion and
   parallel execution. Match workers, maintenance processes and waits to Linux PIDs and server logs.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for

@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 588)
+        self.assertEqual(len(courses), 589)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -71,6 +71,14 @@ class ReleaseTest(unittest.TestCase):
                       and "isolation" in r["existing"].split() and r["status"] in ("guided", "passed")}
             self.assertEqual(mapped, {"transaction-iso", "xact-read-committed", "xact-repeatable-read",
                                       "xact-serializable", "mvcc-serialization-failure-handling"}, version)
+
+    def test_wal(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "6"
+                      and "wal" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, {"pgbuffercache-pg-buffercache", "pgbuffercache-pg-buffercache-evict",
+                                      "wal-intro", "wal-configuration", "pgwaldump", "pgwalinspect-funcs"}, version)
 
     def test_btree(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
@@ -372,7 +380,8 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 168)
+        self.assertEqual(len(primary), 167)
+        self.assertEqual(reviewed["wal-configuration"]["exercise"], "wal")
         self.assertEqual(reviewed["trigger-definition"]["exercise"], "triggers")
         self.assertEqual(reviewed["locking-deadlocks"]["exercise"], "locks")
         for key in ("sql-commit", "sql-release-savepoint", "sql-listen"):

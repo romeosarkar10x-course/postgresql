@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 28 of 71 engineering tasks complete, 43 remaining, 588 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 29 of 71 engineering tasks complete, 42 remaining, 589 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with buffers, WAL and recovery
+## Continue with load testing
 
-1. Start the fifth [§6](TODO.md#6-observe-storage-processes-and-durability) task. Use pg_buffercache to track dirty
-   buffers and eviction separately from OS reads. Observe checkpoints, compare WAL records and full-page images for
-   first and subsequent writes with pg_waldump and pg_walinspect over recorded LSN ranges, then verify crash recovery.
+1. Start the first [§7](TODO.md#7-diagnose-performance-under-load) task. Generate millions of skewed rows and
+   reproducible read, write and mixed pgbench scripts. Sweep 5 to 200 clients with cold and warm runs. Use transaction
+   logs for latency percentiles and report throughput, errors, retries and saturation.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [stock lab](fieldwork/wal.md) finishes §6. Run `sh tests/wal.sh` with both images cached. All 18 scenarios passed
+across PostgreSQL 17.12 and 18.7. Track buffer eviction, checkpoint positions and first-write images, then verify
+committed and pending rows after crash replay. All 41 manual tests passed.
 
 The [ticket index lab](fieldwork/btree.md) continues §6. Run `sh tests/btree.sh` with both images cached. All 18
 scenarios passed across PostgreSQL 17.12 and 18.7. Compare leaf splits at two fillfactors, expand posting lists and
