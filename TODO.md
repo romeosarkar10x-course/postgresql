@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 621 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 622 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -324,9 +324,10 @@ section 10.
 
 ## 14. Run the Incident Room
 
-- [ ] Author 20–30 blind incidents drawn from the preceding systems. Include slow queries, blocked deploys, stale reads,
+- [x] Author 20–30 blind incidents drawn from the preceding systems. Include slow queries, blocked deploys, stale reads,
       duplicate jobs, failed restores, disk pressure, access failures and compound faults. Randomize data, timing and
-      symptoms with replayable seeds. Give learners only a service brief, dashboards, logs and permitted tools.
+      symptoms with replayable seeds. Give learners only a service brief, dashboards, logs and permitted tools. See the
+      [Incident Room](fieldwork/incidents.md).
 - [ ] Validate each seed with a known repair, a tempting incomplete fix and a clean control. Grade resulting state,
       durable writes, availability, latency, permissions and recovery budgets from independent probes. Reject data loss
       masked by a healthy endpoint. Preserve timelines and replay failures before revealing the diagnosis.

@@ -1,14 +1,14 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
 
 17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
-621 distinct course objectives linked to 786 core entries
+622 distinct course objectives linked to 787 core entries
 18765 rows including 1537 forms and 2517 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14711          13925          11         775           0
+total                       0/14711          13924          11         776           0
 front                       0/14                13           0           1           0
 tutorial                    0/26                25           0           1           0
 sql                         0/2447            2253           3         191           0
-admin                       0/864              775           5          84           0
+admin                       0/864              774           5          85           0
 client-interfaces           0/741              722           0          19           0
 server-programming          0/669              616           2          51           0
 reference                   0/4636            4398           1         237           0
@@ -20,7 +20,7 @@ back                        0/5                  5           0           0      
 #3                          0/8511            8172           2         337           0
 #4                          0/133               99           1          33           0
 #5                          0/254              195           3          56           0
-#6                          0/211              169           1          41           0
+#6                          0/210              168           1          41           0
 #7                          0/194              170           0          24           0
 #8                          0/707              681           0          26           0
 #9                          0/353              323           0          30           0
@@ -28,18 +28,18 @@ back                        0/5                  5           0           0      
 #11                         0/326              317           0           9           0
 #12                         0/2036            1924           0         112           0
 #13                         0/573              533           0          40           0
-#14                         0/0                  0           0           0           0
+#14                         0/1                  0           0           1           0
 #15                         0/0                  0           0           0           0
 
 18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
-621 distinct course objectives linked to 793 core entries
+622 distinct course objectives linked to 794 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14975          14186          12         777           0
+total                       0/14975          14185          12         778           0
 front                       0/14                13           0           1           0
 tutorial                    0/26                25           0           1           0
 sql                         0/2472            2279           3         190           0
-admin                       0/906              818           6          82           0
+admin                       0/906              817           6          83           0
 client-interfaces           0/750              731           0          19           0
 server-programming          0/694              640           2          52           0
 reference                   0/4699            4461           1         237           0
@@ -51,7 +51,7 @@ back                        0/5                  5           0           0      
 #3                          0/8614            8275           2         337           0
 #4                          0/133              100           1          32           0
 #5                          0/260              201           3          56           0
-#6                          0/214              173           1          40           0
+#6                          0/213              172           1          40           0
 #7                          0/194              170           0          24           0
 #8                          0/718              692           0          26           0
 #9                          0/359              330           0          29           0
@@ -59,7 +59,7 @@ back                        0/5                  5           0           0      
 #11                         0/342              332           0          10           0
 #12                         0/2087            1971           0         116           0
 #13                         0/592              552           0          40           0
-#14                         0/0                  0           0           0           0
+#14                         0/1                  0           0           1           0
 #15                         0/0                  0           0           0           0
 
 17.12 lacks module/pg_overexplain (see 18.7 pgoverexplain.html) — Absent from the 17.12 supplied modules inventory

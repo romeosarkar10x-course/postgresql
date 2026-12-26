@@ -82,6 +82,7 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Incident Room.** [Take a Dispatch shift](fieldwork/incidents.md) and investigate a blind page on either release.
 - **Upstream review.** [Repair a synthetic pg_config regression](fieldwork/upstream.md) and review a portable test,
   documentation patch and rendered links on both releases.
 - **Backend internals.** [Trace integer equality](fieldwork/internals.md) from catalog initialization to a GDB

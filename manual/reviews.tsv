@@ -1530,6 +1530,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	archive-module-archive			13	PGXS, WAL and server processes	modules	modules	guided	Compare a retried segment with the original WAL and explain the limits of this copy
 18.7	archive-module-shutdown			13	PGXS, WAL and server processes	modules	modules	guided	Identify archiver shutdown after a successful retry
 18.7	oauth-validator-callback-validate			13	PGXS, WAL and server processes	modules	modules	guided	Distinguish validator completion from authorization for two synthetic identities
+17.12	monitoring-stats-views			14	transactions and service roles	incidents	incidents	guided	Compare live session states and waits before and after intervention using fresh snapshots
 17.12	bug-reporting-what-to-report			13	C builds, Git and private clusters	upstream	upstream	guided	Reduce a client failure to reproducible commands and report the platform and control
 17.12	sourcerepo			13	C builds, Git and private clusters	upstream	upstream	guided	Distinguish a release snapshot from repository history and replay a review diff
 17.12	source-format			13	C builds, Git and private clusters	upstream	upstream	guided	Match the neighboring C initializer and check patch whitespace
@@ -1554,6 +1555,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	tableam			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match heap slot callbacks to visible candidates and end of scan
 17.12	index-functions			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Explain the GiST tuple identifier callback and compare the result with the ordinary index
 17.12	custom-rmgr			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match a flushed marker to the redo LSN and explain why an earlier marker is absent
+18.7	monitoring-stats-views			14	transactions and service roles	incidents	incidents	guided	Compare live session states and waits before and after intervention using fresh snapshots
 18.7	bug-reporting-what-to-report			13	C builds, Git and private clusters	upstream	upstream	guided	Reduce a client failure to reproducible commands and report the platform and control
 18.7	sourcerepo			13	C builds, Git and private clusters	upstream	upstream	guided	Distinguish a release snapshot from repository history and replay a review diff
 18.7	source-format			13	C builds, Git and private clusters	upstream	upstream	guided	Match the neighboring C initializer and check patch whitespace

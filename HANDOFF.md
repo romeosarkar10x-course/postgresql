@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 63 of 71 engineering tasks complete, 8 remaining, 621 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 64 of 71 engineering tasks complete, 7 remaining, 622 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Run the Incident Room
 
-1. Start [§14](TODO.md#14-run-the-incident-room) with 20–30 blind incidents. Randomize symptoms, data and timing with
-   replayable seeds and expose only the service brief, dashboards, logs and permitted tools.
+1. Continue [§14](TODO.md#14-run-the-incident-room) with known repairs, incomplete fixes and clean controls. Add
+   independent probes, preserve timelines and replay failures before revealing diagnoses.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,9 @@ development is complete.
    OAuth provider fixture.
 
 ## Last verified work
+
+The [Incident Room](fieldwork/incidents.md) starts §14. With both images cached run `sh tests/incidents.sh`. Both pins
+exposed the expected symptoms across twenty incidents and replayed the same shift with a SQL file.
 
 The [upstream review](fieldwork/upstream.md) finishes §13. With debug builds, gettext, DocBook tools and both source
 archives, run `sh tests/upstream.sh ARCHIVE_DIRECTORY`. Both pins caught the synthetic pg_config regression and passed

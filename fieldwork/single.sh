@@ -70,6 +70,14 @@ case "$script" in
         image=$(sh manual/postgres-image.sh "$release")
         if [ "$release" = 18.7 ]; then volume=/var/lib/postgresql; fi
         ;;
+    incidents)
+        [ "$#" = 2 ] || { [ "$#" = 3 ] && [ -f "$3" ]; } || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in '' | 0* | *[!0-9]* | ???????*) exit 2 ;; esac
+        answer=${3:-/dev/null}
+        set -- "$1" "$2"
+        ;;
     managed)
         [ "$#" = 2 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")
@@ -292,7 +300,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | slots | quota | patroni | integrity | pitr | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | cdc | fence | quorum | maintenance | incremental | reference | authentication | psql)
+    incidents | programs/check | projects/assess | initialize | slots | quota | patroni | integrity | pitr | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | cdc | fence | quorum | maintenance | incremental | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
