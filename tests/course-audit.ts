@@ -127,6 +127,10 @@ const terminal = {
         "Predict SQL results and errors and report the largest load per dock",
         "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
+    portability: [
+        "Port the latest shipment report to SQLite and classify keyword, syntax, behavior and limit differences",
+        "Compare ordered rows before and after inserts on two fixtures with both PostgreSQL releases, four minimal probes, alternative and rejected queries and cleanup (tests/portability.sh)",
+    ],
     schema: [
         "Rebuild a manifest as owner and column reader and explain metadata visibility",
         "Two logins, exact information schema and catalog reports, reconstructed columns and constraints, local foreign key and rejected submissions on both releases (tests/schema.sh)",
@@ -243,11 +247,13 @@ export function inventory() {
             id,
             "terminal",
             goal,
-            id === "source-build"
-                ? "fieldwork/build-source.sh"
-                : ["benchmark", "recovery"].includes(id)
-                  ? "compose.yaml"
-                  : "fieldwork/run.sh",
+            id === "portability"
+                ? "fieldwork/portability.py"
+                : id === "source-build"
+                  ? "fieldwork/build-source.sh"
+                  : ["benchmark", "recovery"].includes(id)
+                    ? "compose.yaml"
+                    : "fieldwork/run.sh",
             "fieldwork/" + (id === "programs" ? "programs/check" : id) + ".sh",
             check,
             "scripted",

@@ -1,0 +1,6 @@
+CREATE TABLE shipment(id integer PRIMARY KEY, dock text NOT NULL, shipped text NOT NULL);
+CREATE TABLE charge(shipment_id integer REFERENCES shipment, cents integer NOT NULL);
+INSERT INTO shipment VALUES
+    (1,'A','2026-01-02'), (2,'A','2026-01-02'), (3,'B','2025-12-31'),
+    (4,'A','2026-01-03'), (5,'C','2026-01-04');
+INSERT INTO charge VALUES (1,90), (2,30), (2,30), (2,-5), (4,80);

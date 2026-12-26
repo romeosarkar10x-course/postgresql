@@ -196,7 +196,7 @@ def inventory(folder, version):
 
 def fingerprint(version, entry, review, course_rows, root):
     files = {row[field] for row in course_rows for field in ("runner", "check_source")}
-    for lab in ("reference", "types", "functions", "locale"):
+    for lab in ("reference", "types", "functions", "locale", "portability"):
         if f"fieldwork/{lab}.sh" in files:
             files.update(str(p.relative_to(root)) for p in (root / "fieldwork" / lab).glob("*.case"))
     hashes = {name: sha256(local(root, name).read_bytes()).hexdigest() for name in files}

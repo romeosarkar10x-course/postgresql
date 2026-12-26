@@ -11,6 +11,12 @@ case "$script" in
     availability | connections | corruption | monitoring | rollout | operations | contention | backfill | rescue | benchmark | recovery)
         set --
         ;;
+    portability)
+        [ "$#" = 2 ] || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in harbour | depot) ;; *) exit 2 ;; esac
+        ;;
     utilities)
         [ "$#" = 2 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")
@@ -114,6 +120,9 @@ trap 'exit 129' HUP
 
 set -- "$image" timeout -k 3 "$limit" "$shell" "/fieldwork/$script.sh" "$@"
 case "$script" in
+    portability)
+        set -- --mount "type=bind,src=$PWD/fieldwork/portability,dst=/fieldwork/portability,readonly" "$@"
+        ;;
     utilities)
         set -- --mount "type=bind,src=$ecpg,dst=/fieldwork/ecpg,readonly" "$@"
         ;;

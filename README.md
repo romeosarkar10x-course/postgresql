@@ -49,6 +49,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   unique index after a collation change. Resolve repeated and skipped local times across daylight-saving changes.
 - **Schema reconstruction.** [Rebuild a shipping manifest](fieldwork/schema.md) as the owner and a column reader.
   Explain why their reports differ and verify the new foreign key.
+- **SQL portability.** [Port a dispatch report to SQLite](fieldwork/portability.md) and compare results with both
+  PostgreSQL releases before and after new shipments arrive. Requires Python 3.11+ with SQLite 3.31+.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

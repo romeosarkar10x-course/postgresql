@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 575 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 576 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -111,10 +111,11 @@ They describe planned coverage. Measure actual coverage at the level of individu
       zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change. The
       [locale lab](fieldwork/locale.md) and [checks](tests/locale.sh) verify both releases, including session rendering,
       explicit offsets and round trips through repeated and skipped local times.
-- [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. The
+- [x] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. The
       [manifest lab](fieldwork/schema.md) and [checks](tests/schema.sh) verify both roles on both pins. Port a
       representative workload to a second SQL engine and classify keyword, syntax, behavior and limit differences
-      against appendices A–D and K. Keep minimal failing examples.
+      against appendices A–D and K. Keep minimal failing examples. The [SQLite port](fieldwork/portability.md) and
+      [checks](tests/portability.sh) compare two dispatch reports on both pins and reproduce all four differences.
 
 ## 4. Search and access paths
 

@@ -996,3 +996,13 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	infoschema-columns			3	column privileges	schema	schema	guided	Compare visible fields with live attributes and preserve ordinal gaps
 18.7	infoschema-table-constraints			3	ownership and SELECT	schema	schema	guided	Explain why a visible table has no reported constraints for the reader
 18.7	catalog-pg-namespace			3	relation OIDs and schema names	schema	schema	guided	Separate the original relations from the reconstructed copies by namespace
+17.12	errcodes-appendix			3	psql error diagnostics	portability	portability	guided	Decode 42601 and 42701 and distinguish SQLite diagnostics
+17.12	datetime-input-rules			3	DateStyle and date casts	portability	portability	guided	Predict slash date interpretation and explain a NULL comparison in SQLite
+17.12	sql-keywords-appendix			3	quoted identifiers	portability	portability	guided	Explain the reserved status of ANALYSE and repair the table name
+17.12	features-sql-standard			3	DISTINCT ON and window ordering	portability	portability	guided	Use elementary OLAP operations to preserve ties and check behavior on SQLite
+17.12	limits			3	identifier names and byte lengths	portability	portability	guided	Predict a collision after truncation and repair both names
+18.7	errcodes-appendix			3	psql error diagnostics	portability	portability	guided	Decode 42601 and 42701 and distinguish SQLite diagnostics
+18.7	datetime-input-rules			3	DateStyle and date casts	portability	portability	guided	Predict slash date interpretation and explain a NULL comparison in SQLite
+18.7	sql-keywords-appendix			3	quoted identifiers	portability	portability	guided	Explain the reserved status of ANALYSE and repair the table name
+18.7	features-sql-standard			3	DISTINCT ON and window ordering	portability	portability	guided	Use elementary OLAP operations to preserve ties and check behavior on SQLite
+18.7	limits			3	identifier names and byte lengths	portability	portability	guided	Predict a collision after truncation and repair both names

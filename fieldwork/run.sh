@@ -2,6 +2,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
+    portability)
+        shift
+        exec python3 -I fieldwork/portability.py "$@"
+        ;;
     backups) exec sh fieldwork/backups.sh ;;
     move | transfer | upgrade | logical | physical)
         limit=${DRILL_TIMEOUT:-90}

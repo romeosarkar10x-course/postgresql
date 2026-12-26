@@ -1,0 +1,2 @@
+INSERT INTO shipment VALUES (9,'A','2026-01-02'), (10,'C','2026-01-01');
+INSERT INTO charge VALUES (9,18), (9,-6);

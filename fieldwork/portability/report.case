@@ -1,0 +1,8 @@
+WITH latest AS (
+    SELECT DISTINCT ON (dock) dock, id FROM shipment
+    WHERE shipped::date <= DATE '2026-01-02'
+    ORDER BY dock, shipped DESC, id DESC
+)
+SELECT dock, id, coalesce(sum(cents),0)
+FROM latest LEFT JOIN charge ON shipment_id=id
+GROUP BY dock, id ORDER BY dock;

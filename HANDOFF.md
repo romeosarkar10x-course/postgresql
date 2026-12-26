@@ -1,13 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 15 of 71 engineering tasks complete, 56 remaining, 575 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 16 of 71 engineering tasks complete, 55 remaining, 576 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with SQL portability
+## Continue with index access methods
 
-1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) by porting a representative workload to a
-   second SQL engine and classifying differences against appendices A–D and K. Save minimal failing examples.
+1. Start [§4](TODO.md#4-search-and-access-paths) by comparing B-tree, hash, GiST, SP-GiST, GIN and BRIN. Cover operator
+   classes, column order, expressions, partial predicates, INCLUDE, uniqueness and index-only visibility. Verify results
+   against scans and measure space and write costs.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,9 +18,12 @@ development is complete.
 
 ## Last verified work
 
+The [SQLite port](fieldwork/portability.md) completes §3. Run `sh tests/portability.sh` with both images cached, Python
+3.11+ and SQLite 3.31+. The checks compare ordered dispatch reports across two fixtures, reproduce four differences,
+accept an alternative query and reject wrong reports and a file attachment.
+
 The [manifest lab](fieldwork/schema.md) reconstructs two tables as curator and clerk. Run `sh tests/schema.sh` with both
 images cached. It checks metadata visibility, reconstructed definitions and foreign key behavior across two fixtures.
-The final §3 box stays open for portability.
 
 The [locale lab](fieldwork/locale.md) checks normalization, client bytes, provider order, case folding and versions. Run
 `sh tests/locale.sh` with both images cached. It checks a failed and repaired change from libc C to ICU, the rebuilt
