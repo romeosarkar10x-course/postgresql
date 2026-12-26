@@ -235,10 +235,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
 17.12	sql-altertrigger			3	row triggers	reference	reference	guided	Verify the new name inside a trigger function
 17.12	sql-droptrigger			3	row suppression	reference	reference	guided	Restore inserts and locate the surviving trigger function
-17.12	sql-createeventtrigger			3	DDL command tags	reference	reference	guided	Record only matching DDL events
+17.12	sql-createeventtrigger			3	DDL command tags	reference triggers	reference	guided	Record only matching DDL events
 17.12	sql-altereventtrigger			3	event triggers	reference	reference	guided	Compare logged DDL across disabled and enabled intervals
 17.12	sql-dropeventtrigger			3	event triggers	reference	reference	guided	Check that later DDL leaves the event log unchanged
-17.12	sql-createrule			3	INSERT and NEW	reference	reference	guided	Trace an additional write through a rewrite rule
+17.12	sql-createrule			3	INSERT and NEW	reference triggers	reference	guided	Trace an additional write through a rewrite rule
 17.12	sql-alterrule			3	rewrite rules	reference	reference	guided	Rename an insert rule and verify the redirected row
 17.12	sql-droprule			3	rewrite rules	reference	reference	guided	Recover a suppressed deletion
 17.12	sql-createpolicy			3	table grants and row security	reference	reference	guided	Separate visible rows from allowed inserts
@@ -386,7 +386,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	plpgsql-cursor-returning			5	transactions and refcursor	filtered-portal cursor-lifetime	filtered-portal	guided	Fetch across function return and verify portal lifetime
 17.12	plpgsql-cursor-using-update-delete			5	open cursors	cursor-repricing match-cursor	cursor-repricing	guided	Check current-row updates and exhausted cursors
 17.12	plpgsql-declaration-type			5	PL/pgSQL declarations	anchored-variable	anchored-variable	explained	Check inherited type and constraints separately
-17.12	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs	normalize-crates	guided	Verify trigger return values, NULL changes and rollback
+17.12	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs triggers	normalize-crates	guided	Verify trigger return values, NULL changes and rollback
 17.12	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights routines	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
 17.12	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics routines	claim-token	guided	Rethrow unrelated violations sharing an error code
 17.12	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count routines	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
@@ -398,15 +398,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget locks	local-wait-budget	guided	Recover after a timeout and check session defaults
 17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference routines	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
-17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
+17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference triggers	statement-summary	guided	Reconcile transition tables for multirow statements
 17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
-17.12	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
-17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
+17.12	sql-listen			5	session transactions	listen-start match-events reference triggers	reference	guided	Close the subscription race with an initial snapshot
+17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference triggers	regional-refresh	guided	Check folding, rollback and delivery after commit
 17.12	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
 17.12	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference locks	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
 17.12	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 17.12	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
-17.12	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
+17.12	trigger-definition			5	transaction rollback	audit-rollback triggers	triggers	guided	Trace trigger order, nested writes and deferred receipts across rollback and commit
 17.12	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
 17.12	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Verify own writes and the exact snapshot boundary
 17.12	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
@@ -730,10 +730,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
 18.7	sql-altertrigger			3	row triggers	reference	reference	guided	Verify the new name inside a trigger function
 18.7	sql-droptrigger			3	row suppression	reference	reference	guided	Restore inserts and locate the surviving trigger function
-18.7	sql-createeventtrigger			3	DDL command tags	reference	reference	guided	Record only matching DDL events
+18.7	sql-createeventtrigger			3	DDL command tags	reference triggers	reference	guided	Record only matching DDL events
 18.7	sql-altereventtrigger			3	event triggers	reference	reference	guided	Compare logged DDL across disabled and enabled intervals
 18.7	sql-dropeventtrigger			3	event triggers	reference	reference	guided	Check that later DDL leaves the event log unchanged
-18.7	sql-createrule			3	INSERT and NEW	reference	reference	guided	Trace an additional write through a rewrite rule
+18.7	sql-createrule			3	INSERT and NEW	reference triggers	reference	guided	Trace an additional write through a rewrite rule
 18.7	sql-alterrule			3	rewrite rules	reference	reference	guided	Rename an insert rule and verify the redirected row
 18.7	sql-droprule			3	rewrite rules	reference	reference	guided	Recover a suppressed deletion
 18.7	sql-createpolicy			3	table grants and row security	reference	reference	guided	Separate visible rows from allowed inserts
@@ -881,7 +881,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	plpgsql-cursor-returning			5	transactions and refcursor	filtered-portal cursor-lifetime	filtered-portal	guided	Fetch across function return and verify portal lifetime
 18.7	plpgsql-cursor-using-update-delete			5	open cursors	cursor-repricing match-cursor	cursor-repricing	guided	Check current-row updates and exhausted cursors
 18.7	plpgsql-declaration-type			5	PL/pgSQL declarations	anchored-variable	anchored-variable	explained	Check inherited type and constraints separately
-18.7	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs	normalize-crates	guided	Retest on 18.7 — Verify trigger return values, NULL changes and rollback
+18.7	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs triggers	normalize-crates	guided	Retest on 18.7 — Verify trigger return values, NULL changes and rollback
 18.7	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights routines	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
 18.7	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics routines	claim-token	guided	Rethrow unrelated violations sharing an error code
 18.7	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count routines	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
@@ -893,15 +893,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget locks	local-wait-budget	guided	Recover after a timeout and check session defaults
 18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference routines	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
-18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
+18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference triggers	statement-summary	guided	Reconcile transition tables for multirow statements
 18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
-18.7	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
-18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
+18.7	sql-listen			5	session transactions	listen-start match-events reference triggers	reference	guided	Close the subscription race with an initial snapshot
+18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference triggers	regional-refresh	guided	Check folding, rollback and delivery after commit
 18.7	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
 18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference locks	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
 18.7	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 18.7	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
-18.7	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
+18.7	trigger-definition			5	transaction rollback	audit-rollback triggers	triggers	guided	Trace trigger order, nested writes and deferred receipts across rollback and commit
 18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
 18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
 18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
@@ -1062,3 +1062,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	indexes-unique			4	key equality and predicates	indexes	indexes	guided	Verify uniqueness boundaries with changed payloads and inactive rows
 18.7	indexes-multicolumn			4	composite keys and ordering	indexes	indexes	guided	Compare mixed directions and reversed keys against a sorted scan
 18.7	indexes-unique			4	key equality and predicates	indexes	indexes	guided	Verify uniqueness boundaries with changed payloads and inactive rows
+17.12	rules-update-how			5	INSERT and EXPLAIN	triggers	triggers	guided	Identify both planned inserts from one rule and reconcile input rows
+17.12	rules-triggers			5	rewrite actions and row triggers	triggers	triggers	guided	Explain the difference between requested and normalized units
+17.12	event-trigger-definition			5	transactional DDL	triggers	triggers	guided	Distinguish tentative DDL events from committed records and filter by tag
+17.12	plpgsql-event-trigger			5	PL/pgSQL and command tags	triggers	triggers	guided	Capture table identities at ddl_command_end with an event trigger function
+18.7	rules-update-how			5	INSERT and EXPLAIN	triggers	triggers	guided	Identify both planned inserts from one rule and reconcile input rows
+18.7	rules-triggers			5	rewrite actions and row triggers	triggers	triggers	guided	Explain the difference between requested and normalized units
+18.7	event-trigger-definition			5	transactional DDL	triggers	triggers	guided	Distinguish tentative DDL events from committed records and filter by tag
+18.7	plpgsql-event-trigger			5	PL/pgSQL and command tags	triggers	triggers	guided	Capture table identities at ddl_command_end with an event trigger function

@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    triggers: [
+        "Trace dispatch changes through rewrite rules, row and statement triggers and notifications",
+        "Rewrite plans, trigger order and recursion, transition tables, deferred and DDL records, rollback, client delivery and reconnect on both pins",
+    ],
     routines: [
         "Process a dispatch batch with a procedure and compare SQL functions and anonymous blocks",
         "Caller privileges, snapshot visibility, parallel plans, dynamic cursors, exception diagnostics, transaction boundaries and alternative and rejected routines on both releases (tests/routines.sh)",

@@ -64,6 +64,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   and use a decision log to resolve prepared transactions after restart.
 - **Server routines.** [Close a dispatch batch](fieldwork/routines.md) with a cursor, inspect rejection receipts and
   compare function snapshots, parallel plans and caller privileges.
+- **Dispatch alerts.** [Trace an insert and a bulk update](fieldwork/triggers.md) through rewrite rules and triggers.
+  Reconcile audit records with notifications across rollback, commit and reconnect.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

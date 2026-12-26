@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 22 of 71 engineering tasks complete, 49 remaining, 582 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 23 of 71 engineering tasks complete, 48 remaining, 583 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with rules and triggers
+## Continue with procedural languages
 
-1. Start the fourth [§5](TODO.md#5-transactions-and-server-side-code) task. Trace rewrite rules, row and statement
-   triggers, transition tables, deferred triggers and DDL event triggers. Check ordering, recursion, bulk changes and
-   rollback. Test LISTEN and NOTIFY across commit and disconnect.
+1. Start the fifth [§5](TODO.md#5-transactions-and-server-side-code) task. Implement one transformation in PL/Tcl,
+   PL/Perl and PL/Python on isolated builds. Compare type conversion, errors, permissions and trusted-language
+   boundaries with PL/pgSQL.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,11 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [dispatch alerts lab](fieldwork/triggers.md) continues §5. Run `sh tests/triggers.sh` with both images cached. All
+24 Docker scenarios passed across PostgreSQL 17.12 and 18.7. Check rewrite plans, trigger order, recursion, transition
+tables, deferred and DDL receipts, then trace notifications across commit, rollback and reconnect. All 35 manual tests
+passed.
 
 The [batch routines lab](fieldwork/routines.md) continues §5. Run `sh tests/routines.sh` with both images cached. All 22
 Docker scenarios passed across PostgreSQL 17.12 and 18.7. Check role privileges, compare snapshots and parallel plans
