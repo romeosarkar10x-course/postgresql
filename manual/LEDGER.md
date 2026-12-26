@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 613 [course objectives](../audit/course.tsv) to 745 core entries on 17.12 and 751
+The [mappings](reviews.tsv) link all 614 [course objectives](../audit/course.tsv) to 745 core entries on 17.12 and 751
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -196,6 +196,9 @@ clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies t
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
 
+The [spatial and vector lab](../fieldwork/spatial.md) moves the Appendix H external extensions entry to guided on both
+releases. Verify the delivery radius, then measure HNSW recall against exact neighbors under two resource limits.
+
 The [bundled lab](../fieldwork/bundled.md) maps the Appendix F module headings and catalog entries, including the SPI
 group and its four examples, and both Appendix G programs on each release. It retains the existing hstore comparison and
 explains external extension compatibility separately. The container exercises disabled SELinux detection only.
@@ -287,8 +290,8 @@ external projects in Appendix H still count as manual material. Bundled modules 
 | ------- | ------------------------------------------- | ----------------------------------------------- |
 | 8       | PgBouncer                                   | Compare pooling modes and session state         |
 | 10      | [Patroni and etcd](../fieldwork/patroni.md) | Fence and rejoin a former primary               |
-| 12      | PostGIS                                     | Verify spatial distances and coordinate systems |
-| 12      | pgvector                                    | Compare nearest-neighbor results                |
+| 12      | [PostGIS](../fieldwork/spatial.md)          | Verify spatial distances and coordinate systems |
+| 12      | [pgvector](../fieldwork/spatial.md)         | Compare nearest-neighbor results                |
 
 ## Review an entry
 

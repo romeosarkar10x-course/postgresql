@@ -1382,7 +1382,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	program/oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
 17.12	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
 17.12	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
-17.12	external-extensions			12	server and package versions	bundled	bundled	explained	Check upstream and platform support before staging a third-party package
+17.12	external-extensions			12	server and package versions	bundled spatial	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage
 18.7	amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for amcheck and demonstrate recovery after a failed installation
 18.7	module/amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Prove amcheck is working and remove it without losing unrelated data
 18.7	auth-delay			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for auth_delay and demonstrate recovery after a failed installation
@@ -1494,4 +1494,4 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	program/oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
 18.7	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
 18.7	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
-18.7	external-extensions			12	server and package versions	bundled	bundled	explained	Check upstream and platform support before staging a third-party package
+18.7	external-extensions			12	server and package versions	bundled spatial	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage

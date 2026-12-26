@@ -83,9 +83,10 @@ unchanged. Explain when the row trigger in lo can prevent accumulation in the fi
 
 ## Classify external extensions separately
 
-Appendix H also separates third-party drivers, administration tools and procedural languages from core. For the upcoming
-optional workloads, check the project's server range and the distribution's build for the exact major, architecture and
-operating system. These examples document major-version compatibility only. No external package runs in this lab.
+Appendix H also separates third-party drivers, administration tools and procedural languages from core. For the
+[optional spatial and vector workloads](spatial.md), check the project's server range and the distribution's build for
+the exact major, architecture and operating system. These examples document major-version compatibility only. No
+external package runs in this lab.
 
 | External project | PostgreSQL 17 | PostgreSQL 18 | Evidence                                                                                                                             |
 | ---------------- | ------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |

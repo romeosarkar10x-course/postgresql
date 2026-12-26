@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **PostGIS and pgvector.** [Check the delivery radius and product suggestions](fieldwork/spatial.md). Validate
+  coordinate systems and executed scans, then compare recall, latency and index size with your targets.
 - **Bundled modules and programs.** [Audit the installed tools](fieldwork/bundled.md) on both releases. Test privileges,
   trigger behavior, archive retry and removal, then classify third-party packages by server version.
 - **Managed recovery.** [Respond to a simulated RDS failover](fieldwork/managed.md). Compare checkout receipts with a

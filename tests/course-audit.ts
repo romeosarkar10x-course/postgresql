@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    spatial: [
+        "Validate a PostGIS delivery radius and budget pgvector nearest-neighbor search",
+        "Coordinate transforms, distance units, mixed SRID rejection, executed GiST and HNSW scans, exact recall baseline and rejected recall, latency and storage decisions on both releases (tests/spatial.sh)",
+    ],
     bundled: [
         "Install, exercise and remove the bundled modules and programs for a selected PostgreSQL release",
         "Appendices F and G on both pins, including permissions, failures, SPI triggers, disabled SELinux detection and cleanup (tests/bundled.sh)",
