@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    bundled: [
+        "Install, exercise and remove the bundled modules and programs for a selected PostgreSQL release",
+        "Appendices F and G on both pins, including permissions, failures, SPI triggers, disabled SELinux detection and cleanup (tests/bundled.sh)",
+    ],
     managed: [
         "Decide whether to reopen checkout after a simulated Amazon RDS failover",
         "Restricted export, live transaction monitoring, receipt comparison, stale restore and authorized or withheld replay on both pins (tests/managed.sh)",

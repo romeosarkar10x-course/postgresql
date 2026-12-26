@@ -56,6 +56,11 @@ case "$script" in
         answer=$3
         set -- "$1" "$2"
         ;;
+    bundled)
+        [ "$#" = 1 ] || exit 2
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        ;;
     managed)
         [ "$#" = 2 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")

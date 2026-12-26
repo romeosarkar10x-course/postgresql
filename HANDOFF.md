@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 54 of 71 engineering tasks complete, 17 remaining, 612 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 55 of 71 engineering tasks complete, 16 remaining, 613 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with extensions and specialized workloads
 
-1. Start [§12](TODO.md#12-explore-extensions-and-specialized-workloads) by inventorying bundled modules and programs in
-   appendices F and G. Cover installation or build, permissions, use, failure and removal. Classify external projects
-   separately by supported version.
+1. Continue [§12](TODO.md#12-explore-extensions-and-specialized-workloads) with optional PostGIS and pgvector workloads.
+   Validate coordinate systems, distances and index use. Compare approximate recall against exact results under latency
+   and storage budgets.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [bundled inventory](fieldwork/bundled.md) starts §12. With both images cached, run `sh tests/bundled.sh`. Both
+releases passed installation, permissions, use, failure and removal checks. The container checks disabled SELinux only.
+External extensions have separate version notes and still need workload fixtures.
 
 The [managed incident](fieldwork/managed.md) finishes §11. With both images cached, run `sh tests/managed.sh`. Check a
 live export and session loss in an offline RDS simulation. Verify reconnect, authorized replay and escalation when

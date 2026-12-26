@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 612 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 613 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -292,7 +292,7 @@ section 10.
 
 ## 12. Explore extensions and specialized workloads
 
-- [ ] Inventory all bundled modules and programs in appendices F and G. Give each an installation or build check,
+- [x] Inventory all bundled modules and programs in appendices F and G. Give each an installation or build check,
       permission test, use case, failure and removal exercise. Classify external projects separately by supported
       version.
 - [ ] Add optional PostGIS spatial queries and pgvector nearest-neighbor search. Validate distances, coordinate systems

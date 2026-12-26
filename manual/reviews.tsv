@@ -467,7 +467,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover patch	upgrade	guided	Reject a failed canary and demonstrate fallback
 17.12	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
 17.12	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
-17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
+17.12	module/hstore			12	CREATE EXTENSION	compare bundled	compare	guided	Explain hstore operators and verify restored values
 17.12	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	guided	Record and explain the executor call chain
 17.12	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
 17.12	app-clusterdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe clusterdb invocation and diagnose a new failure
@@ -995,7 +995,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover patch	upgrade	guided	Reject a failed canary and demonstrate fallback
 18.7	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
 18.7	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
-18.7	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
+18.7	module/hstore			12	CREATE EXTENSION	compare bundled	compare	guided	Explain hstore operators and verify restored values
 18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	missing	Verify on 18.7 — Record and explain the executor call chain
 18.7	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
 18.7	app-clusterdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe clusterdb invocation and diagnose a new failure
@@ -1275,3 +1275,223 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-pgrewind/notes			10	shared checkpoint and retained WAL	fence	fence	guided	Choose a full reseed when the target lacks checksums and hint logging
 18.7	backup-timelines			9	WAL positions	fence	fence	guided	Match the timeline history fork to replay before promotion
 18.7	app-pgrewind/notes			10	shared checkpoint and retained WAL	fence	fence	guided	Choose a full reseed when the target lacks checksums and hint logging
+17.12	amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for amcheck and demonstrate recovery after a failed installation
+17.12	module/amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Prove amcheck is working and remove it without losing unrelated data
+17.12	auth-delay			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for auth_delay and demonstrate recovery after a failed installation
+17.12	module/auth_delay			12	roles, transactions and server startup	bundled	bundled	guided	Prove auth_delay is working and remove it without losing unrelated data
+17.12	auto-explain			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for auto_explain and demonstrate recovery after a failed installation
+17.12	module/auto_explain			12	roles, transactions and server startup	bundled	bundled	guided	Prove auto_explain is working and remove it without losing unrelated data
+17.12	contrib-spi-autoinc			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for autoinc and demonstrate recovery after a failed installation
+17.12	module/autoinc			12	roles, transactions and server startup	bundled	bundled	guided	Prove autoinc is working and remove it without losing unrelated data
+17.12	basebackup-to-shell			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for basebackup_to_shell and demonstrate recovery after a failed installation
+17.12	module/basebackup_to_shell			12	roles, transactions and server startup	bundled	bundled	guided	Prove basebackup_to_shell is working and remove it without losing unrelated data
+17.12	basic-archive			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for basic_archive and demonstrate recovery after a failed installation
+17.12	module/basic_archive			12	roles, transactions and server startup	bundled	bundled	guided	Prove basic_archive is working and remove it without losing unrelated data
+17.12	bloom			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for bloom and demonstrate recovery after a failed installation
+17.12	module/bloom			12	roles, transactions and server startup	bundled	bundled	guided	Prove bloom is working and remove it without losing unrelated data
+17.12	btree-gin			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for btree_gin and demonstrate recovery after a failed installation
+17.12	module/btree_gin			12	roles, transactions and server startup	bundled	bundled	guided	Prove btree_gin is working and remove it without losing unrelated data
+17.12	btree-gist			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for btree_gist and demonstrate recovery after a failed installation
+17.12	module/btree_gist			12	roles, transactions and server startup	bundled	bundled	guided	Prove btree_gist is working and remove it without losing unrelated data
+17.12	citext			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for citext and demonstrate recovery after a failed installation
+17.12	module/citext			12	roles, transactions and server startup	bundled	bundled	guided	Prove citext is working and remove it without losing unrelated data
+17.12	cube			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for cube and demonstrate recovery after a failed installation
+17.12	module/cube			12	roles, transactions and server startup	bundled	bundled	guided	Prove cube is working and remove it without losing unrelated data
+17.12	dblink			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for dblink and demonstrate recovery after a failed installation
+17.12	module/dblink			12	roles, transactions and server startup	bundled	bundled	guided	Prove dblink is working and remove it without losing unrelated data
+17.12	dict-int			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for dict_int and demonstrate recovery after a failed installation
+17.12	module/dict_int			12	roles, transactions and server startup	bundled	bundled	guided	Prove dict_int is working and remove it without losing unrelated data
+17.12	dict-xsyn			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for dict_xsyn and demonstrate recovery after a failed installation
+17.12	module/dict_xsyn			12	roles, transactions and server startup	bundled	bundled	guided	Prove dict_xsyn is working and remove it without losing unrelated data
+17.12	earthdistance			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for earthdistance and demonstrate recovery after a failed installation
+17.12	module/earthdistance			12	roles, transactions and server startup	bundled	bundled	guided	Prove earthdistance is working and remove it without losing unrelated data
+17.12	file-fdw			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for file_fdw and demonstrate recovery after a failed installation
+17.12	module/file_fdw			12	roles, transactions and server startup	bundled	bundled	guided	Prove file_fdw is working and remove it without losing unrelated data
+17.12	fuzzystrmatch			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for fuzzystrmatch and demonstrate recovery after a failed installation
+17.12	module/fuzzystrmatch			12	roles, transactions and server startup	bundled	bundled	guided	Prove fuzzystrmatch is working and remove it without losing unrelated data
+17.12	hstore			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for hstore and demonstrate recovery after a failed installation
+17.12	contrib-spi-insert-username			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for insert_username and demonstrate recovery after a failed installation
+17.12	module/insert_username			12	roles, transactions and server startup	bundled	bundled	guided	Prove insert_username is working and remove it without losing unrelated data
+17.12	intagg			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for intagg and demonstrate recovery after a failed installation
+17.12	module/intagg			12	roles, transactions and server startup	bundled	bundled	guided	Prove intagg is working and remove it without losing unrelated data
+17.12	intarray			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for intarray and demonstrate recovery after a failed installation
+17.12	module/intarray			12	roles, transactions and server startup	bundled	bundled	guided	Prove intarray is working and remove it without losing unrelated data
+17.12	isn			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for isn and demonstrate recovery after a failed installation
+17.12	module/isn			12	roles, transactions and server startup	bundled	bundled	guided	Prove isn is working and remove it without losing unrelated data
+17.12	lo			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for lo and demonstrate recovery after a failed installation
+17.12	module/lo			12	roles, transactions and server startup	bundled	bundled	guided	Prove lo is working and remove it without losing unrelated data
+17.12	ltree			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for ltree and demonstrate recovery after a failed installation
+17.12	module/ltree			12	roles, transactions and server startup	bundled	bundled	guided	Prove ltree is working and remove it without losing unrelated data
+17.12	contrib-spi-moddatetime			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for moddatetime and demonstrate recovery after a failed installation
+17.12	module/moddatetime			12	roles, transactions and server startup	bundled	bundled	guided	Prove moddatetime is working and remove it without losing unrelated data
+17.12	pageinspect			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pageinspect and demonstrate recovery after a failed installation
+17.12	module/pageinspect			12	roles, transactions and server startup	bundled	bundled	guided	Prove pageinspect is working and remove it without losing unrelated data
+17.12	passwordcheck			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for passwordcheck and demonstrate recovery after a failed installation
+17.12	module/passwordcheck			12	roles, transactions and server startup	bundled	bundled	guided	Prove passwordcheck is working and remove it without losing unrelated data
+17.12	pgbuffercache			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_buffercache and demonstrate recovery after a failed installation
+17.12	module/pg_buffercache			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_buffercache is working and remove it without losing unrelated data
+17.12	pgfreespacemap			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_freespacemap and demonstrate recovery after a failed installation
+17.12	module/pg_freespacemap			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_freespacemap is working and remove it without losing unrelated data
+17.12	pgprewarm			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_prewarm and demonstrate recovery after a failed installation
+17.12	module/pg_prewarm			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_prewarm is working and remove it without losing unrelated data
+17.12	pgstatstatements			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_stat_statements and demonstrate recovery after a failed installation
+17.12	module/pg_stat_statements			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_stat_statements is working and remove it without losing unrelated data
+17.12	pgsurgery			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_surgery and demonstrate recovery after a failed installation
+17.12	module/pg_surgery			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_surgery is working and remove it without losing unrelated data
+17.12	pgtrgm			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_trgm and demonstrate recovery after a failed installation
+17.12	module/pg_trgm			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_trgm is working and remove it without losing unrelated data
+17.12	pgvisibility			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_visibility and demonstrate recovery after a failed installation
+17.12	module/pg_visibility			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_visibility is working and remove it without losing unrelated data
+17.12	pgwalinspect			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_walinspect and demonstrate recovery after a failed installation
+17.12	module/pg_walinspect			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_walinspect is working and remove it without losing unrelated data
+17.12	pgcrypto			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgcrypto and demonstrate recovery after a failed installation
+17.12	module/pgcrypto			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgcrypto is working and remove it without losing unrelated data
+17.12	pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgrowlocks and demonstrate recovery after a failed installation
+17.12	module/pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgrowlocks is working and remove it without losing unrelated data
+17.12	pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgstattuple and demonstrate recovery after a failed installation
+17.12	module/pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgstattuple is working and remove it without losing unrelated data
+17.12	postgres-fdw			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for postgres_fdw and demonstrate recovery after a failed installation
+17.12	module/postgres_fdw			12	roles, transactions and server startup	bundled	bundled	guided	Prove postgres_fdw is working and remove it without losing unrelated data
+17.12	contrib-spi-refint			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for refint and demonstrate recovery after a failed installation
+17.12	module/refint			12	roles, transactions and server startup	bundled	bundled	guided	Prove refint is working and remove it without losing unrelated data
+17.12	seg			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for seg and demonstrate recovery after a failed installation
+17.12	module/seg			12	roles, transactions and server startup	bundled	bundled	guided	Prove seg is working and remove it without losing unrelated data
+17.12	sepgsql			12	roles, transactions and server startup	bundled	bundled	guided	Verify label enforcement on a separate SELinux-enabled server
+17.12	module/sepgsql			12	roles, transactions and server startup	bundled	bundled	guided	Verify label enforcement on a separate SELinux-enabled server
+17.12	contrib-spi			12	roles, transactions and server startup	bundled	bundled	guided	Choose and undo an SPI trigger for a new table
+17.12	module/spi			12	roles, transactions and server startup	bundled	bundled	guided	Choose and undo an SPI trigger for a new table
+17.12	sslinfo			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for sslinfo and demonstrate recovery after a failed installation
+17.12	module/sslinfo			12	roles, transactions and server startup	bundled	bundled	guided	Prove sslinfo is working and remove it without losing unrelated data
+17.12	tablefunc			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tablefunc and demonstrate recovery after a failed installation
+17.12	module/tablefunc			12	roles, transactions and server startup	bundled	bundled	guided	Prove tablefunc is working and remove it without losing unrelated data
+17.12	tcn			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tcn and demonstrate recovery after a failed installation
+17.12	module/tcn			12	roles, transactions and server startup	bundled	bundled	guided	Prove tcn is working and remove it without losing unrelated data
+17.12	test-decoding			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for test_decoding and demonstrate recovery after a failed installation
+17.12	module/test_decoding			12	roles, transactions and server startup	bundled	bundled	guided	Prove test_decoding is working and remove it without losing unrelated data
+17.12	tsm-system-rows			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tsm_system_rows and demonstrate recovery after a failed installation
+17.12	module/tsm_system_rows			12	roles, transactions and server startup	bundled	bundled	guided	Prove tsm_system_rows is working and remove it without losing unrelated data
+17.12	tsm-system-time			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tsm_system_time and demonstrate recovery after a failed installation
+17.12	module/tsm_system_time			12	roles, transactions and server startup	bundled	bundled	guided	Prove tsm_system_time is working and remove it without losing unrelated data
+17.12	unaccent			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for unaccent and demonstrate recovery after a failed installation
+17.12	module/unaccent			12	roles, transactions and server startup	bundled	bundled	guided	Prove unaccent is working and remove it without losing unrelated data
+17.12	uuid-ossp			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for uuid-ossp and demonstrate recovery after a failed installation
+17.12	module/uuid-ossp			12	roles, transactions and server startup	bundled	bundled	guided	Prove uuid-ossp is working and remove it without losing unrelated data
+17.12	xml2			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for xml2 and demonstrate recovery after a failed installation
+17.12	module/xml2			12	roles, transactions and server startup	bundled	bundled	guided	Prove xml2 is working and remove it without losing unrelated data
+17.12	oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
+17.12	program/oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
+17.12	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
+17.12	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
+17.12	external-extensions			12	server and package versions	bundled	bundled	explained	Check upstream and platform support before staging a third-party package
+18.7	amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for amcheck and demonstrate recovery after a failed installation
+18.7	module/amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Prove amcheck is working and remove it without losing unrelated data
+18.7	auth-delay			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for auth_delay and demonstrate recovery after a failed installation
+18.7	module/auth_delay			12	roles, transactions and server startup	bundled	bundled	guided	Prove auth_delay is working and remove it without losing unrelated data
+18.7	auto-explain			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for auto_explain and demonstrate recovery after a failed installation
+18.7	module/auto_explain			12	roles, transactions and server startup	bundled	bundled	guided	Prove auto_explain is working and remove it without losing unrelated data
+18.7	contrib-spi-autoinc			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for autoinc and demonstrate recovery after a failed installation
+18.7	module/autoinc			12	roles, transactions and server startup	bundled	bundled	guided	Prove autoinc is working and remove it without losing unrelated data
+18.7	basebackup-to-shell			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for basebackup_to_shell and demonstrate recovery after a failed installation
+18.7	module/basebackup_to_shell			12	roles, transactions and server startup	bundled	bundled	guided	Prove basebackup_to_shell is working and remove it without losing unrelated data
+18.7	basic-archive			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for basic_archive and demonstrate recovery after a failed installation
+18.7	module/basic_archive			12	roles, transactions and server startup	bundled	bundled	guided	Prove basic_archive is working and remove it without losing unrelated data
+18.7	bloom			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for bloom and demonstrate recovery after a failed installation
+18.7	module/bloom			12	roles, transactions and server startup	bundled	bundled	guided	Prove bloom is working and remove it without losing unrelated data
+18.7	btree-gin			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for btree_gin and demonstrate recovery after a failed installation
+18.7	module/btree_gin			12	roles, transactions and server startup	bundled	bundled	guided	Prove btree_gin is working and remove it without losing unrelated data
+18.7	btree-gist			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for btree_gist and demonstrate recovery after a failed installation
+18.7	module/btree_gist			12	roles, transactions and server startup	bundled	bundled	guided	Prove btree_gist is working and remove it without losing unrelated data
+18.7	citext			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for citext and demonstrate recovery after a failed installation
+18.7	module/citext			12	roles, transactions and server startup	bundled	bundled	guided	Prove citext is working and remove it without losing unrelated data
+18.7	cube			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for cube and demonstrate recovery after a failed installation
+18.7	module/cube			12	roles, transactions and server startup	bundled	bundled	guided	Prove cube is working and remove it without losing unrelated data
+18.7	dblink			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for dblink and demonstrate recovery after a failed installation
+18.7	module/dblink			12	roles, transactions and server startup	bundled	bundled	guided	Prove dblink is working and remove it without losing unrelated data
+18.7	dict-int			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for dict_int and demonstrate recovery after a failed installation
+18.7	module/dict_int			12	roles, transactions and server startup	bundled	bundled	guided	Prove dict_int is working and remove it without losing unrelated data
+18.7	dict-xsyn			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for dict_xsyn and demonstrate recovery after a failed installation
+18.7	module/dict_xsyn			12	roles, transactions and server startup	bundled	bundled	guided	Prove dict_xsyn is working and remove it without losing unrelated data
+18.7	earthdistance			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for earthdistance and demonstrate recovery after a failed installation
+18.7	module/earthdistance			12	roles, transactions and server startup	bundled	bundled	guided	Prove earthdistance is working and remove it without losing unrelated data
+18.7	file-fdw			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for file_fdw and demonstrate recovery after a failed installation
+18.7	module/file_fdw			12	roles, transactions and server startup	bundled	bundled	guided	Prove file_fdw is working and remove it without losing unrelated data
+18.7	fuzzystrmatch			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for fuzzystrmatch and demonstrate recovery after a failed installation
+18.7	module/fuzzystrmatch			12	roles, transactions and server startup	bundled	bundled	guided	Prove fuzzystrmatch is working and remove it without losing unrelated data
+18.7	hstore			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for hstore and demonstrate recovery after a failed installation
+18.7	contrib-spi-insert-username			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for insert_username and demonstrate recovery after a failed installation
+18.7	module/insert_username			12	roles, transactions and server startup	bundled	bundled	guided	Prove insert_username is working and remove it without losing unrelated data
+18.7	intagg			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for intagg and demonstrate recovery after a failed installation
+18.7	module/intagg			12	roles, transactions and server startup	bundled	bundled	guided	Prove intagg is working and remove it without losing unrelated data
+18.7	intarray			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for intarray and demonstrate recovery after a failed installation
+18.7	module/intarray			12	roles, transactions and server startup	bundled	bundled	guided	Prove intarray is working and remove it without losing unrelated data
+18.7	isn			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for isn and demonstrate recovery after a failed installation
+18.7	module/isn			12	roles, transactions and server startup	bundled	bundled	guided	Prove isn is working and remove it without losing unrelated data
+18.7	lo			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for lo and demonstrate recovery after a failed installation
+18.7	module/lo			12	roles, transactions and server startup	bundled	bundled	guided	Prove lo is working and remove it without losing unrelated data
+18.7	ltree			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for ltree and demonstrate recovery after a failed installation
+18.7	module/ltree			12	roles, transactions and server startup	bundled	bundled	guided	Prove ltree is working and remove it without losing unrelated data
+18.7	contrib-spi-moddatetime			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for moddatetime and demonstrate recovery after a failed installation
+18.7	module/moddatetime			12	roles, transactions and server startup	bundled	bundled	guided	Prove moddatetime is working and remove it without losing unrelated data
+18.7	pageinspect			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pageinspect and demonstrate recovery after a failed installation
+18.7	module/pageinspect			12	roles, transactions and server startup	bundled	bundled	guided	Prove pageinspect is working and remove it without losing unrelated data
+18.7	passwordcheck			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for passwordcheck and demonstrate recovery after a failed installation
+18.7	module/passwordcheck			12	roles, transactions and server startup	bundled	bundled	guided	Prove passwordcheck is working and remove it without losing unrelated data
+18.7	pgbuffercache			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_buffercache and demonstrate recovery after a failed installation
+18.7	module/pg_buffercache			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_buffercache is working and remove it without losing unrelated data
+18.7	pgfreespacemap			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_freespacemap and demonstrate recovery after a failed installation
+18.7	module/pg_freespacemap			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_freespacemap is working and remove it without losing unrelated data
+18.7	pglogicalinspect			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_logicalinspect and demonstrate recovery after a failed installation
+18.7	module/pg_logicalinspect			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_logicalinspect is working and remove it without losing unrelated data
+18.7	pgoverexplain			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_overexplain and demonstrate recovery after a failed installation
+18.7	module/pg_overexplain			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_overexplain is working and remove it without losing unrelated data
+18.7	pgprewarm			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_prewarm and demonstrate recovery after a failed installation
+18.7	module/pg_prewarm			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_prewarm is working and remove it without losing unrelated data
+18.7	pgstatstatements			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_stat_statements and demonstrate recovery after a failed installation
+18.7	module/pg_stat_statements			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_stat_statements is working and remove it without losing unrelated data
+18.7	pgsurgery			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_surgery and demonstrate recovery after a failed installation
+18.7	module/pg_surgery			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_surgery is working and remove it without losing unrelated data
+18.7	pgtrgm			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_trgm and demonstrate recovery after a failed installation
+18.7	module/pg_trgm			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_trgm is working and remove it without losing unrelated data
+18.7	pgvisibility			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_visibility and demonstrate recovery after a failed installation
+18.7	module/pg_visibility			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_visibility is working and remove it without losing unrelated data
+18.7	pgwalinspect			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pg_walinspect and demonstrate recovery after a failed installation
+18.7	module/pg_walinspect			12	roles, transactions and server startup	bundled	bundled	guided	Prove pg_walinspect is working and remove it without losing unrelated data
+18.7	pgcrypto			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgcrypto and demonstrate recovery after a failed installation
+18.7	module/pgcrypto			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgcrypto is working and remove it without losing unrelated data
+18.7	pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgrowlocks and demonstrate recovery after a failed installation
+18.7	module/pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgrowlocks is working and remove it without losing unrelated data
+18.7	pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgstattuple and demonstrate recovery after a failed installation
+18.7	module/pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgstattuple is working and remove it without losing unrelated data
+18.7	postgres-fdw			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for postgres_fdw and demonstrate recovery after a failed installation
+18.7	module/postgres_fdw			12	roles, transactions and server startup	bundled	bundled	guided	Prove postgres_fdw is working and remove it without losing unrelated data
+18.7	contrib-spi-refint			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for refint and demonstrate recovery after a failed installation
+18.7	module/refint			12	roles, transactions and server startup	bundled	bundled	guided	Prove refint is working and remove it without losing unrelated data
+18.7	seg			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for seg and demonstrate recovery after a failed installation
+18.7	module/seg			12	roles, transactions and server startup	bundled	bundled	guided	Prove seg is working and remove it without losing unrelated data
+18.7	sepgsql			12	roles, transactions and server startup	bundled	bundled	guided	Verify label enforcement on a separate SELinux-enabled server
+18.7	module/sepgsql			12	roles, transactions and server startup	bundled	bundled	guided	Verify label enforcement on a separate SELinux-enabled server
+18.7	contrib-spi			12	roles, transactions and server startup	bundled	bundled	guided	Choose and undo an SPI trigger for a new table
+18.7	module/spi			12	roles, transactions and server startup	bundled	bundled	guided	Choose and undo an SPI trigger for a new table
+18.7	sslinfo			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for sslinfo and demonstrate recovery after a failed installation
+18.7	module/sslinfo			12	roles, transactions and server startup	bundled	bundled	guided	Prove sslinfo is working and remove it without losing unrelated data
+18.7	tablefunc			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tablefunc and demonstrate recovery after a failed installation
+18.7	module/tablefunc			12	roles, transactions and server startup	bundled	bundled	guided	Prove tablefunc is working and remove it without losing unrelated data
+18.7	tcn			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tcn and demonstrate recovery after a failed installation
+18.7	module/tcn			12	roles, transactions and server startup	bundled	bundled	guided	Prove tcn is working and remove it without losing unrelated data
+18.7	test-decoding			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for test_decoding and demonstrate recovery after a failed installation
+18.7	module/test_decoding			12	roles, transactions and server startup	bundled	bundled	guided	Prove test_decoding is working and remove it without losing unrelated data
+18.7	tsm-system-rows			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tsm_system_rows and demonstrate recovery after a failed installation
+18.7	module/tsm_system_rows			12	roles, transactions and server startup	bundled	bundled	guided	Prove tsm_system_rows is working and remove it without losing unrelated data
+18.7	tsm-system-time			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for tsm_system_time and demonstrate recovery after a failed installation
+18.7	module/tsm_system_time			12	roles, transactions and server startup	bundled	bundled	guided	Prove tsm_system_time is working and remove it without losing unrelated data
+18.7	unaccent			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for unaccent and demonstrate recovery after a failed installation
+18.7	module/unaccent			12	roles, transactions and server startup	bundled	bundled	guided	Prove unaccent is working and remove it without losing unrelated data
+18.7	uuid-ossp			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for uuid-ossp and demonstrate recovery after a failed installation
+18.7	module/uuid-ossp			12	roles, transactions and server startup	bundled	bundled	guided	Prove uuid-ossp is working and remove it without losing unrelated data
+18.7	xml2			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for xml2 and demonstrate recovery after a failed installation
+18.7	module/xml2			12	roles, transactions and server startup	bundled	bundled	guided	Prove xml2 is working and remove it without losing unrelated data
+18.7	oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
+18.7	program/oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
+18.7	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
+18.7	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
+18.7	external-extensions			12	server and package versions	bundled	bundled	explained	Check upstream and platform support before staging a third-party package
