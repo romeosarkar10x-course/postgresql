@@ -16,7 +16,9 @@ for release in 17.12 18.7; do
         sh fieldwork/build-source.sh "$1" "$release" debug "$scratch/$release"
         mv "$scratch/$release" "$stage"
     fi
-    cp -R fieldwork/pgxs "$scratch/build-$release"
-    make -C "$scratch/build-$release" PG_CONFIG="$config" clean
-    make -C "$scratch/build-$release" PG_CONFIG="$config" install
+    for example in pgxs modules; do
+        cp -R fieldwork/$example "$scratch/build-$example-$release"
+        make -C "$scratch/build-$example-$release" PG_CONFIG="$config" clean
+        make -C "$scratch/build-$example-$release" PG_CONFIG="$config" install
+    done
 done

@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    modules: [
+        "Trace server module failures, retries and shutdown during parcel dispatch",
+        "Language errors, worker exit, slot recovery and archive retry on both releases plus synthetic OAuth rejection on 18 (tests/modules.sh)",
+    ],
     pgxs: [
         "Upgrade a C parcel counter and preserve dependent data during removal",
         "PGXS regression on both releases covering casts, checked addition, aggregation, planner support, SPI error recovery, privileges, upgrade and removal (tests/pgxs.sh)",

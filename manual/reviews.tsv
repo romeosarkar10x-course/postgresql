@@ -1519,3 +1519,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
 18.7	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
 18.7	external-extensions			12	server and package versions	bundled spatial series	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage
+17.12	plhandler			13	PGXS, WAL and server processes	modules	modules	guided	Reject a mismatched result type and trace the function body through the handler
+17.12	bgworker			13	PGXS, WAL and server processes	modules	modules	guided	Compare the failed worker with a listener awakened by SIGTERM
+17.12	logicaldecoding-output-plugin-callbacks			13	PGXS, WAL and server processes	modules	modules	guided	Explain the slot position after startup failure and trace a committed insert through shutdown
+17.12	archive-module-archive			13	PGXS, WAL and server processes	modules	modules	guided	Compare a retried segment with the original WAL and explain the limits of this copy
+17.12	archive-module-shutdown			13	PGXS, WAL and server processes	modules	modules	guided	Identify archiver shutdown after a successful retry
+18.7	plhandler			13	PGXS, WAL and server processes	modules	modules	guided	Reject a mismatched result type and trace the function body through the handler
+18.7	bgworker			13	PGXS, WAL and server processes	modules	modules	guided	Compare the failed worker with a listener awakened by SIGTERM
+18.7	logicaldecoding-output-plugin-callbacks			13	PGXS, WAL and server processes	modules	modules	guided	Explain the slot position after startup failure and trace a committed insert through shutdown
+18.7	archive-module-archive			13	PGXS, WAL and server processes	modules	modules	guided	Compare a retried segment with the original WAL and explain the limits of this copy
+18.7	archive-module-shutdown			13	PGXS, WAL and server processes	modules	modules	guided	Identify archiver shutdown after a successful retry
+18.7	oauth-validator-callback-validate			13	PGXS, WAL and server processes	modules	modules	guided	Distinguish validator completion from authorization for two synthetic identities

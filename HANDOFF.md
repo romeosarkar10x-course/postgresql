@@ -1,21 +1,25 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 59 of 71 engineering tasks complete, 12 remaining, 617 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 60 of 71 engineering tasks complete, 11 remaining, 618 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Develop extensions and contribute upstream
 
-1. Continue [§13](TODO.md#13-develop-extensions-and-contribute-upstream) with a language handler, background worker,
-   decoding plugin and archive module. Exercise shutdown and failures. Add a synthetic OAuth validator on 18.
+1. Continue [§13](TODO.md#13-develop-extensions-and-contribute-upstream) by tracing callbacks for FDWs, table sampling,
+   custom scans, table and index access methods. Compare built-ins and demonstrate extension WAL logging and replay.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
-3. Continue §1 evidence checks throughout. §2 still needs isolated GSSAPI, PAM, SSPI, BSD authentication and OAuth
-   fixtures.
+3. Continue §1 evidence checks throughout. §2 still needs isolated GSSAPI, PAM, SSPI, BSD authentication and a full
+   OAuth provider fixture.
 
 ## Last verified work
+
+The [server modules](fieldwork/modules.md) continue §13. Run `sh tests/modules.sh ARCHIVE_DIRECTORY` or omit the
+directory with both debug builds cached. Both releases passed handler, worker, decoding, archive and shutdown checks. On
+18 the private OAuth fixture rejected a denied token and an identity mismatch before accepting the courier.
 
 The [parcel counter](fieldwork/pgxs.md) starts §13. Run `sh tests/pgxs.sh ARCHIVE_DIRECTORY` or omit the directory to
 reuse the assertion builds under `.debug/RELEASE/opt/course`. Both releases passed the PGXS regression. Compare plans,
