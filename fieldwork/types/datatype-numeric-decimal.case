@@ -1,0 +1,8 @@
+expect 'signed ties' 'SELECT 1.005::numeric(5,2),(-1.005)::numeric(5,2),999.994::numeric(5,2)' '1.01|-1.01|999.99'
+reject 'rounded positive overflow' 22003 'SELECT 999.995::numeric(5,2)'
+reject 'rounded negative overflow' 22003 'SELECT (-999.995)::numeric(5,2)'
+expect 'unusual scales' 'SELECT 99499::numeric(2,-3),0.009994::numeric(3,5)' '99000|0.00999'
+reject 'thousands carry' 22003 'SELECT 99500::numeric(2,-3)'
+reject 'fractional carry' 22003 'SELECT 0.009995::numeric(3,5)'
+expect 'numeric specials' "SELECT 'Infinity'::numeric,'NaN'::numeric(5,2)" 'Infinity|NaN'
+reject 'constrained infinity' 22003 "SELECT 'Infinity'::numeric(5,2)"

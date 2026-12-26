@@ -34,7 +34,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 17.12	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
 17.12	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
-17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+17.12	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
+17.12	datatype-int			3	signed arithmetic and casts	types	types	guided	Widen an operand before overflow and distinguish invalid integer text
+17.12	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
+17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
 17.12	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
 17.12	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
 17.12	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
@@ -472,7 +475,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
 18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
-18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+18.7	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
+18.7	datatype-int			3	signed arithmetic and casts	types	types	guided	Widen an operand before overflow and distinguish invalid integer text
+18.7	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
+18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
 18.7	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
 18.7	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
 18.7	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together

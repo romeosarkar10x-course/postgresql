@@ -1,0 +1,9 @@
+expect 'float ordering' "SELECT array_agg(x ORDER BY x) FROM
+    unnest(ARRAY['NaN', 'Infinity', '-Infinity', '0']::double precision[]) x" '{-Infinity,0,Infinity,NaN}'
+expect 'NaN comparisons' "SELECT 'NaN'::real='NaN'::real,'NaN'::float8>'Infinity'::float8" 't|t'
+expect 'indeterminate operations' "SELECT 'Infinity'::real-'Infinity'::real,0::float8*'Infinity'::float8" 'NaN|NaN'
+expect 'adjacent integers' 'SELECT 16777216::real=16777217::real,16777216::float8=16777217::float8' 't|f'
+reject 'real overflow' 22003 "SELECT '1e39'::real"
+reject 'double overflow' 22003 "SELECT '1e309'::float8"
+reject 'malformed float' 22P02 "SELECT 'NaNs'::real"
+reject 'float zero divisor' 22012 'SELECT 1::float8/0::float8'

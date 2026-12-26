@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 571 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 572 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -97,7 +97,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       test provider without an access policy.
 - [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
-      ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions.
+      ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions. The
+      [type lab](fieldwork/types.md) checks signed integer limits, decimal precision and rounding, money under the C
+      locale and special floats on both pins. The remaining families and pseudo-types are open.
 - [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
       ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
       polymorphism and common-type selection. Predict result types and SQLSTATEs.

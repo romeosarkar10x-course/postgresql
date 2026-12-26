@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 571 [course objectives](../audit/course.tsv) to 441 core entries on 17.12 and 442
+The [mappings](reviews.tsv) link all 572 [course objectives](../audit/course.tsv) to 444 core entries on 17.12 and 445
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -74,6 +74,10 @@ The [SQL reference lab](../fieldwork/reference.md) guides all 183 SQL commands o
 least one expected SQLSTATE. Coverage is per command, with individual syntax forms tracked separately. Subscription
 definitions stay offline. SECURITY LABEL uses a regression provider that validates labels without enforcing an access
 policy. Changing a case invalidates fingerprints for entries linked to the reference lab.
+
+The [type lab](../fieldwork/types.md) adds guided integer, monetary and floating-point checks on both releases and
+extends existing decimal practice to signed overflow after rounding. The [cases](../fieldwork/types) use manual topic
+IDs and contribute to fingerprints independently of the SQL command cases.
 
 Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to
@@ -148,7 +152,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 428 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 431 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

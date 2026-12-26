@@ -1,0 +1,11 @@
+expect 'signed minima' "SELECT '-32768'::smallint,'-2147483648'::integer,'-9223372036854775808'::bigint" \
+    '-32768|-2147483648|-9223372036854775808'
+expect 'signed maxima' 'SELECT 32767::smallint,2147483647::integer,9223372036854775807::bigint' \
+    '32767|2147483647|9223372036854775807'
+reject 'smallint below minimum' 22003 "SELECT '-32769'::smallint"
+reject 'smallint above maximum' 22003 'SELECT 32768::smallint'
+reject 'integer below minimum' 22003 "SELECT '-2147483649'::integer"
+reject 'integer addition' 22003 'SELECT 2147483647::integer+1'
+reject 'bigint subtraction' 22003 "SELECT '-9223372036854775808'::bigint-1"
+reject 'bigint above maximum' 22003 'SELECT 9223372036854775808::bigint'
+reject 'fractional integer text' 22P02 "SELECT '1.5'::integer"

@@ -1,0 +1,8 @@
+expect 'monetary locale' 'SHOW lc_monetary' C
+expect 'money display' 'SELECT 1234.565::money,(-1.005)::money' '$1,234.57|-$1.01'
+expect 'money division' 'SELECT (1.01::money/2)::numeric,1.01::money::numeric/2::numeric' '0.50|0.50500000000000000000'
+expect 'money limits' 'SELECT (-92233720368547758.08)::money::numeric,92233720368547758.07::money::numeric' \
+    '-92233720368547758.08|92233720368547758.07'
+reject 'money overflow' 22003 'SELECT 92233720368547758.08::money'
+reject 'money underflow' 22003 'SELECT (-92233720368547758.09)::money'
+reject 'malformed money' 22P02 "SELECT 'free'::money"

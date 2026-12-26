@@ -127,6 +127,10 @@ const terminal = {
         "Predict SQL results and errors and report the largest load per dock",
         "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
+    types: [
+        "Settle finite meter readings and predict numeric boundaries",
+        "Integer limits, decimal rounding and overflow, money in the C locale, special floats, SQLSTATEs and changed settlement reports on both releases (tests/types.sh)",
+    ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",
         "Nested check options, base writes, stale and refreshed snapshots, lock conflict and reversible dependency cascades on both releases (tests/views.sh)",
