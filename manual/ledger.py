@@ -348,11 +348,18 @@ def load(root=ROOT):
     return inventories, ledger, exclusions
 
 
+def gaps(ledger, version):
+    return (row for row in ledger if row["version"] == version and row["scope"] == "core"
+            and row["status"] != "passed")
+
+
 def report(inventories, ledger, exclusions):
     expected = {(v, key) for v in inventories for key in inventories[v]}
     actual = {(row["version"], row["id"]) for row in ledger}
     require(actual == expected and len(ledger) == len(expected), "missing or duplicate ledger entry")
-    output = ["PostgreSQL manual coverage (python3 manual/ledger.py report)", ""]
+    output = ["PostgreSQL manual coverage (python3 manual/ledger.py report)",
+              "Only reviewed independent passes count. Assess capstone readiness separately (fieldwork/capstone.md).",
+              "Review all version exclusions before claiming complete coverage (manual/LEDGER.md).", ""]
     for v, entries in inventories.items():
         counts = Counter()
         scopes = Counter()
@@ -377,10 +384,19 @@ def report(inventories, ledger, exclusions):
             passed = counts[group, "passed"]
             output.append(f"{group:22} {passed:6}/{total:<8}" +
                           "".join(f"{counts[group, s]:12}" for s in STATES if s != "passed"))
+        pending = list(gaps(ledger, v))
+        output.extend(["", f"{len(pending)} unresolved core entries (python3 manual/ledger.py gaps {v})",
+                       f"{sum(not row['existing'] for row in pending)} without an objective link",
+                       "Mapped gaps below guided level and all blocked entries"])
+        for row in pending:
+            if row["status"] == "blocked" or (row["existing"] and row["status"] != "guided"):
+                output.append(f"  {row['status']} {row['id']} — {row['missing_skill']}")
+        absent = [item for (version, key), item in exclusions.items() if version == v]
+        output.append(f"Recorded version exclusions for {v} — {len(absent)}")
+        for item in absent:
+            output.append(f"  {item['id']} (see {item['present_in']} {item['source']}) — {item['reason']}")
         output.append("")
-    for (v, key), item in exclusions.items():
-        output.append(f"{v} lacks {key} (see {item['present_in']} {item['source']}) — {item['reason']}")
-    return "\n".join(output) + "\n"
+    return "\n".join(output)
 
 
 def changes(before, after, old_rows, new_rows):
@@ -411,7 +427,7 @@ def emit(records):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "report", "export", "diff"))
+    parser.add_argument("action", choices=("check", "report", "export", "gaps", "diff"))
     parser.add_argument("versions", nargs="*")
     args = parser.parse_args()
     inventories, ledger, exclusions = load()
@@ -421,7 +437,11 @@ def main():
         by_id = [{r["id"]: r for r in ledger if r["version"] == v} for v in (a, b)]
         emit(changes(inventories[a], inventories[b], *by_id))
         return
-    require(not args.versions, "versions only supported for diff")
+    if args.action == "gaps":
+        require(len(args.versions) == 1 and args.versions[0] in inventories, "gaps VERSION")
+        emit(gaps(ledger, args.versions[0]))
+        return
+    require(not args.versions, "versions only supported for diff and gaps")
     if args.action == "export":
         emit(ledger)
     elif args.action == "report":

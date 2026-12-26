@@ -84,7 +84,7 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   dumps and archived WAL. Compare data loss and recovery times on both releases.
 - **Production capstone.** [Operate a turnstile service](fieldwork/capstone.md) under traffic through a release, write
   outage and rollback. [Grade the recovered receipts and repeat](fieldwork/capstone.md#read-the-grade) under a changed
-  workload.
+  workload. See [manual coverage and gaps by major](manual/LEDGER.md#coverage-and-gaps-by-major) separately.
 - **Incident Room.** [Take a Dispatch shift](fieldwork/incidents.md) and investigate a blind page on either release.
 - **Upstream review.** [Repair a synthetic pg_config regression](fieldwork/upstream.md) and review a portable test,
   documentation patch and rendered links on both releases.

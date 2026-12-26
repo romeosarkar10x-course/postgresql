@@ -1,4 +1,6 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
+Only reviewed independent passes count. Assess capstone readiness separately (fieldwork/capstone.md).
+Review all version exclusions before claiming complete coverage (manual/LEDGER.md).
 
 17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
 623 distinct course objectives linked to 788 core entries
@@ -31,6 +33,23 @@ back                        0/5                  5           0           0      
 #14                         0/1                  0           0           1           0
 #15                         0/1                  0           0           1           0
 
+14711 unresolved core entries (python3 manual/ledger.py gaps 17.12)
+13923 without an objective link
+Mapped gaps below guided level and all blocked entries
+  explained ddl-basics — Separate facts captured at sale time from mutable catalog values
+  explained ddl-partitioning-declarative-limitations — Demonstrate uniqueness limits across partitions
+  explained indexes-bitmap-scans — Distinguish lossy rechecks from lost index order
+  explained gssapi-auth — Test a synthetic realm with and without cached tickets
+  explained sspi-auth — Optional reading on Linux — explain Windows SSPI account mapping and refusal
+  explained auth-pam — Test separate authentication and account decisions in an isolated PAM service
+  explained auth-bsd — Optional reading on Linux — explain OpenBSD login styles and helper failure
+  explained plpgsql-declaration-type — Check inherited type and constraints separately
+  explained plpgsql-var-subst — Disambiguate names after a schema change
+  explained sql-createfunction/parameters — Demonstrate strict and non-strict handling of NULL
+  explained setting/full_page_writes — Measure first changes to pages after a checkpoint
+Recorded version exclusions for 17.12 — 1
+  module/pg_overexplain (see 18.7 pgoverexplain.html) — Absent from the 17.12 supplied modules inventory
+
 18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
 623 distinct course objectives linked to 795 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
@@ -62,4 +81,23 @@ back                        0/5                  5           0           0      
 #14                         0/1                  0           0           1           0
 #15                         0/1                  0           0           1           0
 
-17.12 lacks module/pg_overexplain (see 18.7 pgoverexplain.html) — Absent from the 17.12 supplied modules inventory
+14975 unresolved core entries (python3 manual/ledger.py gaps 18.7)
+14180 without an objective link
+Mapped gaps below guided level and all blocked entries
+  explained ddl-basics — Separate facts captured at sale time from mutable catalog values
+  explained ddl-partitioning-declarative-limitations — Demonstrate uniqueness limits across partitions
+  explained indexes-bitmap-scans — Distinguish lossy rechecks from lost index order
+  missing indexes-examine — Verify on 18.7 — Compare representative workloads before retiring an index
+  explained gssapi-auth — Test a synthetic realm with and without cached tickets
+  explained sspi-auth — Optional reading on Linux — explain Windows SSPI account mapping and refusal
+  explained auth-pam — Test separate authentication and account decisions in an isolated PAM service
+  explained auth-bsd — Optional reading on Linux — explain OpenBSD login styles and helper failure
+  explained auth-oauth — Test a private issuer and validator with valid and wrong-audience tokens
+  missing backup-dump-restore — Verify on 18.7 — Reconcile selected objects without overwriting newer rows
+  missing monitoring-stats — Verify on 18.7 — Detect resets and stale samples before deriving rates
+  explained plpgsql-declaration-type — Check inherited type and constraints separately
+  explained plpgsql-var-subst — Disambiguate names after a schema change
+  explained sql-createfunction/parameters — Demonstrate strict and non-strict handling of NULL
+  missing executor — Verify on 18.7 — Record and explain the executor call chain
+  explained setting/full_page_writes — Measure first changes to pages after a checkpoint
+Recorded version exclusions for 18.7 — 0

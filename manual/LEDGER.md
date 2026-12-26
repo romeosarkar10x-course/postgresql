@@ -13,6 +13,30 @@ python3 manual/ledger.py export > /tmp/manual-coverage.tsv
 python3 manual/ledger.py diff 17.12 18.7 > /tmp/manual-changes.tsv
 ```
 
+## Coverage and gaps by major
+
+[Read the report](coverage.txt) by release. Each total counts applicable manual entries once. The two breakdowns show
+where material is missing, explained, guided or blocked. The short list names mapped entries still below guided practice
+and any blocked entries. To include guided work awaiting independent evidence and every unmapped topic, export the full
+outstanding list for each pin.
+
+```sh
+python3 manual/ledger.py gaps 17.12 > /tmp/gaps-17.tsv
+python3 manual/ledger.py gaps 18.7 > /tmp/gaps-18.tsv
+```
+
+Use `missing_skill`, `prerequisites`, `exercise` and `test` to plan the next check. Confirm suggested prerequisites
+against the source. On both pins Linux labs leave SSPI and BSD authentication as
+[optional reading](../fieldwork/providers.md#optional-reading-for-other-platforms). They still count. The recorded
+absence of pg_overexplain on 17.12 points to the 18.7 module. Verify [exclusions](exclusions.tsv) against both manuals
+before sign-off. The checker validates references, while a reviewer must confirm the reasons. No release qualifies for
+complete core coverage until every applicable entry passes independently and every exclusion has been reviewed.
+
+**Production readiness remains unassessed on both releases.** The
+[scripted capstone](../audit/README.md#reproduce-from-the-repository-root) checks a reference deployment and rejected
+changes. A reviewer still needs a blind repeat and the [human rubric](../fieldwork/capstone.md#reviewer-rubric). Record
+that decision separately. A capstone grade grants no manual passes and the ledger cannot certify readiness.
+
 ## Find a course objective
 
 Search the space-separated `existing` column by whole ID. For example, to find the entries for `seat-reservation`, run

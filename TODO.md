@@ -66,8 +66,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       isolated test providers and check provider failure. See the
       [local authentication lab](fieldwork/operations.md#authenticate-local-clients) and the
       [provider exercise](fieldwork/providers.md) for both pinned releases. LDAP bind and outage, Ident refusal and
-      RADIUS timeout have scripted tests. GSSAPI, SSPI, PAM, BSD and a full OAuth provider remain
-      [designs only](fieldwork/providers.md#designs-only).
+      RADIUS timeout have scripted tests. Linux still needs
+      [GSSAPI, PAM and a full 18.7 OAuth provider](fieldwork/providers.md#designs-only). SSPI and BSD authentication are
+      [optional reading](fieldwork/providers.md#optional-reading-for-other-platforms).
 - [x] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
       schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets. See
       the [five-role lab](fieldwork/operations.md#separate-five-roles) for both pinned releases.
@@ -344,6 +345,6 @@ section 10.
       tail latency, throughput, data loss, downtime and rollback compatibility. Repeat from clean infrastructure with a
       changed workload. Prepare a [rubric](fieldwork/capstone.md#reviewer-rubric) for human evaluation of the diagnosis,
       runbook, evidence and handoff.
-- [ ] Publish the final coverage report and unresolved gaps for each major. Keep the capstone result separate from
-      manual coverage. Claim complete core coverage only when every applicable entry has independent evidence and all
-      exclusions have been reviewed.
+- [x] Publish the [final coverage report and unresolved gaps](manual/LEDGER.md#coverage-and-gaps-by-major) for each
+      major. Keep the capstone result separate from manual coverage. Claim complete core coverage only when every
+      applicable entry has independent evidence and all exclusions have been reviewed.

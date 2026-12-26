@@ -39,16 +39,22 @@ policy.
 
 ## Designs only
 
-These methods require separate fixtures. No attempt contacts them. For each design use a private disposable system with
-no route to existing identity services, matching synthetic login roles, and fresh client sessions.
+These Linux methods need separate fixtures. The [18.7 validator](modules.md) tests tokens without a full OAuth issuer.
+For each design use a private disposable system with no route to existing identity services, matching synthetic login
+roles, and fresh client sessions.
 
 | Method         | Platform and proposed positive and negative controls                                                                                                                                                                                                                                                                                                                               |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gss` (GSSAPI) | Both builds have GSSAPI. Give a private Kerberos realm its own KDC, server keytab and principal map. Check a mapped ticket, then deny an unmapped principal. Stop the KDC and clear the synthetic ticket cache before retrying acquisition. Cached service tickets can survive an outage.                                                                                          |
-| `sspi`         | Requires a Windows server. Use an isolated Windows test domain, a mapped disposable account and a second unmapped account. Compare successful integrated login with denied mapping. Neither Linux image can serve SSPI.                                                                                                                                                            |
 | `pam`          | Both builds support PAM. Use an image with a dedicated test service and synthetic authentication and account modules. Permit one fixture user, then deny the account phase. Never invoke host PAM or an unspecified default stack.                                                                                                                                                 |
-| `bsd`          | Requires OpenBSD and a build with BSD Authentication. In a throwaway VM use a private login class and test authentication style. Compare success with a forced helper failure.                                                                                                                                                                                                     |
 | `oauth`        | Only [18.7](https://www.postgresql.org/docs/18/auth-oauth.html) has this method. Use a private HTTPS issuer, a configured validator from oauth_validator_libraries and a client built with OAuth support. Check a scoped token mapped to the role, then a wrong audience and an unavailable validation service if the validator uses one. No validator or issuer is supplied here. |
+
+## Optional reading for other platforms
+
+The labs target Linux only. SSPI requires a Windows server. A Windows domain can authenticate a user whose account still
+lacks a PostgreSQL role mapping. BSD authentication requires an OpenBSD build with BSD Authentication support. A login
+class selects an authentication style whose helper can fail even with the expected database role. Both topics remain in
+each manual inventory as explained material. Neither requires a live exercise in this course.
 
 ## Independent variant
 

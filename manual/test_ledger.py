@@ -30,6 +30,22 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing or duplicate"):
                 ledger.report(snapshots, damaged, exclusions)
 
+    def test_release_gaps(self):
+        snapshots, rows, exclusions = ledger.load()
+        for version in snapshots:
+            core = [r for r in rows if r["version"] == version and r["scope"] == "core"]
+            pending = list(ledger.gaps(rows, version))
+            self.assertEqual(pending, [r for r in core if r["status"] != "passed"])
+            self.assertTrue({"sspi-auth", "auth-bsd"} <= {r["id"] for r in pending})
+        # Simulate a review change with identical totals to catch stale gap descriptions.
+        row = next(r for r in rows if r["id"] == "auth-bsd" and r["version"] == "18.7")
+        row["missing_skill"] = "Recheck helper failure"
+        first, second = ledger.report(snapshots, rows, exclusions).split("18.7  inventory SHA-256")
+        self.assertNotIn(row["missing_skill"], first)
+        self.assertIn(row["missing_skill"], second)
+        self.assertIn("module/pg_overexplain", first)
+        self.assertNotIn("module/pg_overexplain", second)
+
     def test_published_retest_count(self):
         snapshots, rows, _ = ledger.load()
         before, after = "17.12", "18.7"
