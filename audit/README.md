@@ -144,10 +144,10 @@ local login and persistent volume. Keep destructive exercises in the disposable 
 
 ## Reproduce from the repository root
 
-Use the project's Node 24 environment. Run `node tests/course-audit.ts` to regenerate the TSV and `pnpm test` to check
-freshness, IDs, paths and script coverage. Generation reads local content and static mappings only. It does not execute
-labs or certify a new baseline. Run `./tests/verify.sh both` to exercise all four probe sets against PostgreSQL 17.12
-and 18.7. Omit `both` for 17.12 or use `18` for 18.7 alone. The smoke runner checks 529 app exercises, including
+Use the project's Node.js 26 LTS environment. Run `node tests/course-audit.ts` to regenerate the TSV and `pnpm test` to
+check freshness, IDs, paths and script coverage. Generation reads local content and static mappings only. It does not
+execute labs or certify a new baseline. Run `./tests/verify.sh both` to exercise all four probe sets against PostgreSQL
+17.12 and 18.7. Omit `both` for 17.12 or use `18` for 18.7 alone. The smoke runner checks 529 app exercises, including
 decision and matching feedback. It checks that the live lab is unavailable without the lab manager. It does not run the
 migration, rehearsals, projects, terminal scripts or source tours.
 

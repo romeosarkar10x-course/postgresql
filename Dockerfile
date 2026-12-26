@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 RUN npm install --global pnpm@12.21.0
@@ -21,7 +21,7 @@ RUN --mount=type=bind,source=audit,target=/app/audit \
     --mount=type=bind,source=README.md,target=/app/README.md \
     pnpm test && pnpm build
 
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 
 COPY --from=build /app/ ./

@@ -1,4 +1,4 @@
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /manager/lab-manager
 COPY lab-manager/commands.mjs lab-manager/evidence.mjs lab-manager/manager.mjs lab-manager/rehearse.mjs lab-manager/seed.sql lab-manager/verify.sql ./
 COPY manual/postgres-image.sh ../manual/

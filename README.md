@@ -270,8 +270,8 @@ mounts or course credentials. The console accepts a limited set of PostgreSQL co
 active labs and cleans up resources belonging to its Compose project.
 
 To test the full browser flow, install the project dependencies and Playwright Chromium, then run `./tests/migration.sh`
-with Node 24. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a local
-casebook. It checks all ten rehearsals in both modes, guided and independent migrations, verification, evidence
+with Node.js 26 LTS. This opt-in test uses the Docker socket, a temporary Compose project, a random loopback port and a
+local casebook. It checks all ten rehearsals in both modes, guided and independent migrations, verification, evidence
 downloads, saved completion and idle expiry. It forces a one-second rehearsal timeout, kills and restarts the manager
 with an active shop, and checks cleanup on graceful shutdown.
 
@@ -409,7 +409,7 @@ connection. Use `SELECT pg_backend_pid()` to identify the SQL backend. Stop targ
 transactions expire after 15 minutes. After losing a connection, check which writes persisted before rerunning anything.
 Use `ROLLBACK` to clear a failed transaction.
 
-The Node.js 24 process serves the React build, course API and UIDEX at `/rpc`. Keep this single-learner workshop on
+The Node.js 26 LTS process serves the React build, course API and UIDEX at `/rpc`. Keep this single-learner workshop on
 loopback. The server provisions restricted PostgreSQL roles and checks submissions against separate read-only visible
 and hidden fixtures. Grading compares up to 100,000 rows, independently of grid pagination. Existing Compose database
 and casebook volumes are reused.
@@ -418,7 +418,7 @@ Run `pnpm lint` for ESLint and `pnpm format:check` for Prettier. Apply fixes wit
 formats use four spaces per level and a 120-column print width. Run the formatter after dependency updates to restore
 indentation in the generated lockfile.
 
-For local development, use Node.js 24 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`,
+For local development, use Node.js 26 LTS and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`,
 `pnpm test` and `pnpm build`. Set `DATABASE_URL` to a dedicated PostgreSQL 17 database with provisioning privileges and
 `pg_stat_statements` preloaded. For program submissions and full integration and browser tests, set
 `PROGRAM_DATABASE_URL` to an administrative connection on a **separate disposable PostgreSQL 17 instance** with
@@ -651,6 +651,6 @@ The same learning loop runs across the campaign, internals investigations and ad
 
 ## Frontend development
 
-Use Node.js 24 or newer and pnpm 12.21.0. Run `pnpm install --frozen-lockfile` and `pnpm dev` for the Vite development
+Use Node.js 26 LTS and pnpm 12.21.0. Run `pnpm install --frozen-lockfile` and `pnpm dev` for the Vite development
 server. It forwards API requests to the course service on port 8000. Run `pnpm build` to type-check the React frontend
 and compile it into `dist/`. The Compose image performs this build automatically.
