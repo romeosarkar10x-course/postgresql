@@ -632,7 +632,7 @@ class ReleaseTest(unittest.TestCase):
     def test_authentication_chapter_scope(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
-            designs = {"gssapi-auth", "sspi-auth", "auth-bsd"}
+            designs = {"sspi-auth", "auth-bsd"}
             if version == "18.7":
                 designs.add("auth-oauth")
             manual = (ledger.ROOT / f"manual/{version}.tsv").read_text(encoding="utf-8")

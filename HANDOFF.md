@@ -6,14 +6,18 @@ development is complete.
 
 ## Finish Linux fixtures and evidence checks
 
-1. Finish §2 with isolated GSSAPI on both pins and a full OAuth provider on 18.7. See the
-   [provider designs](fieldwork/providers.md#designs-only). SSPI and BSD authentication are optional reading.
+1. Finish §2 with a full OAuth provider on 18.7. See the [provider designs](fieldwork/providers.md#designs-only). SSPI
+   and BSD authentication are optional reading.
 2. Continue §1 evidence checks across the remaining formats. Keep learner assessment deferred.
 3. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
    updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 
 ## Last verified work
+
+The [GSSAPI exercise](fieldwork/gss.md) continues §2. Run `sh tests/gss.sh` with both images and the packages in `.gss`
+cached. Both releases checked mapped and denied logins, a cached service ticket after KDC shutdown and failed requests
+with a TGT alone and an empty cache.
 
 The [PAM exercise](fieldwork/providers.md#trace-a-pam-login) continues §2. Run `sh tests/authentication.sh` with both
 images cached. Compare a successful login, password and account denials, credential store loss and a separate SCRAM

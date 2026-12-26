@@ -66,8 +66,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       isolated test providers and check provider failure. See the
       [local authentication lab](fieldwork/operations.md#authenticate-local-clients) and the
       [provider exercise](fieldwork/providers.md) for both pinned releases. LDAP bind and outage, Ident refusal, RADIUS
-      timeout and PAM authentication, account and store failures have scripted tests. Linux still needs
-      [GSSAPI and a full 18.7 OAuth provider](fieldwork/providers.md#designs-only). SSPI and BSD authentication are
+      timeout and PAM authentication, account and store failures have scripted tests. The [GSSAPI lab](fieldwork/gss.md)
+      checks role mapping and cached tickets during KDC loss. Linux still needs
+      [a full 18.7 OAuth provider](fieldwork/providers.md#designs-only). SSPI and BSD authentication are
       [optional reading](fieldwork/providers.md#optional-reading-for-other-platforms).
 - [x] Separate owner, deployer, reader, writer and operator roles. Test membership, inheritance, default privileges,
       schema search paths, row security, ownership bypass and cross-tenant denials. Audit logs for leaked secrets. See

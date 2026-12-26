@@ -199,6 +199,7 @@ def fingerprint(version, entry, review, course_rows, root):
     if "fieldwork/authentication.sh" in files:
         files.update(("fieldwork/operations.md", "fieldwork/providers.md", "fieldwork/provider.pl",
                       "fieldwork/ledger-pam", "fieldwork/pam.pl", "fieldwork/cluster.sh",
+                      "fieldwork/gss.md", "fieldwork/gss.sh", "fieldwork/gss.sha256", "tests/gss.sh",
                       "fieldwork/single.sh", "fieldwork/offline.sh", "tests/authentication.sh"))
     if "fieldwork/capstone.sh" in files:
         files.update(("fieldwork/capstone.md", "fieldwork/capstone.cjs", "fieldwork/grade-capstone.cjs",

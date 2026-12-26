@@ -90,8 +90,9 @@ case "$script" in
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$2" in reconnect | loss | gap) ;; *) exit 2 ;; esac
         ;;
-    portability)
+    gss | portability)
         [ "$#" = 2 ] || exit 2
+        release=$1
         image=$(sh manual/postgres-image.sh "$1")
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$2" in harbour | depot) ;; *) exit 2 ;; esac
@@ -250,9 +251,10 @@ case "$script" in
             set -- --mount "type=bind,src=$scratch/$file,dst=/previous.deb,readonly" --tmpfs /previous:size=192m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
         fi
         ;;
-    spatial | series)
+    spatial | series | gss)
         packages=${SPATIAL_PACKAGES:-.spatial}
         if [ "$script" = series ]; then packages=${SERIES_PACKAGES:-.series}; fi
+        if [ "$script" = gss ]; then packages=${GSS_PACKAGES:-.gss}; fi
         mkdir "$scratch/packages"
         chmod 755 "$scratch/packages"
         while read -r hash path; do

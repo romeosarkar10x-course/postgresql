@@ -13,7 +13,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Package installation](../tests/packages.sh) verified package hashes, dependency recovery, alternative ordering and the running server after restart on both releases.                                                                         |
 | scripted  |   1 | [Source builds](../tests/source-build.sh) checked both block sizes per release, rejected corrupt archives and mismatched builds, and verified durable rows after restart.                                                                      |
 | scripted  |   1 | [Cluster initialization](../tests/initialize.sh) tested two settings profiles, a changed CSV layout, an alternative load and rejected submissions on both releases.                                                                            |
-| scripted  |   1 | [Authentication](../tests/authentication.sh) tested peer maps, ordered rules, TLS, SCRAM expiry, rotated certificates, PAM and [provider failures](../fieldwork/providers.md) on both releases.                                                |
+| scripted  |   1 | [Authentication](../tests/authentication.sh) tested peer maps, ordered rules, TLS, SCRAM expiry, rotated certificates, PAM, [GSSAPI](../tests/gss.sh) and [provider failures](../fieldwork/providers.md) on both releases.                     |
 | scripted  |   1 | [Table kinds](../tests/tables.sh) verified session visibility, clean and immediate restarts, inherited and partitioned scans and foreign writes on both releases.                                                                              |
 | scripted  |   1 | [SQL reference](../tests/reference.sh) checked results and SQLSTATEs for all 183 command IDs on both releases. Subscriptions stayed offline. The test label provider enforces no access policy.                                                |
 | scripted  |   1 | [SQLite port](../tests/portability.sh) checked both releases, four minimal differences, ordered reports on two fixtures, alternate and rejected queries and cleanup.                                                                           |
@@ -309,8 +309,9 @@ the [client lab](../fieldwork/libpq.md) on both releases. Omit the directory to 
 [Node service setup](../fieldwork/service.md) and run `sh tests/service.sh`, `sh tests/replay.sh` for
 [booking replay](../fieldwork/replay.md) and `sh tests/outbox.sh` for [outbox delivery](../fieldwork/outbox.md). Cache
 the [pooling packages](../fieldwork/pooling.md) and run `sh tests/pooling.sh`. Run `sh tests/authentication.sh` for
-[local authentication](../fieldwork/operations.md#authenticate-local-clients). Run `sh tests/roles.sh` for
-[role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
+[local authentication](../fieldwork/operations.md#authenticate-local-clients). Cache the
+[Kerberos packages](../fieldwork/gss.md#prepare-the-private-realm) and run `sh tests/gss.sh`. Run `sh tests/roles.sh`
+for [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for
 [configuration precedence](../fieldwork/operations.md#trace-settings-across-a-restart). Run `sh tests/psql.sh` for
 [psql scripting](../fieldwork/operations.md#script-a-transfer-with-psql). Follow the

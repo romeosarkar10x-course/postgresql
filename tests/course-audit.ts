@@ -105,7 +105,7 @@ const terminal = {
     ],
     authentication: [
         "Configure ordered peer, SCRAM and certificate access and diagnose key rotation and provider failures",
-        "Socket mapping, TLS identity, explicit denials, password expiry and stale credentials after rotation, PAM authentication, account denial and store loss, LDAP binds and outage, Ident refusal, RADIUS timeout and SCRAM controls on both releases (tests/authentication.sh)",
+        "Socket mapping, TLS identity, explicit denials, password expiry and stale credentials after rotation, PAM authentication, account denial and store loss, LDAP binds and outage, Ident refusal, RADIUS timeout and SCRAM controls (tests/authentication.sh), GSSAPI role mapping and KDC outage with a TGT, a service ticket and an empty cache (tests/gss.sh) on both releases",
     ],
     initialize: [
         "Initialize a cluster and load a template clone across a clean restart",

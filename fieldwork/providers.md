@@ -59,16 +59,18 @@ Read the `PAM` lines after each connection. Match them to the PostgreSQL server 
 5. The store stays offline for the final SCRAM control. Compare the two successful porter sessions and explain which
    change made the second one possible.
 
+## Trace GSSAPI tickets
+
+Run the [Kerberos exercise](gss.md) separately on both releases. Compare a denied role mapping with a KDC outage, then
+test reconnects with different cached tickets.
+
 ## Designs only
 
-These Linux methods need separate fixtures. The [18.7 validator](modules.md) tests tokens without a full OAuth issuer.
-For each design use a private disposable system with no route to existing identity services, matching synthetic login
-roles, and fresh client sessions.
-
-| Method         | Platform and proposed positive and negative controls                                                                                                                                                                                                                                                                                                                               |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gss` (GSSAPI) | Both builds have GSSAPI. Give a private Kerberos realm its own KDC, server keytab and principal map. Check a mapped ticket, then deny an unmapped principal. Stop the KDC and clear the synthetic ticket cache before retrying acquisition. Cached service tickets can survive an outage.                                                                                          |
-| `oauth`        | Only [18.7](https://www.postgresql.org/docs/18/auth-oauth.html) has this method. Use a private HTTPS issuer, a configured validator from oauth_validator_libraries and a client built with OAuth support. Check a scoped token mapped to the role, then a wrong audience and an unavailable validation service if the validator uses one. No validator or issuer is supplied here. |
+The [18.7 validator](modules.md) tests tokens without a full OAuth issuer. For
+[OAuth](https://www.postgresql.org/docs/18/auth-oauth.html) on 18.7, use a private HTTPS issuer with no route to
+existing identity services, a configured validator from oauth_validator_libraries and a client built with OAuth support.
+Check a scoped token mapped to a synthetic role, then a wrong audience and an unavailable validation service if the
+validator uses one. Use fresh client sessions. No full provider is supplied here.
 
 ## Optional reading for other platforms
 
@@ -82,6 +84,6 @@ each manual inventory as explained material. Neither requires a live exercise in
 Close the walkthrough and repeat with the depot policy on both versions. For sorter, record which attempts reached the
 account check and which failed despite having the correct password. From the transcript, classify each external failure
 by layer. Explain which evidence rules out a bad local verifier and how you would distinguish a recovered directory from
-a changed policy. Choose one design-only method and specify the build, isolation boundary, positive control and evidence
-needed before claiming an outage test. Keep predictions, release, fixture name, command, client and server observations,
-reasoning and cleanup in your own record. Rerun to reset. The scripted checks never write learner progress.
+a changed policy. For OAuth specify the build, isolation boundary, positive control and evidence needed before claiming
+an outage test. Keep predictions, release, fixture name, command, client and server observations, reasoning and cleanup
+in your own record. Rerun to reset. The scripted checks never write learner progress.
