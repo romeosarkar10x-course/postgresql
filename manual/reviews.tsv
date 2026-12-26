@@ -448,13 +448,13 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/superuser_reserved_connections			8	login roles and pool limits	service	service	guided	Budget worker and HTTP pools and prove administrative access after a leak
 17.12	setting/max_connections			8	connection roles	connections connection-reserve budget service	connections	guided	Demonstrate reserved access under saturated pools
 17.12	sql-commit			8	transaction lifecycle	unknown-commit reference replay outbox	reference	guided	Reconcile a lost acknowledgment without double submission
-17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
+17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger maintenance	churn-settings	guided	Compute and validate per-table thresholds under churn
 17.12	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
 17.12	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster
 17.12	backup-dump-restore			9	dump formats	rescue	rescue	guided	Reconcile selected objects without overwriting newer rows
 17.12	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives	recovery	guided	Choose a recovery target and verify the restored boundary
-17.12	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon	vacuum-horizon	explained	Identify the transaction delaying cleanup
-17.12	vacuum-for-wraparound			9	transaction ID age	freeze-watch	freeze-watch	explained	Measure freezing progress and remaining headroom
+17.12	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon maintenance	maintenance	guided	Identify the transaction delaying cleanup
+17.12	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream	stream	guided	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	guided	Fence the former writer and reconcile acknowledged requests
@@ -966,13 +966,13 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/superuser_reserved_connections			8	login roles and pool limits	service	service	guided	Budget worker and HTTP pools and prove administrative access after a leak
 18.7	setting/max_connections			8	connection roles	connections connection-reserve budget service	service	guided	Demonstrate reserved access under saturated pools
 18.7	sql-commit			8	transaction lifecycle	unknown-commit reference replay outbox	reference	guided	Reconcile a lost acknowledgment without double submission
-18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
+18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger maintenance	churn-settings	guided	Compute and validate per-table thresholds under churn
 18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
 18.7	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster
 18.7	backup-dump-restore			9	dump formats	rescue	rescue	missing	Verify on 18.7 — Reconcile selected objects without overwriting newer rows
 18.7	backup-pitr-recovery			9	base backup and WAL	recovery corruption backups recovery-window recovery-objectives	recovery	missing	Verify on 18.7 — Choose a recovery target and verify the restored boundary
-18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon	vacuum-horizon	explained	Identify the transaction delaying cleanup
-18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch	freeze-watch	explained	Measure freezing progress and remaining headroom
+18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon maintenance	maintenance	guided	Identify the transaction delaying cleanup
+18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
 18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream	stream	guided	Isolate send, receive and replay backlog
 18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	missing	Verify on 18.7 — Fence the former writer and reconcile acknowledged requests
@@ -1212,3 +1212,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	setting/hash_mem_multiplier			7	sort and hash plans	budget	budget	guided	Allow for concurrent sorts and hashes in each worker and leader
 18.7	pgstattuple-funcs			7	heap and B-tree pages	budget	budget	guided	Compare reusable heap bytes and index size after rebuilding
 18.7	monitoring-pg-stat-database-view			7	cumulative statistics	budget	budget	guided	Measure temporary files and bytes over each replay
+17.12	vacuum-for-multixact-wraparound			9	shared row locks and freezing	maintenance	maintenance	guided	Trace MultiXact age and explain a warning independently of XID age
+17.12	routine-reindex			9	index files and lock modes	maintenance	maintenance	guided	Compare a concurrent index rebuild with a heap rewrite under churn
+18.7	vacuum-for-multixact-wraparound			9	shared row locks and freezing	maintenance	maintenance	guided	Trace MultiXact age and explain a warning independently of XID age
+18.7	routine-reindex			9	index files and lock modes	maintenance	maintenance	guided	Compare a concurrent index rebuild with a heap rewrite under churn

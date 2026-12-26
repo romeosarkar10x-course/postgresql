@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 599 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 600 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -230,9 +230,10 @@ section 10.
 
 ## 9. Operate and recover a damaged service
 
-- [ ] Tune autovacuum per table. Track dead tuples, oldest snapshots, XID and multixact age, freeze progress and
+- [x] Tune autovacuum per table. Track dead tuples, oldest snapshots, XID and multixact age, freeze progress and
       wraparound warnings with safe fixtures. Diagnose a pinned horizon and demonstrate recovery. Compare VACUUM,
-      ANALYZE, CLUSTER, rewrites and concurrent reindexing for lock duration and reclaimed space.
+      ANALYZE, CLUSTER, rewrites and concurrent reindexing for lock duration and reclaimed space. See the
+      [maintenance lab](fieldwork/maintenance.md) and [checks](tests/maintenance.sh) on both pins.
 - [ ] Fill a quota-limited lab volume with table, temporary, log or WAL growth in separate runs. Identify the source,
       restore headroom safely, move a relation between tablespaces and verify restart. Test log rotation, retention,
       redaction, alert delivery and recovery of monitoring after an outage.

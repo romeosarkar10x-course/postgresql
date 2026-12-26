@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    maintenance: [
+        "Recover a pinned vacuum horizon and compare maintenance operations",
+        "Table thresholds, synthetic wraparound warnings, oldest snapshot, retained rows, XID and MultiXact ages, freeze progress, sampled lock spans and space across five operations with alternative and rejected policies on both releases (tests/maintenance.sh)",
+    ],
     stream: [
         "Route a fresh manifest read and recover an interrupted COPY download",
         "Held snapshot and release, paused replay, LSN routing, ClientWrite waits, client memory, disconnect cleanup, full retry, alternative and rejected policies on both releases (tests/stream.sh)",
