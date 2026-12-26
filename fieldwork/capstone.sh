@@ -23,11 +23,10 @@ grant select on rollout to scanner;
 grant select,insert on taps to scanner;
 analyze taps; reset role;
 checkpoint;" > /dev/null
-LD_LIBRARY_PATH=/runtime /node /capstone.cjs "$release" "$seed"
+run_node() { LD_LIBRARY_PATH=/runtime /node /capstone.cjs "$release" "$seed" "$work/ledger" "$@"; }
+run_node
 verify_copy
 pg_ctl -D "$cluster" -l "$work/log" -m immediate -w restart > /dev/null
 verify_copy
-[ "$(sql "select count(*) from taps where ticket<=2000000 and gate=1+(ticket*37+$seed)%10000 and fare=1+(ticket*19+$seed)%500 and channel='desk'")" = 2000000 ]
-echo "Recovered taps (ticket|gate|fare|channel)"
-sql 'select ticket,gate,fare,channel from taps where ticket>2000000 order by ticket'
+run_node grade
 echo "Verified $release capstone seed $seed after crash recovery."

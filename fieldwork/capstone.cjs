@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { readFileSync } = require("node:fs");
+const { readFileSync, appendFileSync } = require("node:fs");
 const { setTimeout: sleep } = require("node:timers/promises");
 const { Client } = require("pg");
 
@@ -7,7 +7,12 @@ const release = process.argv[2];
 const seed = Number(process.argv[3]);
 const epoch = performance.now();
 const now = () => Math.round(performance.now() - epoch);
-const log = (event, data) => console.log(JSON.stringify({ event, ms: now(), ...data }));
+const ledger = process.argv[4];
+const log = (event, data) => {
+    const line = JSON.stringify({ event, ms: now(), ...data });
+    appendFileSync(ledger, line + "\n");
+    console.log(line);
+};
 const sections = readFileSync("/answer.sql", "utf8")
     .trim()
     .split(/^-- (fix|migrate|recover|rollback)\s*$/m);
@@ -64,7 +69,7 @@ async function terminal(id) {
                         ]);
                     }
                     commits.push({ ...request, phase, end: now() });
-                    log("ack", { phase, ticket });
+                    log("ack", { phase, ticket, end: commits.at(-1).end });
                     break;
                 } catch (error) {
                     if (phase !== "outage" || error.code !== "42501") throw error;
@@ -132,10 +137,11 @@ async function traffic(name, mixed) {
     stage(name);
     const offset = commits.length;
     const start = now();
-    await sleep(350);
+    while (now() - start < 350) await sleep(350 - (now() - start));
     const batch = commits.slice(offset).filter((row) => row.start > start);
-    const rate = (batch.length * 1000) / (now() - start);
-    log("writes", { name, count: batch.length, rate });
+    const end = now();
+    const rate = (batch.length * 1000) / (end - start);
+    log("writes", { name, start, end, count: batch.length, rate });
     assert(rate >= 30, "Throughput budget");
     for (const id of [0, 1, 2]) {
         const expected = mixed && id ? "app" : "desk";
@@ -166,7 +172,7 @@ async function exercise() {
         const offset = commits.length;
         await deploy("recover");
         await waitFor(() => new Set(commits.slice(offset).map((row) => row.id)).size === 3, "Recovery budget");
-        log("recovery", { elapsed: now() - start });
+        log("recovery", { start, elapsed: now() - start });
         assert(now() - start <= 3000, "Recovery budget");
         await traffic("recovered", true);
         stage("rollback");
@@ -192,7 +198,8 @@ async function main() {
     assert.equal(next - 2000000, commits.length, "Unacknowledged request at shutdown");
     log("drained", { requests: next - 2000000, acknowledged: commits.length });
 }
-main().catch((error) => {
+const run = process.argv[5] === "grade" ? () => require("./grade-capstone.cjs").grade(ledger, release, seed) : main;
+run().catch((error) => {
     console.error(error);
     process.exit(1);
 });

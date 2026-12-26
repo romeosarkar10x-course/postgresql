@@ -28,6 +28,7 @@ run() {
             tail -30 "$scratch/log"
             exit 1
         }
+        grep -q '"event":"grade".*"lost":0,"duplicates":0.*"grants":true,"constraints":true,"rollback":true' "$scratch/log"
         grep -q '"event":"recovery"' "$scratch/log"
         requests=$(grep -c '^{"event":"request"' "$scratch/log")
         [ "$requests" = "$(grep -c '^{"event":"ack"' "$scratch/log")" ]
@@ -44,6 +45,8 @@ run() {
 for pin in 17.12 18.7; do
     cp "$scratch/plan" "$scratch/input"
     run 271 valid
+    node tests/capstone-grade.cjs "$scratch/log"
+    run 899 valid
     sed 's/fare desc,ticket desc/fare,ticket/;s/channel text/channel varchar(4)/' "$scratch/plan" > "$scratch/input"
     run 899 valid
     sed 's/(gate,fare desc,ticket desc)/(ticket)/' "$scratch/plan" > "$scratch/input"
@@ -54,4 +57,12 @@ for pin in 17.12 18.7; do
     run 271 'Recovery budget'
     sed 's/mobile=false/mobile=true/' "$scratch/plan" > "$scratch/input"
     run 271 'legacy routing'
+    sed 's/grant insert/grant insert,update/' "$scratch/plan" > "$scratch/input"
+    run 271 'Table grants'
+    sed 's/ check(channel.*;/;/' "$scratch/plan" > "$scratch/input"
+    run 271 'Constraint probe'
+    sed '/-- rollback/a delete from taps where ticket=2000001;' "$scratch/plan" > "$scratch/input"
+    run 271 'Lost receipts'
+    sed "/-- rollback/a update taps set channel='desk' where channel='app';" "$scratch/plan" > "$scratch/input"
+    run 271 'Altered ticket'
 done

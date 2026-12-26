@@ -20,7 +20,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Index methods](../tests/indexes.sh) verified six methods, scan results, BRIN rechecks, key order, expressions, partial uniqueness, INCLUDE, heap fetches, size and insert WAL on both releases.                                               |
 | scripted  |   1 | [Multilingual search](../tests/search.sh) checked English and Spanish stems, stop words, phrase scores, highlights, updates, trigram precision and both GIN indexes on both releases.                                                          |
 | scripted  |   1 | [JSON storage](../tests/json.sh) checked JSON_TABLE, validation, nulls, line updates and equivalent path and containment queries against relational rows with both GIN classes on both releases.                                               |
-| scripted  |   1 | [Turnstile capstone](../tests/capstone.sh) checked two deployments and four failures under traffic with two million taps on each release.                                                                                                      |
+| scripted  |   1 | [Turnstile capstone](../tests/capstone.sh) graded two workloads, an alternative deployment and eight failures on each release.                                                                                                                 |
 | scripted  |   1 | [Incident Room](../tests/incidents.sh) checked twenty repairs, incomplete fixes and controls, masked loss, crash durability, replay, response files, prevention and blind assignment on both releases.                                         |
 | scripted  |   1 | [Upstream review](../tests/upstream.sh) checked a synthetic failure and reapplied patch, TAP, boolean regression, isolation, translated help, color and rendered documentation links on both releases.                                         |
 | scripted  |   1 | [Backend trace](../tests/internals.sh) checked bootstrap OIDs, planner estimates, a GDB return value and verifier results on clean and damaged backups on both releases.                                                                       |
@@ -201,9 +201,10 @@ retention, independent key recovery, row digests and measured budgets. It also t
 a changed timestamp and a missing bundle on each release.
 
 With the [Node service prerequisites](../fieldwork/service.md) and both images cached, run `sh tests/capstone.sh`.
-Verify the [turnstile rollout](../fieldwork/capstone.md) and an alternative on each pin. Reject a slow lookup, a
-migration incompatible with existing rows, a failed recovery and a failed rollback. Keep the client and crash evidence
-for independent reconciliation.
+Verify the [turnstile rollout](../fieldwork/capstone.md) on fresh clusters with seeds 271 and 899 (11 and 24 ms pacing)
+and an alternative deployment on each pin. Reject slow lookup, incompatible migration, failed recovery, failed rollback,
+excessive grants, missing validation, lost receipts and altered mobile rows. The replay tests also change recovered
+rows, acknowledgments and timing evidence. Reserve the rubric and blind repeat for human assessment.
 
 With both images cached, run `sh tests/incidents.sh` to verify the [Incident Room](../fieldwork/incidents.md). Pass a
 decimal seed to run its repair, incomplete fix and clean control on both releases alongside the loss and response

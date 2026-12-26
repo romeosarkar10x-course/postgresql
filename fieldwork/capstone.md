@@ -77,10 +77,46 @@ elapsed milliseconds, deployment SQL, requests before dispatch, acknowledgments 
 recovered rows. Compare the ledger by ticket, including the denied requests. Explain the observed speedup, why each
 generation can still write, which rights were restored and what makes a later retry safe. Explain how a failed
 deployment could look healthy while destroying receipts. Record any help used. The scripted checks produce evidence
-only. Independent grading and review remain separate.
+only. Independent review remains separate.
 
-For a hint-free repeat, have a reviewer assign an unseen seed and the other pin. Supply only the service handoff,
-targets and blank file. Withhold worked answers and test sources. Capture a new baseline before applying the changes.
+## Read the grade
+
+The [grader](grade-capstone.cjs) runs in a fresh process after immediate restart. The application appends client events
+to a file outside PostgreSQL before printing them. Keep stdout because the file disappears with the cluster. The grader
+checks all two million historical tickets against the seed and matches every additional row to exactly one request and
+one acknowledgment, including the original payload after a denial. Replaying a ticket must fail with 23505. It checks
+logged tables, ownership and the original table grants with no column grants or grant options. Within a transaction as
+scanner it reads the rollback flag, tries both writers, checks the desk default and rejects nulls, out-of-range fields
+and an unknown channel. It rolls the probes back.
+
+Find the final `grade` event and the verification line. Missing evidence or a nonzero exit leaves the run incomplete.
+Check the p95 values in milliseconds against the twelve raw times in each lookup. Recalculate writes per second from
+requests starting strictly after each window's start and acknowledged by its end. Divide by the actual duration in
+seconds. Trace the denied ticket for each terminal to its acknowledgment. Downtime in milliseconds runs from the start
+of revocation to the last of those acknowledgments. Reconcile a mobile ticket by hand through the crash dump. These
+short windows measure this fixture. They cannot predict peak production capacity.
+
+## Reviewer rubric
+
+Require two clean runs with the submitted SQL. Assign the second seed privately after the first run. Change both the
+seed modulo 10,000 and its remainder modulo 15 so gates and pacing change. Use the other pin and a new invocation,
+verify cleanup between runs and capture a fresh baseline. Supply only the service handoff, targets and blank file for
+the blind attempt. Withhold the worked answer and tests. Keep each command, SQL revision, full log, status, resource
+limits, cleanup proof and assistance record together. Compare the two workloads and account for changes in latency,
+recovery and receipt count. A missed service target or failed database check requires repair and a fresh repeat.
+
+Score each item 0 for missing or unsafe work, 1 for a plausible but incomplete answer and 2 for demonstrated work.
+Record the reviewer, date, log lines and reason for each score. Require 2 on every item and both clean grades before
+recommending readiness. Record hints and rehearsals separately. Keep this decision outside manual coverage.
+
+- **Diagnosis.** Predict the bottleneck and outage cause, then use plan nodes, buffers, measured times and the denied
+  operation to test those claims. Explain an alternative and the cost of the fix for writes.
+- **Runbook.** Give another operator executable deployment, verification, stop and rollback steps. Identify lock risks,
+  retry boundaries and how to avoid losing an in-flight mobile sale.
+- **Evidence.** Show both complete records, independently check the metrics and receipts above, and explain any failed
+  attempt. Distinguish a denied insert from a lost acknowledgment and explain what the crash test covers.
+- **Handoff.** Report the timeline, affected clients, remaining schema and grants, residual risks, next owner and a
+  concrete trigger for escalation or redeployment. Have the next operator locate the evidence and explain how to resume.
 
 <details>
 <summary>Worked shift and a failure to reproduce</summary>

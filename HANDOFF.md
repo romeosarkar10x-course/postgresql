@@ -1,26 +1,25 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 67 of 71 engineering tasks complete, 4 remaining, 623 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 68 of 71 engineering tasks complete, 3 remaining, 623 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Assess independent production readiness
 
-1. Continue [§15](TODO.md#15-assess-independent-production-readiness) with independent reconciliation, grant and
-   constraint checks, service budgets, a changed workload and a human rubric. Use the turnstile request and
-   acknowledgment events and post-crash rows. Check permissions and constraints before disposable cluster cleanup.
-2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
-   [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
-   `pnpm format:check` and `pnpm build`. See the
+1. Finish [§15](TODO.md#15-assess-independent-production-readiness) with a final coverage report and unresolved gaps per
+   major. Keep readiness separate from manual passes and explain outstanding review and exclusions.
+2. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
+   updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 3. Continue §1 evidence checks throughout. §2 still needs isolated GSSAPI, PAM, SSPI, BSD authentication and a full
    OAuth provider fixture.
 
 ## Last verified work
 
-The [turnstile capstone](fieldwork/capstone.md) starts §15. Run `sh tests/capstone.sh` with the Node service
-prerequisites. Both pins exercised two working deployments and four rejected changes. Inspect plans, client traffic and
-the post-crash dump. A scripted run supplies evidence for grading and cannot establish an independent pass.
+The [turnstile capstone](fieldwork/capstone.md) continues §15. Run `sh tests/capstone.sh` with the Node service
+prerequisites. Check both workloads, the alternative and eight rejected changes on both pins. The grader reconciles the
+client ledger after crash recovery, checks service targets and probes grants, constraints and both clients. Leave blind
+repeats and the rubric to human reviewers. No independent pass follows from the scripted checks.
 
 The [Incident Room](fieldwork/incidents.md) finishes §14. With both images cached run `sh tests/incidents.sh`. Both pins
 checked twenty repairs, incomplete fixes and controls. The replay caught masked loss before debrief and the crash check

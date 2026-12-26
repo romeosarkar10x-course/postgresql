@@ -340,9 +340,10 @@ section 10.
       agreed correctness, latency and recovery budgets. Require a baseline, performance fix, compatible migration,
       injected outage, recovery and deployment rollback while clients continue writing. See the
       [turnstile capstone](fieldwork/capstone.md).
-- [ ] Compare the final database with an independent request ledger. Verify permissions, constraints, duplicate effects,
+- [x] Compare the final database with an independent request ledger. Verify permissions, constraints, duplicate effects,
       tail latency, throughput, data loss, downtime and rollback compatibility. Repeat from clean infrastructure with a
-      changed workload. Prepare a rubric for human evaluation of the diagnosis, runbook, evidence and handoff.
+      changed workload. Prepare a [rubric](fieldwork/capstone.md#reviewer-rubric) for human evaluation of the diagnosis,
+      runbook, evidence and handoff.
 - [ ] Publish the final coverage report and unresolved gaps for each major. Keep the capstone result separate from
       manual coverage. Claim complete core coverage only when every applicable entry has independent evidence and all
       exclusions have been reviewed.

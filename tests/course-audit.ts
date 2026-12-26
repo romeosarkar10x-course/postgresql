@@ -149,7 +149,7 @@ const terminal = {
     ],
     capstone: [
         "Keep turnstiles writing through a lookup repair, migration, outage, recovery and rollback",
-        "Three clients, two million taps, plans, budgets, crash recovery and alternative and rejected deployments on both releases (tests/capstone.sh)",
+        "Two million taps, post-crash ledger reconciliation, grants, constraints, service budgets, rollback, changed workload and rejected deployments on both releases (tests/capstone.sh)",
     ],
     incidents: [
         "Triage, contain and recover Dispatch, communicate impact and test prevention on a blind repeat",

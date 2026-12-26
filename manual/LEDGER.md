@@ -197,8 +197,9 @@ both releases and adds recovery target configuration. Inspect the stop record an
 the till.
 
 The [turnstile capstone](../fieldwork/capstone.md) adds one guided entry per release for adding a column. Inspect the
-values assigned to historical rows and concurrent old and new clients, including writes after rollback. The capstone
-outcome stays separate from individual manual passes.
+values assigned to historical rows and concurrent old and new clients, including writes after rollback. The fingerprint
+includes the post-crash grader and negative replay checks. The human rubric and capstone outcome stay separate from
+individual manual passes.
 
 The [Incident Room](../fieldwork/incidents.md) adds one entry per release for reading activity statistics. Compare
 current session states and waits with a fresh snapshot after intervention. The fingerprint includes the repair probes,
