@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-26 the course has **579 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-26 the course has **580 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -20,6 +20,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Index methods](../tests/indexes.sh) verified six methods, scan results, BRIN rechecks, key order, expressions, partial uniqueness, INCLUDE, heap fetches, size and insert WAL on both releases.                                               |
 | scripted  |   1 | [Multilingual search](../tests/search.sh) checked English and Spanish stems, stop words, phrase scores, highlights, updates, trigram precision and both GIN indexes on both releases.                                                          |
 | scripted  |   1 | [JSON storage](../tests/json.sh) checked JSON_TABLE, validation, nulls, line updates and equivalent path and containment queries against relational rows with both GIN classes on both releases.                                               |
+| scripted  |   1 | [Transaction isolation](../tests/isolation.sh) checked snapshots, lost updates, write skew, predicate locks, SQLSTATE and committed balances after retries on both releases.                                                                   |
 | scripted  |   1 | [Schema reconstruction](../tests/schema.sh) checked two logins, role-specific metadata, rebuilt tables, defaults, local foreign keys and rejected scripts on both releases.                                                                    |
 | scripted  |   1 | [Text and time zones](../tests/locale.sh) checked client bytes, normalization, folding, sorting, versions, index migration, collisions, session zones and daylight-saving round trips on both releases.                                        |
 | scripted  |   1 | [Function boundaries](../tests/functions.sh) verified values, types and SQLSTATEs for sections 9.1–9.31 and type resolution, plus accepted and rejected packing views on both releases.                                                        |
@@ -105,7 +106,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 579 objectives by the evidence still needed. Use the
+The `next_review` column groups the 580 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -115,7 +116,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 30 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 31 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -174,9 +175,9 @@ for [type boundaries](../fieldwork/types.md), `sh tests/functions.sh` for
 [multilingual search](../fieldwork/search.md), `sh tests/portability.sh` for the
 [SQLite port](../fieldwork/portability.md) with Python 3.11+ and SQLite 3.31+, `sh tests/locale.sh` for
 [text and time zones](../fieldwork/locale.md) and `sh tests/orders.sh` for [order modeling](../fieldwork/orders.md) with
-both pinned images cached. Run `sh tests/authentication.sh` for
-[local authentication](../fieldwork/operations.md#authenticate-local-clients). Run `sh tests/roles.sh` for
-[role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
+both pinned images cached. Run `sh tests/isolation.sh` for [transaction isolation](../fieldwork/isolation.md). Run
+`sh tests/authentication.sh` for [local authentication](../fieldwork/operations.md#authenticate-local-clients). Run
+`sh tests/roles.sh` for [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for
 [configuration precedence](../fieldwork/operations.md#trace-settings-across-a-restart). Run `sh tests/psql.sh` for
 [psql scripting](../fieldwork/operations.md#script-a-transfer-with-psql). Follow the

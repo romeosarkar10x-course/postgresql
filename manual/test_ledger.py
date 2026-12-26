@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 579)
+        self.assertEqual(len(courses), 580)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -63,6 +63,14 @@ class ReleaseTest(unittest.TestCase):
                                                 "textsearch-parsers", "textsearch-snowball-dictionary",
                                                 "textsearch-stopwords", "textsearch-tables-index",
                                                 "pgtrgm-funcs-ops", "pgtrgm-index"}, version)
+
+    def test_isolation_schedules(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "5"
+                      and "isolation" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, {"transaction-iso", "xact-read-committed", "xact-repeatable-read",
+                                      "xact-serializable", "mvcc-serialization-failure-handling"}, version)
 
     def test_json_shipments(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
@@ -291,7 +299,7 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 173)
+        self.assertEqual(len(primary), 172)
         for key in ("sql-commit", "sql-release-savepoint", "sql-listen"):
             self.assertEqual(reviewed[key]["exercise"], "reference")
         self.assertEqual(reviewed["app-psql"]["exercise"], "psql")

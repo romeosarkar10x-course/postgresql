@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 579 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 580 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -135,9 +135,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
 
 ## 5. Transactions and server-side code
 
-- [ ] Script deterministic two-session schedules with barriers. Demonstrate isolation levels, statement and transaction
+- [x] Script deterministic two-session schedules with barriers. Demonstrate isolation levels, statement and transaction
       snapshots, lost updates, write skew, predicate locks and serialization failure. Prove the repaired workflow
-      preserves balances under retries.
+      preserves balances under retries. The [cash desk lab](fieldwork/isolation.md) and [checks](tests/isolation.sh)
+      verify committed balances after both approved and declined retries in 16 scenarios across 17.12 and 18.7.
 - [ ] Reconstruct lock queues and deadlocks. Test table, row and advisory locks, NOWAIT, SKIP LOCKED, timeouts,
       cancellation, savepoints and stranded two-phase transactions. Resolve prepared work from a decision log.
 - [ ] Compare SQL functions, procedures and PL/pgSQL blocks. Test dynamic identifiers, parameters, records, cursors,

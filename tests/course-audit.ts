@@ -143,6 +143,10 @@ const terminal = {
         "Validate and edit shipment documents and compare JSON_TABLE and indexed JSONB queries with relational lines",
         "Duplicate keys, absent and null notes, rejected shapes, exact lines and patches, containment and path hits with two GIN classes, existence plans, alternative and rejected designs on both releases (tests/json.sh)",
     ],
+    isolation: [
+        "Trace snapshots and repair a lost update and write skew across two cash desks",
+        "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
+    ],
     schema: [
         "Rebuild a manifest as owner and column reader and explain metadata visibility",
         "Two logins, exact information schema and catalog reports, reconstructed columns and constraints, local foreign key and rejected submissions on both releases (tests/schema.sh)",

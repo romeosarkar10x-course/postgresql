@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 19 of 71 engineering tasks complete, 52 remaining, 579 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 20 of 71 engineering tasks complete, 51 remaining, 580 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with transaction schedules
+## Continue with lock queues and deadlocks
 
-1. Start the first [§5](TODO.md#5-transactions-and-server-side-code) task. Script deterministic two-session schedules
-   with barriers. Demonstrate isolation levels, statement and transaction snapshots, lost updates, write skew, predicate
-   locks and serialization failure. Prove the repaired workflow preserves balances under retries.
+1. Start the second [§5](TODO.md#5-transactions-and-server-side-code) task. Reconstruct lock queues and deadlocks. Test
+   table, row and advisory locks, NOWAIT, SKIP LOCKED, timeouts, cancellation, savepoints and stranded two-phase
+   transactions. Resolve prepared work from a decision log.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,11 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [cash desk lab](fieldwork/isolation.md) starts §5. Run `sh tests/isolation.sh` with both images cached. All 16
+Docker scenarios passed across PostgreSQL 17.12 and 18.7. Compare statement and transaction snapshots, lost updates and
+write skew. Inspect both predicate locks and check exact balances after retrying the transaction that failed with 40001.
+All 32 manual tests passed.
 
 The [shipment lab](fieldwork/json.md) completes §4. Run `sh tests/json.sh` with both images cached. All 24 Docker
 scenarios passed across PostgreSQL 17.12 and 18.7. Compare corrected JSON_TABLE lines with relational rows, check

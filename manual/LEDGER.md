@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 579 [course objectives](../audit/course.tsv) to 522 core entries on 17.12 and 523
+The [mappings](reviews.tsv) link all 580 [course objectives](../audit/course.tsv) to 522 core entries on 17.12 and 523
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -117,7 +117,11 @@ The [JSON lab](../fieldwork/json.md) adds four guided entries per release for JS
 and path filters. It extends containment, JSON_TABLE and indexing practice by checking corrected shipments against
 relational line items under both JSONB GIN operator classes.
 
-Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
+The [isolation lab](../fieldwork/isolation.md) adds guided serialization failure handling on each release and moves Read
+Committed from missing to guided on 18.7. Two clients compare snapshots, lose a debit and reproduce write skew. The
+checks observe predicate locks and verify a fresh decision and exact balances after each serialization failure.
+
+Seven entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to
 reach a core entry in both reviewed releases.
 
