@@ -536,6 +536,9 @@ controlled server crash.
 In the [load lab](load.md), find saturation for three pgbench scripts. This lab allows 256 processes, 1792 MiB RAM and
 180 seconds by default to cover 200 clients and repeated sweeps. Explicit `DRILL_TIMEOUT` values still use 1–90 seconds.
 
+The [diagnosis lab](diagnose.md) also mounts one writable disposable file for a 48 MiB synthetic heap. Use a disk-backed
+checkout with direct I/O. The runner limits file size to 64 MiB and removes the file on exit.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 

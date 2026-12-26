@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    diagnose: [
+        "Distinguish CPU, disk and lock delays and repair a ticket lookup regression",
+        "Backend CPU ticks, disk bytes, wait samples, statement and I/O counters, logged plans and equal warm replays with alternative and rejected views on both releases (tests/diagnose.sh)",
+    ],
     load: [
         "Find saturation across read, write and mixed workloads on two million skewed orders",
         "Repeated cold and warm pgbench sweeps, latency percentiles, errors, retries, counter totals and accepted and rejected views on both releases (tests/load.sh)",

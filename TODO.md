@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 590 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 591 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -183,9 +183,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       p95 and p99 from transaction logs. Report throughput, errors, retries and the saturation point. The
       [load lab](fieldwork/load.md) and [checks](tests/load.sh) reconcile both worker logs and committed totals on both
       pins.
-- [ ] Isolate CPU, disk and lock bottlenecks. Correlate OS counters, wait events, pg_stat_io, pg_stat_statements,
+- [x] Isolate CPU, disk and lock bottlenecks. Correlate OS counters, wait events, pg_stat_io, pg_stat_statements,
       sampled auto_explain output and EXPLAIN ANALYZE buffers, WAL, estimates and loops. Reproduce a regression and
-      verify the fix on held-out inputs with equal results and comparable load.
+      verify the fix on held-out inputs with equal results and comparable load. See the
+      [diagnosis lab](fieldwork/diagnose.md) and [checks](tests/diagnose.sh) on both pins.
 - [ ] Vary skew, statistics targets and extended statistics. Predict scan and join choices, sort and hash spills,
       partition pruning, generic versus custom prepared plans, JIT, GEQO and planned versus launched parallel workers.
       Measure each change independently and reverse it.

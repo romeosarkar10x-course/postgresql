@@ -28,7 +28,7 @@ case "$script" in
             exit 2
         }
         ;;
-    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | reference | authentication | psql)
+    settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | reference | authentication | psql)
         [ "$#" = 3 ] && [ -f "$3" ] || {
             echo "Usage: $script RELEASE harbour|depot FILE" >&2
             exit 2
@@ -108,6 +108,7 @@ esac
 
 name=ledger-single-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 scratch=$(mktemp -d /tmp/ledger-single.XXXXXXXX)
+disk_dir=
 cleanup() {
     trap '' HUP INT TERM
     # The ID comes from this invocation alone, even if creation was interrupted.
@@ -117,6 +118,10 @@ cleanup() {
             remaining=$(docker ps -aq --filter "id=$id")
             [ -z "$remaining" ] || exit 1
         }
+    fi
+    if [ -n "${disk_dir:-}" ]; then
+        rm -f "$disk_dir/heap"
+        rmdir "$disk_dir"
     fi
     rm -rf "$scratch"
 }
@@ -163,7 +168,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | reference | authentication | psql)
+    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
@@ -171,6 +176,13 @@ case "$script" in
         if [ "$script" = load ]; then
             offline_memory=1792m
             offline_pids=256
+        fi
+        if [ "$script" = diagnose ]; then
+            # One disposable inode inside a private directory. Limit every file to 64 MiB.
+            disk_dir=$(mktemp -d "$PWD/.diagnose.$name.XXXXXXXX")
+            : > "$disk_dir/heap"
+            chmod 666 "$disk_dir/heap"
+            set -- --ulimit fsize=67108864:67108864 --mount "type=bind,src=$disk_dir/heap,dst=/probe.heap" "$@"
         fi
         if [ "$script" = storage ]; then
             offline_memory=1792m

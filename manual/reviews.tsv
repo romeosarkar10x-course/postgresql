@@ -1146,3 +1146,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	pgbench/notes/custom-scripts			7	transactions and psql variables	load	load	guided	Compare one-statement writes with read then update scripts on skewed keys
 18.7	pgbench/notes/per-transaction-logging			7	ordered-set aggregates	load	load	guided	Reconcile both worker logs and compute nearest-rank percentiles for successful transactions
 18.7	failures-and-retries			7	serialization failures	load	load	guided	Distinguish failed transactions, retried transactions and total retries in a new log
+17.12	monitoring-pg-stat-io-view			7	shared buffers	diagnose	diagnose	guided	Reconcile client read deltas with statement blocks and Linux read bytes
+17.12	pgstatstatements-pg-stat-statements			7	query IDs	diagnose	diagnose	guided	Match a live query with statement costs and compare equal warm replays
+17.12	auto-explain-configuration-parameters			7	plan nodes	diagnose	diagnose	guided	Scope sampling to a probe and reconcile logged loops, buffers and WAL
+18.7	monitoring-pg-stat-io-view			7	shared buffers	diagnose	diagnose	guided	Reconcile client read deltas with statement blocks and Linux read bytes
+18.7	pgstatstatements-pg-stat-statements			7	query IDs	diagnose	diagnose	guided	Match a live query with statement costs and compare equal warm replays
+18.7	auto-explain-configuration-parameters			7	plan nodes	diagnose	diagnose	guided	Scope sampling to a probe and reconcile logged loops, buffers and WAL
