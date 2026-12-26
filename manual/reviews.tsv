@@ -172,7 +172,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views reference	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 17.12	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 17.12	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
-17.12	sql-insert			3	unique keys and VALUES	reference	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
+17.12	sql-insert			3	unique keys and VALUES	reference replay	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
 17.12	sql-update			3	CHECK constraints and predicates	reference	reference	guided	Compare a statement snapshot with updated rows and verify rollback
 17.12	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
 17.12	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
@@ -185,7 +185,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-start-transaction			3	isolation levels	reference	reference	guided	Choose transaction modes and verify their lifetime
 17.12	sql-end			3	transaction boundaries	reference	reference	guided	Verify committed rows from a fresh session
 17.12	sql-abort			3	transaction boundaries	reference	reference	guided	Explain which writes ABORT discards
-17.12	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
+17.12	sql-rollback			3	transaction characteristics	reference replay	reference	guided	Retry a failed batch with chained transactions
 17.12	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
 17.12	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
 17.12	sql-prepare			3	typed parameters	reference pooling	reference	guided	Inspect prepared parameter types and handle a duplicate name
@@ -376,7 +376,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	locking-deadlocks			5	two-session locking	deadlock-order victim-retry locks	locks	guided	Diagnose a new cycle and verify a bounded whole-transaction retry
 17.12	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
 17.12	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
-17.12	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
+17.12	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation replay	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
 17.12	parallel-labeling			5	parallel plans and function attributes	routines	routines	guided	Compare parallel and serial scans for an equivalent predicate
 17.12	plpgsql-cursor-opening-open-for-execute			5	dynamic queries and refcursor	routines	routines	guided	Bind a label while opening a cursor over a quoted table name
 17.12	plpgsql-cursor-using-fetch			5	open cursors and FOUND	routines	routines	guided	Distinguish end of scan from a missing debit target
@@ -447,7 +447,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
 17.12	setting/superuser_reserved_connections			8	login roles and pool limits	service	service	guided	Budget worker and HTTP pools and prove administrative access after a leak
 17.12	setting/max_connections			8	connection roles	connections connection-reserve budget service	connections	guided	Demonstrate reserved access under saturated pools
-17.12	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
+17.12	sql-commit			8	transaction lifecycle	unknown-commit reference replay	reference	guided	Reconcile a lost acknowledgment without double submission
 17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 17.12	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
 17.12	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster
@@ -690,7 +690,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-refreshmaterializedview			3	unique indexes	snapshot-receipts refresh-queue views reference	snapshot-receipts	guided	Diagnose a blocked refresh and explain different snapshots independently
 18.7	sql-syntax-collate-exprs			3	ORDER BY	catalog-codes	catalog-codes	guided	Reproduce collation-sensitive ordering across clusters
 18.7	sql-syntax-scalar-subqueries			3	aggregates and correlation	peer-average held-premium floor-price reference	peer-average	guided	Handle empty results and diagnose multiple-row failures
-18.7	sql-insert			3	unique keys and VALUES	reference	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
+18.7	sql-insert			3	unique keys and VALUES	reference replay	reference	guided	Predict conditional upsert results and diagnose repeated conflicts
 18.7	sql-update			3	CHECK constraints and predicates	reference	reference	guided	Compare a statement snapshot with updated rows and verify rollback
 18.7	sql-select			3	joins and predicates	reference	reference	guided	Predict query results and diagnose invalid references and grouping
 18.7	sql-values			3	row expressions	reference	reference	guided	Reconcile duplicate rows and diagnose width and type conflicts
@@ -703,7 +703,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-start-transaction			3	isolation levels	reference	reference	guided	Choose transaction modes and verify their lifetime
 18.7	sql-end			3	transaction boundaries	reference	reference	guided	Verify committed rows from a fresh session
 18.7	sql-abort			3	transaction boundaries	reference	reference	guided	Explain which writes ABORT discards
-18.7	sql-rollback			3	transaction characteristics	reference	reference	guided	Retry a failed batch with chained transactions
+18.7	sql-rollback			3	transaction characteristics	reference replay	reference	guided	Retry a failed batch with chained transactions
 18.7	sql-savepoint			3	transaction boundaries	reference	reference	guided	Track shadowed names across nested savepoints
 18.7	sql-lock			3	concurrent transactions	reference	reference	guided	Choose compatible lock modes and handle NOWAIT failures
 18.7	sql-prepare			3	typed parameters	reference pooling	reference	guided	Inspect prepared parameter types and handle a duplicate name
@@ -894,7 +894,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry locks	locks	guided	Diagnose a new cycle and verify a bounded whole-transaction retry
 18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
 18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
-18.7	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
+18.7	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation replay	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
 18.7	parallel-labeling			5	parallel plans and function attributes	routines	routines	guided	Compare parallel and serial scans for an equivalent predicate
 18.7	plpgsql-cursor-opening-open-for-execute			5	dynamic queries and refcursor	routines	routines	guided	Bind a label while opening a cursor over a quoted table name
 18.7	plpgsql-cursor-using-fetch			5	open cursors and FOUND	routines	routines	guided	Distinguish end of scan from a missing debit target
@@ -965,7 +965,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
 18.7	setting/superuser_reserved_connections			8	login roles and pool limits	service	service	guided	Budget worker and HTTP pools and prove administrative access after a leak
 18.7	setting/max_connections			8	connection roles	connections connection-reserve budget service	service	guided	Demonstrate reserved access under saturated pools
-18.7	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
+18.7	sql-commit			8	transaction lifecycle	unknown-commit reference replay	reference	guided	Reconcile a lost acknowledgment without double submission
 18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
 18.7	backup-dump-all			9	cluster roles	dump-roles	dump-roles	explained	Restore owners and privileges into a fresh cluster

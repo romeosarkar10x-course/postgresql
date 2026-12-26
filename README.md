@@ -80,6 +80,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   repair with the same requests, results and cache conditions.
 - **Plan selection.** [Compare ticket plans](fieldwork/planner.md) through ten reversible changes. Predict join choices,
   spills and worker launches and check the results on both releases.
+- **Request replay.** [Reconcile a booking](fieldwork/replay.md) after a lost COMMIT reply. Check the durable debit and
+  bound retries after competing writes.
 - **Connection pooling.** [Trace tenant lookups](fieldwork/pooling.md) through direct connections and three PgBouncer
   modes. Predict what survives backend reuse and check both releases.
 - **Node service.** [Keep dispatch responsive](fieldwork/service.md) while a worker publishes tickets. Measure queries

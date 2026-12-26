@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 36 of 71 engineering tasks complete, 35 remaining, 596 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 37 of 71 engineering tasks complete, 34 remaining, 597 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with client behavior
 
-1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with a lost commit acknowledgement. Reconcile an
-   idempotency key and bound whole-transaction retries with backoff and jitter.
+1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with a transactional outbox. Crash the publisher and
+   consumers around delivery and reconcile claims, leases, stale workers, redelivery and poison messages.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [booking replay lab](fieldwork/replay.md) continues §8. Run `sh tests/replay.sh` with the Node service
+prerequisites. All 12 scenarios passed on 17.12 and 18.7. Drop a COMMIT reply, reconcile one debit, bound retries after
+competing writes and verify receipts and stock after crash recovery.
 
 The [pooling lab](fieldwork/pooling.md) continues §8. Cache the three pinned Debian packages alongside the Node service
 prerequisites and run `sh tests/pooling.sh`. All ten scenarios passed across both releases. Compare direct sessions and

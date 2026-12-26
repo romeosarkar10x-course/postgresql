@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    replay: [
+        "Reconcile a lost commit reply and bound retries of an entire booking",
+        "Dropped COMMIT response, idempotency keys, payload conflicts, constraint rollback, repeated 40001, jittered backoff, crash recovery, alternative and rejected claims on both releases (tests/replay.sh)",
+    ],
     pooling: [
         "Keep tenant ticket lookups isolated across backend reuse",
         "Direct and PgBouncer session, transaction and statement routes, SQL and protocol statements, temporary tables, settings, locks, transaction boundaries, alternative and rejected lookups on both releases (tests/pooling.sh)",
