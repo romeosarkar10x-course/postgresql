@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 604 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 605 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -257,9 +257,10 @@ section 10.
 
 ## 10. Replication and high availability
 
-- [ ] Compare asynchronous and synchronous physical replication, quorum choices, commit latency and acknowledged writes
+- [x] Compare asynchronous and synchronous physical replication, quorum choices, commit latency and acknowledged writes
       after failure. Introduce cascading lag, hot standby query cancellations and feedback-induced bloat. Verify replay
-      positions and route freshness-sensitive reads.
+      positions and route freshness-sensitive reads. See the [replication lab](fieldwork/quorum.md) and
+      [checks](tests/quorum.sh) on both pins.
 - [ ] Stall physical and logical slots on capped volumes. Measure WAL retention, catalog horizons and disk forecasts.
       Test warning thresholds, invalidation and consumer rebuild. Prove continuity or quantify the gap.
 - [ ] Build a logical decoding CDC consumer. Persist offsets and replication origins, restart mid-transaction and

@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 46 of 71 engineering tasks complete, 25 remaining, 604 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 47 of 71 engineering tasks complete, 24 remaining, 605 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with replication and high availability
 
-1. Start [§10](TODO.md#10-replication-and-high-availability) by comparing asynchronous and synchronous physical
-   replication, quorum choices, commit latency and acknowledged writes after failure. Test cascading lag, standby
-   cancellations and feedback-induced bloat. Verify replay positions and read routing.
+1. Continue [§10](TODO.md#10-replication-and-high-availability) by stalling physical and logical slots on capped
+   volumes. Measure WAL retention, catalog horizons and disk forecasts. Test warnings, invalidation and consumer
+   rebuild. Prove continuity or quantify the gap.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [replication lab](fieldwork/quorum.md) starts §10. Run `sh tests/quorum.sh` with both images cached. All 16
+scenarios passed across 17.12 and 18.7. Time commits, compare priority and quorum waits, check cascading read routes,
+measure retained tuples under feedback and reconcile acknowledged sales after promotion.
 
 The [physical integrity lab](fieldwork/integrity.md) finishes §9. Run `sh tests/integrity.sh` with both images cached.
 All 12 scenarios passed across 17.12 and 18.7. Compare offline checksums, amcheck and pg_amcheck on separate damaged

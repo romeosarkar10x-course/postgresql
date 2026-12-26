@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    quorum: [
+        "Choose a fresh replica and reconcile synchronous and asynchronous receipts after promotion",
+        "Priority and quorum waits, timed commits, cascading replay, snapshot cancellation, feedback bloat, exact surviving receipts, alternative and rejected routes on both releases (tests/quorum.sh)",
+    ],
     integrity: [
         "Distinguish a damaged receipt index from a damaged heap and choose a repair",
         "Separate offline faults, pg_checksums, amcheck and pg_amcheck, rebuild or restore, exact sales, alternative and rejected decisions on both releases (tests/integrity.sh)",

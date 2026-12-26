@@ -459,7 +459,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon maintenance	maintenance	guided	Identify the transaction delaying cleanup
 17.12	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
-17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream	stream	guided	Isolate send, receive and replay backlog
+17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	guided	Fence the former writer and reconcile acknowledged requests
 17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
 17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
@@ -980,7 +980,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon maintenance	maintenance	guided	Identify the transaction delaying cleanup
 18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch maintenance	maintenance	guided	Measure freezing progress and remaining headroom
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
-18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream	stream	guided	Isolate send, receive and replay backlog
+18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
 18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	missing	Verify on 18.7 — Fence the former writer and reconcile acknowledged requests
 18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
 18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
@@ -1234,3 +1234,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	amcheck-repairing-corruption			9	B-tree checks and cold backups	integrity	integrity	guided	Justify a rebuild or restore and verify every sale on a fresh fixture
 18.7	checksums			9	page layout and clean shutdown	integrity	integrity	guided	Match a checksum failure to a relation and verify a repaired cluster
 18.7	amcheck-repairing-corruption			9	B-tree checks and cold backups	integrity	integrity	guided	Justify a rebuild or restore and verify every sale on a fresh fixture
+17.12	cascading-replication			10	streaming replication	quorum	quorum	guided	Prove a relay forwards WAL while its own replay is paused
+17.12	synchronous-replication-multiple-standbys			10	standby names and WAL replay	quorum	quorum	guided	Explain which direct replicas must apply each receipt before acknowledgement
+17.12	synchronous-replication-performance			10	commit durability	quorum	quorum	guided	Compare measured commit time with and without an induced replay wait
+17.12	hot-standby-conflict			10	MVCC and vacuum	quorum	quorum	guided	Compare snapshot cancellation with retained tuple bytes under feedback
+18.7	cascading-replication			10	streaming replication	quorum	quorum	guided	Prove a relay forwards WAL while its own replay is paused
+18.7	synchronous-replication-multiple-standbys			10	standby names and WAL replay	quorum	quorum	guided	Explain which direct replicas must apply each receipt before acknowledgement
+18.7	synchronous-replication-performance			10	commit durability	quorum	quorum	guided	Compare measured commit time with and without an induced replay wait
+18.7	hot-standby-conflict			10	MVCC and vacuum	quorum	quorum	guided	Compare snapshot cancellation with retained tuple bytes under feedback
