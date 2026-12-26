@@ -6,13 +6,17 @@ development is complete.
 
 ## Finish evidence checks
 
-1. Continue §1 evidence checks for the migration, rehearsals, projects, terminal drills and source tours. Keep learner
-   assessment deferred.
+1. Continue §1 by strengthening specific practical checks and auditing coverage across the migration, rehearsals,
+   projects, terminal drills and source tours. Keep learner assessment deferred.
 2. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
    updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 
 ## Last verified work
+
+The [offline journal](README.md#save-a-fieldwork-attempt) continues §1 for the other 94 objectives. Run
+`node --test tests/fieldwork-attempt.test.ts tests/attempt.test.ts`. The CLI checks include all five kinds, rejected
+records and a fresh repeat. Review referenced evidence separately. The journal does not grade the underlying tasks.
 
 The [concept record](README.md#save-a-decision-or-matching-attempt) continues §1. Run
 `node --test tests/attempt.test.ts` and

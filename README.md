@@ -235,6 +235,59 @@ missing codes are allowed, ordinary uniqueness works. Reject the claim that it a
 Reject an explanation that confuses a promise about repeatability with skipping calls on NULL input, even when the
 selected labels are correct.
 
+### Save a fieldwork attempt
+
+Use the offline journal alongside the usual scripts or browser controls. Pick an ID from the
+[inventory](audit/course.tsv) with kind `lab`, `rehearsal`, `project`, `terminal` or `source`. Browser rehearsals and
+their terminal equivalents share an ID. Run from the repository root with Node 26 and dependencies installed. Keep the
+files in a private directory outside the repository.
+
+```sh
+work=$(mktemp -d)
+node fieldwork/attempt.ts start bank "$work/first.draft"
+# Run the project and save the SQL and checker output before continuing.
+node fieldwork/attempt.ts finish "$work/first.draft" "$work/first.json"
+node fieldwork/attempt.ts check "$work/first.json"
+```
+
+Enter one line per prompt. Before running the task, give the exact release(s), setup, seed or fixed input revision,
+prediction and baseline. For [bank](fieldwork/projects/README.md#banking-ledger--bank), predict whether two concurrent
+copies of the same request will debit 40 once or twice from 100. Keep the draft. After the run, include commands in
+order, failed attempts, measured results, reasoning, help used and how you checked cleanup. Reference local files by
+name and line or field. Keep the referenced files with the record.
+
+- For `migrate-shop` and rehearsals, stop the lab and download evidence before resetting or starting another case.
+  Include source and destination versions, the initial mismatch and the verifier's final observations.
+- For projects and terminal runs, retain inputs, client output and state checks, including any failed assertions. Keep
+  the matching project log row where applicable.
+- For source tours, retain the source version, query, plan and trace or diagnostic counter. Show the effect of changing
+  the query and how you restored the original build.
+
+Use synthetic data. Remove secrets before typing or saving transcripts. The journal rejects common credentials and URLs
+and refuses to overwrite files. It never reads referenced evidence. Inspect each file before sharing. A missing field or
+suspected secret requires a retry of that step. The check validates the record structure only. The files are editable
+and do not prove timing, correctness or independence. The journal awards no credit.
+
+#### Review and repeat
+
+Reproduce the baseline from the recorded inputs. Compare the prediction with the actual outcome and ask why a plausible
+wrong approach fails. Accept another implementation if the observations support the same invariant. For bank, check two
+balanced postings, final balances of 60, 40 and 0, and no changes after a rejected overdraft. A conserved total alone
+would also admit a double debit. Require evidence of cleanup and an explanation of how a retry after a lost reply avoids
+a second transfer.
+
+Have a reviewer assign a changed case before revealing hints. Start clean, without old answers. Use a new fixture or
+seed and capture a new prediction. The repeat links back to the prior attempt ID. Report assistance even on a repeat.
+Ask for another blind run if evidence is missing or the solution relied on guidance. Apply the
+[ledger rules](manual/LEDGER.md#review-an-entry) to any later review.
+
+```sh
+node fieldwork/attempt.ts repeat "$work/first.json" "$work/retest.draft"
+# Run the changed case from blank and retain separate evidence.
+node fieldwork/attempt.ts finish "$work/retest.draft" "$work/retest.json"
+node fieldwork/attempt.ts check "$work/retest.json"
+```
+
 ### Practice and independent retests
 
 Each skill has a four-step path. Search for an ID below. Start with a **Focused** exercise and open its **Field guide**

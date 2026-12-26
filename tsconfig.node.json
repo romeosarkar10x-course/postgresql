@@ -6,5 +6,5 @@
         "types": ["node"],
         "erasableSyntaxOnly": true
     },
-    "include": ["server", "tests", "shared", "*.config.ts"]
+    "include": ["server", "fieldwork/attempt.ts", "tests", "shared", "*.config.ts"]
 }

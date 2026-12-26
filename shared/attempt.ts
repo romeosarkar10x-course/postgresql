@@ -25,7 +25,7 @@ export type Attempt = {
 };
 
 // Withhold the whole field so a multi-line secret or URI cannot leave a partial value.
-function clean(text: string) {
+export function clean(text: string) {
     if (!text.trim()) return null;
     return /password|passwd|pgpass|secret|token|api[_ -]?key|private key|bearer\s|authorization|:\/\/|\b(?:sk|ghp)[_-][\w-]+|\b[\da-f]{32,}\b/i.test(
         text,
