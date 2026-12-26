@@ -818,14 +818,30 @@ pauses replay during backfill so you can see a backlog even on a fast machine.
    commits. Verify the backlog drains through the recorded WAL position before proceeding.
 3. **Repair.** Two parcels legitimately weigh 300 g. Capture the failed unique build (23505), the invalid index and the
    concurrent replacement. Explain why the correct fix preserves both parcels.
-4. **Roll back and contract.** Route reads and writes back to grams. Check that the old client sees the new insert and
-   the returning kilograms client sees the 888 g correction. Require exact IDs and weights on both servers and retire
-   the old client before removing grams. Save the failed legacy query (42703), rejected negative weight and final count
+4. **Roll back under traffic.** Two psql clients now use roles restricted to their own unit. Hold the v2 update of
+   parcel 4 open. Route new work to v1, which reads the earlier 40 g and a v2 insert, then commits an 888 g correction
+   to parcel 3. Explain why the next statement in the open Read Committed transaction sees 0.888 kg. Save the v1 reading
+   of parcel 4 after v2 commits. What would a retry of the in-flight request risk?
+5. **Redeploy and contract.** v2 updates parcel 5. On ports 5432 and 5433, compare each client's IDs and weights with
+   the original fixture plus all accepted writes. Save the two verified counts. Retire v1 only after both comparisons
+   succeed and the last request drains. Record the failed legacy query (42703), rejected negative weight and final count
    after one more kilograms insert.
 
-Docker removes both clusters on exit. Repeat without the walkthrough using
-`DRILL_ROWS=46 ./fieldwork/run.sh rollout > rollout-repeat.log 2>&1` (16 to 10,000 initial parcels). Predict the final
-count and compare lag and latency with the first run.
+Repeat on 17.12 and 18.7 with both [images](../manual/postgres-image.sh) cached. The default is 17.12. Choose 16 to
+10,000 initial parcels. Predict the final count and compare lag and latency with the first run.
+
+```sh
+for release in 17.12 18.7; do
+    DRILL_ROWS=46 ./fieldwork/run.sh rollout "$release" > "rollout-$release.log" 2>&1
+    ./fieldwork/run.sh rollout "$release" wrong-unit > "blocked-$release.log" 2>&1
+    echo "Expected exit 1, got $?"
+done
+```
+
+The last command in each pair sends 444 kg for a 444 g request. Explain why the trigger and the equality constraint
+accept it. Save the contraction refusal and verify the log ends before retirement. Identify which client needs repair
+and the expected reading after correction. Docker removes both clusters on exit. Run `sh tests/rollout.sh` to check the
+original, repeat and rejected runs on both releases.
 
 ## Monitoring and incident response
 

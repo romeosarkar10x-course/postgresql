@@ -361,7 +361,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	pgtrgm-funcs-ops			4	word similarity	search	search	guided	Explain a false positive and compare word and whole-string similarity
 17.12	pgtrgm-index			4	GIN operator classes	search	search	guided	Verify the trigram index condition and measure bytes on a new corpus
 17.12	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges
-17.12	sql-createindex-concurrently			4	transactions and indexes	failed-build	failed-build	explained	Identify invalid indexes and recover after a failed build
+17.12	sql-createindex-concurrently			4	transactions and indexes	failed-build rollout	rollout	guided	Identify invalid indexes and recover after a failed build
 17.12	textsearch-configuration-testing			4	text search configurations	search	search	guided	Trace a token through ts_debug under two languages
 17.12	textsearch-headline			4	query lexemes	search	search	guided	Predict highlights for inflected words and explain safe display
 17.12	textsearch-indexes			4	GIN and heap rechecks	search	search	guided	Explain why a phrase match needs positions outside the index
@@ -399,7 +399,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference routines	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference triggers	statement-summary	guided	Reconcile transition tables for multirow statements
-17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty outbox	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
+17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty outbox rollout	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
 17.12	sql-listen			5	session transactions	listen-start match-events reference triggers	reference	guided	Close the subscription race with an initial snapshot
 17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference triggers	regional-refresh	guided	Check folding, rollback and delivery after commit
 17.12	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
@@ -407,7 +407,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 17.12	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
 17.12	trigger-definition			5	transaction rollback	audit-rollback triggers	triggers	guided	Trace trigger order, nested writes and deferred receipts across rollback and commit
-17.12	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
+17.12	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation rollout	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
 17.12	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation stream	snapshot-ledger	guided	Verify own writes and the exact snapshot boundary
 17.12	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
 17.12	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
@@ -879,7 +879,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	pgtrgm-funcs-ops			4	word similarity	search	search	guided	Explain a false positive and compare word and whole-string similarity
 18.7	pgtrgm-index			4	GIN operator classes	search	search	guided	Verify the trigram index condition and measure bytes on a new corpus
 18.7	rangetypes-indexing			4	range predicates	berth-overlap berth-gist	berth-overlap	guided	Inspect overlap plans with adjacent ranges
-18.7	sql-createindex-concurrently			4	transactions and indexes	failed-build	failed-build	explained	Identify invalid indexes and recover after a failed build
+18.7	sql-createindex-concurrently			4	transactions and indexes	failed-build rollout	rollout	guided	Identify invalid indexes and recover after a failed build
 18.7	textsearch-configuration-testing			4	text search configurations	search	search	guided	Trace a token through ts_debug under two languages
 18.7	textsearch-headline			4	query lexemes	search	search	guided	Predict highlights for inflected words and explain safe display
 18.7	textsearch-indexes			4	GIN and heap rechecks	search	search	guided	Explain why a phrase match needs positions outside the index
@@ -917,7 +917,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference routines	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference triggers	statement-summary	guided	Reconcile transition tables for multirow statements
-18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty outbox	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
+18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty outbox rollout	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
 18.7	sql-listen			5	session transactions	listen-start match-events reference triggers	reference	guided	Close the subscription race with an initial snapshot
 18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference triggers	regional-refresh	guided	Check folding, rollback and delivery after commit
 18.7	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
@@ -925,7 +925,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 18.7	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
 18.7	trigger-definition			5	transaction rollback	audit-rollback triggers	triggers	guided	Trace trigger order, nested writes and deferred receipts across rollback and commit
-18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
+18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation rollout	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
 18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation stream	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
 18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
 18.7	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention

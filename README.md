@@ -80,6 +80,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   repair with the same requests, results and cache conditions.
 - **Plan selection.** [Compare ticket plans](fieldwork/planner.md) through ten reversible changes. Predict join choices,
   spills and worker launches and check the results on both releases.
+- **Application rollout.** [Migrate parcel weights](fieldwork/operations.md#application-migrations) with two clients.
+  Roll back while a write is in flight and catch a unit error before dropping the legacy column.
 - **Streaming reads.** [Route a manifest read](fieldwork/stream.md) around a stale standby, release a held snapshot and
   verify COPY backpressure, memory use and cleanup after a disconnect.
 - **Transactional outbox.** [Reconcile shipments](fieldwork/outbox.md) across publisher and consumer crashes. Track

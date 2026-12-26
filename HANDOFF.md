@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 39 of 71 engineering tasks complete, 32 remaining, 599 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 40 of 71 engineering tasks complete, 31 remaining, 599 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with client behavior
+## Continue with operations and recovery
 
-1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with a mixed-version application rollout. Exercise dual
-   writes, interrupted backfill, lock and index failures, rollback under traffic and compatibility before contraction.
+1. Start [§9](TODO.md#9-operate-and-recover-a-damaged-service) with table-level autovacuum tuning, a pinned horizon and
+   recovery, safe freeze and wraparound fixtures and comparisons of maintenance locks and reclaimed space.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [rollout rehearsal](fieldwork/operations.md#application-migrations) finishes §8. Run `sh tests/rollout.sh` with both
+images cached. All six scenarios passed across 17.12 and 18.7. Roll back with a v2 update in flight, compare both
+clients on primary and standby and block contraction on a unit error. All 52 manual tests passed.
 
 The [streaming lab](fieldwork/stream.md) continues §8. Run `sh tests/stream.sh` with both images cached. All 12
 scenarios passed across 17.12 and 18.7. Check read routes against replay, release a held snapshot, measure COPY

@@ -72,6 +72,14 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(mapped, {"transaction-iso", "xact-read-committed", "xact-repeatable-read",
                                       "xact-serializable", "mvcc-serialization-failure-handling"}, version)
 
+    def test_rollout(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version
+                      and "rollout" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, {"sql-altertable", "sql-createindex-concurrently", "sql-for-update-share",
+                                      "xact-read-committed"}, version)
+
     def test_stream(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
@@ -467,7 +475,8 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 165)
+        self.assertEqual(len(primary), 164)
+        self.assertEqual(reviewed["sql-createindex-concurrently"]["exercise"], "rollout")
         self.assertEqual(reviewed["streaming-replication-monitoring"]["exercise"], "stream")
         self.assertEqual(reviewed["how-parallel-query-works"]["exercise"], "planner")
         self.assertEqual(reviewed["wal-configuration"]["exercise"], "wal")

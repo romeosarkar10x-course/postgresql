@@ -205,7 +205,9 @@ for the [live query trace](../fieldwork/executor.md#follow-a-live-query). Run `s
 [crash recovery](../fieldwork/wal.md), `sh tests/load.sh` for [load sweeps](../fieldwork/load.md), `sh tests/planner.sh`
 for [plan selection](../fieldwork/planner.md), `sh tests/budget.sh` for [resource budgets](../fieldwork/budget.md) and
 `sh tests/diagnose.sh` for [diagnosis](../fieldwork/diagnose.md) on a disk-backed checkout with direct I/O. Run
-`sh tests/stream.sh` for [streaming reads](../fieldwork/stream.md) with both images cached. Run
+`sh tests/stream.sh` for [streaming reads](../fieldwork/stream.md) and `sh tests/rollout.sh` for
+[application migration](../fieldwork/operations.md#application-migrations) with both images cached. The rollout check
+extends the browser rehearsal with concurrent rollback and a rejected unit error on both releases. Run
 `sh tests/libpq.sh ARCHIVE_DIRECTORY` to build and check the [client lab](../fieldwork/libpq.md) on both releases. Omit
 the directory to reuse built clients. Follow the [Node service setup](../fieldwork/service.md) and run
 `sh tests/service.sh`, `sh tests/replay.sh` for [booking replay](../fieldwork/replay.md) and `sh tests/outbox.sh` for

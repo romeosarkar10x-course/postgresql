@@ -8,8 +8,16 @@ shell=sh
 script=$1
 shift
 case "$script" in
-    availability | connections | corruption | monitoring | rollout | operations | contention | backfill | rescue | benchmark | recovery)
+    availability | connections | corruption | monitoring | operations | contention | backfill | rescue | benchmark | recovery)
         set --
+        ;;
+    rollout)
+        [ "$#" -le 2 ] || exit 2
+        release=${1-17.12}
+        image=$(sh manual/postgres-image.sh "$release")
+        if [ "$release" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "${2-normal}" in normal | wrong-unit) ;; *) exit 2 ;; esac
+        set -- "$release" "${2-normal}"
         ;;
     portability)
         [ "$#" = 2 ] || exit 2

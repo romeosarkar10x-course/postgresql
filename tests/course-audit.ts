@@ -318,7 +318,10 @@ export function inventory() {
             r.title + " — " + r.invariant,
             "tests/rehearsals.ts",
             "fieldwork/" + id + ".sh",
-            "Script assertions, manager output checkpoints, changed row count, cleanup and evidence download",
+            "Script assertions, manager output checkpoints, changed row count, cleanup and evidence download" +
+                (id === "rollout"
+                    ? ". Concurrent rollback, per-client parity and rejected unit error on both releases (tests/rollout.sh)"
+                    : ""),
             "scripted",
             "Review independent diagnosis",
         ]);

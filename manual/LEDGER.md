@@ -186,6 +186,10 @@ The [booking replay lab](../fieldwork/replay.md) links four existing guided entr
 INSERT, reconcile a lost COMMIT response, check rollback on a rejected debit and retry the whole transaction after a
 serialization failure.
 
+The [rollout rehearsal](../fieldwork/operations.md#application-migrations) links four entries per release. Expand the
+table, resume a backfill around a locked row and trace Read Committed visibility through rollback. Repairing an invalid
+concurrent index moves that entry from explained to guided.
+
 The [streaming lab](../fieldwork/stream.md) links four entries per release. Trace a repeatable read snapshot, inspect
 backend activity, distinguish received and replayed WAL and restart a COPY download. The replication monitoring entry
 moves from explained to guided.

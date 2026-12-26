@@ -1,5 +1,9 @@
 #!/bin/sh
+release=${1:-17.12}
+lab_major=${release%%.*}
 . /fieldwork/cluster.sh
+[ "$(sql "SELECT split_part(current_setting('server_version'),' ',1)")" = "$release" ]
+echo "Parcel rollout on $release"
 rows=${DRILL_ROWS:-25}
 case "$rows" in
     0* | *[!0-9]*) exit 2 ;;
@@ -98,27 +102,50 @@ sql 'DROP INDEX CONCURRENTLY parcels_kg'
 sql 'CREATE INDEX CONCURRENTLY parcels_kg ON parcels(kg)'
 [ "$(sql "$index_state")" = 't|f' ]
 
-# Route back to v1, including a write, then redeploy v2.
-[ "$(PGAPPNAME=v1 sql "SELECT grams FROM parcels WHERE id=$rows+2")" = 300 ]
-PGAPPNAME=v1 sql 'UPDATE parcels SET grams=888 WHERE id=3'
-probe rollback "$old_read"
-[ "$(PGAPPNAME=v2 sql 'SELECT kg=0.888 FROM parcels WHERE id=3')" = t ]
-PGAPPNAME=v2 sql 'UPDATE parcels SET kg=0.444 WHERE id=4'
+# Leave one v2 request in flight while the router sends fresh requests to v1.
+sql 'CREATE ROLE v1 LOGIN; CREATE ROLE v2 LOGIN;
+GRANT SELECT(id,grams), UPDATE(grams) ON parcels TO v1;
+GRANT SELECT(id,kg), UPDATE(kg), INSERT(id,kg) ON parcels TO v2'
+kg=0.444
+if [ "${2:-normal}" = wrong-unit ]; then kg=444; fi
+PGUSER=v2 open_writer "BEGIN ISOLATION LEVEL READ COMMITTED;
+UPDATE parcels SET kg=$kg WHERE id=4 RETURNING kg;"
+await_sql "SELECT EXISTS(SELECT FROM pg_stat_activity WHERE usename='v2'
+    AND state='idle in transaction' AND query LIKE 'UPDATE parcels SET kg=%' AND backend_xid IS NOT NULL)"
+[ "$(PGUSER=v1 sql 'SELECT grams FROM parcels WHERE id=4')" = 40 ]
+echo 'Rollback started with a v2 update in flight. v1 still reads 40 g.'
+[ "$(PGUSER=v1 sql "SELECT grams FROM parcels WHERE id=$rows+2")" = 300 ]
+PGUSER=v1 sql 'UPDATE parcels SET grams=888 WHERE id=3'
+PGUSER=v1 probe rollback "$old_read"
+finish_writer 'SELECT kg=0.888 FROM parcels WHERE id=3; COMMIT;'
+[ "$(tail -1 "$work/writer.log")" = t ]
+echo 'Drained v2 after it read the committed v1 correction of 888 g.'
+if [ "$(PGUSER=v1 sql 'SELECT grams FROM parcels WHERE id=4')" != 444 ]; then
+    echo 'Contraction blocked. v1 expected 444 g from the drained v2 write.' >&2
+    exit 1
+fi
+echo 'v1 read 444 g after commit. Redeploying v2.'
+[ "$(PGUSER=v2 sql 'SELECT kg=0.888 FROM parcels WHERE id=3')" = t ]
+PGUSER=v2 sql 'UPDATE parcels SET kg=0.666 WHERE id=5'
 fixture="SELECT n AS id, CASE n WHEN 1 THEN 555 WHEN 2 THEN 777 WHEN 3 THEN 888
-WHEN 4 THEN 444 WHEN $rows+1 THEN 300 WHEN $rows+2 THEN 300 ELSE n*10 END AS weight
+WHEN 4 THEN 444 WHEN 5 THEN 666 WHEN $rows+1 THEN 300 WHEN $rows+2 THEN 300 ELSE n*10 END AS weight
 FROM generate_series(1,$rows+2)n"
 compare="FULL JOIN parcels USING(id) WHERE weight IS DISTINCT FROM kg*1000"
 expected="SELECT count(*) FROM ($fixture) e $compare"
-[ "$(sql "$expected OR weight IS DISTINCT FROM grams")" = 0 ]
 catch_up
-[ "$(PGPORT=5433 sql "$expected OR weight IS DISTINCT FROM grams")" = 0 ]
+for port in 5432 5433; do
+    [ "$(PGPORT=$port PGUSER=v1 sql "SELECT count(*) FROM ($fixture) e FULL JOIN parcels USING(id)
+        WHERE weight IS DISTINCT FROM grams")" = 0 ]
+    [ "$(PGPORT=$port PGUSER=v2 sql "$expected")" = 0 ]
+    echo "v1 and v2 verified $((rows + 2)) parcel weights on port $port."
+done
 echo 'Both units match all expected writes on primary and standby. Retiring v1.'
 sql 'DROP TRIGGER sync ON parcels; DROP FUNCTION sync_weight();
 ALTER TABLE parcels ALTER COLUMN kg SET NOT NULL, DROP COLUMN grams'
-expect_error 42703 "$old_read"
+PGUSER=v1 expect_error 42703 "$old_read"
 expect_error 23514 'INSERT INTO parcels VALUES(0,-1)'
-PGAPPNAME=v2 sql 'INSERT INTO parcels VALUES(0,0.123)'
-probe contracted "$new_read"
+PGUSER=v2 sql 'INSERT INTO parcels(id,kg) VALUES(0,0.123)'
+PGUSER=v2 probe contracted "$new_read"
 catch_up
 for port in 5432 5433; do
     [ "$(PGPORT=$port sql "SELECT count(*) FROM ($fixture UNION ALL SELECT 0,123) e $compare")" = 0 ]

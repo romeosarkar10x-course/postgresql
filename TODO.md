@@ -223,9 +223,10 @@ section 10.
 - [x] Hold a long transaction, route a read to a stale replica and disconnect a slow streaming COPY consumer. Verify
       snapshot cleanup, read-after-write policy, backpressure, bounded memory and safe cancellation or resumption. See
       the [streaming lab](fieldwork/stream.md) and [checks](tests/stream.sh) on both pins.
-- [ ] Deploy old and new app versions together. Expand, dual-write, resume a batched backfill and compare values. Inject
+- [x] Deploy old and new app versions together. Expand, dual-write, resume a batched backfill and compare values. Inject
       lock timeout and invalid concurrent index failures. Roll back the deployment under traffic and verify both
-      versions before contracting the schema.
+      versions before contracting the schema. See the
+      [rollout rehearsal](fieldwork/operations.md#application-migrations) and [checks](tests/rollout.sh) on both pins.
 
 ## 9. Operate and recover a damaged service
 
