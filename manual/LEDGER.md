@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 597 [course objectives](../audit/course.tsv) to 606 core entries on 17.12 and 607
+The [mappings](reviews.tsv) link all 598 [course objectives](../audit/course.tsv) to 606 core entries on 17.12 and 607
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -185,6 +185,9 @@ named protocol statements through PgBouncer.
 The [booking replay lab](../fieldwork/replay.md) links four existing guided entries per release. Claim a key with
 INSERT, reconcile a lost COMMIT response, check rollback on a rejected debit and retry the whole transaction after a
 serialization failure.
+
+The [outbox lab](../fieldwork/outbox.md) links four existing guided entries per release. Compete for jobs with SKIP
+LOCKED, trace committed and rolled-back deliveries and use a unique receipt to credit each event once.
 
 Six entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to

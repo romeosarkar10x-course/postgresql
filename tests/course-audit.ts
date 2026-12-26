@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    outbox: [
+        "Reconcile shipment credits after publisher and consumer crashes",
+        "SIGKILL before and after delivery commits, competing leases, stale workers, duplicate deliveries, poison isolation, recovered jobs and credits, alternative and rejected receivers on both releases (tests/outbox.sh)",
+    ],
     replay: [
         "Reconcile a lost commit reply and bound retries of an entire booking",
         "Dropped COMMIT response, idempotency keys, payload conflicts, constraint rollback, repeated 40001, jittered backoff, crash recovery, alternative and rejected claims on both releases (tests/replay.sh)",

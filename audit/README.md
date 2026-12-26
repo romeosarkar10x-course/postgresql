@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-26 the course has **597 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-26 the course has **598 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -20,6 +20,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Index methods](../tests/indexes.sh) verified six methods, scan results, BRIN rechecks, key order, expressions, partial uniqueness, INCLUDE, heap fetches, size and insert WAL on both releases.                                               |
 | scripted  |   1 | [Multilingual search](../tests/search.sh) checked English and Spanish stems, stop words, phrase scores, highlights, updates, trigram precision and both GIN indexes on both releases.                                                          |
 | scripted  |   1 | [JSON storage](../tests/json.sh) checked JSON_TABLE, validation, nulls, line updates and equivalent path and containment queries against relational rows with both GIN classes on both releases.                                               |
+| scripted  |   1 | [Outbox](../tests/outbox.sh) checked publisher and consumer crashes, competing claims, lease expiry, stale workers, poison messages, deduplication and recovered job states on both releases.                                                  |
 | scripted  |   1 | [Booking replay](../tests/replay.sh) checked a lost COMMIT reply, immutable receipts, constraint rollback, retry limits, jitter and recovered stock on both releases.                                                                          |
 | scripted  |   1 | [Pooling](../tests/pooling.sh) checked tenant isolation, backend reuse, session state and transaction boundaries with direct connections and PgBouncer on both releases.                                                                       |
 | scripted  |   1 | [Node service](../tests/service.sh) checked exact HTTP round trips, transaction affinity, query budgets, leaks, timeout recovery and reserved admin access on both releases.                                                                   |
@@ -123,7 +124,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 597 objectives by the evidence still needed. Use the
+The `next_review` column groups the 598 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -133,7 +134,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 48 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 49 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -205,8 +206,9 @@ for [plan selection](../fieldwork/planner.md), `sh tests/budget.sh` for [resourc
 `sh tests/diagnose.sh` for [diagnosis](../fieldwork/diagnose.md) on a disk-backed checkout with direct I/O. Run
 `sh tests/libpq.sh ARCHIVE_DIRECTORY` to build and check the [client lab](../fieldwork/libpq.md) on both releases. Omit
 the directory to reuse built clients. Follow the [Node service setup](../fieldwork/service.md) and run
-`sh tests/service.sh` and `sh tests/replay.sh` for [booking replay](../fieldwork/replay.md). Cache the
-[pooling packages](../fieldwork/pooling.md) and run `sh tests/pooling.sh`. Run `sh tests/authentication.sh` for
+`sh tests/service.sh`, `sh tests/replay.sh` for [booking replay](../fieldwork/replay.md) and `sh tests/outbox.sh` for
+[outbox delivery](../fieldwork/outbox.md). Cache the [pooling packages](../fieldwork/pooling.md) and run
+`sh tests/pooling.sh`. Run `sh tests/authentication.sh` for
 [local authentication](../fieldwork/operations.md#authenticate-local-clients). Run `sh tests/roles.sh` for
 [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for

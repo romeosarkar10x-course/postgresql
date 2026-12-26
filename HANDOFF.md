@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 37 of 71 engineering tasks complete, 34 remaining, 597 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 38 of 71 engineering tasks complete, 33 remaining, 598 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with client behavior
 
-1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with a transactional outbox. Crash the publisher and
-   consumers around delivery and reconcile claims, leases, stale workers, redelivery and poison messages.
+1. Continue [§8](TODO.md#8-test-client-behavior-under-failure) with a long transaction, stale replica reads and a slow
+   streaming COPY consumer. Check snapshot cleanup, read-after-write policy, bounded memory and safe recovery.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [outbox lab](fieldwork/outbox.md) continues §8. Run `sh tests/outbox.sh` with the Node service prerequisites. All 12
+scenarios passed across 17.12 and 18.7. Kill publishers and consumers around delivery commits, reclaim leases, reject
+stale workers and reconcile seven jobs, two credits and a poison message after recovery.
 
 The [booking replay lab](fieldwork/replay.md) continues §8. Run `sh tests/replay.sh` with the Node service
 prerequisites. All 12 scenarios passed on 17.12 and 18.7. Drop a COMMIT reply, reconcile one debit, bound retries after

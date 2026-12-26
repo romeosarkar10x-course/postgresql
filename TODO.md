@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 597 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 598 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -217,8 +217,9 @@ section 10.
       effect. Bound whole-transaction retries with backoff and jitter. Distinguish transient failures from constraint
       violations and unknown outcomes. See the [booking replay lab](fieldwork/replay.md) and [checks](tests/replay.sh)
       on both pins.
-- [ ] Crash a transactional outbox publisher and queue consumers before and after delivery. Test competing claims, lease
-      expiration, stale workers, redelivery, poison messages and deduplication. Reconcile every job and effect.
+- [x] Crash a transactional outbox publisher and queue consumers before and after delivery. Test competing claims, lease
+      expiration, stale workers, redelivery, poison messages and deduplication. Reconcile every job and effect. See the
+      [outbox lab](fieldwork/outbox.md) and [checks](tests/outbox.sh) on both pins.
 - [ ] Hold a long transaction, route a read to a stale replica and disconnect a slow streaming COPY consumer. Verify
       snapshot cleanup, read-after-write policy, backpressure, bounded memory and safe cancellation or resumption.
 - [ ] Deploy old and new app versions together. Expand, dual-write, resume a batched backfill and compare values. Inject
