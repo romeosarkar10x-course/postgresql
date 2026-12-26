@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    integrity: [
+        "Distinguish a damaged receipt index from a damaged heap and choose a repair",
+        "Separate offline faults, pg_checksums, amcheck and pg_amcheck, rebuild or restore, exact sales, alternative and rejected decisions on both releases (tests/integrity.sh)",
+    ],
     pitr: [
         "Recover five destructive changes while preserving later sales",
         "Separate WAL recovery targets, standby replay, dependent views, clerk reads, measured loss and elapsed time, alternative and rejected repairs on both releases (tests/pitr.sh)",

@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 45 of 71 engineering tasks complete, 26 remaining, 603 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 46 of 71 engineering tasks complete, 25 remaining, 604 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with operations and recovery
+## Continue with replication and high availability
 
-1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with separate offline index and heap corruption
-   fixtures. Compare amcheck, pg_amcheck and checksum evidence, choose rebuild or restore and verify structural
-   integrity and application invariants after repair.
+1. Start [§10](TODO.md#10-replication-and-high-availability) by comparing asynchronous and synchronous physical
+   replication, quorum choices, commit latency and acknowledged writes after failure. Test cascading lag, standby
+   cancellations and feedback-induced bloat. Verify replay positions and read routing.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [physical integrity lab](fieldwork/integrity.md) finishes §9. Run `sh tests/integrity.sh` with both images cached.
+All 12 scenarios passed across 17.12 and 18.7. Compare offline checksums, amcheck and pg_amcheck on separate damaged
+copies, choose an index rebuild or a cold restore and verify all receipts and structures.
 
 The [point-in-time lab](fieldwork/pitr.md) continues §9. Run `sh tests/pitr.sh` with both images cached. All 20
 scenarios passed across 17.12 and 18.7. Recover five destructive changes separately, verify replay of the deletion,

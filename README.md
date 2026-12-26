@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Physical integrity.** [Diagnose a failed page read](fieldwork/integrity.md). Compare checksum and structural checks,
+  choose an index rebuild or a restore and verify every receipt.
 - **Point-in-time recovery.** [Repair five destructive changes](fieldwork/pitr.md) on a running service. Preserve later
   sales and check how much data and time each repair costs.
 - **Incremental backups.** [Protect a backup chain](fieldwork/incremental.md) and restore the newest reachable receipts

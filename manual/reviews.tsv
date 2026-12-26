@@ -494,7 +494,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	lo-close			8	C pointers and SQL transactions	libpq	libpq	guided	Close descriptors and explain what rollback invalidates
 17.12	lo-unlink			8	C pointers and SQL transactions	libpq	libpq	guided	Reclaim orphans while preserving a second reference
 17.12	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
-17.12	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
+17.12	app-pgamcheck			9	tables, indexes and maintenance locks	utilities integrity	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
 17.12	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
 17.12	pgbench			7	connection options and transaction counts	utilities	utilities	guided	Choose and justify a safe pgbench invocation and diagnose a new failure
 17.12	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities incremental	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
@@ -508,7 +508,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
 17.12	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
 17.12	pgarchivecleanup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_archivecleanup invocation and diagnose a new failure
-17.12	app-pgchecksums			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_checksums invocation and diagnose a new failure
+17.12	app-pgchecksums			9	offline clusters and control files	utilities integrity	utilities	guided	Choose and justify a safe pg_checksums invocation and diagnose a new failure
 17.12	app-pgcontroldata			6	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_controldata invocation and diagnose a new failure
 17.12	app-pgcreatesubscriber			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_createsubscriber invocation and diagnose a new failure
 17.12	app-pgresetwal			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_resetwal invocation and diagnose a new failure
@@ -1017,7 +1017,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	lo-close			8	C pointers and SQL transactions	libpq	libpq	guided	Close descriptors and explain what rollback invalidates
 18.7	lo-unlink			8	C pointers and SQL transactions	libpq	libpq	guided	Reclaim orphans while preserving a second reference
 18.7	app-ecpg			8	C source files and embedded SQL	utilities	utilities	guided	Choose and justify a safe ecpg invocation and diagnose a new failure
-18.7	app-pgamcheck			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
+18.7	app-pgamcheck			9	tables, indexes and maintenance locks	utilities integrity	utilities	guided	Choose and justify a safe pg_amcheck invocation and diagnose a new failure
 18.7	app-pgbasebackup			9	WAL segments, summaries and backup manifests	utilities backups incremental	utilities	guided	Choose and justify a safe pg_basebackup invocation and diagnose a new failure
 18.7	pgbench			7	connection options and transaction counts	utilities	utilities	guided	Choose and justify a safe pgbench invocation and diagnose a new failure
 18.7	app-pgcombinebackup			9	WAL segments, summaries and backup manifests	utilities incremental	utilities	guided	Choose and justify a safe pg_combinebackup invocation and diagnose a new failure
@@ -1030,7 +1030,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-reindexdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe reindexdb invocation and diagnose a new failure
 18.7	app-vacuumdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe vacuumdb invocation and diagnose a new failure
 18.7	pgarchivecleanup			9	WAL segments, summaries and backup manifests	utilities	utilities	guided	Choose and justify a safe pg_archivecleanup invocation and diagnose a new failure
-18.7	app-pgchecksums			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_checksums invocation and diagnose a new failure
+18.7	app-pgchecksums			9	offline clusters and control files	utilities integrity	utilities	guided	Choose and justify a safe pg_checksums invocation and diagnose a new failure
 18.7	app-pgcontroldata			6	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_controldata invocation and diagnose a new failure
 18.7	app-pgcreatesubscriber			10	physical streaming and logical decoding slots	utilities	utilities	guided	Choose and justify a safe pg_createsubscriber invocation and diagnose a new failure
 18.7	app-pgresetwal			9	offline clusters and control files	utilities	utilities	guided	Choose and justify a safe pg_resetwal invocation and diagnose a new failure
@@ -1230,3 +1230,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	disk-full			9	tablespaces and WAL	quota	quota	guided	Trace four full volumes and verify recovery after a monitoring outage
 18.7	logfile-maintenance			9	logging collector and file paths	quota	quota	guided	Rotate and retain logs while recovering space on a full volume
 18.7	setting/log_parameter_max_length			9	bound query parameters	quota	quota	guided	Confirm the log retains a statement and suppresses its bound value
+17.12	checksums			9	page layout and clean shutdown	integrity	integrity	guided	Match a checksum failure to a relation and verify a repaired cluster
+17.12	amcheck-repairing-corruption			9	B-tree checks and cold backups	integrity	integrity	guided	Justify a rebuild or restore and verify every sale on a fresh fixture
+18.7	checksums			9	page layout and clean shutdown	integrity	integrity	guided	Match a checksum failure to a relation and verify a repaired cluster
+18.7	amcheck-repairing-corruption			9	B-tree checks and cold backups	integrity	integrity	guided	Justify a rebuild or restore and verify every sale on a fresh fixture
