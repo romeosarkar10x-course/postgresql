@@ -60,6 +60,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   missing and null notes, validate incoming arrays and compare two GIN strategies for the same queries.
 - **Transaction isolation.** [Run two cash desks](fieldwork/isolation.md) and trace a lost debit and write skew. Verify
   predicate locks and committed balances after a serialization failure and retry.
+- **Lock queues.** [Trace blocked dispatch jobs](fieldwork/locks.md), cancel a waiting request, recover from a deadlock
+  and use a decision log to resolve prepared transactions after restart.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

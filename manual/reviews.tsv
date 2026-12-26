@@ -372,10 +372,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	textsearch-snowball-dictionary			4	language configurations	search	search	guided	Trace stem changes after retagging a document
 17.12	textsearch-stopwords			4	phrase operators	search	search	guided	Explain a position gap and an empty query
 17.12	textsearch-tables-index			4	generated columns	search	search	guided	Verify stored vectors after both text and language changes
-17.12	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope	single-settler	guided	Test cooperating sessions across commit and disconnect
-17.12	locking-deadlocks			5	two-session locking	deadlock-order victim-retry	deadlock-order	explained	Force opposite lock order and retry the victim safely
-17.12	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
-17.12	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
+17.12	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope locks	single-settler	guided	Test cooperating sessions across commit and disconnect
+17.12	locking-deadlocks			5	two-session locking	deadlock-order victim-retry locks	locks	guided	Diagnose a new cycle and verify a bounded whole-transaction retry
+17.12	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
+17.12	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
 17.12	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
 17.12	plpgsql-conditionals			5	Boolean and NULL	dispatch-transitions null-guard case-fallthrough match-control-flow	dispatch-transitions	guided	Handle unknown conditions and unmatched cases
 17.12	plpgsql-control-structures-loops			5	integer counters	batch-checkpoint skip-coins	batch-checkpoint	guided	Explain loop bounds and early exit
@@ -391,7 +391,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	plpgsql-statements-sql-onerow			5	SELECT INTO	unique-crate missing-till returning-many flight-connection	unique-crate	guided	Handle zero, one and multiple returned rows
 17.12	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
 17.12	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
-17.12	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
+17.12	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget locks	local-wait-budget	guided	Recover after a timeout and check session defaults
 17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
@@ -399,13 +399,18 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
 17.12	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
 17.12	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
-17.12	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
+17.12	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference locks	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
 17.12	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 17.12	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
 17.12	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
 17.12	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
 17.12	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Verify own writes and the exact snapshot boundary
 17.12	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
+17.12	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
+17.12	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks	locks	guided	Distinguish statement expiry from explicit cancellation
+17.12	two-phase			5	transaction boundaries and global identifiers	locks	locks	guided	Reconcile an interrupted recovery against a durable coordinator log
+17.12	view-pg-locks			5	lock modes and backend identifiers	locks	locks	guided	Match live lock requests to a new queue and cycle
+17.12	view-pg-prepared-xacts			5	two-phase commit	locks	locks	guided	Account for unresolved work across databases and owners
 17.12	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
 17.12	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Verify empty and multiple records and exact output types
 17.12	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders	stable-rate	explained	Compare snapshots and repeated calls with side effects
@@ -858,10 +863,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	textsearch-snowball-dictionary			4	language configurations	search	search	guided	Trace stem changes after retagging a document
 18.7	textsearch-stopwords			4	phrase operators	search	search	guided	Explain a position gap and an empty query
 18.7	textsearch-tables-index			4	generated columns	search	search	guided	Verify stored vectors after both text and language changes
-18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope	single-settler	guided	Test cooperating sessions across commit and disconnect
-18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry	deadlock-order	explained	Force opposite lock order and retry the victim safely
-18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
-18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
+18.7	advisory-locks			5	session lifetime	single-settler advisory-life advisory-scope locks	single-settler	guided	Test cooperating sessions across commit and disconnect
+18.7	locking-deadlocks			5	two-session locking	deadlock-order victim-retry locks	locks	guided	Diagnose a new cycle and verify a bounded whole-transaction retry
+18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
+18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
 18.7	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
 18.7	plpgsql-conditionals			5	Boolean and NULL	dispatch-transitions null-guard case-fallthrough match-control-flow	dispatch-transitions	guided	Handle unknown conditions and unmatched cases
 18.7	plpgsql-control-structures-loops			5	integer counters	batch-checkpoint skip-coins	batch-checkpoint	guided	Explain loop bounds and early exit
@@ -877,7 +882,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	plpgsql-statements-sql-onerow			5	SELECT INTO	unique-crate missing-till returning-many flight-connection	unique-crate	guided	Handle zero, one and multiple returned rows
 18.7	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
 18.7	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
-18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget	local-wait-budget	guided	Recover after a timeout and check session defaults
+18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget locks	local-wait-budget	guided	Recover after a timeout and check session defaults
 18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
@@ -885,13 +890,18 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-listen			5	session transactions	listen-start match-events reference	reference	guided	Close the subscription race with an initial snapshot
 18.7	sql-notify			5	LISTEN and commit	regional-refresh notify-fold harbor-alert crossing-bell reference	regional-refresh	guided	Check folding, rollback and delivery after commit
 18.7	sql-release-savepoint			5	nested savepoints	release-effect reference	reference	guided	Show the effect of an outer rollback
-18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
+18.7	sql-rollback-to			5	transactions and savepoints	dispatch-undo abort-repair savepoint-lock match-transactions reference locks	dispatch-undo	guided	Restore a usable transaction and inspect remaining locks
 18.7	sql-set-transaction			5	serializable snapshots	safe-read-window reference	safe-read-window	guided	Demonstrate deferrable read-only startup under writes
 18.7	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
 18.7	trigger-definition			5	transaction rollback	audit-rollback	audit-rollback	explained	Demonstrate transactional audit writes
 18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
 18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
 18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
+18.7	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
+18.7	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks	locks	guided	Distinguish statement expiry from explicit cancellation
+18.7	two-phase			5	transaction boundaries and global identifiers	locks	locks	guided	Reconcile an interrupted recovery against a durable coordinator log
+18.7	view-pg-locks			5	lock modes and backend identifiers	locks	locks	guided	Match live lock requests to a new queue and cycle
+18.7	view-pg-prepared-xacts			5	two-phase commit	locks	locks	guided	Account for unresolved work across databases and owners
 18.7	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
 18.7	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Retest on 18.7 — Verify empty and multiple records and exact output types
 18.7	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders	stable-rate	explained	Compare snapshots and repeated calls with side effects

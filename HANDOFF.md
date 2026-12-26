@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 20 of 71 engineering tasks complete, 51 remaining, 580 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 21 of 71 engineering tasks complete, 50 remaining, 581 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with lock queues and deadlocks
+## Continue with functions and procedures
 
-1. Start the second [§5](TODO.md#5-transactions-and-server-side-code) task. Reconstruct lock queues and deadlocks. Test
-   table, row and advisory locks, NOWAIT, SKIP LOCKED, timeouts, cancellation, savepoints and stranded two-phase
-   transactions. Resolve prepared work from a decision log.
+1. Start the third [§5](TODO.md#5-transactions-and-server-side-code) task. Compare SQL functions, procedures and
+   PL/pgSQL blocks. Test dynamic identifiers, parameters, records, cursors, exceptions, diagnostics, transaction
+   control, volatility, parallel safety and SECURITY DEFINER privileges.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [dispatch lock lab](fieldwork/locks.md) continues §5. Run `sh tests/locks.sh` with both images cached. All 18 Docker
+scenarios passed across PostgreSQL 17.12 and 18.7. Reconstruct a queue and deadlock, cancel a waiter and check the
+victim retry. Reconcile prepared work after restart with late and cross-database decisions. All 33 manual tests passed.
 
 The [cash desk lab](fieldwork/isolation.md) starts §5. Run `sh tests/isolation.sh` with both images cached. All 16
 Docker scenarios passed across PostgreSQL 17.12 and 18.7. Compare statement and transaction snapshots, lost updates and
