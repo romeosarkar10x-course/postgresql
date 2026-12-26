@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 598 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 599 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -220,8 +220,9 @@ section 10.
 - [x] Crash a transactional outbox publisher and queue consumers before and after delivery. Test competing claims, lease
       expiration, stale workers, redelivery, poison messages and deduplication. Reconcile every job and effect. See the
       [outbox lab](fieldwork/outbox.md) and [checks](tests/outbox.sh) on both pins.
-- [ ] Hold a long transaction, route a read to a stale replica and disconnect a slow streaming COPY consumer. Verify
-      snapshot cleanup, read-after-write policy, backpressure, bounded memory and safe cancellation or resumption.
+- [x] Hold a long transaction, route a read to a stale replica and disconnect a slow streaming COPY consumer. Verify
+      snapshot cleanup, read-after-write policy, backpressure, bounded memory and safe cancellation or resumption. See
+      the [streaming lab](fieldwork/stream.md) and [checks](tests/stream.sh) on both pins.
 - [ ] Deploy old and new app versions together. Expand, dual-write, resume a batched backfill and compare values. Inject
       lock timeout and invalid concurrent index failures. Roll back the deployment under traffic and verify both
       versions before contracting the schema.

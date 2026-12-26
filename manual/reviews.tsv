@@ -180,7 +180,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-fetch			3	cursor declaration and row order	reference	reference	guided	Trace backward and absolute reads across both ends of a result
 17.12	sql-move			3	cursor positions and fetch directions	reference	reference	guided	Predict the next row after repositioning on a new route
 17.12	sql-close			3	cursor lifetime	reference	reference	guided	Verify which cursors remain after individual and collective closure
-17.12	sql-copy			3	CSV quoting and SQL NULL	reference	reference	guided	Round trip a new dataset and diagnose a failed import
+17.12	sql-copy			3	CSV quoting and SQL NULL	reference stream	reference	guided	Round trip a new dataset and diagnose a failed import
 17.12	sql-begin			3	transaction scope	reference	reference	guided	Predict how a late transaction mode change behaves
 17.12	sql-start-transaction			3	isolation levels	reference	reference	guided	Choose transaction modes and verify their lifetime
 17.12	sql-end			3	transaction boundaries	reference	reference	guided	Verify committed rows from a fresh session
@@ -408,7 +408,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
 17.12	trigger-definition			5	transaction rollback	audit-rollback triggers	triggers	guided	Trace trigger order, nested writes and deferred receipts across rollback and commit
 17.12	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
-17.12	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Verify own writes and the exact snapshot boundary
+17.12	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation stream	snapshot-ledger	guided	Verify own writes and the exact snapshot boundary
 17.12	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
 17.12	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
 17.12	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks service	locks	guided	Distinguish statement expiry from explicit cancellation
@@ -425,7 +425,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 17.12	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
 17.12	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
-17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
+17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes stream	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 17.12	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	guided	Detect resets and stale samples before deriving rates
 17.12	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 17.12	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
@@ -456,7 +456,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon	vacuum-horizon	explained	Identify the transaction delaying cleanup
 17.12	vacuum-for-wraparound			9	transaction ID age	freeze-watch	freeze-watch	explained	Measure freezing progress and remaining headroom
 17.12	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
-17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog	standby-backlog	explained	Isolate send, receive and replay backlog
+17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream	stream	guided	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	guided	Fence the former writer and reconcile acknowledged requests
 17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
 17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
@@ -698,7 +698,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-fetch			3	cursor declaration and row order	reference	reference	guided	Trace backward and absolute reads across both ends of a result
 18.7	sql-move			3	cursor positions and fetch directions	reference	reference	guided	Predict the next row after repositioning on a new route
 18.7	sql-close			3	cursor lifetime	reference	reference	guided	Verify which cursors remain after individual and collective closure
-18.7	sql-copy			3	CSV quoting and SQL NULL	reference	reference	guided	Round trip a new dataset and diagnose a failed import
+18.7	sql-copy			3	CSV quoting and SQL NULL	reference stream	reference	guided	Round trip a new dataset and diagnose a failed import
 18.7	sql-begin			3	transaction scope	reference	reference	guided	Predict how a late transaction mode change behaves
 18.7	sql-start-transaction			3	isolation levels	reference	reference	guided	Choose transaction modes and verify their lifetime
 18.7	sql-end			3	transaction boundaries	reference	reference	guided	Verify committed rows from a fresh session
@@ -926,7 +926,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	transaction-iso			5	transactions and two sessions	two-counts contention isolation	two-counts	guided	Explain both snapshots and handle a serialization failure
 18.7	trigger-definition			5	transaction rollback	audit-rollback triggers	triggers	guided	Trace trigger order, nested writes and deferred receipts across rollback and commit
 18.7	xact-read-committed			5	concurrent UPDATE	backfill uncommitted-read guarded-sale stale-write orders isolation	isolation	guided	Explain a lost debit and trace predicate rechecks after a writer commits
-18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
+18.7	xact-repeatable-read			5	two sessions and snapshots	snapshot-ledger first-snapshot own-edits specimen-snapshot isolation stream	snapshot-ledger	guided	Retest on 18.7 — Verify own writes and the exact snapshot boundary
 18.7	xact-serializable			5	snapshot isolation	night-watch skew-duty isolation	night-watch	guided	Explain a serialization failure on disjoint writes
 18.7	setting/deadlock_timeout			5	wait graphs	locks	locks	guided	Compare detection latency and overhead under contention
 18.7	setting/statement_timeout			5	SET LOCAL and SQLSTATE	locks service	locks	guided	Distinguish statement expiry from explicit cancellation
@@ -943,7 +943,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 18.7	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
 18.7	monitoring-locks			6	session identifiers	watch-writers blocked-clerk match-operations incident	watch-writers	guided	Trace an indirect blocker and verify release
-18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
+18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes stream	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 18.7	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	missing	Verify on 18.7 — Detect resets and stale samples before deriving rates
 18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
 18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
@@ -974,7 +974,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	vacuum-for-space-recovery			9	dead tuples and snapshots	vacuum-horizon	vacuum-horizon	explained	Identify the transaction delaying cleanup
 18.7	vacuum-for-wraparound			9	transaction ID age	freeze-watch	freeze-watch	explained	Measure freezing progress and remaining headroom
 18.7	logical-replication-restrictions			10	publications and subscriptions	logical	logical	guided	Reconcile sequences and schema before cutover
-18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog	standby-backlog	explained	Isolate send, receive and replay backlog
+18.7	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream	stream	guided	Isolate send, receive and replay backlog
 18.7	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability	physical	missing	Verify on 18.7 — Fence the former writer and reconcile acknowledged requests
 18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
 18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
