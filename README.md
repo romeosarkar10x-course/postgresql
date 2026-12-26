@@ -43,6 +43,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   rows, stored changes and SQLSTATEs on both releases.
 - **Type boundaries.** [Settle finite meter readings](fieldwork/types.md) and predict how both releases handle numeric
   limits, text and binary widths, Boolean input, time changes, addresses, geometry, XML and UUIDs.
+- **Function boundaries.** [Calculate whole shares per crate](fieldwork/functions.md) and predict values, result types
+  and errors across sections 9.1–9.9.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

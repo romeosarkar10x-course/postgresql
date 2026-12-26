@@ -1,0 +1,5 @@
+probe null 'NULL::int IS DISTINCT FROM NULL::int' boolean false
+probe null 'NULL::int = NULL::int' boolean NULL
+probe empty "''::text IS DISTINCT FROM NULL" boolean true
+probe boundary '5 BETWEEN 1 AND 5' boolean true
+reject "1 < 'one'" 22P02

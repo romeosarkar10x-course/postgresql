@@ -127,6 +127,10 @@ const terminal = {
         "Predict SQL results and errors and report the largest load per dock",
         "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
+    functions: [
+        "Calculate whole shares for valid batch labels and predict expression types and errors",
+        "Exact values, pg_typeof and SQLSTATEs for sections 9.1–9.9, changed packing views and alternative and rejected submissions on both releases (tests/functions.sh)",
+    ],
     types: [
         "Settle finite meter readings and predict type boundaries",
         "Exact results and SQLSTATEs for every Chapter 8 type family and transaction snapshots, plus changed settlement reports on both releases (tests/types.sh)",

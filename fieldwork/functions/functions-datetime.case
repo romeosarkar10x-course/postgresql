@@ -1,0 +1,5 @@
+probe null 'NULL::date + 1' date NULL
+probe empty "date '2024-03-01' - (SELECT date '2024-02-28' WHERE false)" integer NULL
+probe boundary "date '2024-02-28' + 1" date '"2024-02-29"'
+probe boundary "date '2024-03-01' - date '2024-02-28'" integer 2
+reject "date_trunc('fortnight', timestamp '2024-01-01')" 22023

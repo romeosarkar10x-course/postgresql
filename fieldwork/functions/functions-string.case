@@ -1,0 +1,5 @@
+probe null "concat('A', NULL, 'B')" text '"AB"'
+probe null "'A'::text || NULL::text" text NULL
+probe empty "right('', 2)" text '""'
+probe boundary "left('éx', 1)" text '"é"'
+reject "substring('abc' FROM 1 FOR -1)" 22011

@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 572)
+        self.assertEqual(len(courses), 573)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -38,6 +38,26 @@ class ReleaseTest(unittest.TestCase):
         count = sum(change["action"] == "retest" for change in changes)
         guide = (ledger.ROOT / "manual/LEDGER.md").read_text(encoding="utf-8")
         self.assertIn(f" {count} unchanged mapped rows to retest", " ".join(guide.split()))
+
+    def test_function_boundaries(self):
+        fixtures = {p.stem: p for p in (ledger.ROOT / "fieldwork/functions").glob("*.case")}
+        guide = (ledger.ROOT / "fieldwork/functions.md").read_text(encoding="utf-8")
+        for topic, path in fixtures.items():
+            self.assertIn(f"](functions/{topic}.case)", guide)
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for prefix in ("probe null ", "probe empty ", "probe boundary ", "reject "):
+                self.assertTrue(any(line.startswith(prefix) for line in lines), (topic, prefix))
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            sections = {f"9.{i}." for i in range(1, 10)}
+            required = {key for key, entry in entries.items() if entry["parent"] == "functions"
+                        and entry["kind"] == "sect1" and entry["title"].split()[0] in sections}
+            self.assertEqual(len(required), len(sections))
+            self.assertEqual(required, fixtures.keys(), version)
+            mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "3"
+                      and "functions" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(required, mapped, version)
 
     def test_type_boundaries(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/types").glob("*.case")}
@@ -300,19 +320,20 @@ class ReviewTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.expand(self.mapping | bad)
 
-    def test_reference_case_fingerprint(self):
-        self.courses["task"]["check_source"] = "fieldwork/reference.sh"
-        folder = self.root / "fieldwork/reference"
-        folder.mkdir(parents=True)
-        (folder.parent / "reference.sh").write_bytes(b"runner")
-        (folder / "sql-select.case").write_bytes(b"select")
-        case = folder / "sql-values.case"
-        case.write_bytes(b"values")
-        original = self.expand(self.mapping)[0]["fingerprint"]
-        case.write_bytes(b"changed")
-        self.assertNotEqual(self.expand(self.mapping)[0]["fingerprint"], original)
-        case.unlink()
-        self.assertNotEqual(self.expand(self.mapping)[0]["fingerprint"], original)
+    def test_case_fingerprints(self):
+        for lab in ("reference", "types", "functions"):
+            self.courses["task"]["check_source"] = f"fieldwork/{lab}.sh"
+            folder = self.root / "fieldwork" / lab
+            folder.mkdir(parents=True)
+            (folder.parent / f"{lab}.sh").write_bytes(b"runner")
+            (folder / "first.case").write_bytes(b"select")
+            case = folder / "second.case"
+            case.write_bytes(b"values")
+            original = self.expand(self.mapping)[0]["fingerprint"]
+            case.write_bytes(b"changed")
+            self.assertNotEqual(self.expand(self.mapping)[0]["fingerprint"], original)
+            case.unlink()
+            self.assertNotEqual(self.expand(self.mapping)[0]["fingerprint"], original)
 
     def test_reopen(self):
         mapping = self.mapping | dict(status="passed", evidence="audit/passes/review.json",

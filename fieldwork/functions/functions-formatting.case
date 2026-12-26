@@ -1,0 +1,4 @@
+probe null "to_char(NULL::int, 'FM00')" text NULL
+probe empty "to_char(42, '')" text '""'
+probe boundary "to_char(100, 'FM00')" text '"##"'
+reject "to_date('2023-02-29', 'YYYY-MM-DD')" 22008

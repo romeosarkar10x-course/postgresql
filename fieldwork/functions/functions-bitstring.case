@@ -1,0 +1,4 @@
+probe null "B'1' & NULL::bit" bit NULL
+probe empty "bit_length(B'')" integer 0
+probe boundary "B'1001' << 4" bit '"0000"'
+reject "B'1' & B'01'" 22026

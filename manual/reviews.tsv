@@ -97,13 +97,16 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	function/row_number()			3	window ordering	top-two bin-ranks payment-runs	top-two	guided	Verify unique positions under ties
 17.12	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail	paid-median	guided	Compare continuous and discrete percentiles on even samples
 17.12	functions-array			3	array subscripts	array-positions array-empty array-intersection	array-positions	guided	Separate empty arrays, NULL arrays and NULL elements
-17.12	functions-binarystring			3	bytea	binary-header	binary-header	guided	Validate byte offsets and invalid decoding
+17.12	functions-binarystring			3	bytea	binary-header functions	binary-header	guided	Validate byte offsets and invalid decoding
+17.12	functions-bitstring			3	bit widths and casts	functions	functions	guided	Predict fixed-width shifts and diagnose unequal lengths
+17.12	functions-formatting			3	date input and numeric types	functions	functions	guided	Recognize format overflow and rejected calendar dates
+17.12	functions-matching			3	text and Boolean predicates	functions	functions	guided	Contrast full matches and substring searches and diagnose malformed patterns
 17.12	functions-case			3	Boolean predicates	held-preview net-events tiered-rebate receipt-bands	held-preview	guided	Explain overlap, fallthrough and result type resolution
 17.12	functions-coalesce-nvl-ifnull			3	NULL and casts	guest-label fallback-route delivery-fallback	guest-label	guided	Preserve empty strings when supplying defaults
-17.12	functions-comparison			3	NULL and Boolean values	port-guest-pairs null-audit unresolved-match known-refusals guest-test same-parent capacity-bounds match-fundamentals rollout-parity	port-guest-pairs	guided	Contrast ordinary and null-safe comparisons for optional fields
+17.12	functions-comparison			3	NULL and Boolean values	port-guest-pairs null-audit unresolved-match known-refusals guest-test same-parent capacity-bounds match-fundamentals rollout-parity functions	port-guest-pairs	guided	Contrast ordinary and null-safe comparisons for optional fields
 17.12	functions-comparisons-in-scalar			3	equality predicates	stall-roster	stall-roster	guided	Predict membership when a list contains NULL
 17.12	functions-comparisons-not-in			3	three-valued logic	null-trap	null-trap	guided	Repair exclusions with nullable inputs
-17.12	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age	month-clipping	guided	Distinguish elapsed hours from calendar days
+17.12	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age functions	month-clipping	guided	Distinguish elapsed hours from calendar days
 17.12	functions-datetime-bin			3	timestamps and intervals	offset-buckets	offset-buckets	guided	Verify stride and origin on earlier timestamps
 17.12	functions-datetime-trunc			3	time zones and grouping	cohort-age cohort-book second-week-buyers analytics	cohort-age	guided	Reconcile cohort cutoffs across local calendar boundaries
 17.12	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat	local-ledger	guided	Explain ambiguous and nonexistent local times
@@ -111,8 +114,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
 17.12	functions-json			3	jsonb extraction	json-presence patch-dispatch	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
 17.12	functions-like			3	string literals	venue-initials	venue-initials	guided	Escape wildcard characters in a literal prefix
-17.12	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity reference	dispatch-brackets	guided	Derive three-valued results with explicit grouping
-17.12	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
+17.12	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity reference functions	dispatch-brackets	guided	Derive three-valued results with explicit grouping
+17.12	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions functions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
 17.12	functions-net			3	inet and cidr	network-blocks network-edges	network-blocks	guided	Check host and subnet boundaries for both address families
 17.12	functions-nullif			3	numeric division	safe-ratios missing-baseline account-share	safe-ratios	guided	Protect zero denominators without masking valid zeros
 17.12	functions-posix-regexp			3	text matching	slug-cleanup scan-tokens	slug-cleanup	guided	Check repeated matches and no-match behavior
@@ -120,7 +123,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials	restore-serial	guided	Verify sequence state after aborted and replayed writes
 17.12	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
 17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy	daily-gaps	guided	Verify endpoints, negative steps and missing periods
-17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes	port-routing-label	guided	Verify concatenation with NULL and multibyte input
+17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions	port-routing-label	guided	Verify concatenation with NULL and multibyte input
 17.12	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 17.12	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 17.12	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
@@ -560,13 +563,16 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	function/row_number()			3	window ordering	top-two bin-ranks payment-runs	top-two	guided	Retest on 18.7 — Verify unique positions under ties
 18.7	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail	paid-median	guided	Compare continuous and discrete percentiles on even samples
 18.7	functions-array			3	array subscripts	array-positions array-empty array-intersection	array-positions	guided	Separate empty arrays, NULL arrays and NULL elements
-18.7	functions-binarystring			3	bytea	binary-header	binary-header	guided	Validate byte offsets and invalid decoding
+18.7	functions-binarystring			3	bytea	binary-header functions	binary-header	guided	Validate byte offsets and invalid decoding
+18.7	functions-bitstring			3	bit widths and casts	functions	functions	guided	Predict fixed-width shifts and diagnose unequal lengths
+18.7	functions-formatting			3	date input and numeric types	functions	functions	guided	Recognize format overflow and rejected calendar dates
+18.7	functions-matching			3	text and Boolean predicates	functions	functions	guided	Contrast full matches and substring searches and diagnose malformed patterns
 18.7	functions-case			3	Boolean predicates	held-preview net-events tiered-rebate receipt-bands	held-preview	guided	Explain overlap, fallthrough and result type resolution
 18.7	functions-coalesce-nvl-ifnull			3	NULL and casts	guest-label fallback-route delivery-fallback	guest-label	guided	Preserve empty strings when supplying defaults
-18.7	functions-comparison			3	NULL and Boolean values	port-guest-pairs null-audit unresolved-match known-refusals guest-test same-parent capacity-bounds match-fundamentals rollout-parity	port-guest-pairs	guided	Contrast ordinary and null-safe comparisons for optional fields
+18.7	functions-comparison			3	NULL and Boolean values	port-guest-pairs null-audit unresolved-match known-refusals guest-test same-parent capacity-bounds match-fundamentals rollout-parity functions	port-guest-pairs	guided	Contrast ordinary and null-safe comparisons for optional fields
 18.7	functions-comparisons-in-scalar			3	equality predicates	stall-roster	stall-roster	guided	Predict membership when a list contains NULL
 18.7	functions-comparisons-not-in			3	three-valued logic	null-trap	null-trap	guided	Repair exclusions with nullable inputs
-18.7	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age	month-clipping	guided	Distinguish elapsed hours from calendar days
+18.7	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age functions	month-clipping	guided	Distinguish elapsed hours from calendar days
 18.7	functions-datetime-bin			3	timestamps and intervals	offset-buckets	offset-buckets	guided	Retest on 18.7 — Verify stride and origin on earlier timestamps
 18.7	functions-datetime-trunc			3	time zones and grouping	cohort-age cohort-book second-week-buyers analytics	cohort-age	guided	Reconcile cohort cutoffs across local calendar boundaries
 18.7	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat	local-ledger	guided	Explain ambiguous and nonexistent local times
@@ -574,8 +580,8 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
 18.7	functions-json			3	jsonb extraction	json-presence patch-dispatch	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
 18.7	functions-like			3	string literals	venue-initials	venue-initials	guided	Escape wildcard characters in a literal prefix
-18.7	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity reference	dispatch-brackets	guided	Derive three-valued results with explicit grouping
-18.7	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
+18.7	functions-logical			3	Boolean expressions	dispatch-brackets routing-parity reference functions	dispatch-brackets	guided	Derive three-valued results with explicit grouping
+18.7	functions-math			3	numeric types	coin-rolls line-arithmetic sample-lanes aisle-crews split-fee port-crate-fractions functions	coin-rolls	guided	Distinguish integral division, rounding and remainders for signed values
 18.7	functions-net			3	inet and cidr	network-blocks network-edges	network-blocks	guided	Check host and subnet boundaries for both address families
 18.7	functions-nullif			3	numeric division	safe-ratios missing-baseline account-share	safe-ratios	guided	Protect zero denominators without masking valid zeros
 18.7	functions-posix-regexp			3	text matching	slug-cleanup scan-tokens	slug-cleanup	guided	Check repeated matches and no-match behavior
@@ -583,7 +589,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials	restore-serial	guided	Retest on 18.7 — Verify sequence state after aborted and replayed writes
 18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
 18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
-18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
+18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
 18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 18.7	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership

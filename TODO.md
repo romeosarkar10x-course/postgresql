@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 572 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 573 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -103,7 +103,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
       pins.
 - [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
       ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
-      polymorphism and common-type selection. Predict result types and SQLSTATEs.
+      polymorphism and common-type selection. Predict result types and SQLSTATEs. The
+      [function lab](fieldwork/functions.md) and [checks](tests/functions.sh) cover examples from sections 9.1–9.9 on
+      both pins. Continue with 9.10 onward and type resolution.
 - [ ] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
       zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change.
 - [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. Port

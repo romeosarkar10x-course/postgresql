@@ -1,0 +1,5 @@
+probe null 'TRUE AND NULL' boolean NULL
+probe empty 'NOT (SELECT true WHERE false)' boolean NULL
+probe boundary 'FALSE AND NULL' boolean false
+probe boundary 'TRUE OR NULL' boolean true
+reject "NOT 'maybe'::boolean" 22P02

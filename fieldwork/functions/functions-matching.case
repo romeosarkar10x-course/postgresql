@@ -1,0 +1,5 @@
+probe null "NULL::text LIKE '%'" boolean NULL
+probe empty "'' LIKE '%'" boolean true
+probe boundary "'A-09x' ~ '^[A-Z]-[0-9]{2}$'" boolean false
+probe boundary "'A-09' SIMILAR TO '[A-Z]-[0-9]{2}'" boolean true
+reject "'ab' ~ '['" 2201B

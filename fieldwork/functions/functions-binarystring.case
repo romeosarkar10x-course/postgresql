@@ -1,0 +1,4 @@
+probe null "encode(NULL::bytea, 'hex')" text NULL
+probe empty "octet_length(decode('', 'hex'))" integer 0
+probe boundary "get_byte(decode('00ff', 'hex'), 1)" integer 255
+reject "decode('abc', 'hex')" 22023

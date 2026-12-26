@@ -1,0 +1,5 @@
+probe null 'abs(NULL::numeric)' numeric NULL
+probe empty '1 + (SELECT 2 WHERE false)' integer NULL
+probe boundary '-5 / 2' integer -2
+probe boundary 'round(-2.5::numeric)' numeric -3
+reject '5 / 0' 22012
