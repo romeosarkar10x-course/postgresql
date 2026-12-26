@@ -30,7 +30,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access roles	roles	guided	Prove owner and ordinary role behavior under isolation
 17.12	ddl-schemas-path			2	schemas and roles	catalog-shadow roles	roles	guided	Resolve shadowed names under a different role
 17.12	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles reference	future-access	guided	Compare existing grants with new objects from different owners
-17.12	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
+17.12	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant routines	private-margin	guided	Test shadowed objects and unauthorized function execution
 17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 17.12	arrays			3	array constructors and subscripts	types	types	guided	Identify out-of-bounds reads and reject ragged arrays
 17.12	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
@@ -229,7 +229,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-dropprocedure			3	procedure signatures	reference	reference	guided	Check that earlier writes survive procedure removal
 17.12	sql-alterroutine			3	overloaded signatures	reference	reference	guided	Rename one overload and invoke both kinds
 17.12	sql-droproutine			3	overloaded signatures	reference	reference	guided	Resolve an ambiguous drop and test the remaining overload
-17.12	sql-do			3	PL/pgSQL blocks	reference	reference	guided	Compare a completed loop with a failed anonymous block
+17.12	sql-do			3	PL/pgSQL blocks	reference routines	reference	guided	Compare a completed loop with a failed anonymous block
 17.12	sql-createaggregate			3	transition functions	reference	reference	guided	Predict totals for mixed, empty and NULL inputs
 17.12	sql-alteraggregate			3	aggregate signatures	reference	reference	guided	Resolve the renamed aggregate and verify its kind and result
 17.12	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
@@ -377,22 +377,26 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
 17.12	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
 17.12	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
+17.12	parallel-labeling			5	parallel plans and function attributes	routines	routines	guided	Compare parallel and serial scans for an equivalent predicate
+17.12	plpgsql-cursor-opening-open-for-execute			5	dynamic queries and refcursor	routines	routines	guided	Bind a label while opening a cursor over a quoted table name
+17.12	plpgsql-cursor-using-fetch			5	open cursors and FOUND	routines	routines	guided	Distinguish end of scan from a missing debit target
+17.12	plpgsql-declaration-records			5	row fields and query result types	routines	routines	guided	Adapt a record to a changed cursor projection
 17.12	plpgsql-conditionals			5	Boolean and NULL	dispatch-transitions null-guard case-fallthrough match-control-flow	dispatch-transitions	guided	Handle unknown conditions and unmatched cases
 17.12	plpgsql-control-structures-loops			5	integer counters	batch-checkpoint skip-coins	batch-checkpoint	guided	Explain loop bounds and early exit
 17.12	plpgsql-cursor-returning			5	transactions and refcursor	filtered-portal cursor-lifetime	filtered-portal	guided	Fetch across function return and verify portal lifetime
 17.12	plpgsql-cursor-using-update-delete			5	open cursors	cursor-repricing match-cursor	cursor-repricing	guided	Check current-row updates and exhausted cursors
 17.12	plpgsql-declaration-type			5	PL/pgSQL declarations	anchored-variable	anchored-variable	explained	Check inherited type and constraints separately
 17.12	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs	normalize-crates	guided	Verify trigger return values, NULL changes and rollback
-17.12	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
-17.12	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics	claim-token	guided	Rethrow unrelated violations sharing an error code
-17.12	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
-17.12	plpgsql-statements-executing-dyn			5	PL/pgSQL and parameters	column-rotation dynamic-identifiers match-dynamic archive-locator	column-rotation	guided	Separate quoted identifiers from bound data
+17.12	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights routines	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
+17.12	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics routines	claim-token	guided	Rethrow unrelated violations sharing an error code
+17.12	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count routines	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
+17.12	plpgsql-statements-executing-dyn			5	PL/pgSQL and parameters	column-rotation dynamic-identifiers match-dynamic archive-locator routines	column-rotation	guided	Separate quoted identifiers from bound data
 17.12	plpgsql-statements-returning-return-next			5	set-returning functions	label-stream append-results result-buffer	label-stream	guided	Verify append order and buffering on large outputs
 17.12	plpgsql-statements-sql-onerow			5	SELECT INTO	unique-crate missing-till returning-many flight-connection	unique-crate	guided	Handle zero, one and multiple returned rows
-17.12	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
+17.12	plpgsql-transactions			5	procedures and CALL	caller-rollback routines	routines	guided	Test transaction control in explicit and nested calls
 17.12	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
 17.12	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget locks	local-wait-budget	guided	Recover after a timeout and check session defaults
-17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
+17.12	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference routines	transfer-boundary	guided	Verify output parameters and caller transaction boundaries
 17.12	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 17.12	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
 17.12	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
@@ -411,9 +415,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	two-phase			5	transaction boundaries and global identifiers	locks	locks	guided	Reconcile an interrupted recovery against a durable coordinator log
 17.12	view-pg-locks			5	lock modes and backend identifiers	locks	locks	guided	Match live lock requests to a new queue and cycle
 17.12	view-pg-prepared-xacts			5	two-phase commit	locks	locks	guided	Account for unresolved work across databases and owners
-17.12	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
+17.12	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar routines	freight-brackets	guided	Check final result types, absent rows and overflow
 17.12	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Verify empty and multiple records and exact output types
-17.12	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders	stable-rate	explained	Compare snapshots and repeated calls with side effects
+17.12	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders routines	routines	guided	Compare snapshots and repeated calls with side effects
 17.12	catalog-pg-attrdef			6	column defaults	catalog-defaults schema	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
 17.12	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy schema	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
 17.12	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables schema	referenced-tables	guided	Resolve both relations and validation state across schemas
@@ -521,7 +525,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-rowsecurity			2	roles and grants	tenants operations merchant-window owner-policy east-policy journal-access roles	roles	guided	Prove owner and ordinary role behavior under isolation
 18.7	ddl-schemas-path			2	schemas and roles	catalog-shadow roles	roles	guided	Resolve shadowed names under a different role
 18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles reference	future-access	guided	Compare existing grants with new objects from different owners
-18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
+18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant routines	private-margin	guided	Test shadowed objects and unauthorized function execution
 18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 18.7	arrays			3	array constructors and subscripts	types	types	guided	Identify out-of-bounds reads and reject ragged arrays
 18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
@@ -720,7 +724,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-dropprocedure			3	procedure signatures	reference	reference	guided	Check that earlier writes survive procedure removal
 18.7	sql-alterroutine			3	overloaded signatures	reference	reference	guided	Rename one overload and invoke both kinds
 18.7	sql-droproutine			3	overloaded signatures	reference	reference	guided	Resolve an ambiguous drop and test the remaining overload
-18.7	sql-do			3	PL/pgSQL blocks	reference	reference	guided	Compare a completed loop with a failed anonymous block
+18.7	sql-do			3	PL/pgSQL blocks	reference routines	reference	guided	Compare a completed loop with a failed anonymous block
 18.7	sql-createaggregate			3	transition functions	reference	reference	guided	Predict totals for mixed, empty and NULL inputs
 18.7	sql-alteraggregate			3	aggregate signatures	reference	reference	guided	Resolve the renamed aggregate and verify its kind and result
 18.7	sql-dropaggregate			3	aggregate dependencies	reference	reference	guided	Check a dependent minimum before and after cascading removal
@@ -868,22 +872,26 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	locking-rows			5	two sessions and updates	lock-strength key-share plain-reader hold-dispatch seat-reservation bank tickets orders locks	lock-strength	guided	Demonstrate lock conflicts and concurrent invariant preservation
 18.7	locking-tables			5	transactions and DDL	dispatch-barrier ddl-wait locks	dispatch-barrier	guided	Compare conflicting DDL, writers and ordinary reads
 18.7	mvcc-serialization-failure-handling			5	SQLSTATE and transactions	serial-retry retry-bound isolation	isolation	guided	Bound whole-transaction retries and avoid repeated external effects
+18.7	parallel-labeling			5	parallel plans and function attributes	routines	routines	guided	Compare parallel and serial scans for an equivalent predicate
+18.7	plpgsql-cursor-opening-open-for-execute			5	dynamic queries and refcursor	routines	routines	guided	Bind a label while opening a cursor over a quoted table name
+18.7	plpgsql-cursor-using-fetch			5	open cursors and FOUND	routines	routines	guided	Distinguish end of scan from a missing debit target
+18.7	plpgsql-declaration-records			5	row fields and query result types	routines	routines	guided	Adapt a record to a changed cursor projection
 18.7	plpgsql-conditionals			5	Boolean and NULL	dispatch-transitions null-guard case-fallthrough match-control-flow	dispatch-transitions	guided	Handle unknown conditions and unmatched cases
 18.7	plpgsql-control-structures-loops			5	integer counters	batch-checkpoint skip-coins	batch-checkpoint	guided	Explain loop bounds and early exit
 18.7	plpgsql-cursor-returning			5	transactions and refcursor	filtered-portal cursor-lifetime	filtered-portal	guided	Fetch across function return and verify portal lifetime
 18.7	plpgsql-cursor-using-update-delete			5	open cursors	cursor-repricing match-cursor	cursor-repricing	guided	Check current-row updates and exhausted cursors
 18.7	plpgsql-declaration-type			5	PL/pgSQL declarations	anchored-variable	anchored-variable	explained	Check inherited type and constraints separately
 18.7	plpgsql-dml-trigger			5	OLD and NEW	normalize-crates trigger-normalize match-trigger nullable-audit delete-archive stock-projection programs	normalize-crates	guided	Retest on 18.7 — Verify trigger return values, NULL changes and rollback
-18.7	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
-18.7	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics	claim-token	guided	Rethrow unrelated violations sharing an error code
-18.7	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
-18.7	plpgsql-statements-executing-dyn			5	PL/pgSQL and parameters	column-rotation dynamic-identifiers match-dynamic archive-locator	column-rotation	guided	Separate quoted identifiers from bound data
+18.7	plpgsql-error-trapping			5	SQLSTATE and subtransactions	quarantine-manifest exception-scope match-error-state decode-weights routines	quarantine-manifest	guided	Prove which writes and variables survive a handled exception
+18.7	plpgsql-exception-diagnostics			5	exception blocks	claim-token constraint-diagnostics routines	claim-token	guided	Rethrow unrelated violations sharing an error code
+18.7	plpgsql-statements-diagnostics			5	DML and FOUND	reserve-sweep found-window dynamic-count routines	reserve-sweep	guided	Capture the correct statement count after dynamic SQL
+18.7	plpgsql-statements-executing-dyn			5	PL/pgSQL and parameters	column-rotation dynamic-identifiers match-dynamic archive-locator routines	column-rotation	guided	Separate quoted identifiers from bound data
 18.7	plpgsql-statements-returning-return-next			5	set-returning functions	label-stream append-results result-buffer	label-stream	guided	Retest on 18.7 — Verify append order and buffering on large outputs
 18.7	plpgsql-statements-sql-onerow			5	SELECT INTO	unique-crate missing-till returning-many flight-connection	unique-crate	guided	Handle zero, one and multiple returned rows
-18.7	plpgsql-transactions			5	procedures and CALL	caller-rollback	caller-rollback	explained	Test transaction control in explicit and nested calls
+18.7	plpgsql-transactions			5	procedures and CALL	caller-rollback routines	routines	guided	Test transaction control in explicit and nested calls
 18.7	plpgsql-var-subst			5	parameters and column names	balance-shadow	balance-shadow	explained	Disambiguate names after a schema change
 18.7	setting/lock_timeout			5	SET LOCAL and locks	local-wait-budget lock-budget locks	local-wait-budget	guided	Recover after a timeout and check session defaults
-18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
+18.7	sql-call			5	routine signatures	transfer-boundary procedure-entry match-routine-kind invoice-batch reference routines	transfer-boundary	guided	Retest on 18.7 — Verify output parameters and caller transaction boundaries
 18.7	sql-createfunction/parameters			5	function signatures	strict-fee match-contracts	strict-fee	explained	Demonstrate strict and non-strict handling of NULL
 18.7	sql-createtrigger			5	row and statement triggers	statement-summary audit-noop audit-transition reference	statement-summary	guided	Reconcile transition tables for multirow statements
 18.7	sql-for-update-share			5	row locks	busy-dispatch queue-skip queue-empty	busy-dispatch	guided	Distinguish temporarily skipped work from an empty queue
@@ -902,9 +910,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	two-phase			5	transaction boundaries and global identifiers	locks	locks	guided	Reconcile an interrupted recovery against a durable coordinator log
 18.7	view-pg-locks			5	lock modes and backend identifiers	locks	locks	guided	Match live lock requests to a new queue and cycle
 18.7	view-pg-prepared-xacts			5	two-phase commit	locks	locks	guided	Account for unresolved work across databases and owners
-18.7	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
+18.7	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar routines	freight-brackets	guided	Check final result types, absent rows and overflow
 18.7	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Retest on 18.7 — Verify empty and multiple records and exact output types
-18.7	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders	stable-rate	explained	Compare snapshots and repeated calls with side effects
+18.7	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders routines	routines	guided	Compare snapshots and repeated calls with side effects
 18.7	catalog-pg-attrdef			6	column defaults	catalog-defaults schema	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
 18.7	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy schema	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
 18.7	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables schema	referenced-tables	guided	Resolve both relations and validation state across schemas

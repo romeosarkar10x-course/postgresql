@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 581 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 582 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -143,8 +143,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       cancellation, savepoints and stranded two-phase transactions. Resolve prepared work from a decision log. The
       [dispatch lab](fieldwork/locks.md) and [checks](tests/locks.sh) verify both wait graphs, a whole-transaction
       retry, late decisions and recovery across two databases on 17.12 and 18.7.
-- [ ] Compare SQL functions, procedures and PL/pgSQL blocks. Test dynamic identifiers, parameters, records, cursors,
-      exceptions, diagnostics, transaction control, volatility, parallel safety and SECURITY DEFINER privileges.
+- [x] Compare SQL functions, procedures and PL/pgSQL blocks. Test dynamic identifiers, parameters, records, cursors,
+      exceptions, diagnostics, transaction control, volatility, parallel safety and SECURITY DEFINER privileges. The
+      [batch lab](fieldwork/routines.md) and [checks](tests/routines.sh) verify exact receipts, snapshot visibility,
+      parallel plans and caller access in 22 scenarios across 17.12 and 18.7.
 - [ ] Trace rewrite rules, row and statement triggers, transition tables, deferred triggers and DDL event triggers.
       Check ordering, recursion, bulk changes and rollback. Test LISTEN and NOTIFY across commit and disconnect.
 - [ ] Implement one transformation in PL/Tcl, PL/Perl and PL/Python on isolated builds. Compare type conversion, errors,

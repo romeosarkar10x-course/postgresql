@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    routines: [
+        "Process a dispatch batch with a procedure and compare SQL functions and anonymous blocks",
+        "Caller privileges, snapshot visibility, parallel plans, dynamic cursors, exception diagnostics, transaction boundaries and alternative and rejected routines on both releases (tests/routines.sh)",
+    ],
     locks: [
         "Reconstruct a dispatch lock queue and deadlock and reconcile prepared transactions with a decision log",
         "Live blocker graphs, cancellation, table, row and advisory locks, savepoints, timeouts, victim retry, restart, late decisions, replay and alternative and rejected views on both releases (tests/locks.sh)",
