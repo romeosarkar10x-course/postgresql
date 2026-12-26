@@ -428,7 +428,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 17.12	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	guided	Detect resets and stale samples before deriving rates
 17.12	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
-17.12	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
+17.12	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
 17.12	storage-toast			6	variable-length types	toast-map storage	toast-map	guided	Link overflow relations to their owning heap
 17.12	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
 17.12	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
@@ -923,7 +923,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	monitoring-pg-stat-activity-view			6	transaction states	recovery-watch processes	recovery-watch	guided	Distinguish idle transactions from active waits and identify workers by leader PID
 18.7	monitoring-stats			6	cumulative counters	monitoring workload-watch reset-counters	monitoring	missing	Verify on 18.7 — Detect resets and stale samples before deriving rates
 18.7	setting/full_page_writes			6	WAL and checkpoints	wal-burst	wal-burst	explained	Measure first changes to pages after a checkpoint
-18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
+18.7	storage-hot			6	heap pages and indexes	ledger-growth hot-room heap-space heap	ledger-growth	guided	Measure HOT eligibility after changing indexed columns and free space
 18.7	storage-toast			6	variable-length types	toast-map storage	toast-map	guided	Link overflow relations to their owning heap
 18.7	wal-configuration			6	WAL statistics	checkpoint-pressure	checkpoint-pressure	explained	Identify checkpoint causes and measure write pressure
 18.7	wal-intro			6	transactions and LSNs	last-commit	last-commit	guided	Separate WAL advancement from committed visibility
@@ -1105,12 +1105,22 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	manage-ag-tablespaces			6	database directories	storage	storage	guided	Resolve a tablespace link to the directory holding the spool
 17.12	storage-file-layout			6	tablespaces and relation OIDs	storage	storage	guided	Reconcile individual segment lengths with the relation path after truncation
 17.12	storage-fsm			6	heap pages	storage	storage	guided	Locate the free space map and explain how inserts use it
-17.12	storage-vm			6	vacuum and visibility	storage	storage	guided	Locate the visibility map and distinguish its role from free space tracking
+17.12	storage-vm			6	vacuum and visibility	storage heap	storage	guided	Locate the visibility map and distinguish its role from free space tracking
 17.12	storage-init			6	unlogged tables	storage	storage	guided	Explain why the empty initialization file is present
 17.12	storage-toast-ondisk			6	variable-length types	storage	storage	guided	Account for live and dead chunks and reusable bytes through replacement and vacuum
 18.7	manage-ag-tablespaces			6	database directories	storage	storage	guided	Resolve a tablespace link to the directory holding the spool
 18.7	storage-file-layout			6	tablespaces and relation OIDs	storage	storage	guided	Reconcile individual segment lengths with the relation path after truncation
 18.7	storage-fsm			6	heap pages	storage	storage	guided	Locate the free space map and explain how inserts use it
-18.7	storage-vm			6	vacuum and visibility	storage	storage	guided	Locate the visibility map and distinguish its role from free space tracking
+18.7	storage-vm			6	vacuum and visibility	storage heap	storage	guided	Locate the visibility map and distinguish its role from free space tracking
 18.7	storage-init			6	unlogged tables	storage	storage	guided	Explain why the empty initialization file is present
 18.7	storage-toast-ondisk			6	variable-length types	storage	storage	guided	Account for live and dead chunks and reusable bytes through replacement and vacuum
+17.12	storage-page-layout			6	heap blocks	heap	heap	guided	Reconcile page boundaries and line pointer states across pruning
+17.12	ddl-system-columns			6	transaction snapshots	heap	heap	guided	Match ctid, xmin and xmax to both readers and the aborted write
+17.12	pageinspect-general-funcs			6	physical relation layout	heap	heap	guided	Read block zero and explain the page header before and after writes
+17.12	pageinspect-heap-funcs			6	tuple versions	heap	heap	guided	Decode HOT and non-HOT links and frozen headers
+17.12	pgvisibility-funcs			6	index-only scans	heap	heap	guided	Compare both map bits with measured heap fetches through vacuum
+18.7	storage-page-layout			6	heap blocks	heap	heap	guided	Reconcile page boundaries and line pointer states across pruning
+18.7	ddl-system-columns			6	transaction snapshots	heap	heap	guided	Match ctid, xmin and xmax to both readers and the aborted write
+18.7	pageinspect-general-funcs			6	physical relation layout	heap	heap	guided	Read block zero and explain the page header before and after writes
+18.7	pageinspect-heap-funcs			6	tuple versions	heap	heap	guided	Decode HOT and non-HOT links and frozen headers
+18.7	pgvisibility-funcs			6	index-only scans	heap	heap	guided	Compare both map bits with measured heap fetches through vacuum

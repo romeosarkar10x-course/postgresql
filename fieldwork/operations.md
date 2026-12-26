@@ -524,6 +524,9 @@ The [storage lab](storage.md) maps two main segments and three auxiliary forks, 
 update and vacuum. Only this drill raises the memory limit to 1792 MiB and adds a dedicated 1088 MiB temporary
 tablespace mount to cross the 1 GiB segment boundary.
 
+In the [heap lab](heap.md), match raw line pointers and tuple headers to two readers. Track visibility map bits and
+index-only heap fetches through pruning and freezing.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 

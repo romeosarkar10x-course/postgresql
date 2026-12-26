@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 26 of 71 engineering tasks complete, 45 remaining, 586 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 27 of 71 engineering tasks complete, 44 remaining, 587 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with pageinspect and MVCC
+## Continue with B-tree pages
 
-1. Start the third [§6](TODO.md#6-observe-storage-processes-and-durability) task. Use pageinspect to follow heap pages,
-   line pointers, tuple headers, ctid, xmin and xmax across snapshots, rollback, HOT and non-HOT updates, pruning and
-   freezing. Compare visibility map bits with heap fetches.
+1. Start the fourth [§6](TODO.md#6-observe-storage-processes-and-durability) task. Force B-tree splits and deduplication
+   on separate fixtures. Inspect leaf links, posting lists, tree height and fillfactor effects before and after churn.
+   Validate results and structure.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [parcel heap lab](fieldwork/heap.md) continues §6. Run `sh tests/heap.sh` with both images cached. All 18 scenarios
+passed across PostgreSQL 17.12 and 18.7. Compare retained and fresh snapshots, follow HOT and indexed updates and
+rollback, then check pruning, freezing and index-only heap fetches. All 39 manual tests passed.
 
 The [receipt storage lab](fieldwork/storage.md) continues §6. Run `sh tests/storage.sh` with both images cached and 1792
 MiB available to Docker. All 14 scenarios passed across PostgreSQL 17.12 and 18.7. Check the tablespace link, two main

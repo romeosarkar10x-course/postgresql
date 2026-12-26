@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 586 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 587 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -165,8 +165,9 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Map a relation to tablespace, files, segments and main, free space, visibility and initialization forks where
       applicable. Compare inline, compressed and external TOAST values. Explain size changes after update and vacuum.
       The [receipt storage lab](fieldwork/storage.md) and [checks](tests/storage.sh) cover both pinned releases.
-- [ ] Use pageinspect to follow heap pages, line pointers, tuple headers, ctid, xmin and xmax across MVCC snapshots,
-      rollback, HOT and non-HOT updates, pruning and freezing. Compare visibility map bits with heap fetches.
+- [x] Use pageinspect to follow heap pages, line pointers, tuple headers, ctid, xmin and xmax across MVCC snapshots,
+      rollback, HOT and non-HOT updates, pruning and freezing. Compare visibility map bits with heap fetches. The
+      [parcel heap lab](fieldwork/heap.md) and [checks](tests/heap.sh) cover both pinned releases.
 - [ ] Force B-tree page splits and deduplication on separate fixtures. Inspect leaf links, posting lists, tree height
       and fillfactor effects before and after churn. Validate results and structure.
 - [ ] Use pg_buffercache to track shared buffers, dirty pages and eviction. Separate cache observations from OS reads.

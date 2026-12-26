@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    heap: [
+        "Follow parcel versions across snapshots, rollback, pruning and freezing",
+        "Raw tuple headers, HOT redirects, indexed updates, retained versions, visibility bits, measured index-only heap fetches and accepted and rejected views on both releases (tests/heap.sh)",
+    ],
     storage: [
         "Map a spool to physical files and measure receipt TOAST storage through update and vacuum",
         "Tablespace resolution, two main segments, FSM, VM, init, compression and chunk accounting, dead tuples, free bytes, alternative and rejected views on both releases (tests/storage.sh)",
