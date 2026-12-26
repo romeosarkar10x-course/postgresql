@@ -70,9 +70,10 @@ case "$script" in
         image=$(sh manual/postgres-image.sh "$release")
         if [ "$release" = 18.7 ]; then volume=/var/lib/postgresql; fi
         ;;
-    incidents)
+    capstone | incidents)
         control=no
-        if [ "${3:-}" = --control ] && [ "$#" = 3 ]; then
+        if [ "$script" = capstone ]; then [ "$#" = 3 ] && [ -f "$3" ] || exit 2; fi
+        if [ "$script" = incidents ] && [ "${3:-}" = --control ] && [ "$#" = 3 ]; then
             control=yes
             set -- "$1" "$2"
         fi
@@ -305,7 +306,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    incidents | programs/check | projects/assess | initialize | slots | quota | patroni | integrity | pitr | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | cdc | fence | quorum | maintenance | incremental | reference | authentication | psql)
+    capstone | incidents | programs/check | projects/assess | initialize | slots | quota | patroni | integrity | pitr | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | cdc | fence | quorum | maintenance | incremental | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
@@ -386,8 +387,14 @@ case "$script" in
         ;;
 esac
 
-if [ "$script" = patch ] || [ "$script" = service ] || [ "$script" = pooling ] || [ "$script" = replay ] || [ "$script" = outbox ]; then
+if [ "$script" = capstone ] || [ "$script" = patch ] || [ "$script" = service ] || [ "$script" = pooling ] || [ "$script" = replay ] || [ "$script" = outbox ]; then
     node_path=$(node -p 'process.execPath')
+    if [ "$script" = capstone ]; then
+        # Host file capabilities can make exec fail under --cap-drop ALL.
+        cat "$node_path" > "$scratch/node"
+        chmod 755 "$scratch/node"
+        node_path=$scratch/node
+    fi
     atomic=$(ldd "$node_path" | awk '$1=="libatomic.so.1" {print $3}')
     if [ -f "$atomic" ]; then
         set -- --mount "type=bind,src=$(realpath "$atomic"),dst=/runtime/libatomic.so.1,readonly" "$@"

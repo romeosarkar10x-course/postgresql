@@ -1580,3 +1580,5 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	tableam			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match heap slot callbacks to visible candidates and end of scan
 18.7	index-functions			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Explain the GiST tuple identifier callback and compare the result with the ordinary index
 18.7	custom-rmgr			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match a flushed marker to the redo LSN and explain why an earlier marker is absent
+17.12	ddl-alter-adding-a-column			15	default values and application deployment	capstone	capstone	guided	Add a channel for both client generations and preserve its values after rollback
+18.7	ddl-alter-adding-a-column			15	default values and application deployment	capstone	capstone	guided	Add a channel for both client generations and preserve its values after rollback

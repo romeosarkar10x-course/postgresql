@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    capstone: [
+        "Keep turnstiles writing through a lookup repair, migration, outage, recovery and rollback",
+        "Three clients, two million taps, plans, budgets, crash recovery and alternative and rejected deployments on both releases (tests/capstone.sh)",
+    ],
     incidents: [
         "Triage, contain and recover Dispatch, communicate impact and test prevention on a blind repeat",
         "Twenty repairs, incomplete fixes and controls, masked loss, crash durability, replay, response files, prevention query and blind repeat assignment on both releases (tests/incidents.sh)",

@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 622 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 623 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -336,9 +336,10 @@ section 10.
 
 ## 15. Assess independent production readiness
 
-- [ ] Hand over an unfamiliar working application with millions of rows, concurrent traffic, hidden invariants and
+- [x] Hand over an unfamiliar working application with millions of rows, concurrent traffic, hidden invariants and
       agreed correctness, latency and recovery budgets. Require a baseline, performance fix, compatible migration,
-      injected outage, recovery and deployment rollback while clients continue writing.
+      injected outage, recovery and deployment rollback while clients continue writing. See the
+      [turnstile capstone](fieldwork/capstone.md).
 - [ ] Compare the final database with an independent request ledger. Verify permissions, constraints, duplicate effects,
       tail latency, throughput, data loss, downtime and rollback compatibility. Repeat from clean infrastructure with a
       changed workload. Prepare a rubric for human evaluation of the diagnosis, runbook, evidence and handoff.
