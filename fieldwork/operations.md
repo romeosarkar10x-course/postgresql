@@ -542,6 +542,9 @@ checkout with direct I/O. The runner limits file size to 64 MiB and removes the 
 In the [planner lab](planner.md), vary one factor at a time. Compare executed plans and scalar results before, during
 and after each change to skew, statistics or settings.
 
+In the [budget lab](budget.md), compare peak backend memory and connection counts with projected demand. Follow
+temporary files and heap and index space through churn and concurrent vacuum.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 

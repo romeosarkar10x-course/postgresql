@@ -1,14 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 32 of 71 engineering tasks complete, 39 remaining, 592 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 33 of 71 engineering tasks complete, 38 remaining, 593 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with resource budgets
+## Continue with client behavior
 
-1. Finish [§7](TODO.md#7-diagnose-performance-under-load) with memory and connection budgets under sustained churn.
-   Track peaks, temporary files, bloat and vacuum progress. Set thresholds from repeated baselines and reject lost
-   writes and resource overruns.
+1. Start [§8](TODO.md#8-test-client-behavior-under-failure) with protocol traces and blocking, asynchronous and pipeline
+   libpq clients. Compare ECPG and check large-object streaming, permissions, rollback and orphan cleanup.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [budget lab](fieldwork/budget.md) finishes §7. Run `sh tests/budget.sh` with both images cached. All 24 scenarios
+passed across 17.12 and 18.7. Measure stock churn, temporary files, peak backend memory, connections, bloat and live
+vacuum progress. Reject unsafe replays against repeat-derived limits. All 45 manual tests passed.
 
 The [planner lab](fieldwork/planner.md) continues §7. Run `sh tests/planner.sh` with both images cached. All 16
 scenarios passed across 17.12 and 18.7. Check executed plans and results through ten reversible changes, from route skew

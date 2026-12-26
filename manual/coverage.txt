@@ -1,63 +1,63 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
 
 17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
-592 distinct course objectives linked to 578 core entries
+593 distinct course objectives linked to 583 core entries
 18765 rows including 1537 forms and 2517 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14711          14133          16         562           0
+total                       0/14711          14128          16         567           0
 front                       0/14                14           0           0           0
 tutorial                    0/26                25           0           1           0
 sql                         0/2447            2253           3         191           0
-admin                       0/864              806           9          49           0
+admin                       0/864              802           9          53           0
 client-interfaces           0/741              738           0           3           0
 server-programming          0/669              632           2          35           0
 reference                   0/4636            4399           2         235           0
 internals                   0/3137            3108           0          29           0
-appendixes                  0/2172            2153           0          19           0
+appendixes                  0/2172            2152           0          20           0
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
-#2                          0/1181            1132           4          45           0
+#2                          0/1178            1129           4          45           0
 #3                          0/8513            8174           2         337           0
 #4                          0/133               99           2          32           0
 #5                          0/254              195           3          56           0
-#6                          0/215              173           1          41           0
-#7                          0/190              171           0          19           0
+#6                          0/214              172           1          41           0
+#7                          0/195              171           0          24           0
 #8                          0/706              703           0           3           0
 #9                          0/346              328           3          15           0
 #10                         0/221              214           1           6           0
 #11                         0/325              320           0           5           0
-#12                         0/2038            2037           0           1           0
+#12                         0/2037            2036           0           1           0
 #13                         0/572              570           0           2           0
 #14                         0/0                  0           0           0           0
 #15                         0/0                  0           0           0           0
 
 18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
-592 distinct course objectives linked to 579 core entries
+593 distinct course objectives linked to 584 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14975          14403          17         555           0
+total                       0/14975          14398          17         560           0
 front                       0/14                14           0           0           0
 tutorial                    0/26                25           0           1           0
 sql                         0/2472            2279           3         190           0
-admin                       0/906              852          10          44           0
+admin                       0/906              848          10          48           0
 client-interfaces           0/750              747           0           3           0
 server-programming          0/694              657           2          35           0
 reference                   0/4699            4462           2         235           0
 internals                   0/3200            3172           0          28           0
-appendixes                  0/2209            2190           0          19           0
+appendixes                  0/2209            2189           0          20           0
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
-#2                          0/1222            1172           5          45           0
+#2                          0/1219            1169           5          45           0
 #3                          0/8616            8277           2         337           0
 #4                          0/133              100           2          31           0
 #5                          0/260              201           3          56           0
-#6                          0/218              177           1          40           0
-#7                          0/190              171           0          19           0
+#6                          0/217              176           1          40           0
+#7                          0/195              171           0          24           0
 #8                          0/717              715           0           2           0
 #9                          0/352              336           3          13           0
 #10                         0/229              223           1           5           0
 #11                         0/341              336           0           5           0
-#12                         0/2089            2088           0           1           0
+#12                         0/2088            2087           0           1           0
 #13                         0/591              590           0           1           0
 #14                         0/0                  0           0           0           0
 #15                         0/0                  0           0           0           0

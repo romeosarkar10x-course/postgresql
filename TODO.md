@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 592 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 593 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -191,9 +191,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       partition pruning, generic versus custom prepared plans, JIT, GEQO and planned versus launched parallel workers.
       Measure each change independently and reverse it. The [planner lab](fieldwork/planner.md) and
       [checks](tests/planner.sh) verify executed plans and scalar results on both pins.
-- [ ] Budget shared_buffers, work_mem per operation and worker, maintenance memory and connections. Track peak usage,
+- [x] Budget shared_buffers, work_mem per operation and worker, maintenance memory and connections. Track peak usage,
       temporary files, heap and index bloat and vacuum progress during sustained churn. Set regression thresholds from
-      repeated baselines and reject a faster change that loses writes or exceeds resource budgets.
+      repeated baselines and reject a faster change that loses writes or exceeds resource budgets. See the
+      [budget lab](fieldwork/budget.md) and [checks](tests/budget.sh) on both pins.
 
 ## 8. Test client behavior under failure
 

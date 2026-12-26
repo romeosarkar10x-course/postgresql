@@ -438,14 +438,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups
 17.12	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity planner	fair-skew	guided	Estimate uncommon and frequent values on skewed data
 17.12	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew planner	planner-desk	guided	Compare custom and generic plans under skew
-17.12	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget planner	sort-spill	guided	Verify actual spill and budget for concurrent workers
+17.12	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget planner budget	sort-spill	guided	Verify actual spill and budget for concurrent workers
 17.12	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans planner	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
 17.12	app-psql			2	script transactions	psql-rollback psql	psql	guided	Diagnose partial commits and replay the transfer independently
 17.12	app-psql/exit-status			2	shell exit codes	psql	psql	guided	Distinguish script failure from a successful client exit after an error
 17.12	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
 17.12	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
 17.12	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
-17.12	setting/max_connections			8	connection roles	connections connection-reserve	connections	guided	Demonstrate reserved access under saturated pools
+17.12	setting/max_connections			8	connection roles	connections connection-reserve budget	connections	guided	Demonstrate reserved access under saturated pools
 17.12	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
 17.12	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 17.12	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
@@ -933,14 +933,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	planner-stats-extended-n-distinct-counts			7	GROUP BY and ANALYZE	group-estimates group-count	group-estimates	guided	Compare estimated and actual distinct groups
 18.7	planner-stats-single-column			7	ANALYZE and selectivity	fair-skew status-selectivity planner	fair-skew	guided	Estimate uncommon and frequent values on skewed data
 18.7	setting/plan_cache_mode			7	PREPARE and EXPLAIN	planner-desk prepared-skew planner	planner-desk	guided	Compare custom and generic plans under skew
-18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget planner	sort-spill	guided	Retest on 18.7 — Verify actual spill and budget for concurrent workers
+18.7	setting/work_mem			7	EXPLAIN ANALYZE	sort-spill sort-budget planner budget	sort-spill	guided	Retest on 18.7 — Verify actual spill and budget for concurrent workers
 18.7	using-explain-analyze			7	plan nodes	plan-trail fanout-budget loop-accounting probe-collapse hash-batches merge-inputs buffer-ledger match-plans planner	plan-trail	guided	Reconcile loops, join cardinality, spill and inclusive buffer counts
 18.7	app-psql			2	script transactions	psql-rollback psql	psql	guided	Diagnose partial commits and replay the transfer independently
 18.7	app-psql/exit-status			2	shell exit codes	psql	psql	guided	Distinguish script failure from a successful client exit after an error
 18.7	app-psql-meta-commands			2	SQL updates and result ordering	psql	psql	guided	Retrieve SQL help and switch report formats without extra output
 18.7	app-psql-variables			2	psql command line	psql	psql	guided	Control script branches and error handling on a new brief
 18.7	app-psql-interpolation			2	SQL literals and identifiers	psql	psql	guided	Handle embedded quotes in names and table identifiers
-18.7	setting/max_connections			8	connection roles	connections connection-reserve	connections	missing	Verify on 18.7 — Demonstrate reserved access under saturated pools
+18.7	setting/max_connections			8	connection roles	connections connection-reserve budget	connections	missing	Verify on 18.7 — Demonstrate reserved access under saturated pools
 18.7	sql-commit			8	transaction lifecycle	unknown-commit reference	reference	guided	Reconcile a lost acknowledgment without double submission
 18.7	autovacuum			9	table statistics	churn-settings vacuum-trigger	churn-settings	guided	Compute and validate per-table thresholds under churn
 18.7	backup-archiving-wal			9	base backups	wal-continuity	wal-continuity	guided	Locate missing segments and prove archive continuity
@@ -1094,14 +1094,14 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	rule-system			6	view definitions	processes	processes	guided	Locate the base relation added during rewriting
 17.12	planner-optimizer			6	parallel plans	processes	processes	guided	Trace the view predicate to the chosen scan below Gather
 17.12	monitoring-ps			6	Linux process IDs	processes	processes	guided	Match server process titles and OS states to PostgreSQL roles and waits
-17.12	vacuum-progress-reporting			6	table maintenance	processes	processes	guided	Match a live vacuum progress PID to the worker and completion log
+17.12	vacuum-progress-reporting			6	table maintenance	processes budget	processes	guided	Match a live vacuum progress PID to the worker and completion log
 18.7	query-path			6	views and aggregates	processes	processes	guided	Reconstruct a single query from its connection and tree logs through the returned sum
 18.7	connect-estab			6	local socket sessions	processes	processes	guided	Match the authorized dispatch connection to the client backend through disconnect
 18.7	parser-stage			6	SQL names and types	processes	processes	guided	Identify the resolved view in the analyzed tree and distinguish it from raw syntax
 18.7	rule-system			6	view definitions	processes	processes	guided	Locate the base relation added during rewriting
 18.7	planner-optimizer			6	parallel plans	processes	processes	guided	Trace the view predicate to the chosen scan below Gather
 18.7	monitoring-ps			6	Linux process IDs	processes	processes	guided	Match server process titles and OS states to PostgreSQL roles and waits
-18.7	vacuum-progress-reporting			6	table maintenance	processes	processes	guided	Match a live vacuum progress PID to the worker and completion log
+18.7	vacuum-progress-reporting			6	table maintenance	processes budget	processes	guided	Match a live vacuum progress PID to the worker and completion log
 17.12	manage-ag-tablespaces			6	database directories	storage	storage	guided	Resolve a tablespace link to the directory holding the spool
 17.12	storage-file-layout			6	tablespaces and relation OIDs	storage	storage	guided	Reconcile individual segment lengths with the relation path after truncation
 17.12	storage-fsm			6	heap pages	storage	storage	guided	Locate the free space map and explain how inserts use it
@@ -1156,3 +1156,13 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	setting/geqo_threshold			7	join search	planner	planner	guided	Compare scan orders at a fixed seed across the GEQO threshold
 18.7	jit-decision			7	plan costs	planner	planner	guided	Explain compilation overhead when a low threshold enables JIT
 18.7	setting/geqo_threshold			7	join search	planner	planner	guided	Compare scan orders at a fixed seed across the GEQO threshold
+17.12	setting/shared_buffers			7	memory units	budget	budget	guided	Distinguish shared pages from per-process RSS
+17.12	setting/maintenance_work_mem			7	manual vacuum	budget	budget	guided	Budget two simultaneous maintenance operations
+17.12	setting/hash_mem_multiplier			7	sort and hash plans	budget	budget	guided	Allow for concurrent sorts and hashes in each worker and leader
+17.12	pgstattuple-funcs			7	heap and B-tree pages	budget	budget	guided	Compare reusable heap bytes and index size after rebuilding
+17.12	monitoring-pg-stat-database-view			7	cumulative statistics	budget	budget	guided	Measure temporary files and bytes over each replay
+18.7	setting/shared_buffers			7	memory units	budget	budget	guided	Distinguish shared pages from per-process RSS
+18.7	setting/maintenance_work_mem			7	manual vacuum	budget	budget	guided	Budget two simultaneous maintenance operations
+18.7	setting/hash_mem_multiplier			7	sort and hash plans	budget	budget	guided	Allow for concurrent sorts and hashes in each worker and leader
+18.7	pgstattuple-funcs			7	heap and B-tree pages	budget	budget	guided	Compare reusable heap bytes and index size after rebuilding
+18.7	monitoring-pg-stat-database-view			7	cumulative statistics	budget	budget	guided	Measure temporary files and bytes over each replay

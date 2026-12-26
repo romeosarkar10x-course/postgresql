@@ -80,6 +80,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   repair with the same requests, results and cache conditions.
 - **Plan selection.** [Compare ticket plans](fieldwork/planner.md) through ten reversible changes. Predict join choices,
   spills and worker launches and check the results on both releases.
+- **Resource budgets.** [Check a stock replay](fieldwork/budget.md) against repeated baselines. Measure peaks, temporary
+  files and bloat while tracking vacuum progress.
 - **Crash recovery.** [Track a stock count](fieldwork/wal.md) through buffer eviction and two deliveries. Compare WAL
   images and recover committed stock after an immediate stop.
 - **Server processes.** [Follow a live query](fieldwork/executor.md#follow-a-live-query) through view expansion and
