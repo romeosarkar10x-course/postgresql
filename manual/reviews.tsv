@@ -58,7 +58,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	datatype-uuid			3	input casts	uuid-import types	uuid-import	guided	Check accepted spellings and canonical output
 17.12	datatype-xml			3	XML elements and typed input	types	types	guided	Distinguish document roots from well-formed content fragments
 17.12	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
-17.12	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
+17.12	catalog-pg-class			3	schemas and catalog queries	tables schema	tables	guided	Interpret relation kind, persistence and partition membership together
 17.12	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
 17.12	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
 17.12	catalog-pg-partitioned-table			3	relation OIDs and catalog joins	partitions	partitions	guided	Identify each partition strategy, key and default
@@ -395,9 +395,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
 17.12	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Verify empty and multiple records and exact output types
 17.12	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders	stable-rate	explained	Compare snapshots and repeated calls with side effects
-17.12	catalog-pg-attrdef			6	column defaults	catalog-defaults	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
-17.12	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
-17.12	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables	referenced-tables	guided	Resolve both relations and validation state across schemas
+17.12	catalog-pg-attrdef			6	column defaults	catalog-defaults schema	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
+17.12	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy schema	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
+17.12	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables schema	referenced-tables	guided	Resolve both relations and validation state across schemas
 17.12	catalog-pg-index			6	catalog joins	fk-index-audit index-directory	fk-index-audit	guided	Verify key order, predicates and validity of candidate indexes
 17.12	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 17.12	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
@@ -530,7 +530,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	datatype-uuid			3	input casts	uuid-import types	uuid-import	guided	Check accepted spellings and canonical output
 18.7	datatype-xml			3	XML elements and typed input	types	types	guided	Distinguish document roots from well-formed content fragments
 18.7	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
-18.7	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
+18.7	catalog-pg-class			3	schemas and catalog queries	tables schema	tables	guided	Interpret relation kind, persistence and partition membership together
 18.7	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
 18.7	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
 18.7	catalog-pg-partitioned-table			3	relation OIDs and catalog joins	partitions	partitions	guided	Identify each partition strategy, key and default
@@ -867,9 +867,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	xfunc-sql-base-functions			5	SQL expressions	freight-brackets fee-overflow scalar-final badge-priority rate-calendar	freight-brackets	guided	Check final result types, absent rows and overflow
 18.7	xfunc-sql-functions-returning-table			5	SQL functions	supplier-deficits table-output	supplier-deficits	guided	Retest on 18.7 — Verify empty and multiple records and exact output types
 18.7	xfunc-volatility			5	function contracts	stable-rate volatile-counter orders	stable-rate	explained	Compare snapshots and repeated calls with side effects
-18.7	catalog-pg-attrdef			6	column defaults	catalog-defaults	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
-18.7	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
-18.7	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables	referenced-tables	guided	Resolve both relations and validation state across schemas
+18.7	catalog-pg-attrdef			6	column defaults	catalog-defaults schema	catalog-defaults	guided	Deparse defaults and distinguish generated expressions
+18.7	catalog-pg-attribute			6	relation OIDs	order-nullability table-map storage-policy schema	order-nullability	guided	Exclude dropped and system fields when interpreting storage flags
+18.7	catalog-pg-constraint			6	foreign keys and OIDs	referenced-tables schema	referenced-tables	guided	Resolve both relations and validation state across schemas
 18.7	catalog-pg-index			6	catalog joins	fk-index-audit index-directory	fk-index-audit	guided	Retest on 18.7 — Verify key order, predicates and validity of candidate indexes
 18.7	functions-admin-dbobject			6	relation identifiers	ledger-inventory heap-footprint bytes-on-page index-budget	ledger-inventory	guided	Reconcile column, heap, index and total byte counts
 18.7	functions-info-access			6	role membership	permission-map	permission-map	guided	Compare effective access with explicit grants
@@ -988,3 +988,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	datetime-invalid-input			3	named zones and UTC offsets	locale	locale	guided	Compare default and explicit offsets and round-trip a repeated and a skipped wall time
 18.7	datatype-timezones			3	timestamp types and session settings	locale	locale	guided	Render one stored instant in three session zones and explain the offsets
 18.7	datetime-invalid-input			3	named zones and UTC offsets	locale	locale	guided	Compare default and explicit offsets and round-trip a repeated and a skipped wall time
+17.12	infoschema-tables			3	schema usage and column grants	schema	schema	guided	Explain which table names appear for a column reader
+17.12	infoschema-columns			3	column privileges	schema	schema	guided	Compare visible fields with live attributes and preserve ordinal gaps
+17.12	infoschema-table-constraints			3	ownership and SELECT	schema	schema	guided	Explain why a visible table has no reported constraints for the reader
+17.12	catalog-pg-namespace			3	relation OIDs and schema names	schema	schema	guided	Separate the original relations from the reconstructed copies by namespace
+18.7	infoschema-tables			3	schema usage and column grants	schema	schema	guided	Explain which table names appear for a column reader
+18.7	infoschema-columns			3	column privileges	schema	schema	guided	Compare visible fields with live attributes and preserve ordinal gaps
+18.7	infoschema-table-constraints			3	ownership and SELECT	schema	schema	guided	Explain why a visible table has no reported constraints for the reader
+18.7	catalog-pg-namespace			3	relation OIDs and schema names	schema	schema	guided	Separate the original relations from the reconstructed copies by namespace

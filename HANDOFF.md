@@ -1,14 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 15 of 71 engineering tasks complete, 56 remaining, 574 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 15 of 71 engineering tasks complete, 56 remaining, 575 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with schema reconstruction and portability
+## Continue with SQL portability
 
-1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) by reconstructing a schema from
-   information_schema and pg_catalog under two roles on both releases. Explain visibility differences, then port a
-   workload to a second SQL engine and classify differences against appendices A–D and K. Save minimal failing examples.
+1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) by porting a representative workload to a
+   second SQL engine and classifying differences against appendices A–D and K. Save minimal failing examples.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [manifest lab](fieldwork/schema.md) reconstructs two tables as curator and clerk. Run `sh tests/schema.sh` with both
+images cached. It checks metadata visibility, reconstructed definitions and foreign key behavior across two fixtures.
+The final §3 box stays open for portability.
 
 The [locale lab](fieldwork/locale.md) checks normalization, client bytes, provider order, case folding and versions. Run
 `sh tests/locale.sh` with both images cached. It checks a failed and repaired change from libc C to ICU, the rebuilt
