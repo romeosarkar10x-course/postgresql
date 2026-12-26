@@ -21,6 +21,7 @@ SELECT
                 jsonb_agg (
                     jsonb_build_array (
                         c.relname,
+                        c.relpersistence,
                         a.attname,
                         format_type (a.atttypid, a.atttypmod),
                         a.attnotnull,

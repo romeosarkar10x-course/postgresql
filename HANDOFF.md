@@ -6,13 +6,18 @@ development is complete.
 
 ## Finish evidence checks
 
-1. Continue §1 by strengthening specific practical checks and auditing coverage across the migration, rehearsals,
-   projects and terminal drills. Keep learner assessment deferred.
+1. Continue §1 by strengthening specific practical checks and auditing coverage across projects and terminal drills.
+   Keep learner assessment deferred.
 2. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
    updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 
 ## Last verified work
+
+The [browser labs](README.md#browser-migration-lab) continue §1. Run `./tests/migration.sh` with the Docker socket,
+cached images and Playwright Chromium (or set `CHROMIUM`). Check guided and atomic restores, logged tables and client
+checkout on the 17.12 to 18.7 move. For ten fixed rehearsals, verify downloaded transcripts, shorter selections,
+incorrect observations and fixture mismatches in both modes. Review the journal, cutover and diagnosis separately.
 
 The [executor tours](fieldwork/executor.md#trace-the-executor) continue §1. With both debug builds cached and GDB child
 tracing allowed, run `sh tests/executor.sh`. Both pins checked live call counts, stacks and plans across changed limits,

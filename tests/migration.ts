@@ -42,6 +42,7 @@ try {
     await page.getByLabel("Migration notes").fill("excluded-note");
     const result = await verify();
     assert(result.passed, result.output);
+    assert((await verify()).passed, "checkout probe must leave the fixture unchanged");
     await expect(page.locator("#quest-state")).toHaveText("Completed");
     assert((await action("Reset lab", "reset")).running);
     assert.equal((await verify()).passed, false);
@@ -65,11 +66,18 @@ try {
     assert((await run("psql -h source --password=excluded-secret")).error);
     assert((await run("pg_restore -l shop.dump")).error);
     const source = await run("psql -h source -At -c 'SELECT count(*) FROM orders'");
-    assert(Number(source.output) > 6);
+    const extra = (retest.evidence.rows - 18) / 3;
+    assert(Number.isInteger(extra) && extra >= 1 && extra <= 18);
+    assert.equal(Number(source.output), 6 + extra);
+    const total = await run("psql -h source -At -c 'SELECT sum(total) FROM orders'");
+    const cents = 13675 + extra * (100 + extra * 401) + (extra * (extra + 9)) / 2;
+    assert.equal(total.output, (cents / 100).toFixed(2));
     assert.equal((await run("pg_dump -h source -d shop -Fc -f shop.dump")).error, undefined);
     assert.match((await run("pg_restore -l shop.dump")).output ?? "", /orders/);
-    assert.equal((await run("pg_restore -h destination -d shop --exit-on-error shop.dump")).error, undefined);
+    assert.equal((await verify()).passed, false, "listing the dump did not restore it");
+    assert.equal((await run("pg_restore -h destination -d shop -1 shop.dump")).error, undefined);
     assert.equal((await run("psql -h destination -At -c 'SELECT count(*) FROM orders'")).output, source.output);
+    assert.equal((await run("psql -h destination -At -c 'SELECT sum(total) FROM orders'")).output, total.output);
     const checked = await verify();
     assert(checked.passed && checked.evidence?.verified, checked.output);
     const stopped = await action("Stop lab", "stop");
@@ -87,7 +95,8 @@ try {
     assert.equal(evidence.sourceVersion, "17.12");
     assert.equal(evidence.destinationVersion, "18.7");
     assert.match(json, /pg_dump/);
-    assert.match(json, /pg_restore/);
+    assert.match(json, /--single-transaction/);
+    assert.match(json, /Checkout total, zero-unit rejection and cascading delete passed/);
     assert.match(json, /fail|reject/i);
     assert.doesNotMatch(json, /excluded-secret|password|PGPASSWORD|TABLE DATA|excluded-note/i);
     const progress = await (await page.request.get(url + "/api/progress")).json();

@@ -31,6 +31,10 @@ manager_request() {
             const r = data.rehearsal;
             if (data.error !== "Rehearsal timed out." || r.verified || !r.cleanedUp ||
                 !r.cleanup.some(line => line.includes("client container"))) throw Error("Missing timeout cleanup");
+        } else if (path === "verify") {
+            const event = data.evidence.events.at(-1);
+            if (data.passed !== (mode === "pass") || (mode !== "pass" && !event.outcome.includes(mode)))
+                throw Error("Unexpected verification result: " + event.outcome);
         } else if (!data.running) throw Error("Migration did not start");
     ' "$@"
 }
@@ -81,6 +85,22 @@ docker inspect "$prefix-source" "$prefix-destination" "$prefix-client" | node --
     }
 ' "$(docker network inspect -f '{{.Id}}' "$prefix")" "$(sh manual/postgres-image.sh 17.12)" "$(sh manual/postgres-image.sh 18.7)"
 test "$(docker network inspect -f '{{.Internal}}' "$prefix")" = true
+# Inject faults only into this run's disposable destination, outside the learner console.
+test "$(docker inspect -f '{{index .Config.Labels "org.nightmarket.namespace"}}' "$prefix-destination")" = "$project"
+docker exec "$prefix-client" pg_dump -h source -d shop -Fc -f shop.dump
+docker exec "$prefix-client" pg_restore -h destination -d shop -1 shop.dump
+manager_request verify pass
+destination_sql() {
+    docker exec "$prefix-client" psql -X -v ON_ERROR_STOP=1 -h destination -d shop -c "$1"
+}
+destination_sql 'ALTER TABLE order_items SET UNLOGGED'
+manager_request verify columns
+destination_sql 'ALTER TABLE order_items SET LOGGED'
+# A restored table can look intact and still refuse every checkout.
+destination_sql 'CREATE RULE skip_lines AS ON INSERT TO order_items DO INSTEAD NOTHING'
+manager_request verify 'checkout probe'
+destination_sql 'DROP RULE skip_lines ON order_items'
+manager_request verify pass
 compose_lab stop lab-manager
 assert_clean
 echo "Verified isolated migration containers and cleanup on manager shutdown."

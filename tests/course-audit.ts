@@ -62,7 +62,7 @@ function assessment(q: Quest): [string, string, string] {
         case "lab":
             return [
                 "lab-manager/manager.mjs",
-                "17 to 18 schema, keys, constraints, indexes, sequences and row comparison on guided and changed fixtures",
+                "17 to 18 schema, logged tables, keys, constraints, indexes, sequences, rows and checkout probe. Worked and atomic restores, unlogged table and silently dropped line on disposable copies (tests/migration.sh)",
                 "Review independent cutover and rollback",
             ];
     }
@@ -417,7 +417,7 @@ export function inventory() {
             r.title + " — " + r.invariant,
             "tests/rehearsals.ts",
             "fieldwork/" + id + ".sh",
-            "Script assertions, manager output checkpoints, changed row count, cleanup and evidence download" +
+            "Script assertions, guided and changed fixtures, full and excerpted evidence, rejected wrong observation and wrong fixture, cleanup and download" +
                 (id === "rollout"
                     ? ". Concurrent rollback, per-client parity and rejected unit error on both releases (tests/rollout.sh)"
                     : id === "backups"

@@ -180,9 +180,15 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                     <article className="brief">
                         <h3>Incident</h3>
                         <p id="scene">{item.scenario}</p>
-                        <h4>Expected invariant</h4>
-                        <p id="task">{item.invariant}</p>
-                        {!evidence?.retest && <p>{item.guide}</p>}
+                        <h4>Predict before running</h4>
+                        <p id="task">{item.prediction}</p>
+                        {evidence && !evidence.retest && (
+                            <>
+                                <h4>Expected invariant</h4>
+                                <p>{item.invariant}</p>
+                                <p>{item.guide}</p>
+                            </>
+                        )}
                         {template === "compare" && (
                             <p>
                                 Build the comparison image once on the Docker host with{" "}
@@ -195,8 +201,9 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                     </article>
                     <div className="lab-console">
                         <p>
-                            Predict the result before running. Each run executes a fixed script, checks the result and
-                            removes its containers. Review the output and save your evidence before switching drills.
+                            Save your prediction in the fieldwork journal. Each run executes a fixed script, checks the
+                            result and removes its containers. Review the output and save your evidence before switching
+                            drills.
                         </p>
                         {running && <p>Select Offline migration and stop the active shop lab first.</p>}
                         {error && <p role="alert">{error}</p>}
@@ -270,6 +277,10 @@ export function MigrationLab({ course, q }: { course: Course; q: Quest }) {
                     </div>
                     <p id="scene">{q.scene}</p>
                     <p id="task">{q.task}</p>
+                    <p>
+                        Before copying, record your prediction in the fieldwork journal. What could still fail at
+                        checkout if the order counts match?
+                    </p>
                     {retest ? (
                         <p>
                             New orders have arrived. Discover the new counts and totals yourself. Use a custom archive
@@ -319,7 +330,7 @@ SELECT sum(total) FROM orders`}</pre>
                             </>
                         )
                     )}
-                    {done && <p>{q.review}</p>}
+                    {done && !retest && <p>{q.review}</p>}
                     {done && state && (
                         <>
                             <p>

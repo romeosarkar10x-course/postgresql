@@ -141,6 +141,7 @@ export const rehearsalInput = z.strictObject({
     retest: z.boolean(),
 });
 export const rehearsalEvidence = rehearsalInput.extend({
+    pinnedReleases: z.array(str).min(1),
     attempt: z.uuid(),
     startedAt: z.iso.datetime(),
     finishedAt: z.iso.datetime().optional(),

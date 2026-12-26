@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { InputError } from "./commands.mjs";
-import { newAttempt, validateRun, verified } from "./rehearse.mjs";
+import { verified } from "./checkpoints.ts";
+import { newAttempt, validateRun } from "./rehearse.mjs";
 import { rehearsals } from "../shared/rehearsals.ts";
 
 test("only a fixed template and a boolean mode reach the manager", () => {
@@ -35,10 +36,12 @@ test("changed-data fixtures always differ and each drill requires more than a su
 });
 test("evidence cannot be reused for a different template, phase or row count", () => {
     const report = newAttempt({ template: "physical", retest: false });
-    report.output =
-        "Zero bytes outstanding\nSource stopped and checkout disconnected\nVerified " +
-        (report.rows + 2) +
-        " unique payments";
+    report.output = [
+        "Replay reached 0/A. Zero bytes outstanding through 0/A.",
+        "Source stopped and checkout disconnected.",
+        `Reconnected to destination. Request ${report.rows + 1} present before retry. Retry inserted zero rows.`,
+        `Verified ${report.rows + 2} unique payments with no missing, extra or incorrect effects.`,
+    ].join("\n");
     assert(verified(report));
     assert(!verified({ ...report, template: "logical" }));
     assert(!verified({ ...report, rows: report.rows + 1 }));

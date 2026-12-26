@@ -1,8 +1,11 @@
+import { verified } from "./checkpoints.ts";
 import { readFileSync } from "node:fs";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { rehearsals, isRehearsal } from "../shared/rehearsals.ts";
 import { InputError } from "./commands.mjs";
 
+export const sourceRelease = "17.12";
+export const targetRelease = "18.7";
 export const comparisonImage = "ledger-compare:17-18";
 const previous = new Map();
 export function validateRun(body) {
@@ -21,6 +24,9 @@ export function newAttempt({ template, retest }) {
         template,
         retest,
         rows,
+        pinnedReleases: ["logical", "upgrade", "compare"].includes(template)
+            ? [sourceRelease, targetRelease]
+            : [sourceRelease],
         scenario,
         invariant,
         attempt: randomUUID(),
@@ -31,63 +37,6 @@ export function newAttempt({ template, retest }) {
         cleanup: [],
         cleanedUp: false,
     };
-}
-
-// A zero exit means the script's SQL and shell assertions passed. Also require
-// evidence for the requested topology and fixture, never a generic success line.
-const checkpoints = {
-    backups: (n) => [`logical clerk_rows=${n} `, `physical clerk_rows=${n + 1} `, "lost_orders=2", "lost_orders=1"],
-    corruption: (n) => [
-        "recovery ended before configured recovery target",
-        "recovery stopping before commit",
-        `Verified all ${n + 1} receipts`,
-    ],
-    rollout: (n) => [
-        "Interrupted batch rolled back",
-        "Invalid unique index detected",
-        `Verified ${n + 3} parcels on both servers.`,
-    ],
-    connections: (n) => [
-        "Fresh administrator canceled",
-        "Retry limit reached",
-        `Orders 1 and ${n} charged exactly once each.`,
-    ],
-    monitoring: (n) => [
-        `Incident report for ${n} receipts`,
-        ...[
-            "lookup_ms",
-            "blocked_clerks",
-            "scratch_bytes",
-            "wal_bytes_per_batch",
-            "heap_pages_without_visibility_bit",
-            "replay_gap_bytes",
-            "backup_age_ms",
-        ].map((key) => "\n" + key + " "),
-    ],
-    availability: (n) => [
-        "certificate verify failed",
-        "endpoint down",
-        ...[5433, 5432].map((p) => `Port ${p} verified ${n + 2} charges`),
-    ],
-    upgrade: (n) => [`PostgreSQL 17, ${n} items`, `PostgreSQL 18, ${n} items`, "SQLSTATE 42501", "Fallback verified."],
-    physical: (n) => [
-        "Zero bytes outstanding",
-        "Source stopped and checkout disconnected",
-        `Verified ${n + 2} unique payments`,
-    ],
-    logical: (n) => [
-        "Primary key installed",
-        `all ${n + 1} rows match`,
-        `PostgreSQL 18 accepted payment ${n + 4}. Source remains fenced.`,
-    ],
-    compare: (n) => [
-        `logical on PostgreSQL 18, ${n} rows`,
-        `upgraded on PostgreSQL 18, ${n} rows`,
-        "Rollback verified on 17.",
-    ],
-};
-export function verified({ template, rows, output }) {
-    return checkpoints[template](rows).every((check) => output.includes(check));
 }
 
 function script(name) {

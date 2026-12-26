@@ -1,4 +1,4 @@
-import { comparisonImage, newAttempt, runAttempt, validateRun } from "./rehearse.mjs";
+import { sourceRelease, targetRelease, comparisonImage, newAttempt, runAttempt, validateRun } from "./rehearse.mjs";
 import { execFileSync } from "node:child_process";
 import http from "node:http";
 import { readFileSync } from "node:fs";
@@ -16,13 +16,14 @@ const rehearsalSeconds = Number(process.env.LAB_REHEARSAL_SECONDS ?? 90);
 if (!Number.isSafeInteger(rehearsalSeconds) || rehearsalSeconds < 1 || rehearsalSeconds > 90)
     throw Error("Invalid LAB_REHEARSAL_SECONDS.");
 const seed = readFileSync(new URL("seed.sql", import.meta.url), "utf8");
+const checkout = readFileSync(new URL("checkout.sql", import.meta.url), "utf8");
 const verify = readFileSync(new URL("verify.sql", import.meta.url), "utf8");
 const labels = { "org.nightmarket.managed": "migration-v1", "org.nightmarket.namespace": namespace };
 const prefix = "ledger-migration-" + namespace;
 const filters = encodeURIComponent(JSON.stringify({ label: Object.entries(labels).map(([k, v]) => k + "=" + v) }));
 const pinned = (release) => execFileSync("sh", ["../manual/postgres-image.sh", release], { encoding: "utf8" }).trim();
-const sourceImage = pinned("17.12");
-const targetImage = pinned("18.7");
+const sourceImage = pinned(sourceRelease);
+const targetImage = pinned(targetRelease);
 const roles = { source: sourceImage, destination: targetImage, client: targetImage };
 const owned = (item) => Object.entries(labels).every(([k, v]) => item.Labels?.[k] === v);
 
@@ -244,7 +245,7 @@ function retestSeed() {
         count = randomInt(1, 19);
     } while (count === previousSize);
     previousSize = count;
-    const price = randomInt(100, 8500);
+    const price = 100 + count * 401;
     return (
         seed +
         `
@@ -253,9 +254,9 @@ function retestSeed() {
         INSERT INTO orders(customer_id,status,total,placed_at)
         SELECT id, CASE id%3 WHEN 0 THEN 'pending' WHEN 1 THEN 'refunded' ELSE 'paid' END,
                (${price}+id)/100.0, timestamptz '2025-03-01 00:00+00' + id * interval '1 hour'
-        FROM customers WHERE id>4;
+        FROM customers WHERE id>4 ORDER BY id;
         INSERT INTO order_items(order_id,product,units,unit_price)
-        SELECT id,'Refill '||id,1,total FROM orders WHERE id>6;`
+        SELECT id,'Refill '||id,1,total FROM orders WHERE id>6 ORDER BY id;`
     );
 }
 
@@ -350,6 +351,14 @@ async function compare() {
                 ". Check the archive and restore again.",
         };
     }
+    if (!(await execute(lab.client, [...psql.slice(0, -1), "-h", "destination", "-c", checkout])).ok) {
+        report.verify(false, "Failed: checkout probe");
+        return { passed: false, output: "Destination failed the checkout write, validation or cascade check." };
+    }
+    report.record(
+        "Destination client",
+        "Checkout total, zero-unit rejection and cascading delete passed. Probe rolled back.",
+    );
     const { rows } = report.snapshot();
     report.verify(true, "Passed: schema, keys, constraints, indexes, sequences and all " + rows + " rows match");
     return {

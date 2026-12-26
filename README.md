@@ -398,9 +398,20 @@ commands. Compare the orders, then click **Verify migration**. Verification save
 (Turso if configured). The command draft and notes are saved like other quests. Use synthetic data only and never type
 secrets into the console.
 
+Start a [fieldwork record](#save-a-fieldwork-attempt) for `migrate-shop` before copying. Predict what a row count could
+miss. Verify the empty target first, then try listing the dump without restoring it. The archive can list every table
+while the destination is still empty. After the worked migration, compare both order counts and totals (six orders worth
+136.75 in the guided shop). Verification checks the original rows, logged tables, indexes, keys and sequence state. A
+fresh client also writes a test order, checks its total, tries an invalid quantity and checks deletion of its lines. It
+rolls back using explicit IDs so a repeat check leaves identity sequences untouched. Explain when to switch writers and
+how to fall back if checkout fails.
+
 After passing, choose **Start independent retest**. The manager creates a fresh shop with changed orders and a blank
 destination. Inspect and migrate it without the worked commands. Guided drafts and notes stay hidden during the retest.
-Retest input is temporary. Verification records an independent solve in the casebook.
+Retest input is temporary. Verification records an unassisted solve in the casebook. Review the decision separately. For
+this [fixture revision](lab-manager/manager.mjs), the report's total row count determines the seed. Each visitor adds
+three rows to the [18-row shop](lab-manager/seed.sql). With `n = (rows - 18) / 3`, each additional order costs
+`100 + 401*n + customer_id` cents. Save the report and revision together. The browser chooses a new size on each retest.
 
 Use **Stop lab** and then **Download evidence** for a JSON report that includes cleanup. Downloading while the lab runs
 gives a snapshot. The report includes server versions, source row count, command summaries, failures, integrity checks
@@ -445,11 +456,16 @@ Open [Production skills → Production rehearsals in the browser](http://127.0.0
 observations with the expected invariant. **Verified** means the script assertions and the template's evidence checks
 passed. Inspect measured budgets separately, particularly RPO and RTO.
 
-Download the JSON before the next rehearsal. It includes the scenario, invariant, equivalent terminal command, synthetic
-row count, script output, verification and cleanup status. The manager retains one rehearsal report in memory, separate
-from the migration report. **Repeat on changed data** starts fresh with a different row count and hides the guide in the
-result. Write your own incident analysis and repeat independently before moving to the [advanced roadmap](TODO.md).
-These automated runs leave course completion unchanged.
+Use the [journal](#save-a-fieldwork-attempt) before clicking either button. Record the scenario and mode first. If the
+new size is unknown, predict relative to the starting count and add the measured count when finishing. The guided result
+shows the expected outcome and walkthrough. On a changed run, write your diagnosis before reading the invariant in the
+download. Cite the failed control, the client's response and the resulting data in the original log.
+
+Download the JSON before the next rehearsal. It includes pinned releases, scenario, invariant, equivalent terminal
+command, synthetic row count, script output, verification and cleanup status. The manager retains one rehearsal report
+in memory, separate from the migration report. **Repeat on changed data** starts fresh with a different row count and
+hides the guide in the result. Write your own incident analysis and repeat independently before moving to the
+[advanced roadmap](TODO.md). These automated runs leave course completion unchanged.
 
 Only a template name and a run mode reach the manager. It executes packaged fieldwork scripts as the postgres user.
 Standalone drills have networking disabled. Server moves and the upgrade use a private internal network. The backup

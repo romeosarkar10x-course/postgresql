@@ -8,7 +8,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | --------- | --: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | reference | 529 | [Smoke suite](../tests/smoke.ts) accepted 264 reports, 81 programs, 31 changes, 19 matching sets and 17 investigations. It also checked every option for 117 decisions without printing pass lines.                                            |
 | reference |   1 | [Offline migration](../tests/migration.ts) verified `migrate-shop` on PostgreSQL 17 → 18, including a failed empty target, reset, larger fixture, evidence and cleanup. This is exercise 530.                                                  |
-| scripted  |  10 | [Browser rehearsals](../tests/rehearsals.ts) verified guided and changed data runs, downloaded evidence and cleanup. The [manager](../lab-manager/rehearse.mjs) also checks scenario output. Each ID doubles as its terminal command argument. |
+| scripted  |  10 | [Browser rehearsals](../tests/rehearsals.ts) verified guided and changed data runs, downloaded evidence and cleanup. The [manager](../lab-manager/checkpoints.ts) validates scenario output. Each ID doubles as its terminal command argument. |
 | scripted  |   9 | Terminal drills exited successfully with default fixtures and the supplied till reference. Recovery used `market_closed`.                                                                                                                      |
 | scripted  |   1 | [Package installation](../tests/packages.sh) verified package hashes, dependency recovery, alternative ordering and the running server after restart on both releases.                                                                         |
 | scripted  |   1 | [Source builds](../tests/source-build.sh) checked both block sizes per release, rejected corrupt archives and mismatched builds, and verified durable rows after restart.                                                                      |
@@ -170,6 +170,14 @@ The [browser migration test](../tests/migration.sh) forces a one-second comparis
 kills the manager during an active migration, checks startup removal of the shop and private network, then runs the ten
 rehearsals and the migration with the normal deadline. It also covers idle expiry and graceful shutdown. Only the opt-in
 manager mounts the host Docker socket.
+
+Use the [journal](../README.md#save-a-fieldwork-attempt) alongside the downloads. For each rehearsal the browser suite
+accepts both the complete transcript and a shorter selection of relevant observations. It changes one observation while
+retaining other success messages and also substitutes a different fixture size. Both must fail. These are evidence
+checks on fixed scripts. They leave the learner's choice of remedy and explanation for review. For the shop, the suite
+also restores with `-1`, rejects an archive listing alone and tests two disposable target faults outside the console. An
+unlogged line table fails the catalog check. A rule that silently drops new lines fails a client checkout even with
+every original row intact. Removing the faults must restore a passing result.
 
 Run `sh tests/stack.sh` to inspect both pinned database containers and their separate internal networks. A disposable
 Compose project checks password rotation, grading after restart, removal of a temporary database and persistence of
