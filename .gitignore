@@ -19,3 +19,4 @@ project-attempts.tsv
 .patroni/
 .patch/
 .spatial/
+.series/

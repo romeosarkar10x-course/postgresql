@@ -64,10 +64,11 @@ case "$script" in
         case "$2" in [1-9] | [1-9][0-9] | [1-9][0-9][0-9] | 1000) ;; *) exit 2 ;; esac
         case "$3" in standard | rush | compact) ;; *) exit 2 ;; esac
         ;;
-    bundled | fdw)
+    bundled | fdw | series)
         [ "$#" = 1 ] || exit 2
-        image=$(sh manual/postgres-image.sh "$1")
-        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        release=$1
+        image=$(sh manual/postgres-image.sh "$release")
+        if [ "$release" = 18.7 ]; then volume=/var/lib/postgresql; fi
         ;;
     managed)
         [ "$#" = 2 ] || exit 2
@@ -235,7 +236,9 @@ case "$script" in
             set -- --mount "type=bind,src=$scratch/$file,dst=/previous.deb,readonly" --tmpfs /previous:size=192m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
         fi
         ;;
-    spatial)
+    spatial | series)
+        packages=${SPATIAL_PACKAGES:-.spatial}
+        if [ "$script" = series ]; then packages=${SERIES_PACKAGES:-.series}; fi
         mkdir "$scratch/packages"
         chmod 755 "$scratch/packages"
         while read -r hash path; do
@@ -244,15 +247,15 @@ case "$script" in
                 postgresql-"${release%%.*}"-*) ;;
                 postgresql-*) continue ;;
             esac
-            src=${SPATIAL_PACKAGES:-.spatial}/$file
+            src=$packages/$file
             [ -f "$src" ] || {
-                echo "Missing $src. Follow fieldwork/spatial.md" >&2
+                echo "Missing $src. Follow fieldwork/$script.md" >&2
                 exit 2
             }
             head -c 8388608 < "$src" > "$scratch/packages/$file"
             chmod 644 "$scratch/packages/$file"
             echo "$hash  $scratch/packages/$file" | sha256sum --quiet -c -
-        done < fieldwork/spatial.sha256
+        done < "fieldwork/$script.sha256"
         set -- --mount "type=bind,src=$scratch/packages,dst=/packages,readonly" \
             --tmpfs /runtime:size=256m,mode=0700,uid=999,gid=999,nosuid,nodev,exec "$@"
         ;;

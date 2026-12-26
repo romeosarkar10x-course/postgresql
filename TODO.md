@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 615 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 616 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -299,9 +299,9 @@ section 10.
       and index usage. Measure approximate recall against exact results with latency and storage budgets.
 - [x] Use postgres_fdw to compare pushed and local joins, remote credentials, transaction behavior and network failures.
       Test a second foreign source and reconcile partial outcomes. See the [receipt lab](fieldwork/fdw.md).
-- [ ] Build an optional time series workload with late arrivals, partition rotation, gap filling, retention and rollups.
+- [x] Build an optional time series workload with late arrivals, partition rotation, gap filling, retention and rollups.
       Compare pg_cron with an external scheduler after missed and overlapping runs. Verify Unicode input, JSONB metadata
-      and search results survive archive and reload.
+      and search results survive archive and reload. See the [meter lab](fieldwork/series.md).
 
 ## 13. Develop extensions and contribute upstream
 

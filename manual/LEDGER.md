@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 615 [course objectives](../audit/course.tsv) to 748 core entries on 17.12 and 754
+The [mappings](reviews.tsv) link all 616 [course objectives](../audit/course.tsv) to 748 core entries on 17.12 and 754
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -196,6 +196,9 @@ clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies t
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
 
+The [meter lab](../fieldwork/series.md) links external extensions, series generation and partition maintenance on both
+releases. Check the refresh after a missed tick and reconcile restored readings with retained totals.
+
 The [foreign receipt lab](../fieldwork/fdw.md) links connection options, transaction management and remote query
 optimization on each release. Trace join placement and reconcile a partial commit after restart.
 
@@ -293,6 +296,7 @@ external projects in Appendix H still count as manual material. Bundled modules 
 | ------- | ------------------------------------------- | ----------------------------------------------- |
 | 8       | PgBouncer                                   | Compare pooling modes and session state         |
 | 10      | [Patroni and etcd](../fieldwork/patroni.md) | Fence and rejoin a former primary               |
+| 12      | [pg_cron](../fieldwork/series.md)           | Compare missed and overlapping refreshes        |
 | 12      | [PostGIS](../fieldwork/spatial.md)          | Verify spatial distances and coordinate systems |
 | 12      | [pgvector](../fieldwork/spatial.md)         | Compare nearest-neighbor results                |
 

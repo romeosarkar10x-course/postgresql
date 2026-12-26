@@ -83,7 +83,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
 17.12	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Verify exact bounds and the default route
 17.12	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
-17.12	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions	partitions	guided	Verify safe retention under concurrent writes
+17.12	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions series	partitions	guided	Verify safe retention under concurrent writes
 17.12	dml-returning			3	mutation predicates	debt-receipts consume-queue reference	debt-receipts	guided	Reconcile returned and persisted rows after rollback
 17.12	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
 17.12	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
@@ -128,7 +128,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage functions	berth-gaps	guided	Reconcile disconnected differences with multiranges
 17.12	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Verify sequence state after aborted and replayed writes
 17.12	functions-sqljson-table			3	JSON paths and table expressions	json-manifest json	json-manifest	guided	Preserve parent data when expanding missing children
-17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Verify endpoints, negative steps and missing periods
+17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions series	daily-gaps	guided	Verify endpoints, negative steps and missing periods
 17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions locale	port-routing-label	guided	Verify concatenation with NULL and multibyte input
 17.12	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 17.12	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
@@ -608,7 +608,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-identity-columns			3	sequence defaults	identity-override orders	orders	guided	Distinguish identity generation from uniqueness and explain explicit inserts
 18.7	ddl-partitioning-declarative-example			3	partition keys	quarter-routing month-cutover default-route event-archives partitions	quarter-routing	guided	Retest on 18.7 — Verify exact bounds and the default route
 18.7	ddl-partitioning-declarative-limitations			3	partition keys	monthly-key	monthly-key	explained	Demonstrate uniqueness limits across partitions
-18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions	partitions	guided	Verify safe retention under concurrent writes
+18.7	ddl-partitioning-declarative-maintenance			3	range partitions	events attach-proof partitions series	partitions	guided	Verify safe retention under concurrent writes
 18.7	dml-returning			3	mutation predicates	debt-receipts consume-queue reference	debt-receipts	guided	Reconcile returned and persisted rows after rollback
 18.7	function/cume_dist()			3	window partitions	fare-distribution	fare-distribution	guided	Explain the cumulative fraction for tied peers
 18.7	function/dense_rank()			3	window ordering	price-bands	price-bands	guided	Preserve complete peer groups at a cutoff
@@ -653,7 +653,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage functions	berth-gaps	guided	Reconcile disconnected differences with multiranges
 18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Retest on 18.7 — Verify sequence state after aborted and replayed writes
 18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest json	json-manifest	guided	Preserve parent data when expanding missing children
-18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
+18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions series	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
 18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions locale	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
 18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
@@ -1385,7 +1385,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	program/oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
 17.12	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
 17.12	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
-17.12	external-extensions			12	server and package versions	bundled spatial	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage
+17.12	external-extensions			12	server and package versions	bundled spatial series	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage
 18.7	amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for amcheck and demonstrate recovery after a failed installation
 18.7	module/amcheck			12	roles, transactions and server startup	bundled	bundled	guided	Prove amcheck is working and remove it without losing unrelated data
 18.7	auth-delay			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for auth_delay and demonstrate recovery after a failed installation
@@ -1500,4 +1500,4 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	program/oid2name			12	roles, transactions and server startup	bundled	bundled	guided	Run oid2name against a new database and diagnose a failed connection
 18.7	vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
 18.7	program/vacuumlo			12	roles, transactions and server startup	bundled	bundled	guided	Run vacuumlo against a new database and diagnose a failed connection
-18.7	external-extensions			12	server and package versions	bundled spatial	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage
+18.7	external-extensions			12	server and package versions	bundled spatial series	spatial	guided	Verify platform support, distance units and executed paths, then budget nearest-neighbor recall, latency and storage

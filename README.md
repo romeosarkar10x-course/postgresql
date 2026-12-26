@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Time series.** [Recover the meter report](fieldwork/series.md). Compare pg_cron and external refreshes after an
+  outage, correct late readings and verify archived data after reload.
 - **Foreign tables.** [Trace a dispatch across two depots](fieldwork/fdw.md). Compare pushed and local joins, diagnose
   connection failures and reconcile receipts after a partial commit.
 - **PostGIS and pgvector.** [Check the delivery radius and product suggestions](fieldwork/spatial.md). Validate
