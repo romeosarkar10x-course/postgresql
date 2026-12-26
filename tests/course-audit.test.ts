@@ -58,6 +58,7 @@ test("every fieldwork script has a mapping or a documented parent", () => {
     for (const helper of [
         "build-ecpg",
         "build-libpq",
+        "build-pgxs",
         "libpq/link",
         "build-languages",
         "build-seclabel",

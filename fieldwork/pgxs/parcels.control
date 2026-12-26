@@ -1,0 +1,4 @@
+comment = 'Checked parcel counts and packing reports'
+default_version = '1.1'
+module_pathname = '$libdir/parcels'
+relocatable = true

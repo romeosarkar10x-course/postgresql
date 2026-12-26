@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 616 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 617 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -305,9 +305,9 @@ section 10.
 
 ## 13. Develop extensions and contribute upstream
 
-- [ ] Build a versioned C extension with PGXS, control files, upgrade scripts and regression tests. Cover memory
+- [x] Build a versioned C extension with PGXS, control files, upgrade scripts and regression tests. Cover memory
       contexts, SPI, error cleanup, types, operators, casts, aggregates, planner support and privileges. Test upgrade,
-      dependent objects and removal on both majors.
+      dependent objects and removal on both majors. See the [parcel counter](fieldwork/pgxs.md).
 - [ ] Create separate minimal examples for a procedural language handler, background worker, logical decoding output
       plugin and archive module. Exercise shutdown and failure paths. Add an OAuth validator module on 18 and test
       rejection using synthetic identities.

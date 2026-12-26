@@ -1,0 +1,17 @@
+CREATE TYPE parcels;
+
+CREATE FUNCTION parcels_in (cstring) RETURNS parcels AS 'MODULE_PATHNAME' LANGUAGE C IMMUTABLE STRICT;
+
+CREATE FUNCTION parcels_out (parcels) RETURNS cstring AS 'MODULE_PATHNAME' LANGUAGE C IMMUTABLE STRICT;
+
+CREATE TYPE parcels (INPUT = parcels_in, OUTPUT = parcels_out, INTERNALLENGTH = 4, PASSEDBYVALUE, ALIGNMENT = int4);
+
+CREATE FUNCTION parcel_count (integer) RETURNS parcels AS 'MODULE_PATHNAME' LANGUAGE C IMMUTABLE STRICT;
+
+CREATE CAST (integer AS parcels)
+WITH
+    FUNCTION parcel_count (integer);
+
+CREATE FUNCTION parcel_add (parcels, parcels) RETURNS parcels AS 'MODULE_PATHNAME' LANGUAGE C IMMUTABLE STRICT;
+
+CREATE OPERATOR + (LEFTARG = parcels, RIGHTARG = parcels, FUNCTION = parcel_add);

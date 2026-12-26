@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    pgxs: [
+        "Upgrade a C parcel counter and preserve dependent data during removal",
+        "PGXS regression on both releases covering casts, checked addition, aggregation, planner support, SPI error recovery, privileges, upgrade and removal (tests/pgxs.sh)",
+    ],
     series: [
         "Recover missed meter rollups and verify a retired partition after reload",
         "pg_cron and shell outages, overlapping refreshes, late samples, hourly gaps, rotation, retention and restored UTF8, JSONB and search results on both releases (tests/series.sh)",

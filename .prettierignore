@@ -2,3 +2,5 @@ dist/
 playwright-report/
 test-results/
 .impeccable/
+# pg_regress uses psql meta-commands.
+fieldwork/pgxs/sql/parcels.sql

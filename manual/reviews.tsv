@@ -219,7 +219,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createtype			3	row constructors	reference	reference	guided	Read individual composite fields and reject duplicate names
 17.12	sql-altertype			3	enum comparisons	reference	reference	guided	Place a new label before an existing one and predict sort order
 17.12	sql-droptype			3	enum columns	reference	reference	guided	Verify which data survives removal of an enum
-17.12	sql-createcast			3	composite arguments	reference	reference	guided	Use an assignment cast and inspect its context and method
+17.12	sql-createcast			3	composite arguments	reference pgxs	reference	guided	Use an assignment cast and inspect its context and method
 17.12	sql-dropcast			3	explicit casts	reference	reference	guided	Verify direct conversion still works through the function
 17.12	sql-createfunction			3	SQL expressions	reference	reference	guided	Check the function result and reject a replacement result type
 17.12	sql-alterfunction			3	NULL inputs	reference	reference	guided	Compare a NULL call before and after enabling strictness
@@ -744,7 +744,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createtype			3	row constructors	reference	reference	guided	Read individual composite fields and reject duplicate names
 18.7	sql-altertype			3	enum comparisons	reference	reference	guided	Place a new label before an existing one and predict sort order
 18.7	sql-droptype			3	enum columns	reference	reference	guided	Verify which data survives removal of an enum
-18.7	sql-createcast			3	composite arguments	reference	reference	guided	Use an assignment cast and inspect its context and method
+18.7	sql-createcast			3	composite arguments	reference pgxs	reference	guided	Use an assignment cast and inspect its context and method
 18.7	sql-dropcast			3	explicit casts	reference	reference	guided	Verify direct conversion still works through the function
 18.7	sql-createfunction			3	SQL expressions	reference	reference	guided	Check the function result and reject a replacement result type
 18.7	sql-alterfunction			3	NULL inputs	reference	reference	guided	Compare a NULL call before and after enabling strictness
@@ -1350,6 +1350,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	module/pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgrowlocks is working and remove it without losing unrelated data
 17.12	pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgstattuple and demonstrate recovery after a failed installation
 17.12	module/pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgstattuple is working and remove it without losing unrelated data
+17.12	extend-pgxs			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Trace the installed library to the matching pg_config and run the regression
+17.12	extend-extensions-files			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Explain how the control file resolves the shared library and default version
+17.12	extend-extensions-updates			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Preserve a dependent view across an update and prove the removal order
+17.12	xfunc-c			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Trace a checked count across the C calling convention and a permission failure
+17.12	xfunc-optimization			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Justify simplifying a zero addition and compare a nonzero plan
+17.12	xtypes			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Match the by-value layout to input, output and a checked cast
+17.12	xoper			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Predict a checked addition failure at the maximum count
+17.12	xaggr			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Explain the empty aggregate and a missing parcel count
+17.12	spi-memory			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Trace the lifetime of a returned string and recover from a failed SPI query
 17.12	postgres-fdw-options-connection			12	roles, foreign tables and transactions	fdw	fdw	guided	Distinguish a failed remote login from a refused connection and denied insert
 17.12	postgres-fdw-transaction-management			12	roles, foreign tables and transactions	fdw	fdw	guided	Explain diverging snapshots and reconcile receipts after a partial commit
 17.12	postgres-fdw-remote-query-optimization			12	roles, foreign tables and transactions	fdw	fdw	guided	Locate a pushed join and two remote scans in executed plans
@@ -1465,6 +1474,15 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	module/pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgrowlocks is working and remove it without losing unrelated data
 18.7	pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgstattuple and demonstrate recovery after a failed installation
 18.7	module/pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgstattuple is working and remove it without losing unrelated data
+18.7	extend-pgxs			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Trace the installed library to the matching pg_config and run the regression
+18.7	extend-extensions-files			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Explain how the control file resolves the shared library and default version
+18.7	extend-extensions-updates			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Preserve a dependent view across an update and prove the removal order
+18.7	xfunc-c			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Trace a checked count across the C calling convention and a permission failure
+18.7	xfunc-optimization			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Justify simplifying a zero addition and compare a nonzero plan
+18.7	xtypes			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Match the by-value layout to input, output and a checked cast
+18.7	xoper			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Predict a checked addition failure at the maximum count
+18.7	xaggr			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Explain the empty aggregate and a missing parcel count
+18.7	spi-memory			13	C, SQL functions and dependencies	pgxs	pgxs	guided	Trace the lifetime of a returned string and recover from a failed SPI query
 18.7	postgres-fdw-options-connection			12	roles, foreign tables and transactions	fdw	fdw	guided	Distinguish a failed remote login from a refused connection and denied insert
 18.7	postgres-fdw-transaction-management			12	roles, foreign tables and transactions	fdw	fdw	guided	Explain diverging snapshots and reconcile receipts after a partial commit
 18.7	postgres-fdw-remote-query-optimization			12	roles, foreign tables and transactions	fdw	fdw	guided	Locate a pushed join and two remote scans in executed plans

@@ -1,0 +1,20 @@
+\set ECHO none
+ERROR:  42501
+v1|1.0|2, 7
+Seq Scan on public.manifest
+  Output: parcel_add(manifest.qty, '0'::parcels)
+Seq Scan on public.manifest
+  Output: manifest.qty
+Seq Scan on public.manifest
+  Output: parcel_add(qty, '1'::parcels)
+upgraded|1.1|9|3|2
+5|0
+ERROR:  22003
+ERROR:  22003
+ERROR:  22003
+ERROR:  42501
+after SPI errors|2|5
+ERROR:  2BP01
+still live|9
+removed|t|9
+fresh|1.1|2

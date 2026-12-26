@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+[ "$#" -le 1 ] || exit 2
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+for release in 17.12 18.7; do
+    stage=$PWD/.debug/$release
+    config=$stage/opt/course/bin/pg_config
+    if [ ! -x "$config" ]; then
+        [ "$#" = 1 ] || {
+            echo 'Supply the source archive directory on the first build' >&2
+            exit 2
+        }
+        mkdir -p .debug
+        sh fieldwork/build-source.sh "$1" "$release" debug "$scratch/$release"
+        mv "$scratch/$release" "$stage"
+    fi
+    cp -R fieldwork/pgxs "$scratch/build-$release"
+    make -C "$scratch/build-$release" PG_CONFIG="$config" clean
+    make -C "$scratch/build-$release" PG_CONFIG="$config" install
+done

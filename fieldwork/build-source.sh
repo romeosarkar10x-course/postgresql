@@ -1,15 +1,25 @@
 #!/bin/sh
 set -eu
 [ "$#" = 4 ] || {
-    echo 'Usage: build-source.sh ARCHIVE_DIRECTORY RELEASE BLOCK_KB NEW_STAGE_DIRECTORY' >&2
+    echo 'Usage: build-source.sh ARCHIVE_DIRECTORY RELEASE 8|16|debug NEW_STAGE_DIRECTORY' >&2
     exit 2
 }
 archives=$(realpath "$1")
 release=$2
 case "$release" in 17.12 | 18.7) ;; *) exit 2 ;; esac
-case "$3" in 8 | 16) ;; *) exit 2 ;; esac
-archive=postgresql-$release.tar.bz2
 stage=$(realpath -m "$4")
+case "$3" in
+    8 | 16)
+        blocks=$3
+        set -- "CFLAGS=-O0"
+        ;;
+    debug)
+        blocks=8
+        set -- --enable-cassert "CFLAGS=-O0 -g"
+        ;;
+    *) exit 2 ;;
+esac
+archive=postgresql-$release.tar.bz2
 cd "$(dirname "$0")/.."
 image=$(sh manual/postgres-image.sh "$release")
 scratch=$(mktemp -d /tmp/ledger-build.XXXXXXXX)
@@ -25,8 +35,8 @@ docker run --pull never --platform linux/amd64 --rm --network none --read-only -
     --cap-drop ALL --entrypoint cat "$image" /lib/x86_64-linux-gnu/libm.so.6 > libm.so
 tar -xjf "$archive"
 cd "postgresql-$release"
-./configure --prefix=/opt/course --with-extra-version=-course --with-blocksize="$3" \
-    --without-icu --without-readline --without-zlib CFLAGS=-O0 LDFLAGS="-L$scratch"
+./configure --prefix=/opt/course --with-extra-version=-course --with-blocksize="$blocks" \
+    --without-icu --without-readline --without-zlib "$@" LDFLAGS="-L$scratch"
 make -j6
 umask 022
 make install DESTDIR="$scratch/stage"

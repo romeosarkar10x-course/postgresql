@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 58 of 71 engineering tasks complete, 13 remaining, 616 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 59 of 71 engineering tasks complete, 12 remaining, 617 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Develop extensions and contribute upstream
 
-1. Start [§13](TODO.md#13-develop-extensions-and-contribute-upstream) with a versioned C extension. Build with PGXS,
-   exercise the server interfaces and test upgrades, dependent objects and removal on both majors.
+1. Continue [§13](TODO.md#13-develop-extensions-and-contribute-upstream) with a language handler, background worker,
+   decoding plugin and archive module. Exercise shutdown and failures. Add a synthetic OAuth validator on 18.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [parcel counter](fieldwork/pgxs.md) starts §13. Run `sh tests/pgxs.sh ARCHIVE_DIRECTORY` or omit the directory to
+reuse the assertion builds under `.debug/RELEASE/opt/course`. Both releases passed the PGXS regression. Compare plans,
+SPI error recovery, privileges and totals across upgrade, blocked removal, conversion and fresh installation.
 
 The [time series lab](fieldwork/series.md) finishes §12. With both images and the packages in `.series` cached, run
 `sh tests/series.sh`. Both releases passed the pg_cron and external scheduler checks. Compare missed runs, overlap, late
