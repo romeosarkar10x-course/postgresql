@@ -64,7 +64,7 @@ case "$script" in
         case "$2" in [1-9] | [1-9][0-9] | [1-9][0-9][0-9] | 1000) ;; *) exit 2 ;; esac
         case "$3" in standard | rush | compact) ;; *) exit 2 ;; esac
         ;;
-    bundled)
+    bundled | fdw)
         [ "$#" = 1 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi

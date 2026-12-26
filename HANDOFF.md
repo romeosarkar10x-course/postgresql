@@ -1,14 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 56 of 71 engineering tasks complete, 15 remaining, 614 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 57 of 71 engineering tasks complete, 14 remaining, 615 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with extensions and specialized workloads
 
-1. Continue [§12](TODO.md#12-explore-extensions-and-specialized-workloads) with postgres_fdw. Compare pushed and local
-   joins, remote credentials, transactions and network failures. Test a second foreign source and reconcile partial
-   outcomes.
+1. Finish [§12](TODO.md#12-explore-extensions-and-specialized-workloads) with the optional time series workload. Compare
+   pg_cron with an external scheduler, then verify Unicode, JSONB and search results after archive and reload.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +16,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [foreign receipt lab](fieldwork/fdw.md) continues §12. With both images cached, run `sh tests/fdw.sh`. Both pins
+passed the join, credentials, snapshot, rollback and connection failure checks. Inspect the partial commit after restart
+and verify two repairs against both depots and the local journal.
 
 The [spatial lab](fieldwork/spatial.md) continues §12. With both images and the packages in `.spatial` cached, run
 `sh tests/spatial.sh`. Both pins passed the delivery radius and executed index checks. Compare exact and HNSW results

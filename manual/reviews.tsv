@@ -1350,6 +1350,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	module/pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgrowlocks is working and remove it without losing unrelated data
 17.12	pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgstattuple and demonstrate recovery after a failed installation
 17.12	module/pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgstattuple is working and remove it without losing unrelated data
+17.12	postgres-fdw-options-connection			12	roles, foreign tables and transactions	fdw	fdw	guided	Distinguish a failed remote login from a refused connection and denied insert
+17.12	postgres-fdw-transaction-management			12	roles, foreign tables and transactions	fdw	fdw	guided	Explain diverging snapshots and reconcile receipts after a partial commit
+17.12	postgres-fdw-remote-query-optimization			12	roles, foreign tables and transactions	fdw	fdw	guided	Locate a pushed join and two remote scans in executed plans
 17.12	postgres-fdw			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for postgres_fdw and demonstrate recovery after a failed installation
 17.12	module/postgres_fdw			12	roles, transactions and server startup	bundled	bundled	guided	Prove postgres_fdw is working and remove it without losing unrelated data
 17.12	contrib-spi-refint			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for refint and demonstrate recovery after a failed installation
@@ -1462,6 +1465,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	module/pgrowlocks			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgrowlocks is working and remove it without losing unrelated data
 18.7	pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for pgstattuple and demonstrate recovery after a failed installation
 18.7	module/pgstattuple			12	roles, transactions and server startup	bundled	bundled	guided	Prove pgstattuple is working and remove it without losing unrelated data
+18.7	postgres-fdw-options-connection			12	roles, foreign tables and transactions	fdw	fdw	guided	Distinguish a failed remote login from a refused connection and denied insert
+18.7	postgres-fdw-transaction-management			12	roles, foreign tables and transactions	fdw	fdw	guided	Explain diverging snapshots and reconcile receipts after a partial commit
+18.7	postgres-fdw-remote-query-optimization			12	roles, foreign tables and transactions	fdw	fdw	guided	Locate a pushed join and two remote scans in executed plans
 18.7	postgres-fdw			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for postgres_fdw and demonstrate recovery after a failed installation
 18.7	module/postgres_fdw			12	roles, transactions and server startup	bundled	bundled	guided	Prove postgres_fdw is working and remove it without losing unrelated data
 18.7	contrib-spi-refint			12	roles, transactions and server startup	bundled	bundled	guided	Justify privileges for refint and demonstrate recovery after a failed installation

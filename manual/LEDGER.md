@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 614 [course objectives](../audit/course.tsv) to 745 core entries on 17.12 and 751
+The [mappings](reviews.tsv) link all 615 [course objectives](../audit/course.tsv) to 748 core entries on 17.12 and 754
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -195,6 +195,9 @@ globals from explained to guided. Capture a base, archive completed segments, ve
 clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies the primary archive recovery exercise for
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
+
+The [foreign receipt lab](../fieldwork/fdw.md) links connection options, transaction management and remote query
+optimization on each release. Trace join placement and reconcile a partial commit after restart.
 
 The [spatial and vector lab](../fieldwork/spatial.md) moves the Appendix H external extensions entry to guided on both
 releases. Verify the delivery radius, then measure HNSW recall against exact neighbors under two resource limits.

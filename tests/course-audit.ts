@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    fdw: [
+        "Compare postgres_fdw joins and reconcile dispatch receipts after a partial commit",
+        "Executed remote and local joins, SCRAM and permission failures, refused and lost connections, remote snapshots, rollback, deferred failures and replay after restart on both releases (tests/fdw.sh)",
+    ],
     spatial: [
         "Validate a PostGIS delivery radius and budget pgvector nearest-neighbor search",
         "Coordinate transforms, distance units, mixed SRID rejection, executed GiST and HNSW scans, exact recall baseline and rejected recall, latency and storage decisions on both releases (tests/spatial.sh)",
