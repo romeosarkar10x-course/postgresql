@@ -16,7 +16,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Authentication](../tests/authentication.sh) tested peer maps, ordered rules, TLS, SCRAM expiry, rotated certificates and [provider failures](../fieldwork/providers.md) on both releases.                                                     |
 | scripted  |   1 | [Table kinds](../tests/tables.sh) verified session visibility, clean and immediate restarts, inherited and partitioned scans and foreign writes on both releases.                                                                              |
 | scripted  |   1 | [SQL reference](../tests/reference.sh) checked results and SQLSTATEs for all 183 command IDs on both releases. Subscriptions stayed offline. The test label provider enforces no access policy.                                                |
-| scripted  |   1 | [Text and locale](../tests/locale.sh) checked client bytes, normalization, folding, sorting, versions, a unique index after migration and collision reports on both releases.                                                                  |
+| scripted  |   1 | [Text and time zones](../tests/locale.sh) checked client bytes, normalization, folding, sorting, versions, index migration, collisions, session zones and daylight-saving round trips on both releases.                                        |
 | scripted  |   1 | [Function boundaries](../tests/functions.sh) verified values, types and SQLSTATEs for sections 9.1–9.31 and type resolution, plus accepted and rejected packing views on both releases.                                                        |
 | scripted  |   1 | [Type boundaries](../tests/types.sh) verified results and SQLSTATEs across Chapter 8 type families and transaction snapshots, plus accepted and rejected settlement views on both releases.                                                    |
 | scripted  |   1 | [Views](../tests/views.sh) verified nested check options, stale and refreshed rows with a concurrent reader and reversible dependency cascades on both releases.                                                                               |
@@ -163,8 +163,8 @@ with `build-seclabel.sh`, a helper for `reference`. Run `sh tests/reference.sh` 
 `sh tests/tables.sh` for [table kinds](../fieldwork/tables.md), `sh tests/partitions.sh` for
 [partitioning](../fieldwork/partitions.md), `sh tests/views.sh` for [views](../fieldwork/views.md), `sh tests/types.sh`
 for [type boundaries](../fieldwork/types.md), `sh tests/functions.sh` for
-[function boundaries](../fieldwork/functions.md), `sh tests/locale.sh` for [text and locale](../fieldwork/locale.md) and
-`sh tests/orders.sh` for [order modeling](../fieldwork/orders.md) with both pinned images cached. Run
+[function boundaries](../fieldwork/functions.md), `sh tests/locale.sh` for [text and time zones](../fieldwork/locale.md)
+and `sh tests/orders.sh` for [order modeling](../fieldwork/orders.md) with both pinned images cached. Run
 `sh tests/authentication.sh` for [local authentication](../fieldwork/operations.md#authenticate-local-clients). Run
 `sh tests/roles.sh` for [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for

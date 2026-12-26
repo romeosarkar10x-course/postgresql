@@ -45,8 +45,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   limits, text and binary widths, Boolean input, time changes, addresses, geometry, XML and UUIDs.
 - **Function boundaries.** [Calculate whole shares per crate](fieldwork/functions.md) and predict values, result types
   and errors across sections 9.1–9.31, overloaded calls, casts, polymorphic arrays, UNION and CASE.
-- **Text and locale.** [Find labels that collide](fieldwork/locale.md) under ICU, trace client bytes and verify a unique
-  index after changing the column collation.
+- **Text and time zones.** [Find labels that collide](fieldwork/locale.md) under ICU, trace client bytes and verify a
+  unique index after a collation change. Resolve repeated and skipped local times across daylight-saving changes.
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency

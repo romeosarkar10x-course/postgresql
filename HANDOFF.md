@@ -1,13 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 14 of 71 engineering tasks complete, 57 remaining, 574 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 15 of 71 engineering tasks complete, 56 remaining, 574 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with time zones
+## Continue with schema reconstruction and portability
 
-1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with time zones, ambiguous timestamps and
-   daylight-saving gaps on 17.12 and 18.7. Finish the combined text and time task after checking both releases.
+1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) by reconstructing a schema from
+   information_schema and pg_catalog under two roles on both releases. Explain visibility differences, then port a
+   workload to a second SQL engine and classify differences against appendices A–D and K. Save minimal failing examples.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -20,7 +21,8 @@ development is complete.
 The [locale lab](fieldwork/locale.md) checks normalization, client bytes, provider order, case folding and versions. Run
 `sh tests/locale.sh` with both images cached. It checks a failed and repaired change from libc C to ICU, the rebuilt
 unique index and collision reports on fresh data. The lab changes the column collation, keeping the provider libraries
-fixed.
+fixed. Three time zone cases check session rendering, both directions of AT TIME ZONE and the default and explicit
+offsets for repeated and skipped New York times.
 
 The [function lab](fieldwork/functions.md) checks 36 cases on both pins. Run `sh tests/functions.sh` with both images
 cached. Each [case](fieldwork/functions) needs `probe null`, `probe empty`, `probe boundary` and `reject`. The ledger

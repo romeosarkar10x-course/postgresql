@@ -43,7 +43,8 @@ class ReleaseTest(unittest.TestCase):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/locale").glob("*.case")}
         guide = (ledger.ROOT / "fieldwork/locale.md").read_text(encoding="utf-8")
         self.assertEqual(fixtures, {"functions-string", "multibyte-automatic-conversion", "catalog-pg-collation",
-                                    "collation-nondeterministic", "indexes-collations"})
+                                    "collation-nondeterministic", "indexes-collations", "datatype-timezones",
+                                    "functions-datetime-zoneconvert", "datetime-invalid-input"})
         for topic in fixtures:
             self.assertIn(f"](locale/{topic}.case)", guide)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))

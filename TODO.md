@@ -107,10 +107,10 @@ They describe planned coverage. Measure actual coverage at the level of individu
       [function lab](fieldwork/functions.md) and [checks](tests/functions.sh) cover examples from sections 9.1–9.31 on
       both pins, including a sequence gap after rollback and ordered-set aggregates. Five additional cases cover
       sections 10.2–10.5 and 36.2.5, including overloaded calls, assignment casts, polymorphic arrays, UNION and CASE.
-- [ ] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
+- [x] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
       zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change. The
-      [locale lab](fieldwork/locale.md) and [checks](tests/locale.sh) cover the text and index work on both pins. Time
-      zones and daylight-saving transitions remain open.
+      [locale lab](fieldwork/locale.md) and [checks](tests/locale.sh) verify both releases, including session rendering,
+      explicit offsets and round trips through repeated and skipped local times.
 - [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. Port
       a representative workload to a second SQL engine and classify keyword, syntax, behavior and limit differences
       against appendices A–D and K. Keep minimal failing examples.

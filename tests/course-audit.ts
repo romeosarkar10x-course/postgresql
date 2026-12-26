@@ -128,8 +128,8 @@ const terminal = {
         "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
     locale: [
-        "Find labels that collide under a new collation and verify a unique index after migration",
-        "Normalization, client bytes and errors, case folding, provider order and versions, failed and repaired migration, executed scan and changed collision reports on both releases (tests/locale.sh)",
+        "Find labels that collide under a new collation, verify a unique index and resolve local timestamps",
+        "Normalization, client bytes and errors, case folding, provider order and versions, failed and repaired migration, executed scan, changed collision reports, session zones, AT TIME ZONE types and daylight-saving round trips on both releases (tests/locale.sh)",
     ],
     functions: [
         "Calculate whole shares for valid batch labels and predict expression types and errors",

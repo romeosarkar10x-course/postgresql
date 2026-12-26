@@ -1,0 +1,9 @@
+expect 'zone conversion' "SET DateStyle = 'ISO, YMD';
+    SET TIME ZONE 'UTC';
+    WITH trip AS (
+        SELECT timestamp '2024-07-01 08:00' AT TIME ZONE 'America/New_York' AS instant
+    )
+    SELECT instant, pg_typeof(instant), instant AT TIME ZONE 'Asia/Kolkata',
+        pg_typeof(instant AT TIME ZONE 'Asia/Kolkata') FROM trip" \
+    '2024-07-01 12:00:00+00|timestamp with time zone|2024-07-01 17:30:00|timestamp without time zone'
+reject 'unknown zone' "SELECT timestamp '2024-07-01 08:00' AT TIME ZONE 'Invalid/Zone'" 22023

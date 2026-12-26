@@ -33,6 +33,13 @@ run() {
         grep -Fxq 'rebuilt directory|directory|t|t' "$scratch/log"
         grep -Fxq 'plan Index Scan|places_label_key|t|t' "$scratch/log"
         grep -Fxq 'rejected duplicate 23505' "$scratch/log"
+        grep -Fxq 'session rendering 2024-07-01 12:00:00+00' "$scratch/log"
+        grep -Fxq '2024-07-01 08:00:00-04' "$scratch/log"
+        grep -Fxq '2024-07-01 17:30:00+05:30' "$scratch/log"
+        grep -Fxq 'zone conversion 2024-07-01 12:00:00+00|timestamp with time zone|2024-07-01 17:30:00|timestamp without time zone' "$scratch/log"
+        grep -Fxq 'rejected unknown zone 22023' "$scratch/log"
+        grep -Fxq 'repeat default|2024-11-03 06:30:00+00|2024-11-03 01:30:00' "$scratch/log"
+        grep -Fxq 'gap default|2024-03-10 07:30:00+00|2024-03-10 03:30:00' "$scratch/log"
         grep -Fxq 'updated collisions {10,12}' "$scratch/log"
         case "$release" in
             17.12) grep -Fxq 'rejected casefold 42883' "$scratch/log" ;;

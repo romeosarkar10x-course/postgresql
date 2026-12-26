@@ -34,6 +34,25 @@ FROM pg_collation WHERE collnamespace='public'::regnamespace;
 A LATIN1 client sends the bytes `63 61 66 e9`. Predict the stored UTF8 bytes and the bytes returned to that client. What
 happens if the client declares UTF8 for those same bytes? Can a LATIN1 client receive a euro sign?
 
+The directory also imports local arrival times. Predict how one stored `timestamptz` at noon UTC on 1 July 2024 will
+display in UTC, America/New_York and Asia/Kolkata. Predict the result type at each step below and the SQLSTATE if you
+replace the first zone with `Invalid/Zone`.
+
+```sql
+SET
+    TIME ZONE 'UTC';
+
+SELECT
+    timestamp '2024-07-01 08:00' AT TIME ZONE 'America/New_York' AS instant;
+
+SELECT
+    timestamptz '2024-07-01 12:00+00' AT TIME ZONE 'Asia/Kolkata' AS local_arrival;
+```
+
+Now try New York arrivals at `2024-11-03 01:30` and `2024-03-10 02:30`. For each, predict the UTC instant chosen by
+`AT TIME ZONE 'America/New_York'` and by explicit `-04` and `-05` offsets on a `timestamptz` literal. Which choices give
+back the original wall time when converted to New York again?
+
 ## Harbour walkthrough
 
 The runner supplies `incoming(id integer PRIMARY KEY, label text COLLATE byte_order)` with `(1,'Öl')`, `(2,'Zug')`,
@@ -82,6 +101,29 @@ before removing the container.
   provider upgrade, investigate mismatches, check for new collisions and rebuild affected indexes before refreshing the
   recorded version. REFRESH VERSION only updates metadata.
 
+## Check the arrival clock
+
+[Session rendering](locale/datatype-timezones.case) reads one stored instant three times. The UTC display is 12:00+00,
+New York shows 08:00-04 and Kolkata shows 17:30+05:30. The session zone controls display. A `timestamptz` stores the
+instant and loses the input zone name. Keep the name separately when future scheduling needs local rules.
+
+[AT TIME ZONE](locale/functions-datetime-zoneconvert.case) interprets the first wall time in New York, returning
+`timestamp with time zone` at 12:00 UTC. Applied to that instant, it returns Kolkata's 17:30 as a
+`timestamp without time zone`. An unknown zone raises `22023`.
+
+The [transition check](locale/datetime-invalid-input.case) compares both offsets with PostgreSQL's choice. Read each
+pair as UTC time followed by the New York clock on the same date.
+
+| New York input   | Named zone    | Explicit -04  | Explicit -05  |
+| ---------------- | ------------- | ------------- | ------------- |
+| 2024-11-03 01:30 | 06:30 → 01:30 | 05:30 → 01:30 | 06:30 → 01:30 |
+| 2024-03-10 02:30 | 07:30 → 03:30 | 06:30 → 01:30 | 07:30 → 03:30 |
+
+In November the clock moves back. Both instants round-trip and PostgreSQL uses the offset after the change by default.
+Ask which occurrence the sender intended. In March the clock jumps forward. PostgreSQL applies the offset before the
+change and the result displays an hour later. Neither offset recovers 02:30. Flag the mismatch for correction if the
+import must preserve local times. Both defaults happen to be -05 here.
+
 ## Follow the migration
 
 The [index case](locale/indexes-collations.case) uses a separate table, `places`, with the harbour labels and Apfel in
@@ -123,5 +165,6 @@ for pin in 17.12 18.7; do
 done
 ```
 
-Save your predictions, commands, release, site, SQL, returned bytes, versions, SQLSTATEs, index plan, both view results
-and cleanup evidence. Explain which data changes require an owner's decision before retrying the migration.
+Save your predictions, commands, release, site, SQL, returned bytes, versions, SQLSTATEs, index plan, both view results,
+arrival round trips and cleanup evidence. Explain which data changes require an owner's decision before retrying the
+migration.

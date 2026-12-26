@@ -115,7 +115,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age functions	month-clipping	guided	Distinguish elapsed hours from calendar days
 17.12	functions-datetime-bin			3	timestamps and intervals	offset-buckets	offset-buckets	guided	Verify stride and origin on earlier timestamps
 17.12	functions-datetime-trunc			3	time zones and grouping	cohort-age cohort-book second-week-buyers analytics	cohort-age	guided	Reconcile cohort cutoffs across local calendar boundaries
-17.12	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat	local-ledger	guided	Explain ambiguous and nonexistent local times
+17.12	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat locale	local-ledger	guided	Explain ambiguous and nonexistent local times
 17.12	functions-greatest-least			3	numeric expressions	charge-floor	charge-floor	guided	Predict bounds with NULL arguments
 17.12	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
 17.12	functions-json			3	jsonb extraction	json-presence patch-dispatch functions	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
@@ -587,7 +587,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-datetime			3	date and interval arithmetic	month-clipping port-calendar-age functions	month-clipping	guided	Distinguish elapsed hours from calendar days
 18.7	functions-datetime-bin			3	timestamps and intervals	offset-buckets	offset-buckets	guided	Retest on 18.7 — Verify stride and origin on earlier timestamps
 18.7	functions-datetime-trunc			3	time zones and grouping	cohort-age cohort-book second-week-buyers analytics	cohort-age	guided	Reconcile cohort cutoffs across local calendar boundaries
-18.7	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat	local-ledger	guided	Explain ambiguous and nonexistent local times
+18.7	functions-datetime-zoneconvert			3	timestamp types	local-ledger local-days clock-gap clock-repeat locale	local-ledger	guided	Explain ambiguous and nonexistent local times
 18.7	functions-greatest-least			3	numeric expressions	charge-floor	charge-floor	guided	Predict bounds with NULL arguments
 18.7	functions-info-validity			3	type input and domains	domain-check	domain-check	guided	Capture validation failures without aborting the batch
 18.7	functions-json			3	jsonb extraction	json-presence patch-dispatch functions	json-presence	guided	Distinguish SQL NULL, absent fields and JSON null after edits
@@ -984,3 +984,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	collation-nondeterministic			3	GROUP BY and COLLATE	locale	locale	guided	Predict ICU equality groups and compare their order with libc C
 18.7	catalog-pg-collation			3	regcollation and catalog joins	locale	locale	guided	Compare recorded and actual versions and explain an unversioned collation
 18.7	indexes-collations			3	unique constraints and EXPLAIN	locale	locale	guided	Resolve a collision during a collation change and verify the rebuilt index and uniqueness
+17.12	datatype-timezones			3	timestamp types and session settings	locale	locale	guided	Render one stored instant in three session zones and explain the offsets
+17.12	datetime-invalid-input			3	named zones and UTC offsets	locale	locale	guided	Compare default and explicit offsets and round-trip a repeated and a skipped wall time
+18.7	datatype-timezones			3	timestamp types and session settings	locale	locale	guided	Render one stored instant in three session zones and explain the offsets
+18.7	datetime-invalid-input			3	named zones and UTC offsets	locale	locale	guided	Compare default and explicit offsets and round-trip a repeated and a skipped wall time
