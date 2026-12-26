@@ -1,0 +1,4 @@
+expect 'XML roots' "SELECT XMLPARSE(DOCUMENT '<m/>') IS DOCUMENT,XMLPARSE(CONTENT '<m/><n/>') IS DOCUMENT,
+    XMLPARSE(CONTENT '') IS DOCUMENT" 't|f|f'
+reject 'multiple XML roots' 2200M "SELECT XMLPARSE(DOCUMENT '<m/><n/>')"
+reject 'unclosed XML' 2200N "SELECT XMLPARSE(CONTENT '<m>')"

@@ -41,7 +41,10 @@ class ReleaseTest(unittest.TestCase):
 
     def test_type_boundaries(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/types").glob("*.case")}
-        self.assertTrue({"datatype-int", "datatype-numeric-decimal", "datatype-money", "datatype-float"} <= fixtures)
+        required = {"datatype-int", "datatype-numeric-decimal", "datatype-money", "datatype-float",
+                    "datatype-character", "datatype-binary", "datatype-bit", "datatype-boolean", "datatype-datetime",
+                    "datatype-interval-input", "datatype-net-types", "datatype-geometric", "datatype-xml", "datatype-uuid"}
+        self.assertTrue(required <= fixtures, required - fixtures)
         guide = (ledger.ROOT / "fieldwork/types.md").read_text(encoding="utf-8")
         for topic in fixtures:
             self.assertIn(f"](types/{topic}.case)", guide)

@@ -7,8 +7,8 @@ development is complete.
 ## Continue with type boundaries
 
 1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with boundary fixtures for every type family
-   and explanations of pseudo-type restrictions. Next cover strings, binary and bit data and Boolean. Check exact
-   results and expected SQLSTATEs on 17.12 and 18.7.
+   and explanations of pseudo-type restrictions. Next cover enums, arrays, composites, domains, ranges and multiranges.
+   Check exact results and expected SQLSTATEs on 17.12 and 18.7.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -19,7 +19,8 @@ development is complete.
 ## Last verified work
 
 The [type lab](fieldwork/types.md) checks integer limits, decimal precision and rounding, money under the C locale and
-special floats. Run `sh tests/types.sh` with both pinned images cached. The suite checks harbour and depot, an
+special floats. It also checks UTF-8 strings, binary and bit data, Boolean, dates, times, intervals, network addresses,
+geometry, XML and UUID. Run `sh tests/types.sh` with both pinned images cached. The suite checks harbour and depot, an
 alternative view, rejected submissions and container cleanup. Extend `fieldwork/types` with case files named for manual
 IDs. Link each in the guide and map both releases. Keep the 183 SQL command fixtures in `fieldwork/reference` separate.
 The type boundary roadmap item remains open.

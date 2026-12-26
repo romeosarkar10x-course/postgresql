@@ -1,0 +1,7 @@
+expect 'month end' "SELECT (date '2024-01-31'+interval '1 month')::date,
+    (date '2024-01-31'+interval '30 days')::date" '2024-02-29|2024-03-01'
+expect 'spring clock change' "SET TIME ZONE 'America/New_York';
+    SELECT t+interval '1 day',t+interval '24 hours' FROM (VALUES (timestamptz '2024-03-09 12:00')) v(t)" \
+    '2024-03-10 12:00:00-04|2024-03-10 13:00:00-04'
+reject 'unknown interval unit' 22007 "SELECT interval '1 shift'"
+reject 'interval month overflow' 22015 "SELECT interval '2147483648 months'"

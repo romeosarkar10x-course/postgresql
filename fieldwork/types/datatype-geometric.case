@@ -1,0 +1,6 @@
+expect 'shape edges' "SELECT point '(3,4)' <@ circle '<(0,0),5>',point '(3,5)' <@ circle '<(0,0),5>',
+    point '(1,1)' <@ box '(0,0),(1,1)',point '(1,1)' <@ polygon '((0,0),(2,0),(0,2))'" 't|f|t|t'
+expect 'path closure' "SELECT isclosed(path '[(0,0),(1,0),(0,0)]'),isclosed(path '((0,0),(1,0),(0,1))')" 'f|t'
+expect 'zero length' "SELECT length(lseg '[(1,1),(1,1)]')" 0
+reject 'coincident line points' 22P02 "SELECT line '[(1,1),(1,1)]'"
+reject 'negative radius' 22P02 "SELECT circle '<(0,0),-1>'"

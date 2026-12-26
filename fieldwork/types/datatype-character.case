@@ -1,0 +1,6 @@
+expect 'character encoding' 'SHOW server_encoding' UTF8
+expect 'character width' "SELECT length('é'::varchar(1)),octet_length('é'::text),octet_length('é'::char(3))" '1|2|4'
+expect 'trailing spaces' "SELECT 'a '::char(2)='a'::char(2),'a '::text='a'::text,'éx'::varchar(1)" 't|f|é'
+expect 'space overflow' "CREATE TEMP TABLE tags(tag varchar(1)); INSERT INTO tags VALUES ('a ') RETURNING tag" a
+reject 'character overflow' 22001 "CREATE TEMP TABLE tags(tag varchar(1)); INSERT INTO tags VALUES ('éx')"
+reject 'zero in text' 54000 'SELECT chr(0)'

@@ -1,0 +1,4 @@
+expect 'bit casts' "SELECT B'1'::bit(3),B'1011'::bit(3),B'1'::varbit(3),bit_length(B'')" '100|101|1|0'
+reject 'short fixed bits' 22026 "CREATE TEMP TABLE flags(x bit(3)); INSERT INTO flags VALUES (B'1')"
+reject 'long varying bits' 22001 "CREATE TEMP TABLE flags(x varbit(3)); INSERT INTO flags VALUES (B'1111')"
+reject 'invalid bit' 22P02 "SELECT '102'::varbit"

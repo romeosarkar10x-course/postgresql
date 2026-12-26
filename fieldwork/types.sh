@@ -4,6 +4,9 @@ release=$1
 site=$2
 lab_major=${release%%.*}
 . /fieldwork/cluster.sh
+# The C locale can default to SQL_ASCII. Count UTF-8 characters in a dedicated database.
+sql "CREATE DATABASE meter TEMPLATE template0 ENCODING 'UTF8'"
+export PGDATABASE=meter
 export PGOPTIONS='-c lc_monetary=C -c statement_timeout=3s'
 
 expect() {

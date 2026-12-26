@@ -33,12 +33,21 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
 17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 17.12	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
+17.12	datatype-binary			3	bytea input and indexing	types	types	guided	Distinguish zero bytes from empty input and locate the last byte
+17.12	datatype-bit			3	bit literals and casts	types	types	guided	Predict assignment failures and padding or truncation on explicit casts
+17.12	datatype-boolean			3	NULL and logical operators	types	types	guided	Predict three-valued logic and recognize ambiguous input
+17.12	datatype-character			3	column widths and casts	types	types	guided	Compare UTF-8 byte length with character limits and blank padding
+17.12	datatype-datetime			3	typed literals and time zones	types	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
 17.12	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 17.12	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
+17.12	datatype-geometric			3	coordinates and containment	types	types	guided	Check edge inclusion and distinguish degenerate segments from invalid lines
 17.12	datatype-int			3	signed arithmetic and casts	types	types	guided	Widen an operand before overflow and distinguish invalid integer text
+17.12	datatype-interval-input			3	timestamp arithmetic	types	types	guided	Distinguish calendar months and days from fixed durations
 17.12	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
+17.12	datatype-net-types			3	address prefixes and casts	types	types	guided	Distinguish network input from host conversion and validate address widths
 17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
-17.12	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
+17.12	datatype-uuid			3	input casts	uuid-import types	uuid-import	guided	Check accepted spellings and canonical output
+17.12	datatype-xml			3	XML elements and typed input	types	types	guided	Distinguish document roots from well-formed content fragments
 17.12	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
 17.12	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
 17.12	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
@@ -474,12 +483,21 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
 18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
 18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
+18.7	datatype-binary			3	bytea input and indexing	types	types	guided	Distinguish zero bytes from empty input and locate the last byte
+18.7	datatype-bit			3	bit literals and casts	types	types	guided	Predict assignment failures and padding or truncation on explicit casts
+18.7	datatype-boolean			3	NULL and logical operators	types	types	guided	Predict three-valued logic and recognize ambiguous input
+18.7	datatype-character			3	column widths and casts	types	types	guided	Compare UTF-8 byte length with character limits and blank padding
+18.7	datatype-datetime			3	typed literals and time zones	types	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
 18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 18.7	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
+18.7	datatype-geometric			3	coordinates and containment	types	types	guided	Check edge inclusion and distinguish degenerate segments from invalid lines
 18.7	datatype-int			3	signed arithmetic and casts	types	types	guided	Widen an operand before overflow and distinguish invalid integer text
+18.7	datatype-interval-input			3	timestamp arithmetic	types	types	guided	Distinguish calendar months and days from fixed durations
 18.7	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
+18.7	datatype-net-types			3	address prefixes and casts	types	types	guided	Distinguish network input from host conversion and validate address widths
 18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
-18.7	datatype-uuid			3	input casts	uuid-import	uuid-import	guided	Check accepted spellings and canonical output
+18.7	datatype-uuid			3	input casts	uuid-import types	uuid-import	guided	Check accepted spellings and canonical output
+18.7	datatype-xml			3	XML elements and typed input	types	types	guided	Distinguish document roots from well-formed content fragments
 18.7	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
 18.7	catalog-pg-class			3	schemas and catalog queries	tables	tables	guided	Interpret relation kind, persistence and partition membership together
 18.7	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases

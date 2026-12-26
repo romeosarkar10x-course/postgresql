@@ -1,0 +1,4 @@
+expect 'canonical UUID' "SELECT uuid '{A0EEBC999C0B4EF8BB6D6BB9BD380A11}'" 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'
+expect 'UUID extremes' "SELECT uuid '00000000000000000000000000000000' < uuid 'ffffffffffffffffffffffffffffffff'" t
+reject 'short UUID' 22P02 "SELECT uuid 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1'"
+reject 'nonhex UUID' 22P02 "SELECT uuid 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a1g'"

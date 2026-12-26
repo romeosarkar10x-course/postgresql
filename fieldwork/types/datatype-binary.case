@@ -1,0 +1,4 @@
+expect 'binary octets' "SELECT octet_length(''::bytea),octet_length('\x00ff'::bytea),get_byte('\x00ff'::bytea,1)" '0|2|255'
+expect 'escaped bytes' "SELECT encode('\000\377'::bytea,'hex')" 00ff
+reject 'odd hex length' 22023 "SELECT '\x0'::bytea"
+reject 'byte past end' 2202E "SELECT get_byte('\x00ff'::bytea,2)"

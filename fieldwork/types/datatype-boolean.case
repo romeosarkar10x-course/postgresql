@@ -1,0 +1,4 @@
+expect 'Boolean prefixes' "SELECT 'ye'::boolean,'of'::boolean,'1'::boolean,'0'::boolean" 't|f|t|f'
+expect 'unknown truth' 'SELECT TRUE OR NULL,FALSE AND NULL,(TRUE AND NULL) IS UNKNOWN,NULL::boolean IS FALSE' 't|f|t|f'
+reject 'ambiguous Boolean' 22P02 "SELECT 'o'::boolean"
+reject 'empty Boolean' 22P02 "SELECT ''::boolean"

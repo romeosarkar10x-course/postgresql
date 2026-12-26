@@ -1,0 +1,7 @@
+expect 'leap day' "SELECT date '2000-02-28'+1,date '2000-02-29'+1" '2000-02-29|2000-03-01'
+reject 'missing leap day' 22008 "SELECT date '1900-02-29'"
+expect 'midnight' "SELECT time '24:00',time(0) '23:59:59.9',timetz '01:00+01'=timetz '00:00+00'" '24:00:00|24:00:00|f'
+reject 'past midnight' 22008 "SELECT time '24:00:01'"
+expect 'timestamp offsets' "SELECT timestamp '2024-01-01 00:00+02'=timestamp '2024-01-01 00:00',
+    timestamptz '2024-01-01 00:00+02' AT TIME ZONE 'UTC'" 't|2023-12-31 22:00:00'
+reject 'impossible timestamp' 22008 "SELECT timestamp '2024-04-31 12:00'"

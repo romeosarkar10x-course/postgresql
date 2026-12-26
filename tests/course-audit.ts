@@ -128,8 +128,8 @@ const terminal = {
         "Exact results and SQLSTATEs for all 183 command IDs on both releases, changed data and alternative and rejected reports. Subscription definitions stay offline and a regression provider validates labels without enforcing access (tests/reference.sh)",
     ],
     types: [
-        "Settle finite meter readings and predict numeric boundaries",
-        "Integer limits, decimal rounding and overflow, money in the C locale, special floats, SQLSTATEs and changed settlement reports on both releases (tests/types.sh)",
+        "Settle finite meter readings and predict type boundaries",
+        "Exact results and SQLSTATEs for numbers, money, strings, bytes, bits, Boolean, dates, times, intervals, network addresses, geometry, XML and UUID plus changed settlement reports on both releases (tests/types.sh)",
     ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",

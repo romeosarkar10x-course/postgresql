@@ -1,0 +1,8 @@
+expect 'host bits' "SELECT inet '192.0.2.255/24',inet '192.0.2.255/24'::cidr,
+    inet '192.0.2.255' << cidr '192.0.2.0/24',inet '192.0.3.0' << cidr '192.0.2.0/24'" '192.0.2.255/24|192.0.2.0/24|t|f'
+expect 'prefix limits' "SELECT masklen(inet '0.0.0.0/0'),masklen(inet '::1/128')" '0|128'
+expect 'hardware addresses' "SELECT macaddr '08002b010203',macaddr8 '08002b010203'" '08:00:2b:01:02:03|08:00:2b:ff:fe:01:02:03'
+reject 'CIDR host bits' 22P02 "SELECT cidr '192.0.2.255/24'"
+reject 'IPv4 prefix' 22P02 "SELECT inet '192.0.2.1/33'"
+reject 'IPv6 prefix' 22P02 "SELECT inet '::1/129'"
+reject 'short hardware address' 22P02 "SELECT macaddr '08002b0102'"

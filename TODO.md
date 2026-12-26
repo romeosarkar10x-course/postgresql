@@ -99,7 +99,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions. The
       [type lab](fieldwork/types.md) checks signed integer limits, decimal precision and rounding, money under the C
-      locale and special floats on both pins. The remaining families and pseudo-types are open.
+      locale, special floats, strings, binary and bit data, Boolean, dates, times, intervals, network addresses,
+      geometry, XML and UUID on both pins. Enums through JSON and pseudo-types remain open.
 - [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
       ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
       polymorphism and common-type selection. Predict result types and SQLSTATEs.
