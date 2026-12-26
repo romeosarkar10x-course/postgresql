@@ -1,0 +1,5 @@
+probe null 'lower(NULL::int4range)' integer NULL
+probe empty "isempty('empty'::int4range)" boolean true
+probe boundary "int4range(1,5) @> 5" boolean false
+probe boundary "'{[1,5)}'::int4multirange - '{[2,4)}'::int4multirange" int4multirange '"{[1,2),[4,5)}"'
+reject 'int4range(1,5) - int4range(2,4)' 22000

@@ -1,0 +1,5 @@
+probe null "NULL::jsonb -> 0" jsonb NULL
+probe empty "'[]'::jsonb -> 0" jsonb NULL
+probe boundary "'[0,null]'::jsonb -> -1" jsonb null
+probe boundary "'[0,null]'::jsonb ->> -1" text NULL
+reject "jsonb_array_length('{}'::jsonb)" 22023

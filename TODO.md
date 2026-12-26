@@ -104,8 +104,8 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
       ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
       polymorphism and common-type selection. Predict result types and SQLSTATEs. The
-      [function lab](fieldwork/functions.md) and [checks](tests/functions.sh) cover examples from sections 9.1–9.9 on
-      both pins. Continue with 9.10 onward and type resolution.
+      [function lab](fieldwork/functions.md) and [checks](tests/functions.sh) cover examples from sections 9.1–9.20 on
+      both pins, including a sequence gap after rollback. Continue with 9.21 onward and type resolution.
 - [ ] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
       zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change.
 - [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. Port

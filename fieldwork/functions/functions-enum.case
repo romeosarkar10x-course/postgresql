@@ -1,0 +1,5 @@
+sql "CREATE TYPE stage AS ENUM ('queued', 'boxed', 'sent')"
+probe null 'enum_first(NULL::stage)' stage '"queued"'
+probe empty "enum_range('sent'::stage, 'boxed'::stage)" 'stage[]' '[]'
+probe boundary "enum_range('boxed'::stage, NULL::stage)" 'stage[]' '["boxed","sent"]'
+reject "enum_last('lost'::stage)" 22P02

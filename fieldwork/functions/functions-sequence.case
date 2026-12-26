@@ -1,0 +1,6 @@
+sql 'CREATE SEQUENCE ticket MAXVALUE 2'
+probe null 'nextval(NULL::regclass)' bigint NULL
+probe empty "(SELECT nextval('ticket') WHERE false)" bigint NULL
+expect 'rolled back ticket' "BEGIN; SELECT nextval('ticket'); ROLLBACK" 1
+probe boundary "nextval('ticket')" bigint 2
+reject "nextval('ticket')" 2200H

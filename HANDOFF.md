@@ -6,10 +6,10 @@ development is complete.
 
 ## Continue with function and operator boundaries
 
-1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with section 9.10 onward. Check NULL, empty,
+1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with section 9.21 onward. Check NULL, empty,
    malformed and boundary inputs. Predict result types and SQLSTATEs on 17.12 and 18.7. Include aggregates, ordered
-   sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts, polymorphism and
-   common-type selection.
+   sets, set-returning functions, system functions, overload resolution, implicit casts, polymorphism and common-type
+   selection.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -19,7 +19,7 @@ development is complete.
 
 ## Last verified work
 
-The [function lab](fieldwork/functions.md) checks sample expressions for sections 9.1–9.9 on both pins. Run
+The [function lab](fieldwork/functions.md) checks sample expressions for sections 9.1–9.20 on both pins. Run
 `sh tests/functions.sh` with both images cached. Each [case](fieldwork/functions) needs `probe null`, `probe empty`,
 `probe boundary` and `reject`. Extend the section range in `manual/test_ledger.py` alongside new cases and mappings. The
 packing exercise checks a view before and after changing the data.

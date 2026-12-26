@@ -1,0 +1,4 @@
+probe null 'cardinality(NULL::int[])' integer NULL
+probe empty 'cardinality(ARRAY[]::int[])' integer 0
+probe boundary "array_position('[0:1]={NULL,5}'::int[], NULL)" integer 0
+reject 'array_position(ARRAY[[1,2]], 1)' 0A000

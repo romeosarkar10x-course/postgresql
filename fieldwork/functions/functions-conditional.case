@@ -1,0 +1,4 @@
+probe null 'greatest(NULL::int, 0)' integer 0
+probe empty "coalesce('', 'missing')" text '""'
+probe boundary 'nullif(1, 1.0)' numeric NULL
+reject "coalesce(NULL::int, 'bad')" 22P02

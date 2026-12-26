@@ -27,6 +27,11 @@ run() {
         grep -Fxq 'empty NOT (SELECT true WHERE false) boolean|NULL' "$scratch/log"
         grep -Fxq 'boundary -5 / 2 integer|-2' "$scratch/log"
         grep -Fxq "rejected B'1' & B'01' 22026" "$scratch/log"
+        grep -Fxq "boundary '[0,null]'::jsonb -> -1 jsonb|null" "$scratch/log"
+        grep -Fxq 'rolled back ticket 1' "$scratch/log"
+        grep -Fxq "boundary nextval('ticket') bigint|2" "$scratch/log"
+        grep -Fxq "rejected nextval('ticket') 2200H" "$scratch/log"
+        grep -Fxq "boundary '{[1,5)}'::int4multirange - '{[2,4)}'::int4multirange int4multirange|\"{[1,2),[4,5)}\"" "$scratch/log"
         grep -Fxq 'updated packing 9|99|NULL' "$scratch/log"
         grep -Fxq "Verified $release $1 functions." "$scratch/log"
     fi

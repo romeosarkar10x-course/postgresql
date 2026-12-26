@@ -1,0 +1,4 @@
+probe null "to_tsvector('simple', NULL::text)" tsvector NULL
+probe empty "numnode(plainto_tsquery('simple', ''))" integer 0
+probe boundary "to_tsvector('simple', 'boxes') @@ to_tsquery('simple', 'box:*')" boolean true
+reject "to_tsquery('simple', 'box &')" 42601

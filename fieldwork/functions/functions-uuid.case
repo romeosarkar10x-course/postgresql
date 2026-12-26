@@ -1,0 +1,4 @@
+probe null 'gen_random_uuid() = NULL::uuid' boolean NULL
+probe empty '(SELECT gen_random_uuid() WHERE false)' uuid NULL
+probe boundary "gen_random_uuid()::text ~ '^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab]'" boolean true
+reject "gen_random_uuid() = 'bad'::uuid" 22P02

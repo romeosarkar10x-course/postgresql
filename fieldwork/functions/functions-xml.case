@@ -1,0 +1,4 @@
+probe null "xpath_exists('/box', NULL::xml)" boolean NULL
+probe empty "xmlparse(CONTENT '') IS DOCUMENT" boolean false
+probe boundary "xpath_exists('/box', xmlparse(DOCUMENT '<box/>'))" boolean true
+reject "xmlparse(DOCUMENT '<box/><box/>')" 2200M

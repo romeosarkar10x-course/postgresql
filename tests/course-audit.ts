@@ -129,7 +129,7 @@ const terminal = {
     ],
     functions: [
         "Calculate whole shares for valid batch labels and predict expression types and errors",
-        "Exact values, pg_typeof and SQLSTATEs for sections 9.1–9.9, changed packing views and alternative and rejected submissions on both releases (tests/functions.sh)",
+        "Exact values, pg_typeof and SQLSTATEs for sections 9.1–9.20, changed packing views and alternative and rejected submissions on both releases (tests/functions.sh)",
     ],
     types: [
         "Settle finite meter readings and predict type boundaries",

@@ -1,0 +1,4 @@
+probe null 'host(NULL::inet)' text NULL
+probe empty "masklen((SELECT inet '192.0.2.4' WHERE false))" integer NULL
+probe boundary "broadcast(inet '192.0.2.4/31')" inet '"192.0.2.5/31"'
+reject "set_masklen(inet '192.0.2.4', 33)" 22023

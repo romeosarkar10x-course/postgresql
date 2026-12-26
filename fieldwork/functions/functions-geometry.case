@@ -1,0 +1,4 @@
+probe null 'point(0,0) <-> NULL::point' 'double precision' NULL
+probe empty 'point(0,0) <-> (SELECT point(3,4) WHERE false)' 'double precision' NULL
+probe boundary 'point(2,2) <@ box(point(0,0), point(2,2))' boolean true
+reject "point(0,0) <-> 'bad'::point" 22P02
