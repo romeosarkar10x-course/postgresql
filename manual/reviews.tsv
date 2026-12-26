@@ -462,7 +462,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	streaming-replication-monitoring			10	LSN arithmetic	standby-backlog stream quorum	stream	guided	Isolate send, receive and replay backlog
 17.12	warm-standby-failover			10	streaming replication	physical fenced-promotion promotion-ledger availability fence patroni	fence	guided	Fence the former writer and reconcile acknowledged requests
 17.12	app-pgdump			11	logical backups	migrate-shop move transfer utilities	utilities	guided	Verify source selection and compatibility with the migration target
-17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
+17.12	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover	upgrade	guided	Reject a failed canary and demonstrate fallback
+17.12	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
+17.12	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
 17.12	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
 17.12	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	guided	Record and explain the executor call chain
 17.12	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
@@ -985,7 +987,9 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	app-pgdump			11	logical backups	migrate-shop move transfer utilities	migrate-shop	guided	Verify source selection and compatibility with the target
 18.7	app-pgrestore			11	custom archive	migrate-shop move transfer upgrade utilities	migrate-shop	guided	Verify selective restore dependencies and ownership
 18.7	pgupgrade			11	cluster backups	compare utilities	compare	guided	Demonstrate extension compatibility and rollback
-18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary	upgrade	guided	Reject a failed canary and demonstrate fallback
+18.7	upgrading			11	backups and acceptance tests	upgrade upgrade-canary cutover	upgrade	guided	Reject a failed canary and demonstrate fallback
+18.7	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
+18.7	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
 18.7	module/hstore			12	CREATE EXTENSION	compare	compare	guided	Explain hstore operators and verify restored values
 18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	missing	Verify on 18.7 — Record and explain the executor call chain
 18.7	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning

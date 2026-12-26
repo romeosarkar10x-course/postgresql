@@ -624,6 +624,9 @@ Compare with the live logical cutover above if writes must continue through the 
 
 ## Moving between servers
 
+For a comparison under ongoing checkout traffic, run the [live cutover lab](cutover.md). It extends the moves below
+through rollback after the new writer has acknowledged sales.
+
 From the repository root, run `./fieldwork/run.sh move` with Docker Compose. It starts an isolated PostgreSQL 17 source,
 PostgreSQL 18 destination and PostgreSQL 18 client. The servers have separate temporary data directories and no
 published ports. The wrapper removes the project on exit. The course stack can keep running.

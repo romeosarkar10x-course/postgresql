@@ -1,15 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 51 of 71 engineering tasks complete, 20 remaining, 609 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 52 of 71 engineering tasks complete, 19 remaining, 610 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with moves and upgrades
 
-1. Start [§11](TODO.md#11-move-and-upgrade-a-live-database) by extending the
-   [server moves](fieldwork/operations.md#moving-between-servers) with ongoing application traffic. Compare offline
-   restore, same-major physical cutover, cross-major logical migration and pg_upgrade. Include extensions, collations,
-   statistics, sequences and lag. Verify rollback after writes resume.
+1. Continue [§11](TODO.md#11-move-and-upgrade-a-live-database) with a minor patch and a 17 → 18 upgrade on restored
+   copies. Review release notes and obsolete features, compare plans and driver behavior, and prove fallback with
+   application canaries. Compare virtual generated columns on 18 with explicit alternatives on 17.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -18,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [cutover lab](fieldwork/cutover.md) starts §11. Run `sh tests/cutover.sh` with both images cached. Compare offline
+restore, physical cutover on each pin, logical replication and pg_upgrade. Measure both pauses, reject a stale redirect
+and verify each rollback against receipts after writes resume.
 
 The [Patroni lab](fieldwork/patroni.md) finishes §10. Cache the Debian packages and both images, then run
 `sh tests/patroni.sh`. Compare a leader crash and loss of one or two etcd voters with manual fencing. Check routing,

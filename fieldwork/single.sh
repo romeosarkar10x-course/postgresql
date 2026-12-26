@@ -137,12 +137,18 @@ case "$script" in
         answer=$5
         set -- "$1" "$2" "$3" "$4"
         ;;
-    compare)
+    compare | cutover)
+        if [ "$script" = cutover ]; then
+            [ "$#" = 2 ] || exit 2
+            case "$1" in offline | physical17 | physical18 | logical | upgrade) ;; *) exit 2 ;; esac
+            case "$2" in replay | replace | redirect) ;; *) exit 2 ;; esac
+        else
+            set --
+        fi
         docker image inspect "$image" "$(sh manual/postgres-image.sh 18.7)" > /dev/null
         image=$(timeout -k 3 90 docker build --platform linux/amd64 --quiet --network none - < fieldwork/compare.Dockerfile)
         volume=/var/lib/postgresql
         shell=bash
-        set --
         ;;
     programs | project)
         [ -f "${1:-}" ] || exit 2
