@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 25 of 71 engineering tasks complete, 46 remaining, 585 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 26 of 71 engineering tasks complete, 45 remaining, 586 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with relation files and TOAST
+## Continue with pageinspect and MVCC
 
-1. Start the second [§6](TODO.md#6-observe-storage-processes-and-durability) task. Map tablespaces, files, segments and
-   relation forks. Compare inline, compressed and external TOAST values and explain size changes after update and
-   vacuum.
+1. Start the third [§6](TODO.md#6-observe-storage-processes-and-durability) task. Use pageinspect to follow heap pages,
+   line pointers, tuple headers, ctid, xmin and xmax across snapshots, rollback, HOT and non-HOT updates, pruning and
+   freezing. Compare visibility map bits with heap fetches.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [receipt storage lab](fieldwork/storage.md) continues §6. Run `sh tests/storage.sh` with both images cached and 1792
+MiB available to Docker. All 14 scenarios passed across PostgreSQL 17.12 and 18.7. Check the tablespace link, two main
+segments, auxiliary forks and TOAST chunks through update and vacuum. All 38 manual tests passed.
 
 The [live query trace](fieldwork/executor.md#follow-a-live-query) starts §6. Run `sh tests/processes.sh` with both
 images cached. All 14 scenarios passed across PostgreSQL 17.12 and 18.7. Match the connection, view rewrite and parallel

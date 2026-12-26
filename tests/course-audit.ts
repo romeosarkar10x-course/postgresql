@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    storage: [
+        "Map a spool to physical files and measure receipt TOAST storage through update and vacuum",
+        "Tablespace resolution, two main segments, FSM, VM, init, compression and chunk accounting, dead tuples, free bytes, alternative and rejected views on both releases (tests/storage.sh)",
+    ],
     processes: [
         "Trace a dispatch query and match PostgreSQL processes to Linux PIDs",
         "Connection, analyzed tree, view rewrite, Gather, executed plan, worker waits, OS samples, vacuum and checkpoint logs, alternative and rejected rosters on both pins (tests/processes.sh)",

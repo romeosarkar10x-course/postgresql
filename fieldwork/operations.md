@@ -520,6 +520,10 @@ if omitted), index bytes, and WAL bytes for 50 rolled-back changes. Count work p
 rational on a small table. Re-run with a covering candidate in a copy, preserving both output checks. Report variation
 and maintenance cost before recommending it. No timing or plan shape earns credit by itself.
 
+The [storage lab](storage.md) maps two main segments and three auxiliary forks, then tracks TOAST chunks through an
+update and vacuum. Only this drill raises the memory limit to 1792 MiB and adds a dedicated 1088 MiB temporary
+tablespace mount to cross the 1 GiB segment boundary.
+
 Use the [live process lab](executor.md#follow-a-live-query) to trace a parallel query from connection to disconnect and
 compare activity with logs and Linux process samples on both pinned releases.
 
