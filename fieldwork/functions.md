@@ -62,6 +62,38 @@ SELECT
     nextval ('ticket');
 ```
 
+Before running the lab, predict which expressions yield a NULL, a default, a count or an error. For the series, list the
+rows in generation order. Run the settings examples in their own transactions in the scratch database.
+
+```sql
+SELECT sum(1), count(*) WHERE false;
+SELECT percentile_disc(1) WITHIN GROUP (ORDER BY x) FROM (VALUES (4),(2),(NULL)) t(x);
+SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY x) FROM (VALUES (4),(2)) t(x);
+SELECT lag(NULL::int, 0, 7) OVER (), lag(5, 1, 7) OVER ();
+SELECT ntile(0) OVER ();
+SELECT NULL::int = ALL (SELECT 1 WHERE false);
+SELECT 1 NOT IN (SELECT NULL::int);
+SELECT ROW(0,NULL::int) < ROW(1,2), ROW(1,NULL::int) < ROW(1,2);
+SELECT 1 = ANY (ARRAY[]::int[]);
+SELECT * FROM generate_series(3,1,-1);
+SELECT * FROM generate_series(1,3,0);
+SELECT pg_input_is_valid('32768','smallint');
+SELECT current_setting('lab.missing', true);
+SELECT set_config('statement_timeout','-1',true);
+```
+
+Four cases need the runner's scratch objects. Predict their results before reading the cases.
+
+- MERGE uses array positions as delivery IDs. Starting with an empty target, submit arrays containing one NULL, no
+  elements, one positive quantity and then zero. A match updates the quantity or deletes on zero. A new ID inserts.
+  Which actions does RETURNING report at each step? Can you call merge_action in an ordinary SELECT?
+- A row trigger builds a search vector using the simple configuration. Compare NULL, empty text and `Box box`. How many
+  distinct lexemes and positions survive?
+- A DDL event trigger records the schema of each command. Compare creating a schema, creating a table in it and
+  repeating the table creation with IF NOT EXISTS. Which command gives a NULL schema and which adds no log entry?
+- ANALYZE an empty table, then repeat after inserting 50 copies each of `(1,NULL)` and `(2,2)`. What frequency and
+  second value should the multivariate statistics report for the pair with a NULL flag?
+
 ## Harbour walkthrough
 
 The runner loads `batches(id integer PRIMARY KEY, label text, units integer, crates integer)` with `(1,'A-07',5,2)`,
@@ -91,7 +123,7 @@ runner changes the base rows and reads the view again. Each invocation starts fr
 ## Read the results
 
 Each case shows an input category, expression, `pg_typeof` result and JSON-rendered value or uppercase SQL NULL.
-Rejected expressions show the SQLSTATE. These examples sample each section from 9.1 through 9.20 on both releases.
+Rejected expressions show the SQLSTATE. These examples sample each section from 9.1 through 9.31 on both releases.
 
 - [Logic](functions/functions-logical.case) treats an empty scalar subquery as NULL. NOT leaves it unknown. False
   decides AND and true decides OR even with a missing operand. Boolean input rejects `maybe` with `22P02`.
@@ -132,6 +164,30 @@ Rejected expressions show the SQLSTATE. These examples sample each section from 
   empty array has cardinality zero while a NULL array has NULL cardinality.
 - [Ranges](functions/functions-range.case) exclude the upper endpoint by default. Removing the middle leaves two pieces,
   `{[1,2),[4,5)}` of type int4multirange. A single range cannot hold both pieces and subtraction raises `22000`.
+- [Aggregates](functions/functions-aggregate.case) give a bigint NULL for sum over no integers and a bigint zero for
+  count over no rows. The discrete percentile at 1 takes the largest non-NULL integer, 4. The continuous median
+  interpolates to 3 of type double precision. A fraction above 1 raises `22003`.
+- [Windows](functions/functions-window.case) return a stored NULL at offset zero. On the first row, lag at offset one
+  uses the integer default 7. An empty frame gives first_value no row to read. Zero buckets raise `22014`.
+- [MERGE](functions/functions-merge-support.case) returns text `INSERT` even for a NULL quantity. Empty input emits zero
+  actions. The same ID then yields `UPDATE` and `DELETE`. Outside MERGE RETURNING, merge_action raises `42601`.
+- [Subqueries](functions/functions-subquery.case) give true for ALL over zero rows even with a NULL left operand. NOT IN
+  against one NULL yields unknown. A scalar subquery returning two rows raises `21000`.
+- [Row and array comparisons](functions/functions-comparisons.case) give true once 0 sorts before 1. Equal first fields
+  require comparing the next pair, where NULL makes the result unknown. ANY over an empty array gives false.
+- [Set-returning functions](functions/functions-srf.case) produce integers 3, 2, 1 with step −1, including the stop. A
+  NULL endpoint or a step in the wrong direction yields no rows. Zero step raises `22023`.
+- [System information](functions/functions-info.case) distinguishes a valid smallint maximum of 32767 from 32768. The
+  latter fails validation with boolean false. An unknown type raises `42704`.
+- [Administration](functions/functions-admin.case) returns a text NULL for a missing setting with missing_ok enabled. An
+  empty application name stays empty. A transaction-local timeout of zero disables the timer and −1 raises `22023`.
+- [Row triggers](functions/functions-trigger.case) build empty tsvectors from both NULL and empty text. The repeated
+  word produces one lexeme at positions 1 and 2. Calling the trigger function directly raises `XX000` on both pins.
+- [Event triggers](functions/functions-event-triggers.case) log one NULL namespace for CREATE SCHEMA and `shipping` for
+  CREATE TABLE. Skipping an existing table emits no command record. Reading commands outside the event raises `39P03`.
+- [Statistics](functions/functions-statistics.case) expose no most-common-value items on the fresh empty table. After
+  ANALYZE on 100 rows, the second NULL flag identifies a text NULL with joint frequency 0.5 of type double precision.
+  Direct input of a fabricated pg_mcv_list raises `0A000`.
 
 ## Depot practice
 

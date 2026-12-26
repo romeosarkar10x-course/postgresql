@@ -95,7 +95,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	function/ntile(integer)			3	window ordering	price-quartiles	price-quartiles	guided	Predict bucket sizes for small partitions
 17.12	function/rank()			3	window partitions	stall-podium school-quota match-analytics	stall-podium	guided	Explain skipped ranks and tied admission cutoffs
 17.12	function/row_number()			3	window ordering	top-two bin-ranks payment-runs	top-two	guided	Verify unique positions under ties
-17.12	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail	paid-median	guided	Compare continuous and discrete percentiles on even samples
+17.12	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail functions	paid-median	guided	Compare continuous and discrete percentiles on even samples
 17.12	functions-enum			3	enum declaration order	functions	functions	guided	Predict enum ranges with reversed or missing bounds
 17.12	functions-geometry			3	points and boxes	functions	functions	guided	Test whether a corner belongs to a box
 17.12	functions-textsearch			3	vectors and queries	functions	functions	guided	Contrast prefix matches with empty and malformed queries
@@ -128,12 +128,12 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage functions	berth-gaps	guided	Reconcile disconnected differences with multiranges
 17.12	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Verify sequence state after aborted and replayed writes
 17.12	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
-17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy	daily-gaps	guided	Verify endpoints, negative steps and missing periods
+17.12	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Verify endpoints, negative steps and missing periods
 17.12	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions	port-routing-label	guided	Verify concatenation with NULL and multibyte input
 17.12	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 17.12	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 17.12	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
-17.12	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback	market-streaks	guided	Explain peer effects on distribution and ranking
+17.12	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback functions	market-streaks	guided	Explain peer effects on distribution and ranking
 17.12	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags	catalogue-search	guided	Compare containment and existence for nested keys
 17.12	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
 17.12	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
@@ -567,7 +567,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	function/ntile(integer)			3	window ordering	price-quartiles	price-quartiles	guided	Predict bucket sizes for small partitions
 18.7	function/rank()			3	window partitions	stall-podium school-quota match-analytics	stall-podium	guided	Explain skipped ranks and tied admission cutoffs
 18.7	function/row_number()			3	window ordering	top-two bin-ranks payment-runs	top-two	guided	Retest on 18.7 — Verify unique positions under ties
-18.7	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail	paid-median	guided	Compare continuous and discrete percentiles on even samples
+18.7	functions-aggregate			3	ordered input	paid-median quartile-spread slow-tail functions	paid-median	guided	Compare continuous and discrete percentiles on even samples
 18.7	functions-enum			3	enum declaration order	functions	functions	guided	Predict enum ranges with reversed or missing bounds
 18.7	functions-geometry			3	points and boxes	functions	functions	guided	Test whether a corner belongs to a box
 18.7	functions-textsearch			3	vectors and queries	functions	functions	guided	Contrast prefix matches with empty and malformed queries
@@ -600,12 +600,12 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-range			3	range construction	berth-gaps berth-islands range-crossings shift-coverage functions	berth-gaps	guided	Reconcile disconnected differences with multiranges
 18.7	functions-sequence			3	identity columns	restore-serial sequence-gap dock-serials functions	restore-serial	guided	Retest on 18.7 — Verify sequence state after aborted and replayed writes
 18.7	functions-sqljson-table			3	JSON paths and table expressions	json-manifest	json-manifest	guided	Preserve parent data when expanding missing children
-18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
+18.7	functions-srf			3	date and integer arithmetic	daily-gaps unit-labels seat-blocks hourly-occupancy functions	daily-gaps	guided	Retest on 18.7 — Verify endpoints, negative steps and missing periods
 18.7	functions-string			3	text and casts	port-routing-label ticket-copy label-bytes functions	port-routing-label	guided	Retest on 18.7 — Verify concatenation with NULL and multibyte input
 18.7	functions-subquery-all			3	comparison operators	cash-ceiling	cash-ceiling	guided	Test empty sets and unknown comparisons
 18.7	functions-subquery-exists			3	correlated predicates	capture-gaps unpaid-customers vacant-shows split-evidence untouched-claims uniform-captures buyer-history	capture-gaps	guided	Express anti-joins without dropping nullable outer rows
 18.7	functions-subquery-in			3	three-valued logic	other-counter line-match	other-counter	guided	Distinguish empty, unmatched and unknown membership
-18.7	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback	market-streaks	guided	Explain peer effects on distribution and ranking
+18.7	functions-window			3	window partitions	market-streaks berth-peak cost-frontier ticket-cashback functions	market-streaks	guided	Explain peer effects on distribution and ranking
 18.7	json-containment			3	jsonb and arrays	catalogue-search ferry-list guest-tags	catalogue-search	guided	Compare containment and existence for nested keys
 18.7	queries-column-labels			3	SELECT lists	stall-headings	stall-headings	guided	Resolve output aliases when input names collide
 18.7	queries-distinct			3	ORDER BY	latest-capture first-event district-sheet price-cards district-winners daily-clerk preferred-seat lab-revisions	latest-capture	guided	Choose deterministic representatives under tied sort keys
@@ -950,3 +950,19 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	install-post-shlibs			2	shared libraries and environment variables	source-build	source-build	guided	Diagnose a loader failure and isolate the staged client library
 17.12	install-binaries			2	shell commands and Debian package dependencies	packages	packages	guided	Select matching packages, resolve a dependency failure and identify the running server
 18.7	install-binaries			2	shell commands and Debian package dependencies	packages	packages	guided	Select matching packages, resolve a dependency failure and identify the running server
+17.12	functions-merge-support			3	MERGE branches and RETURNING	functions	functions	guided	Predict the action returned for each changed row and count actions on empty input
+17.12	functions-subquery			3	three-valued logic	functions	functions	guided	Contrast quantified comparisons with the single-row requirement of a scalar subquery
+17.12	functions-comparisons			3	row constructors and arrays	functions	functions	guided	Find the first decisive row field and evaluate ANY over an empty array
+17.12	functions-info			3	integer bounds	functions	functions	guided	Distinguish invalid input from an unknown type in pg_input_is_valid
+17.12	functions-admin			3	transaction scope	functions	functions	guided	Set a local timeout and distinguish a missing parameter from an empty value
+17.12	functions-trigger			3	row triggers and text search	functions	functions	guided	Predict lexeme positions and explain how the trigger handles missing source text
+17.12	functions-event-triggers			3	DDL and event triggers	functions	functions	guided	Inspect command records and distinguish a missing schema name from a skipped command
+17.12	functions-statistics			3	extended statistics and ANALYZE	functions	functions	guided	Decode NULL flags and joint frequencies in a multivariate most-common-values list
+18.7	functions-merge-support			3	MERGE branches and RETURNING	functions	functions	guided	Predict the action returned for each changed row and count actions on empty input
+18.7	functions-subquery			3	three-valued logic	functions	functions	guided	Contrast quantified comparisons with the single-row requirement of a scalar subquery
+18.7	functions-comparisons			3	row constructors and arrays	functions	functions	guided	Find the first decisive row field and evaluate ANY over an empty array
+18.7	functions-info			3	integer bounds	functions	functions	guided	Distinguish invalid input from an unknown type in pg_input_is_valid
+18.7	functions-admin			3	transaction scope	functions	functions	guided	Set a local timeout and distinguish a missing parameter from an empty value
+18.7	functions-trigger			3	row triggers and text search	functions	functions	guided	Predict lexeme positions and explain how the trigger handles missing source text
+18.7	functions-event-triggers			3	DDL and event triggers	functions	functions	guided	Inspect command records and distinguish a missing schema name from a skipped command
+18.7	functions-statistics			3	extended statistics and ANALYZE	functions	functions	guided	Decode NULL flags and joint frequencies in a multivariate most-common-values list

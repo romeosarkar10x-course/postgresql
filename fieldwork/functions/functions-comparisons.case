@@ -1,0 +1,4 @@
+probe null 'ROW(1,NULL::int) < ROW(1,2)' boolean NULL
+probe empty '1 = ANY (ARRAY[]::int[])' boolean false
+probe boundary 'ROW(0,NULL::int) < ROW(1,2)' boolean true
+reject 'ROW(1,2) = ROW(1,2,3)' 42601

@@ -1,0 +1,14 @@
+sql "CREATE TABLE ddl_log(tag text, namespace text);
+    CREATE FUNCTION record_ddl() RETURNS event_trigger LANGUAGE plpgsql AS \$\$
+    BEGIN
+        INSERT INTO ddl_log SELECT command_tag, schema_name FROM pg_event_trigger_ddl_commands();
+    END \$\$;
+    CREATE EVENT TRIGGER watch_ddl ON ddl_command_end WHEN TAG IN ('CREATE SCHEMA','CREATE TABLE')
+    EXECUTE FUNCTION record_ddl();
+    CREATE SCHEMA shipping;
+    CREATE TABLE shipping.box(id int)"
+probe null "(SELECT array_agg(namespace) FROM ddl_log WHERE tag='CREATE SCHEMA')" 'text[]' '[null]'
+probe boundary "(SELECT namespace FROM ddl_log WHERE tag='CREATE TABLE')" text '"shipping"'
+sql 'TRUNCATE ddl_log; CREATE TABLE IF NOT EXISTS shipping.box(id int); DROP EVENT TRIGGER watch_ddl'
+probe empty '(SELECT count(*) FROM ddl_log)' bigint 0
+reject '(SELECT count(*) FROM pg_event_trigger_ddl_commands())' 39P03

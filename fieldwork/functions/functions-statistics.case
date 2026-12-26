@@ -1,0 +1,13 @@
+sql "CREATE TABLE stock(a int, b int);
+    CREATE STATISTICS stock_pairs (mcv) ON a,b FROM stock;
+    CREATE VIEW pairs AS SELECT m.* FROM pg_statistic_ext s
+    JOIN pg_statistic_ext_data d ON d.stxoid=s.oid
+    CROSS JOIN LATERAL pg_mcv_list_items(d.stxdmcv) m WHERE s.stxname='stock_pairs';
+    ANALYZE stock"
+probe empty '(SELECT count(*) FROM pairs)' bigint 0
+sql 'INSERT INTO stock SELECT 1,NULL FROM generate_series(1,50);
+    INSERT INTO stock SELECT 2,2 FROM generate_series(1,50);
+    ANALYZE stock'
+probe null '(SELECT "values"[2] FROM pairs WHERE nulls[2])' text NULL
+probe boundary '(SELECT frequency FROM pairs WHERE nulls[2])' 'double precision' 0.5
+reject "(SELECT count(*) FROM pg_mcv_list_items('bad'::pg_mcv_list))" 0A000

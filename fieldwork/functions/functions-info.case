@@ -1,0 +1,5 @@
+probe null "pg_input_is_valid(NULL,'smallint')" boolean NULL
+probe empty "pg_input_is_valid('','smallint')" boolean false
+probe boundary "pg_input_is_valid('32767','smallint')" boolean true
+probe boundary "pg_input_is_valid('32768','smallint')" boolean false
+reject "pg_input_is_valid('1','missing_type')" 42704

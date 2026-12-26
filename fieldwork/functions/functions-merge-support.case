@@ -1,0 +1,14 @@
+sql 'CREATE TABLE deliveries(id int PRIMARY KEY, units int);
+    CREATE FUNCTION apply_units(input int[]) RETURNS SETOF text LANGUAGE sql AS $$
+        MERGE INTO deliveries d USING unnest(input) WITH ORDINALITY s(units,id)
+        ON d.id=s.id
+        WHEN MATCHED AND s.units=0 THEN DELETE
+        WHEN MATCHED THEN UPDATE SET units=s.units
+        WHEN NOT MATCHED THEN INSERT VALUES(s.id,s.units)
+        RETURNING merge_action()
+    $$'
+probe null '(SELECT * FROM apply_units(ARRAY[NULL::int]))' text '"INSERT"'
+probe empty '(SELECT count(*) FROM apply_units(ARRAY[]::int[]))' bigint 0
+probe boundary '(SELECT * FROM apply_units(ARRAY[1]))' text '"UPDATE"'
+probe boundary '(SELECT * FROM apply_units(ARRAY[0]))' text '"DELETE"'
+reject 'merge_action()' 42601

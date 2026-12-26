@@ -1,0 +1,4 @@
+probe null "current_setting('lab.missing', true)" text NULL
+probe empty "set_config('application_name','',true)" text '""'
+probe boundary "set_config('statement_timeout','0',true)" text '"0"'
+reject "set_config('statement_timeout','-1',true)" 22023

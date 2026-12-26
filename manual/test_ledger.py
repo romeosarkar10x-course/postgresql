@@ -50,10 +50,9 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
             entries = ledger.inventory(ledger.ROOT / "manual", version)
-            sections = {f"9.{i}." for i in range(1, 21)}
             required = {key for key, entry in entries.items() if entry["parent"] == "functions"
-                        and entry["kind"] == "sect1" and entry["title"].split()[0] in sections}
-            self.assertEqual(len(required), len(sections))
+                        and entry["kind"] == "sect1"}
+            self.assertTrue(required, version)
             self.assertEqual(required, fixtures.keys(), version)
             mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "3"
                       and "functions" in r["existing"].split() and r["status"] in ("guided", "passed")}

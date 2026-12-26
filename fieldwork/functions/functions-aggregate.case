@@ -1,0 +1,6 @@
+probe null '(SELECT sum(x) FROM (VALUES (NULL::int)) t(x))' bigint NULL
+probe empty '(SELECT count(*) WHERE false)' bigint 0
+probe empty '(SELECT sum(1) WHERE false)' bigint NULL
+probe boundary '(SELECT percentile_disc(1) WITHIN GROUP (ORDER BY x) FROM (VALUES (4),(2),(NULL)) t(x))' integer 4
+probe boundary '(SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY x) FROM (VALUES (4),(2)) t(x))' 'double precision' 3
+reject 'percentile_disc(1.1) WITHIN GROUP (ORDER BY 2)' 22003

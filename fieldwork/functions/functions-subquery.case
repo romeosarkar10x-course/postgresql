@@ -1,0 +1,4 @@
+probe null '1 NOT IN (SELECT NULL::int)' boolean NULL
+probe empty 'NULL::int = ALL (SELECT 1 WHERE false)' boolean true
+probe boundary '1 = ANY (VALUES (NULL::int),(1))' boolean true
+reject '(SELECT x FROM (VALUES (1),(2)) t(x))' 21000

@@ -1,0 +1,4 @@
+probe null 'lag(NULL::int, 0, 7) OVER ()' integer NULL
+probe empty 'first_value(7) OVER (ROWS BETWEEN 1 PRECEDING AND 1 PRECEDING)' integer NULL
+probe boundary 'lag(5, 1, 7) OVER ()' integer 7
+reject 'ntile(0) OVER ()' 22014
