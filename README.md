@@ -80,6 +80,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   repair with the same requests, results and cache conditions.
 - **Plan selection.** [Compare ticket plans](fieldwork/planner.md) through ten reversible changes. Predict join choices,
   spills and worker launches and check the results on both releases.
+- **Full volumes.** [Recover a full volume](fieldwork/quota.md) after table, temporary, log and WAL growth. Trace
+  monitor downtime, alert delivery and recovery after restart.
 - **Routine maintenance.** [Recover a pinned parcel table](fieldwork/maintenance.md), set age warnings and compare
   sampled lock durations and space across five operations.
 - **Application rollout.** [Migrate parcel weights](fieldwork/operations.md#application-migrations) with two clients.

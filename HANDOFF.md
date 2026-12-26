@@ -1,13 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 41 of 71 engineering tasks complete, 30 remaining, 600 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 42 of 71 engineering tasks complete, 29 remaining, 601 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with operations and recovery
 
-1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with quota-limited table, temporary, log and WAL
-   growth. Restore headroom, move a relation, restart and verify logging, alerts and monitoring recovery.
+1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with recovery point and time objectives, logical
+   dumps, globals, base backups, continuous WAL archiving, encrypted off-site retention, independent key recovery and
+   verified restores on clean storage.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [full volume lab](fieldwork/quota.md) continues §9. Run `sh tests/quota.sh` with both images cached. All 12
+scenarios passed across 17.12 and 18.7. Recover table, temporary, log and WAL space separately. Check the tablespace
+move, log rotation, retention and bind redaction, local alerts across a monitor outage and writes after restart.
 
 The [maintenance lab](fieldwork/maintenance.md) starts §9. Run `sh tests/maintenance.sh` with both images cached. All 12
 scenarios passed across 17.12 and 18.7. Tune autovacuum, release the oldest reader, verify freezing and test synthetic

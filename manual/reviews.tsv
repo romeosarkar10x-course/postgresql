@@ -1148,13 +1148,13 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	planner-optimizer			6	parallel plans	processes	processes	guided	Trace the view predicate to the chosen scan below Gather
 18.7	monitoring-ps			6	Linux process IDs	processes	processes	guided	Match server process titles and OS states to PostgreSQL roles and waits
 18.7	vacuum-progress-reporting			6	table maintenance	processes budget	processes	guided	Match a live vacuum progress PID to the worker and completion log
-17.12	manage-ag-tablespaces			6	database directories	storage	storage	guided	Resolve a tablespace link to the directory holding the spool
+17.12	manage-ag-tablespaces			6	database directories	storage quota	storage	guided	Resolve a tablespace link to the directory holding the spool
 17.12	storage-file-layout			6	tablespaces and relation OIDs	storage	storage	guided	Reconcile individual segment lengths with the relation path after truncation
 17.12	storage-fsm			6	heap pages	storage	storage	guided	Locate the free space map and explain how inserts use it
 17.12	storage-vm			6	vacuum and visibility	storage heap	storage	guided	Locate the visibility map and distinguish its role from free space tracking
 17.12	storage-init			6	unlogged tables	storage	storage	guided	Explain why the empty initialization file is present
 17.12	storage-toast-ondisk			6	variable-length types	storage	storage	guided	Account for live and dead chunks and reusable bytes through replacement and vacuum
-18.7	manage-ag-tablespaces			6	database directories	storage	storage	guided	Resolve a tablespace link to the directory holding the spool
+18.7	manage-ag-tablespaces			6	database directories	storage quota	storage	guided	Resolve a tablespace link to the directory holding the spool
 18.7	storage-file-layout			6	tablespaces and relation OIDs	storage	storage	guided	Reconcile individual segment lengths with the relation path after truncation
 18.7	storage-fsm			6	heap pages	storage	storage	guided	Locate the free space map and explain how inserts use it
 18.7	storage-vm			6	vacuum and visibility	storage heap	storage	guided	Locate the visibility map and distinguish its role from free space tracking
@@ -1216,3 +1216,11 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	routine-reindex			9	index files and lock modes	maintenance	maintenance	guided	Compare a concurrent index rebuild with a heap rewrite under churn
 18.7	vacuum-for-multixact-wraparound			9	shared row locks and freezing	maintenance	maintenance	guided	Trace MultiXact age and explain a warning independently of XID age
 18.7	routine-reindex			9	index files and lock modes	maintenance	maintenance	guided	Compare a concurrent index rebuild with a heap rewrite under churn
+17.12	disk-usage			9	relation paths and temporary files	quota	quota	guided	Compare volume headroom with heap size and open sort files
+17.12	disk-full			9	tablespaces and WAL	quota	quota	guided	Trace four full volumes and verify recovery after a monitoring outage
+17.12	logfile-maintenance			9	logging collector and file paths	quota	quota	guided	Rotate and retain logs while recovering space on a full volume
+17.12	setting/log_parameter_max_length			9	bound query parameters	quota	quota	guided	Confirm the log retains a statement and suppresses its bound value
+18.7	disk-usage			9	relation paths and temporary files	quota	quota	guided	Compare volume headroom with heap size and open sort files
+18.7	disk-full			9	tablespaces and WAL	quota	quota	guided	Trace four full volumes and verify recovery after a monitoring outage
+18.7	logfile-maintenance			9	logging collector and file paths	quota	quota	guided	Rotate and retain logs while recovering space on a full volume
+18.7	setting/log_parameter_max_length			9	bound query parameters	quota	quota	guided	Confirm the log retains a statement and suppresses its bound value

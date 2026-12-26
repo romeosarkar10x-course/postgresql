@@ -1,6 +1,6 @@
 # Course evidence audit
 
-As of 2026-12-26 the course has **600 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
+As of 2026-12-26 the course has **601 distinct objectives** in the [ID inventory](course.tsv). **No independent learner
 passes were established.** The inventory includes subsequent scripted checks documented below. A scripted retest, a
 difficulty label and a solved flag cannot establish who did the work or whether they used help.
 
@@ -20,6 +20,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Index methods](../tests/indexes.sh) verified six methods, scan results, BRIN rechecks, key order, expressions, partial uniqueness, INCLUDE, heap fetches, size and insert WAL on both releases.                                               |
 | scripted  |   1 | [Multilingual search](../tests/search.sh) checked English and Spanish stems, stop words, phrase scores, highlights, updates, trigram precision and both GIN indexes on both releases.                                                          |
 | scripted  |   1 | [JSON storage](../tests/json.sh) checked JSON_TABLE, validation, nulls, line updates and equivalent path and containment queries against relational rows with both GIN classes on both releases.                                               |
+| scripted  |   1 | [Full volumes](../tests/quota.sh) checked four isolated failures, tablespace relocation, logging, alert delivery and recovery after monitor and database restarts on both releases.                                                            |
 | scripted  |   1 | [Routine maintenance](../tests/maintenance.sh) checked autovacuum tuning, a pinned horizon, age warnings, freeze progress and lock and space comparisons on both releases.                                                                     |
 | scripted  |   1 | [Streaming reads](../tests/stream.sh) checked snapshot release, standby routing, COPY backpressure, client memory and a full retry after disconnect on both releases.                                                                          |
 | scripted  |   1 | [Outbox](../tests/outbox.sh) checked publisher and consumer crashes, competing claims, lease expiry, stale workers, poison messages, deduplication and recovered job states on both releases.                                                  |
@@ -126,7 +127,7 @@ Seven mistakes initially passed both fixtures. The hidden [market](../db/hidden.
 
 ## Section 1 review queue
 
-The `next_review` column groups the 600 objectives by the evidence still needed. Use the
+The `next_review` column groups the 601 objectives by the evidence still needed. Use the
 [ledger review rules](../manual/LEDGER.md#review-an-entry) for each release. Keep a learner's prediction, fixture or
 seed, commands, before and after observations, explanation and cleanup together. Record which hints were available.
 
@@ -136,7 +137,7 @@ seed, commands, before and after observations, explanation and cleanup together.
 |                    17 investigations | Review the full experiment and explanation beyond the sampled output.                                                                                                |
 |   117 decisions and 19 matching sets | Ask for reasoning on a new case. The smoke suite checks feedback for the supplied choices.                                                                           |
 |                          1 migration | Review the cutover decision, rollback plan and downloaded evidence from the independent retest.                                                                      |
-| 10 rehearsals and 51 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
+| 10 rehearsals and 52 terminal drills | Withhold the guide. Ask the learner to predict, diagnose and justify the response using the actual logs. Changing row counts alone still runs the supplied solution. |
 |        6 projects and 3 source stops | Collect both project submissions and review sheets, or inspect debugger traces, counters and a regression check.                                                     |
 
 The [browser migration test](../tests/migration.sh) forces a one-second comparison timeout and verifies cleanup. It
@@ -209,12 +210,12 @@ for [plan selection](../fieldwork/planner.md), `sh tests/budget.sh` for [resourc
 `sh tests/stream.sh` for [streaming reads](../fieldwork/stream.md) and `sh tests/rollout.sh` for
 [application migration](../fieldwork/operations.md#application-migrations) with both images cached. The rollout check
 extends the browser rehearsal with concurrent rollback and a rejected unit error on both releases. Run
-`sh tests/maintenance.sh` for [routine maintenance](../fieldwork/maintenance.md) with the same images. Run
-`sh tests/libpq.sh ARCHIVE_DIRECTORY` to build and check the [client lab](../fieldwork/libpq.md) on both releases. Omit
-the directory to reuse built clients. Follow the [Node service setup](../fieldwork/service.md) and run
-`sh tests/service.sh`, `sh tests/replay.sh` for [booking replay](../fieldwork/replay.md) and `sh tests/outbox.sh` for
-[outbox delivery](../fieldwork/outbox.md). Cache the [pooling packages](../fieldwork/pooling.md) and run
-`sh tests/pooling.sh`. Run `sh tests/authentication.sh` for
+`sh tests/maintenance.sh` for [routine maintenance](../fieldwork/maintenance.md) and `sh tests/quota.sh` for
+[full volumes](../fieldwork/quota.md) with the same images. Run `sh tests/libpq.sh ARCHIVE_DIRECTORY` to build and check
+the [client lab](../fieldwork/libpq.md) on both releases. Omit the directory to reuse built clients. Follow the
+[Node service setup](../fieldwork/service.md) and run `sh tests/service.sh`, `sh tests/replay.sh` for
+[booking replay](../fieldwork/replay.md) and `sh tests/outbox.sh` for [outbox delivery](../fieldwork/outbox.md). Cache
+the [pooling packages](../fieldwork/pooling.md) and run `sh tests/pooling.sh`. Run `sh tests/authentication.sh` for
 [local authentication](../fieldwork/operations.md#authenticate-local-clients). Run `sh tests/roles.sh` for
 [role separation](../fieldwork/operations.md#separate-five-roles), `sh tests/initialize.sh` for
 [cluster initialization](../fieldwork/operations.md#initialize-a-cluster) and `sh tests/settings.sh` for

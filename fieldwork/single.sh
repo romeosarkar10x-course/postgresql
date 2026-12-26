@@ -19,6 +19,21 @@ case "$script" in
         case "${2-normal}" in normal | wrong-unit) ;; *) exit 2 ;; esac
         set -- "$release" "${2-normal}"
         ;;
+    quota)
+        [ "$#" = 3 ] && [ -f "$3" ] || {
+            echo 'Usage: quota RELEASE table|temp|log|wal FILE' >&2
+            exit 2
+        }
+        image=$(sh manual/postgres-image.sh "$1")
+        if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
+        case "$2" in
+            table | temp | log) capacity=8 ;;
+            wal) capacity=96 ;;
+            *) exit 2 ;;
+        esac
+        answer=$3
+        set -- "$1" "$2"
+        ;;
     portability)
         [ "$#" = 2 ] || exit 2
         image=$(sh manual/postgres-image.sh "$1")
@@ -183,7 +198,7 @@ case "$script" in
             *) exit 2 ;;
         esac
         ;;
-    programs/check | projects/assess | initialize | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | maintenance | reference | authentication | psql)
+    programs/check | projects/assess | initialize | quota | settings | roles | orders | tables | partitions | views | types | functions | locale | schema | indexes | search | json | isolation | locks | routines | triggers | languages | processes | storage | heap | btree | wal | load | diagnose | planner | budget | libpq | service | pooling | replay | outbox | stream | maintenance | reference | authentication | psql)
         if [ "$script" = reference ]; then
             set -- --mount "type=bind,src=$provider,dst=/fieldwork/dummy_seclabel.so,readonly" \
                 --mount "type=bind,src=$PWD/fieldwork/reference,dst=/fieldwork/reference,readonly" "$@"
@@ -229,6 +244,9 @@ case "$script" in
             : > "$disk_dir/heap"
             chmod 666 "$disk_dir/heap"
             set -- --ulimit fsize=67108864:67108864 --mount "type=bind,src=$disk_dir/heap,dst=/probe.heap" "$@"
+        fi
+        if [ "$script" = quota ]; then
+            set -- --tmpfs /quota:size="${capacity}"m,mode=0700,uid=999,gid=999,nosuid,nodev,noexec "$@"
         fi
         if [ "$script" = storage ]; then
             offline_memory=1792m
