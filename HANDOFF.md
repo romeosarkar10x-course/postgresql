@@ -21,7 +21,9 @@ development is complete.
 The [index lab](fieldwork/indexes.md) compares six access methods and operator classes on ordered and shuffled heaps.
 Run `sh tests/indexes.sh` with both images cached. Check executed plans, exact matches, BRIN rechecks, index bytes and
 batch WAL against unindexed baselines. The lab completes the first §4 task with key order, expression matching, partial
-uniqueness, INCLUDE and index-only heap fetches before and after an update and vacuum.
+uniqueness, INCLUDE and index-only heap fetches before and after an update and vacuum. The lab landed in `2c7e6ed` and
+`c0e6509`. The final suite passed all 26 Docker cases across PostgreSQL 17.12 and 18.7 and all 29 manual tests.
+`pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build` also passed.
 
 The [SQLite port](fieldwork/portability.md) completes §3. Run `sh tests/portability.sh` with both images cached, Python
 3.11+ and SQLite 3.31+. The checks compare ordered dispatch reports across two fixtures, reproduce four differences,
