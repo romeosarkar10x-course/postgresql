@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    fence: [
+        "Fence the isolated primary, rejoin it on the promoted timeline and reconcile acknowledged sales",
+        "TCP partition, rejected and alternative promotion decisions, stopped writer, timeline history, pg_rewind, full reseed, read-only probe and ledger retries on both releases (tests/fence.sh)",
+    ],
     cdc: [
         "Reconcile replayed credits and repair a filtered subscription after schema drift and conflicting writes",
         "Interrupted apply, durable offsets and origins, duplicate delivery, initial copy, partition routing, identity, column lists, sequence repair, alternative and rejected decisions on both releases (tests/cdc.sh)",

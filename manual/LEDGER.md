@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 607 [course objectives](../audit/course.tsv) to 631 core entries on 17.12 and 632
+The [mappings](reviews.tsv) link all 608 [course objectives](../audit/course.tsv) to 633 core entries on 17.12 and 634
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -196,6 +196,10 @@ clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies t
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
 
+The [fencing lab](../fieldwork/fence.md) adds two guided entries per release for timeline history and rewind notes. It
+extends pg_rewind practice on both pins and brings failover to guided on 18.7. Test the old endpoint before promotion
+and after rejoin, then match both servers to the client ledger.
+
 The [CDC lab](../fieldwork/cdc.md) adds seven guided entries per release. Compare origin progress with a decoded commit,
 verify a filtered initial copy and partition routing, restore replica identity, expand a column list and resolve a
 conflicting insert before retrying the transaction.
@@ -228,7 +232,7 @@ moves from explained to guided.
 The [outbox lab](../fieldwork/outbox.md) links four existing guided entries per release. Compete for jobs with SKIP
 LOCKED, trace committed and rolled-back deliveries and use a unique receipt to credit each event once.
 
-Five entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
+Four entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to
 reach a core entry in both reviewed releases.
 
@@ -301,7 +305,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 585 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 587 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 49 of 71 engineering tasks complete, 22 remaining, 607 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 50 of 71 engineering tasks complete, 21 remaining, 608 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with replication and high availability
 
-1. Continue [§10](TODO.md#10-replication-and-high-availability) with a network partition and split-brain risk. Fence
-   before promotion and prove a single writable endpoint after reconnection. Compare timelines, practice pg_rewind and a
-   full reseed, then reconcile the client ledger.
+1. Finish [§10](TODO.md#10-replication-and-high-availability) with Patroni and a disposable consensus store. Lose a
+   leader, minority and quorum independently. Compare routing, fencing, failover time, client retries and clean rejoin
+   against the manual procedure.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [fencing lab](fieldwork/fence.md) continues §10. Run `sh tests/fence.sh` with both images cached. All 16 scenarios
+passed across 17.12 and 18.7. Cut replication, fence the old writer, check the timeline fork and reconcile both copies
+with the client ledger after rewind or a full reseed.
 
 The [CDC lab](fieldwork/cdc.md) continues §10. Run `sh tests/cdc.sh` with both images cached. All 16 scenarios passed
 across 17.12 and 18.7. Reconcile interrupted and duplicate credits, check filtered partition routing and repair schema
