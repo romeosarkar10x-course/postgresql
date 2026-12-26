@@ -94,6 +94,64 @@ Four cases need the runner's scratch objects. Predict their results before readi
 - ANALYZE an empty table, then repeat after inserting 50 copies each of `(1,NULL)` and `(2,2)`. What frequency and
   second value should the multivariate statistics report for the pair with a NULL flag?
 
+## Which signature wins?
+
+Use a fresh scratch database. Predict the type even for an empty result or a NULL. Run each statement separately. For an
+error, decide whether PostgreSQL failed to choose a signature or failed to convert a value.
+
+```sql
+SELECT 1 + NULL;
+SELECT '' || '';
+SELECT 1 + '2';
+SELECT '1' + '2';
+SELECT 1 + 'two';
+SELECT date '2024-02-28' + 1;
+SELECT date '2024-02-28' + interval '1 day';
+SELECT round(NULL);
+SELECT round((SELECT 1::numeric WHERE false));
+SELECT round(2.5::numeric);
+SELECT round(2::double precision);
+SELECT round(12, 1);
+SELECT round(12::double precision, 1);
+```
+
+Can a value that fits a column also be passed directly to a function expecting that column's type? Compare the stored
+value with the argument to factorial. Then try text containing a valid integer and text containing a word.
+
+```sql
+CREATE TABLE portions(id int, amount bigint);
+INSERT INTO portions VALUES (1,NULL),(2,2.6);
+SELECT amount FROM portions WHERE id=2;
+SELECT factorial(3);
+SELECT factorial(2.6);
+SELECT factorial(2.6::bigint);
+SELECT factorial('3'::text);
+SELECT factorial('3'::text::bigint);
+SELECT factorial('three'::text::bigint);
+```
+
+These functions have the same body. Predict the array type from the declarations. For UNION, mark the type after
+combining the first two SELECTs. For CASE, consider whether an arm that never runs can affect the result.
+
+```sql
+CREATE FUNCTION pair_exact(anyelement, anyelement) RETURNS anyarray
+    LANGUAGE sql AS $$ SELECT ARRAY[$1,$2] $$;
+CREATE FUNCTION pair_wide(anycompatible, anycompatible) RETURNS anycompatiblearray
+    LANGUAGE sql AS $$ SELECT ARRAY[$1,$2] $$;
+SELECT pair_exact(1,NULL);
+SELECT pair_exact(NULL,NULL);
+SELECT pair_exact(1,2);
+SELECT pair_exact(1,2.5);
+SELECT pair_wide('','');
+SELECT pair_wide(1,2.5);
+SELECT NULL UNION SELECT NULL;
+SELECT NULL UNION SELECT NULL UNION SELECT 1;
+SELECT NULL::integer UNION SELECT NULL UNION SELECT 1 ORDER BY 1 LIMIT 1;
+SELECT CASE WHEN true THEN '' ELSE NULL END;
+SELECT CASE WHEN true THEN 1 ELSE 2.5 END;
+SELECT CASE WHEN true THEN 1 ELSE 'bad' END;
+```
+
 ## Harbour walkthrough
 
 The runner loads `batches(id integer PRIMARY KEY, label text, units integer, crates integer)` with `(1,'A-07',5,2)`,
@@ -188,6 +246,29 @@ Rejected expressions show the SQLSTATE. These examples sample each section from 
 - [Statistics](functions/functions-statistics.case) expose no most-common-value items on the fresh empty table. After
   ANALYZE on 100 rows, the second NULL flag identifies a text NULL with joint frequency 0.5 of type double precision.
   Direct input of a fabricated pg_mcv_list raises `0A000`.
+
+### Explain the conversions
+
+- [Operators](functions/typeconv-oper.case) use the known integer in `1 + '2'` to find integer addition, yielding 3. The
+  same choice makes `'two'` fail integer input with `22P02`. With two unknowns, addition is ambiguous (`42725`).
+  Concatenation favors strings and gives empty text. Adding integer days to a date gives a date, while adding an
+  interval gives a timestamp without time zone at midnight.
+- [Functions](functions/typeconv-func.case) match a typed numeric or double precision argument to the corresponding
+  one-argument round. For untyped NULL the preferred numeric-category type, double precision, wins. Two-argument round
+  takes numeric and integer. The integer 12 converts implicitly to numeric, yielding 12.0. A double precision first
+  argument needs a cast here or lookup fails with `42883`.
+- [Storage](functions/typeconv-query.case) accepts an assignment cast from numeric to bigint, rounding 2.6 to 3. Integer
+  3 widens implicitly for factorial(bigint). Neither numeric 2.6 nor typed text `'3'` converts implicitly in that call
+  (`42883`). Casting each explicitly to bigint gives numeric 6 from factorial. Casting `'three'` fails before the call
+  with `22P02`.
+- [Polymorphism](functions/extend-types-polymorphic.case) lets one integer determine the type of an unknown NULL in
+  pair_exact. Two unknowns leave anyelement unresolved (`42804`). Integer and numeric disagree (`42883`). The
+  anycompatible arguments of pair_wide promote the pair to numeric, producing a numeric array. Two unknown empty strings
+  resolve to text and give a two-element text array.
+- [UNION and CASE](functions/typeconv-union-case.case) resolve all-unknown inputs to text. The first UNION thus produces
+  text before it meets the integer, raising `42804`. Typing the first NULL as integer keeps both operations integer and
+  sorting puts 1 before NULL. CASE considers all result arms, so the selected 1 becomes numeric when paired with 2.5. An
+  unknown `'bad'` must convert to integer during analysis and raises `22P02` even in the unused arm.
 
 ## Depot practice
 

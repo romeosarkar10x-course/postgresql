@@ -1,0 +1,11 @@
+sql 'CREATE TABLE portions(id int, amount bigint);
+    INSERT INTO portions VALUES (1,NULL),(2,2.6)'
+probe null '(SELECT amount FROM portions WHERE id=1)' bigint NULL
+probe empty '(SELECT amount FROM portions WHERE id=3)' bigint NULL
+probe boundary '(SELECT amount FROM portions WHERE id=2)' bigint 3
+probe boundary 'factorial(3)' numeric 6
+reject 'factorial(2.6)' 42883
+probe boundary 'factorial(2.6::bigint)' numeric 6
+reject "factorial('3'::text)" 42883
+probe boundary "factorial('3'::text::bigint)" numeric 6
+reject "factorial('three'::text::bigint)" 22P02

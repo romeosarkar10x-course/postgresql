@@ -53,10 +53,14 @@ class ReleaseTest(unittest.TestCase):
             required = {key for key, entry in entries.items() if entry["parent"] == "functions"
                         and entry["kind"] == "sect1"}
             self.assertTrue(required, version)
-            self.assertEqual(required, fixtures.keys(), version)
+            resolution = {"typeconv-oper", "typeconv-func", "typeconv-query", "typeconv-union-case",
+                          "extend-types-polymorphic"}
+            self.assertEqual(required, {key for key in fixtures if key.startswith("functions-")}, version)
+            self.assertEqual(resolution, fixtures.keys() - required, version)
+            self.assertTrue(resolution <= entries.keys(), version)
             mapped = {r["id"] for r in reviews if r["version"] == version and r["section"] == "3"
                       and "functions" in r["existing"].split() and r["status"] in ("guided", "passed")}
-            self.assertEqual(required, mapped, version)
+            self.assertEqual(required | resolution, mapped, version)
 
     def test_type_boundaries(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/types").glob("*.case")}

@@ -1,0 +1,7 @@
+probe null '1 + NULL' integer NULL
+probe empty "'' || ''" text '""'
+probe boundary "1 + '2'" integer 3
+probe boundary "date '2024-02-28' + 1" date '"2024-02-29"'
+probe boundary "date '2024-02-28' + interval '1 day'" 'timestamp without time zone' '"2024-02-29T00:00:00"'
+reject "'1' + '2'" 42725
+reject "1 + 'two'" 22P02

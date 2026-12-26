@@ -101,11 +101,12 @@ They describe planned coverage. Measure actual coverage at the level of individu
       [type lab](fieldwork/types.md) and [checks](tests/types.sh) verify exact results and SQLSTATEs across every
       Chapter 8 family, including serial declarations, WAL positions and JSON paths, plus transaction snapshots on both
       pins.
-- [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
+- [x] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
       ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
       polymorphism and common-type selection. Predict result types and SQLSTATEs. The
       [function lab](fieldwork/functions.md) and [checks](tests/functions.sh) cover examples from sections 9.1–9.31 on
-      both pins, including a sequence gap after rollback and ordered-set aggregates. Continue with type resolution.
+      both pins, including a sequence gap after rollback and ordered-set aggregates. Five additional cases cover
+      sections 10.2–10.5 and 36.2.5, including overloaded calls, assignment casts, polymorphic arrays, UNION and CASE.
 - [ ] Compare Unicode normalization, client conversion, ICU and libc sorting, case folding, collation versions, time
       zones, ambiguous timestamps and daylight-saving gaps. Verify an index and uniqueness after a locale change.
 - [ ] Reconstruct a schema from information_schema and pg_catalog under two roles. Explain visibility differences. Port

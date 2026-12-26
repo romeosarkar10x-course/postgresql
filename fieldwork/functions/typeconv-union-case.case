@@ -1,0 +1,6 @@
+probe null '(SELECT NULL UNION SELECT NULL)' text NULL
+probe empty "CASE WHEN true THEN '' ELSE NULL END" text '""'
+probe boundary 'CASE WHEN true THEN 1 ELSE 2.5 END' numeric 1
+probe boundary '(SELECT NULL::integer UNION SELECT NULL UNION SELECT 1 ORDER BY 1 LIMIT 1)' integer 1
+reject '(SELECT NULL UNION SELECT NULL UNION SELECT 1)' 42804
+reject "CASE WHEN true THEN 1 ELSE 'bad' END" 22P02

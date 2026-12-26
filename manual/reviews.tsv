@@ -966,3 +966,13 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	functions-trigger			3	row triggers and text search	functions	functions	guided	Predict lexeme positions and explain how the trigger handles missing source text
 18.7	functions-event-triggers			3	DDL and event triggers	functions	functions	guided	Inspect command records and distinguish a missing schema name from a skipped command
 18.7	functions-statistics			3	extended statistics and ANALYZE	functions	functions	guided	Decode NULL flags and joint frequencies in a multivariate most-common-values list
+17.12	typeconv-oper			3	typed operands and unknown literals	functions	functions	guided	Resolve mixed operands and distinguish ambiguous operators from invalid input
+17.12	typeconv-func			3	numeric and double precision arguments	functions	functions	guided	Choose an overload by arity, exact type and implicit conversion
+17.12	typeconv-query			3	column types and INSERT	functions	functions	guided	Contrast assignment rounding with implicit and explicit conversions in calls
+17.12	typeconv-union-case			3	set operations and conditional expressions	functions	functions	guided	Predict pairwise UNION resolution and the effect of unselected CASE arms
+17.12	extend-types-polymorphic			3	SQL functions and arrays	functions	functions	guided	Distinguish identical argument types from promotion to a common type
+18.7	typeconv-oper			3	typed operands and unknown literals	functions	functions	guided	Resolve mixed operands and distinguish ambiguous operators from invalid input
+18.7	typeconv-func			3	numeric and double precision arguments	functions	functions	guided	Choose an overload by arity, exact type and implicit conversion
+18.7	typeconv-query			3	column types and INSERT	functions	functions	guided	Contrast assignment rounding with implicit and explicit conversions in calls
+18.7	typeconv-union-case			3	set operations and conditional expressions	functions	functions	guided	Predict pairwise UNION resolution and the effect of unselected CASE arms
+18.7	extend-types-polymorphic			3	SQL functions and arrays	functions	functions	guided	Distinguish identical argument types from promotion to a common type

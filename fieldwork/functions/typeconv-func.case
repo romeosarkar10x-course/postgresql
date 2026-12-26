@@ -1,0 +1,6 @@
+probe null 'round(NULL)' 'double precision' NULL
+probe empty 'round((SELECT 1::numeric WHERE false))' numeric NULL
+probe boundary 'round(2.5::numeric)' numeric 3
+probe boundary 'round(2::double precision)' 'double precision' 2
+probe boundary 'round(12, 1)' numeric 12.0
+reject 'round(12::double precision, 1)' 42883

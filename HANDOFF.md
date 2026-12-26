@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 13 of 71 engineering tasks complete, 58 remaining, 573 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 14 of 71 engineering tasks complete, 57 remaining, 573 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with function and operator boundaries
+## Continue with text, collations and time zones
 
-1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with overload resolution, implicit casts,
-   polymorphism and common-type selection. Predict values, result types and SQLSTATEs on 17.12 and 18.7. Keep the
-   Chapter 9 fixture set aligned with the manual when adding Chapter 10 material.
+1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with Unicode normalization, client conversion,
+   ICU and libc sorting, case folding and collation versions. Verify an index and uniqueness after a locale change.
+   Compare time zones, ambiguous timestamps and daylight-saving gaps on 17.12 and 18.7.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -18,11 +18,11 @@ development is complete.
 
 ## Last verified work
 
-The [function lab](fieldwork/functions.md) checks sample expressions for sections 9.1–9.31 on both pins. Run
-`sh tests/functions.sh` with both images cached. Each [case](fieldwork/functions) needs `probe null`, `probe empty`,
-`probe boundary` and `reject`. The ledger checks the cases and mappings against every Chapter 9 section. MERGE,
-triggers, event triggers and statistics run against scratch objects. The packing exercise checks a view before and after
-changing the data.
+The [function lab](fieldwork/functions.md) checks 36 cases on both pins. Run `sh tests/functions.sh` with both images
+cached. Each [case](fieldwork/functions) needs `probe null`, `probe empty`, `probe boundary` and `reject`. The ledger
+checks all 31 Chapter 9 sections separately from the five cases for sections 10.2–10.5 and 36.2.5. These cover
+overloads, casts, polymorphic arrays, UNION and CASE. MERGE, triggers, event triggers and statistics run against scratch
+objects. The packing exercise checks a view before and after changing the data.
 
 The [type lab](fieldwork/types.md) checks every Chapter 8 family and transaction snapshots in 27 cases. Run
 `sh tests/types.sh` with both pinned images cached. The suite checks exact results and SQLSTATEs, harbour and depot, an

@@ -1,0 +1,10 @@
+sql 'CREATE FUNCTION pair_exact(anyelement, anyelement) RETURNS anyarray
+        LANGUAGE sql AS $$ SELECT ARRAY[$1,$2] $$;
+    CREATE FUNCTION pair_wide(anycompatible, anycompatible) RETURNS anycompatiblearray
+        LANGUAGE sql AS $$ SELECT ARRAY[$1,$2] $$'
+probe null 'pair_exact(1,NULL)' 'integer[]' '[1,null]'
+probe empty "pair_wide('','')" 'text[]' '["",""]'
+probe boundary 'pair_exact(1,2)' 'integer[]' '[1,2]'
+probe boundary 'pair_wide(1,2.5)' 'numeric[]' '[1,2.5]'
+reject 'pair_exact(1,2.5)' 42883
+reject 'pair_exact(NULL,NULL)' 42804
