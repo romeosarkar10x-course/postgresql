@@ -41,15 +41,18 @@ class ReleaseTest(unittest.TestCase):
 
     def test_type_boundaries(self):
         fixtures = {p.stem for p in (ledger.ROOT / "fieldwork/types").glob("*.case")}
-        required = {"datatype-int", "datatype-numeric-decimal", "datatype-money", "datatype-float",
-                    "datatype-character", "datatype-binary", "datatype-bit", "datatype-boolean", "datatype-datetime",
-                    "datatype-interval-input", "datatype-net-types", "datatype-geometric", "datatype-xml", "datatype-uuid"}
-        self.assertTrue(required <= fixtures, required - fixtures)
         guide = (ledger.ROOT / "fieldwork/types.md").read_text(encoding="utf-8")
         for topic in fixtures:
             self.assertIn(f"](types/{topic}.case)", guide)
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
+            entries = ledger.inventory(ledger.ROOT / "manual", version)
+            # Numeric families have individual cases under the chapter's numeric overview.
+            families = {key for key, entry in entries.items()
+                        if entry["parent"] in ("datatype", "datatype-numeric") and entry["kind"] in ("sect1", "sect2")}
+            required = (families - {"datatype-numeric"}) | {
+                "datatype-interval-input", "datatype-jsonpath", "functions-info-snapshot"}
+            self.assertTrue(required <= fixtures, (version, required - fixtures))
             mapped = {r["id"] for r in reviews if r["version"] == version
                       and "types" in r["existing"].split() and r["status"] in ("guided", "passed")}
             self.assertEqual(fixtures, mapped, version)

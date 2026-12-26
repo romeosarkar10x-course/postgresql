@@ -1,0 +1,4 @@
+expect 'resolved type' "SELECT pg_typeof(array_append(ARRAY[1],2)),pg_typeof(ROW(1,2))" 'integer[]|record'
+reject 'polymorphic column' 42P16 "CREATE TEMP TABLE invalid_type (v anyelement)"
+reject 'record column' 42P16 "CREATE TEMP TABLE invalid_type (v record)"
+reject 'trigger column' 42P16 "CREATE TEMP TABLE invalid_type (v trigger)"

@@ -114,6 +114,60 @@ each topic. The metadata examples are independent of the settlement rows.
 - [UUIDs](types/datatype-uuid.case) accept braces, uppercase and omitted hyphens. Output is always lowercase with
   standard grouping, here `a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11`. A missing digit or a nonhex digit gives `22P02`.
 
+## Check structured values and server types
+
+A batch includes ordered stages, optional tags and periods of activity. Before opening each case, predict what survives
+input and what the server can store. In particular, decide whether the following expressions return a value, return SQL
+NULL or fail. For a failure, predict the SQLSTATE.
+
+```sql
+SELECT ('[0:1]={4,5}'::int[])[2];
+SELECT int4range(2,2,'[]'), '{[1,2),[2,4)}'::int4multirange;
+SELECT '[null]'::jsonb->0 IS NULL, '[null]'::jsonb->>0 IS NULL;
+SELECT jsonb_path_query_first('[4,5]', 'strict $[2]');
+SELECT pg_visible_in_snapshot('11', '10:12:10');
+CREATE TEMP TABLE raw_tag (v record);
+```
+
+- [Serial declarations](types/datatype-serial.case) create integer columns with sequence defaults. The stored widths are
+  smallint, integer and bigint. A smallserial sequence that issues 32767 is exhausted on its next call (`2200H`). A cast
+  to `serial` fails because the shorthand names no actual type (`42704`).
+- [Enums](types/datatype-enum.case) sort by declaration order, so a stage declared as `new` before `active` sorts first.
+  Labels are case-sensitive. Input `New` fails with `22P02`.
+- [Arrays](types/arrays.case) can start at zero. Here subscript 0 gives 4 and subscript 2 gives NULL. An empty array has
+  zero elements. Nested arrays must be rectangular, so uneven rows fail with `2202E`.
+- [Composites](types/rowtypes.case) distinguish an empty field in `(1,)` from the empty string in `(1,"")`. The former
+  gives NULL. Omitting the second field altogether gives `22P02`.
+- [Domains](types/domains.case) apply a check when converting to the domain. A percentage bounded by 0 and 100 accepts
+  both endpoints and rejects 101 (`23514`). NULL makes this check unknown and passes. Add a column `NOT NULL` constraint
+  when the value is required.
+- [Ranges and multiranges](types/rangetypes.case) treat `[2,2)` as empty. The integer singleton `[2,2]` becomes `[2,3)`.
+  A NULL upper bound in the constructor leaves the range open above. Multiranges discard empty members, sort intervals
+  and merge touching intervals, here producing `{[1,4),[5,6)}` with a gap at 4. Reversing the bounds fails with `22000`
+  even inside a multirange.
+- [Object identifiers](types/datatype-oid.case) fit unsigned 32-bit values. Text input above 4294967295 fails with
+  `22003`. A `regclass` cast resolves a relation name and fails with `42P01` for a missing relation. Use `to_regclass`
+  for a lookup that returns NULL on a miss.
+- [WAL positions](types/datatype-pg-lsn.case) use two hexadecimal halves. Adding a byte to `0/FFFFFFFF` carries into
+  `1/0`. Subtract positions to measure bytes. Nine digits in the lower half fail with `22P02`.
+- [Snapshots](types/functions-info-snapshot.case) encode minimum, upper bound and in-progress IDs. For the synthetic
+  snapshot `10:12:10`, 9 precedes the minimum, 10 is in progress, 11 is below 12 and absent from the list, and 12
+  reaches the exclusive upper bound. The visibility tests give `t|f|t|f`. Listing 12 as in progress fails with `22P02`.
+  Use top-level transaction IDs for this test.
+- [Text search](types/datatype-textsearch.case) clamps a vector position of 16384 to 16383 and rejects zero (`42601`).
+  The phrase query `a <-> b` needs consecutive positions. Without positions the same lexemes fail to match. A dangling
+  AND operator fails query input with `42601`.
+- [JSON](types/datatype-json.case) preserves duplicate keys in the input text. Converting to `jsonb` keeps the last
+  value. For `[null]`, element 0 is JSON null, extracting its text gives SQL NULL and element 1 is missing, giving SQL
+  NULL even with `->`. A trailing comma fails parsing (`22P02`). A JSON string containing the escape `\u0000` cannot
+  become PostgreSQL text during `jsonb` input (`22P05`).
+- [JSON paths](types/datatype-jsonpath.case) count from zero. For `[4,5]`, `$[last]` finds 5. A lax lookup at index 2
+  finds no item and the first-result function returns NULL. Strict evaluation raises `22033`.
+- [Pseudo-types](types/datatype-pseudo.case) describe function interfaces. A polymorphic argument such as `anyelement`
+  stands for a concrete type resolved at the call site. Appending an integer to an integer array returns `integer[]`. An
+  anonymous row has type `record`, and `trigger` marks a function called by the trigger manager. None of these three
+  pseudo-types can declare a table column (`42P16`). Use a named composite to store a row with known fields.
+
 ## Depot practice
 
 Close the example and write your own view in `depot-types.sql`. Depot includes a NULL reading, a negative reading, a

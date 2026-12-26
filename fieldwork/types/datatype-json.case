@@ -1,0 +1,4 @@
+expect 'duplicate keys' "SELECT j::text,j::jsonb FROM (VALUES ('{\"a\":1,\"a\":2}'::json)) AS t(j)" '{"a":1,"a":2}|{"a": 2}'
+expect 'JSON null' "SELECT j->0 IS NULL,j->>0 IS NULL,j->1 IS NULL FROM (VALUES ('[null]'::jsonb)) AS t(j)" 'f|t|t'
+reject 'JSON trailing comma' 22P02 "SELECT '[1,]'::json"
+reject 'JSONB zero byte' 22P05 "SELECT '\"\u0000\"'::jsonb"

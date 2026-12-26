@@ -1,0 +1,4 @@
+expect 'OID boundaries' "SELECT '4294967295'::oid,'pg_catalog.pg_class'::regclass::oid > 0::oid,
+    to_regclass('pg_catalog.no_meter') IS NULL" '4294967295|t|t'
+reject 'OID overflow' 22003 "SELECT '4294967296'::oid"
+reject 'unknown relation' 42P01 "SELECT 'pg_catalog.no_meter'::regclass"

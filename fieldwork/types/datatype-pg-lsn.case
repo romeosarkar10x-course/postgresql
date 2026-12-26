@@ -1,0 +1,2 @@
+expect 'WAL carry' "SELECT '0/FFFFFFFF'::pg_lsn + 1,'1/0'::pg_lsn - '0/FFFFFFFF'::pg_lsn" '1/0|1'
+reject 'wide WAL offset' 22P02 "SELECT '0/100000000'::pg_lsn"

@@ -32,20 +32,29 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles reference	future-access	guided	Compare existing grants with new objects from different owners
 17.12	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
 17.12	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
+17.12	arrays			3	array constructors and subscripts	types	types	guided	Identify out-of-bounds reads and reject ragged arrays
 17.12	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
 17.12	datatype-binary			3	bytea input and indexing	types	types	guided	Distinguish zero bytes from empty input and locate the last byte
 17.12	datatype-bit			3	bit literals and casts	types	types	guided	Predict assignment failures and padding or truncation on explicit casts
 17.12	datatype-boolean			3	NULL and logical operators	types	types	guided	Predict three-valued logic and recognize ambiguous input
 17.12	datatype-character			3	column widths and casts	types	types	guided	Compare UTF-8 byte length with character limits and blank padding
 17.12	datatype-datetime			3	typed literals and time zones	types	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
+17.12	datatype-enum			3	CREATE TYPE and comparisons	types	types	guided	Compare declaration order and check case-sensitive labels
 17.12	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 17.12	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
 17.12	datatype-geometric			3	coordinates and containment	types	types	guided	Check edge inclusion and distinguish degenerate segments from invalid lines
 17.12	datatype-int			3	signed arithmetic and casts	types	types	guided	Widen an operand before overflow and distinguish invalid integer text
 17.12	datatype-interval-input			3	timestamp arithmetic	types	types	guided	Distinguish calendar months and days from fixed durations
+17.12	datatype-json			3	JSON input and extraction	types	types	guided	Distinguish duplicate keys and missing fields from JSON null
+17.12	datatype-jsonpath			3	JSON arrays and path evaluation	types	types	guided	Compare strict and lax handling of missing array elements
 17.12	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
 17.12	datatype-net-types			3	address prefixes and casts	types	types	guided	Distinguish network input from host conversion and validate address widths
 17.12	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+17.12	datatype-oid			3	catalog names and casts	types	types	guided	Check unsigned OID width and resolve missing relation names
+17.12	datatype-pg-lsn			3	hexadecimal and WAL offsets	types	types	guided	Measure byte distances across a WAL position carry
+17.12	datatype-pseudo			3	function signatures and column definitions	types	types	guided	Distinguish polymorphic signatures from storable column types
+17.12	datatype-serial			3	column defaults and sequences	types	types	guided	Predict sequence exhaustion and distinguish shorthand from a cast type
+17.12	datatype-textsearch			3	lexemes and query operators	types	types	guided	Check positional limits and reject incomplete search queries
 17.12	datatype-uuid			3	input casts	uuid-import types	uuid-import	guided	Check accepted spellings and canonical output
 17.12	datatype-xml			3	XML elements and typed input	types	types	guided	Distinguish document roots from well-formed content fragments
 17.12	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
@@ -53,6 +62,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 17.12	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
 17.12	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
 17.12	catalog-pg-partitioned-table			3	relation OIDs and catalog joins	partitions	partitions	guided	Identify each partition strategy, key and default
+17.12	domains			3	CHECK constraints and NULL	types	types	guided	Distinguish unknown checks from false domain checks
+17.12	functions-info-snapshot			3	transaction visibility	types	types	guided	Interpret snapshot bounds and in-progress transaction IDs
+17.12	rangetypes			3	inclusive and exclusive bounds	types	types	guided	Distinguish empty ranges from singletons and merge adjacent multirange members
+17.12	rowtypes			3	row constructors and field selection	types	types	guided	Distinguish NULL fields from empty strings and reject missing fields
 17.12	term/sql-altertable/description/b9bb8ae903f9d037			3	range bounds and default partitions	partitions	partitions	guided	Clear conflicting default rows before attaching a staged range
 17.12	term/sql-altertable/description/fa1defdad3eabff1			3	parent scans and table identity	partitions	partitions	guided	Detach a range without losing the original archive or its rows
 17.12	ddl-partitioning-declarative			3	parent scans and partition keys	tables partitions	tables	guided	Locate rows after inserting through a partitioned root
@@ -482,20 +495,29 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	sql-alterdefaultprivileges			2	object ownership	future-access writer-grants roles reference	future-access	guided	Compare existing grants with new objects from different owners
 18.7	sql-createfunction-security			2	search path and grants	private-margin trusted-resolution function-grant	private-margin	guided	Test shadowed objects and unauthorized function execution
 18.7	sql-grant-description-objects			2	role membership	grant-repair public-projection roles	grant-repair	guided	Demonstrate least privilege through inherited and public access
+18.7	arrays			3	array constructors and subscripts	types	types	guided	Identify out-of-bounds reads and reject ragged arrays
 18.7	arrays-accessing			3	array constructors	array-bounds	array-bounds	guided	Recover nonstandard lower bounds after slicing
 18.7	datatype-binary			3	bytea input and indexing	types	types	guided	Distinguish zero bytes from empty input and locate the last byte
 18.7	datatype-bit			3	bit literals and casts	types	types	guided	Predict assignment failures and padding or truncation on explicit casts
 18.7	datatype-boolean			3	NULL and logical operators	types	types	guided	Predict three-valued logic and recognize ambiguous input
 18.7	datatype-character			3	column widths and casts	types	types	guided	Compare UTF-8 byte length with character limits and blank padding
 18.7	datatype-datetime			3	typed literals and time zones	types	types	guided	Predict calendar and midnight boundaries and interpret timestamp offsets
+18.7	datatype-enum			3	CREATE TYPE and comparisons	types	types	guided	Compare declaration order and check case-sensitive labels
 18.7	datatype-enum-ordering			3	CREATE TYPE	stage-order	stage-order	guided	Compare enum and lexical order after adding a label
 18.7	datatype-float			3	casts and comparisons	types	types	guided	Exclude nonfinite readings and explain PostgreSQL NaN ordering
 18.7	datatype-geometric			3	coordinates and containment	types	types	guided	Check edge inclusion and distinguish degenerate segments from invalid lines
 18.7	datatype-int			3	signed arithmetic and casts	types	types	guided	Widen an operand before overflow and distinguish invalid integer text
 18.7	datatype-interval-input			3	timestamp arithmetic	types	types	guided	Distinguish calendar months and days from fixed durations
+18.7	datatype-json			3	JSON input and extraction	types	types	guided	Distinguish duplicate keys and missing fields from JSON null
+18.7	datatype-jsonpath			3	JSON arrays and path evaluation	types	types	guided	Compare strict and lax handling of missing array elements
 18.7	datatype-money			3	numeric casts and division	types	types	guided	Predict cents under a known locale and avoid premature truncation
 18.7	datatype-net-types			3	address prefixes and casts	types	types	guided	Distinguish network input from host conversion and validate address widths
 18.7	datatype-numeric-decimal			3	numeric arithmetic	capacity-fit ticket-fees cent-ties types	capacity-fit	guided	Predict precision overflow after rounding at signed boundaries
+18.7	datatype-oid			3	catalog names and casts	types	types	guided	Check unsigned OID width and resolve missing relation names
+18.7	datatype-pg-lsn			3	hexadecimal and WAL offsets	types	types	guided	Measure byte distances across a WAL position carry
+18.7	datatype-pseudo			3	function signatures and column definitions	types	types	guided	Distinguish polymorphic signatures from storable column types
+18.7	datatype-serial			3	column defaults and sequences	types	types	guided	Predict sequence exhaustion and distinguish shorthand from a cast type
+18.7	datatype-textsearch			3	lexemes and query operators	types	types	guided	Check positional limits and reject incomplete search queries
 18.7	datatype-uuid			3	input casts	uuid-import types	uuid-import	guided	Check accepted spellings and canonical output
 18.7	datatype-xml			3	XML elements and typed input	types	types	guided	Distinguish document roots from well-formed content fragments
 18.7	ddl-basics			3	table columns	price-history	price-history	explained	Separate facts captured at sale time from mutable catalog values
@@ -503,6 +525,10 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	ddl-foreign-data			3	databases and user mappings	tables	tables	guided	Trace a source update and a foreign insert across databases
 18.7	ddl-inherit			3	ordinary tables and inserts	tables	tables	guided	Compare parent and ONLY scans and identify the storing table
 18.7	catalog-pg-partitioned-table			3	relation OIDs and catalog joins	partitions	partitions	guided	Identify each partition strategy, key and default
+18.7	domains			3	CHECK constraints and NULL	types	types	guided	Distinguish unknown checks from false domain checks
+18.7	functions-info-snapshot			3	transaction visibility	types	types	guided	Interpret snapshot bounds and in-progress transaction IDs
+18.7	rangetypes			3	inclusive and exclusive bounds	types	types	guided	Distinguish empty ranges from singletons and merge adjacent multirange members
+18.7	rowtypes			3	row constructors and field selection	types	types	guided	Distinguish NULL fields from empty strings and reject missing fields
 18.7	term/sql-altertable/description/b9bb8ae903f9d037			3	range bounds and default partitions	partitions	partitions	guided	Clear conflicting default rows before attaching a staged range
 18.7	term/sql-altertable/description/fa1defdad3eabff1			3	parent scans and table identity	partitions	partitions	guided	Detach a range without losing the original archive or its rows
 18.7	ddl-partitioning-declarative			3	parent scans and partition keys	tables partitions	tables	guided	Locate rows after inserting through a partitioned root

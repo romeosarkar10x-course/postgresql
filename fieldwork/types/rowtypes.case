@@ -1,0 +1,3 @@
+expect 'composite fields' "CREATE TYPE meter_tag AS (id integer,tag text);
+    SELECT ('(1,)'::meter_tag).tag IS NULL,('(1,\"\")'::meter_tag).tag = ''" 't|t'
+reject 'missing field' 22P02 "SELECT '(1)'::meter_tag"

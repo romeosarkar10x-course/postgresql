@@ -1,0 +1,3 @@
+expect 'snapshot visibility' "SELECT pg_visible_in_snapshot('9',s),pg_visible_in_snapshot('10',s),
+    pg_visible_in_snapshot('11',s),pg_visible_in_snapshot('12',s) FROM (VALUES ('10:12:10'::pg_snapshot)) AS t(s)" 't|f|t|f'
+reject 'snapshot upper bound' 22P02 "SELECT '10:12:12'::pg_snapshot"

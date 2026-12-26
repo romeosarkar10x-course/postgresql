@@ -1,13 +1,13 @@
 PostgreSQL manual coverage (python3 manual/ledger.py report)
 
 17.12  inventory SHA-256 33c68577ca227f5c9b4045aba20204d6922abec6298d91bb8f8ed523c7c2139e
-572 distinct course objectives linked to 453 core entries
+572 distinct course objectives linked to 466 core entries
 18765 rows including 1537 forms and 2517 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14711          14258          23         430           0
+total                       0/14711          14245          23         443           0
 front                       0/14                14           0           0           0
 tutorial                    0/26                25           0           1           0
-sql                         0/2447            2308           6         133           0
+sql                         0/2447            2295           6         146           0
 admin                       0/864              816          10          38           0
 client-interfaces           0/741              741           0           0           0
 server-programming          0/669              649           5          15           0
@@ -17,7 +17,7 @@ appendixes                  0/2172            2171           0           1      
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
 #2                          0/1187            1138           4          45           0
-#3                          0/8516            8227           2         287           0
+#3                          0/8516            8214           2         300           0
 #4                          0/130              115           2          13           0
 #5                          0/248              211           8          29           0
 #6                          0/205              188           2          15           0
@@ -32,13 +32,13 @@ back                        0/5                  5           0           0      
 #15                         0/0                  0           0           0           0
 
 18.7  inventory SHA-256 e63cb951955e53885869d484f33242768e4308b1d2dfb3429521a336cf0773d7
-572 distinct course objectives linked to 454 core entries
+572 distinct course objectives linked to 467 core entries
 19088 rows including 1563 forms and 2550 prose candidates outside counts
 group                  passed/applicable     missing   explained      guided     blocked
-total                       0/14975          14529          24         422           0
+total                       0/14975          14516          24         435           0
 front                       0/14                14           0           0           0
 tutorial                    0/26                25           0           1           0
-sql                         0/2472            2335           6         131           0
+sql                         0/2472            2322           6         144           0
 admin                       0/906              862          11          33           0
 client-interfaces           0/750              750           0           0           0
 server-programming          0/694              674           5          15           0
@@ -48,7 +48,7 @@ appendixes                  0/2209            2208           0           1      
 back                        0/5                  5           0           0           0
 #1                          0/17                17           0           0           0
 #2                          0/1228            1178           5          45           0
-#3                          0/8619            8330           2         287           0
+#3                          0/8619            8317           2         300           0
 #4                          0/130              116           2          12           0
 #5                          0/254              218           8          28           0
 #6                          0/208              192           2          14           0

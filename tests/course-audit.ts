@@ -129,7 +129,7 @@ const terminal = {
     ],
     types: [
         "Settle finite meter readings and predict type boundaries",
-        "Exact results and SQLSTATEs for numbers, money, strings, bytes, bits, Boolean, dates, times, intervals, network addresses, geometry, XML and UUID plus changed settlement reports on both releases (tests/types.sh)",
+        "Exact results and SQLSTATEs for every Chapter 8 type family and transaction snapshots, plus changed settlement reports on both releases (tests/types.sh)",
     ],
     views: [
         "Edit a filtered queue and refresh a materialized view with an open reader",

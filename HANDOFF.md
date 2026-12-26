@@ -1,14 +1,15 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 12 of 71 engineering tasks complete, 59 remaining, 572 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 13 of 71 engineering tasks complete, 58 remaining, 572 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
-## Continue with type boundaries
+## Continue with function and operator boundaries
 
-1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with boundary fixtures for every type family
-   and explanations of pseudo-type restrictions. Next cover enums, arrays, composites, domains, ranges and multiranges.
-   Check exact results and expected SQLSTATEs on 17.12 and 18.7.
+1. Continue [§3](TODO.md#3-close-sql-data-modeling-and-portability-gaps) with function and operator families. Check
+   NULL, empty, malformed and boundary inputs. Predict result types and SQLSTATEs on 17.12 and 18.7. Include aggregates,
+   ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
+   polymorphism and common-type selection.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -18,12 +19,10 @@ development is complete.
 
 ## Last verified work
 
-The [type lab](fieldwork/types.md) checks integer limits, decimal precision and rounding, money under the C locale and
-special floats. It also checks UTF-8 strings, binary and bit data, Boolean, dates, times, intervals, network addresses,
-geometry, XML and UUID. Run `sh tests/types.sh` with both pinned images cached. The suite checks harbour and depot, an
-alternative view, rejected submissions and container cleanup. Extend `fieldwork/types` with case files named for manual
-IDs. Link each in the guide and map both releases. Keep the 183 SQL command fixtures in `fieldwork/reference` separate.
-The type boundary roadmap item remains open.
+The [type lab](fieldwork/types.md) checks every Chapter 8 family and transaction snapshots in 27 cases. Run
+`sh tests/types.sh` with both pinned images cached. The suite checks exact results and SQLSTATEs, harbour and depot, an
+alternative view, rejected submissions and container cleanup. The ledger checks Chapter 8 families against each manual
+inventory. Keep the 183 SQL command fixtures in `fieldwork/reference` separate.
 
 ## Workspace and working agreement
 

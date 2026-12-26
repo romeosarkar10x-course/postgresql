@@ -1,0 +1,4 @@
+expect 'search positions' "SELECT 'a:16384'::tsvector = 'a:16383'::tsvector,
+    'a:1 b:2'::tsvector @@ 'a <-> b'::tsquery,'a b'::tsvector @@ 'a <-> b'::tsquery" 't|t|f'
+reject 'unfinished query' 42601 "SELECT 'meter &'::tsquery"
+reject 'zero position' 42601 "SELECT 'meter:0'::tsvector"

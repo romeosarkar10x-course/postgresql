@@ -95,12 +95,12 @@ They describe planned coverage. Measure actual coverage at the level of individu
       [SQL reference lab](fieldwork/reference.md) checks results and SQLSTATEs for all 183 command IDs on both pins.
       Coverage is per command. Individual forms still need review. Subscriptions stay offline and SECURITY LABEL uses a
       test provider without an access policy.
-- [ ] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
+- [x] Build boundary fixtures for every type family. Include numeric precision, money, special floats, strings, binary
       and bit data, Boolean, dates and intervals, network, geometric, XML, UUID, enums, arrays, composites, domains,
       ranges, multiranges, object identifiers, snapshots, search and JSON types. Explain pseudo-type restrictions. The
-      [type lab](fieldwork/types.md) checks signed integer limits, decimal precision and rounding, money under the C
-      locale, special floats, strings, binary and bit data, Boolean, dates, times, intervals, network addresses,
-      geometry, XML and UUID on both pins. Enums through JSON and pseudo-types remain open.
+      [type lab](fieldwork/types.md) and [checks](tests/types.sh) verify exact results and SQLSTATEs across every
+      Chapter 8 family, including serial declarations, WAL positions and JSON paths, plus transaction snapshots on both
+      pins.
 - [ ] Test each function and operator family with NULL, empty, malformed and boundary inputs. Include aggregates,
       ordered sets, set-returning functions, sequence gaps, system functions, overload resolution, implicit casts,
       polymorphism and common-type selection. Predict result types and SQLSTATEs.

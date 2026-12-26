@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 572 [course objectives](../audit/course.tsv) to 453 core entries on 17.12 and 454
+The [mappings](reviews.tsv) link all 572 [course objectives](../audit/course.tsv) to 466 core entries on 17.12 and 467
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -78,8 +78,10 @@ policy. Changing a case invalidates fingerprints for entries linked to the refer
 The [type lab](../fieldwork/types.md) adds guided integer, monetary and floating-point checks on both releases and
 extends existing decimal practice to signed overflow after rounding. Nine additional guided entries cover characters,
 binary data, bit strings, Boolean values, dates and times, intervals, network addresses, geometry and XML. The lab also
-extends existing UUID practice. The [cases](../fieldwork/types) use manual topic IDs and contribute to fingerprints
-independently of the SQL command cases.
+extends existing UUID practice. Thirteen more guided entries cover serial declarations, enums, arrays, composites,
+domains, ranges and multiranges, object identifiers, WAL positions, snapshots, text search, JSON, JSON paths and
+pseudo-types. The [cases](../fieldwork/types) use manual topic IDs and contribute to fingerprints independently of the
+SQL command cases.
 
 Eight entries still need their primary project, rehearsal, terminal or source material reviewed on 18.7. Secondary links
 do not change these statuses. Neither a mapping nor a scripted run adds a pass. The checker requires every audited ID to
@@ -154,7 +156,7 @@ and replay. The checker verifies record consistency and files only.
 
 1. Keep the previous snapshots and mappings while adding the [new pinned inventory](README.md) and checksum. Run
    `diff OLD NEW` for each minor and before adopting a major. The 17.12 to 18.7 comparison gives 716 additions, 393
-   removals, 507 changed rows (including numbering and anchor changes) and 440 unchanged mapped rows to retest. Check
+   removals, 507 changed rows (including numbering and anchor changes) and 453 unchanged mapped rows to retest. Check
    prose and release notes separately.
 2. Review changes and unmapped rows. The diff lists old and new checks and includes unchanged mapped IDs as `retest`.
    Rerun the affected checks using the audit instructions and review test results before adding new records. The tool

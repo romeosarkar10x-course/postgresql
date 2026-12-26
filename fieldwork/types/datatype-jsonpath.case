@@ -1,0 +1,3 @@
+expect 'path bounds' "SELECT jsonb_path_query_first('[4,5]','\$[last]'::jsonpath),
+    jsonb_path_query_first('[4,5]','lax \$[2]'::jsonpath) IS NULL" '5|t'
+reject 'strict path' 22033 "SELECT jsonb_path_query_first('[4,5]','strict \$[2]'::jsonpath)"

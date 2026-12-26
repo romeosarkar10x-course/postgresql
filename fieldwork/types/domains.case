@@ -1,0 +1,3 @@
+expect 'domain limit' "CREATE DOMAIN percent_reading AS integer CHECK (VALUE BETWEEN 0 AND 100);
+    SELECT 0::percent_reading,100::percent_reading,NULL::percent_reading IS NULL" '0|100|t'
+reject 'domain overflow' 23514 "SELECT 101::percent_reading"

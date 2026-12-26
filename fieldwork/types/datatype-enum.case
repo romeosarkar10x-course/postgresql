@@ -1,0 +1,2 @@
+expect 'enum order' "CREATE TYPE meter_stage AS ENUM ('new','active'); SELECT 'new'::meter_stage < 'active'" t
+reject 'enum case' 22P02 "SELECT 'New'::meter_stage"

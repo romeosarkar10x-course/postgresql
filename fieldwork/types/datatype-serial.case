@@ -1,0 +1,6 @@
+expect 'serial widths' "CREATE TEMP TABLE ids (a smallserial,b serial,c bigserial);
+    ALTER SEQUENCE ids_a_seq RESTART WITH 32767;
+    INSERT INTO ids DEFAULT VALUES RETURNING a,b,c,pg_typeof(a),pg_typeof(b),pg_typeof(c)" '32767|1|1|smallint|integer|bigint'
+reject 'serial exhaustion' 2200H "CREATE TEMP TABLE ids (a smallserial); ALTER SEQUENCE ids_a_seq RESTART WITH 32767;
+    INSERT INTO ids DEFAULT VALUES; INSERT INTO ids DEFAULT VALUES"
+reject 'serial cast' 42704 "SELECT 1::serial"

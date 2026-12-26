@@ -1,0 +1,4 @@
+expect 'range bounds' "SELECT int4range(2,2),int4range(2,2,'[]'),upper_inf(int4range(2,NULL))" 'empty|[2,3)|t'
+reject 'reversed range' 22000 "SELECT int4range(3,2)"
+expect 'multirange gaps' "SELECT '{[5,6),[1,2),empty,[2,4)}'::int4multirange" '{[1,4),[5,6)}'
+reject 'invalid multirange' 22000 "SELECT '{[1,2),[5,4)}'::int4multirange"
