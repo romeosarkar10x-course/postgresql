@@ -82,6 +82,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   spills and worker launches and check the results on both releases.
 - **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
   dumps and archived WAL. Compare data loss and recovery times on both releases.
+- **Backend internals.** [Trace integer equality](fieldwork/internals.md) from catalog initialization to a GDB
+  breakpoint and compare a decoded backup manifest with pg_verifybackup.
 - **Scan callbacks.** [Trace a parcel](fieldwork/callbacks.md) through five scan interfaces and match a custom WAL
   record to its recovery log entry.
 - **Server modules.** [Trace a dispatch](fieldwork/modules.md) through worker failure, decoding and archive retries,

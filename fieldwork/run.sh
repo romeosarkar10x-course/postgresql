@@ -2,6 +2,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "$1" in
+    internals)
+        shift
+        exec sh fieldwork/internals.sh "$@"
+        ;;
     portability)
         shift
         exec python3 -I fieldwork/portability.py "$@"

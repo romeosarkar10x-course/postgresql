@@ -1,7 +1,7 @@
 # Manual coverage
 
 The [published counts](coverage.txt) show **0/14,711** independently passed entries on 17.12 and **0/14,975** on 18.7.
-The [mappings](reviews.tsv) link all 619 [course objectives](../audit/course.tsv) to 768 core entries on 17.12 and 775
+The [mappings](reviews.tsv) link all 620 [course objectives](../audit/course.tsv) to 775 core entries on 17.12 and 782
 on 18.7. No learner passes were collected. Most manual entries still need teaching material and prerequisite review.
 
 Run from the repository root with Python 3.9+.
@@ -195,6 +195,10 @@ globals from explained to guided. Capture a base, archive completed segments, ve
 clerk's privileges. The [point-in-time lab](../fieldwork/pitr.md) now supplies the primary archive recovery exercise for
 both releases and adds recovery target configuration. Inspect the stop record and reconcile later sales before reopening
 the till.
+
+The [backend trace](../fieldwork/internals.md) adds seven entries per release covering catalog declarations, initial
+data, bootstrap format, row estimates and three backup manifest objects. Trace integer equality with GDB and compare the
+decoded heap checksum with the backup verifier.
 
 The [scan callbacks](../fieldwork/callbacks.md) add six entries per release for foreign scans, sampling, custom scans,
 table and index access methods and a custom WAL resource manager. Match the recovered marker to the flushed LSN.

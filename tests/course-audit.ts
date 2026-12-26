@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    internals: [
+        "Trace integer equality from bootstrap through selectivity and verify a dispatch backup",
+        "Catalog OIDs, estimates, GDB return value and manifest checks against clean and damaged backups on both debug builds (tests/internals.sh)",
+    ],
     callbacks: [
         "Trace parcel scans and replay an extension WAL record after an immediate stop",
         "Foreign, sampled, custom, heap and GiST scans against built-in controls plus checkpoint and redo LSN checks on both debug builds (tests/callbacks.sh)",

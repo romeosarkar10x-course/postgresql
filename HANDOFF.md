@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 61 of 71 engineering tasks complete, 10 remaining, 619 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 62 of 71 engineering tasks complete, 9 remaining, 620 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Develop extensions and contribute upstream
 
-1. Continue [§13](TODO.md#13-develop-extensions-and-contribute-upstream) by tracing catalog initialization and planner
-   selectivity. Follow a backend with a debugger and compare a decoded backup manifest with a verifier.
+1. Finish [§13](TODO.md#13-develop-extensions-and-contribute-upstream) with an upstream patch exercise. Include the
+   source repository, conventions, translations, documentation, review and regression, isolation and TAP tests.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    OAuth provider fixture.
 
 ## Last verified work
+
+The [backend trace](fieldwork/internals.md) continues §13. Run `sh tests/internals.sh` with both debug builds cached and
+GDB child tracing allowed. Both versions matched the bootstrap IDs, frequency estimates and GDB return value. The
+independent decoder and pg_verifybackup agreed on a clean backup and the damaged heap.
 
 The [scan callbacks](fieldwork/callbacks.md) continue §13. Run `sh tests/callbacks.sh ARCHIVE_DIRECTORY` or omit the
 directory with both debug builds cached. Both releases passed the five scan checks and replayed only the marker flushed

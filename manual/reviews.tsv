@@ -1530,12 +1530,26 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	archive-module-archive			13	PGXS, WAL and server processes	modules	modules	guided	Compare a retried segment with the original WAL and explain the limits of this copy
 18.7	archive-module-shutdown			13	PGXS, WAL and server processes	modules	modules	guided	Identify archiver shutdown after a successful retry
 18.7	oauth-validator-callback-validate			13	PGXS, WAL and server processes	modules	modules	guided	Distinguish validator completion from authorization for two synthetic identities
+17.12	system-catalog-declarations			13	debug builds, statistics and base backups	internals	internals	guided	Explain the lookup annotation on the restriction estimator field
+17.12	system-catalog-initial-data			13	debug builds, statistics and base backups	internals	internals	guided	Resolve the integer equality operator and estimator from the two data files
+17.12	bki-format			13	debug builds, statistics and base backups	internals	internals	guided	Match the generated operator insert with the initialized catalog row
+17.12	row-estimation-examples			13	debug builds, statistics and base backups	internals	internals	guided	Match the debugger return value to the observed frequencies and row estimates
+17.12	backup-manifest-toplevel			13	debug builds, statistics and base backups	internals	internals	guided	Check the cluster identifier and manifest checksum independently
+17.12	backup-manifest-files			13	debug builds, statistics and base backups	internals	internals	guided	Locate the dispatch heap and predict the verifier diagnostic after a bit flip
+17.12	backup-manifest-wal-ranges			13	debug builds, statistics and base backups	internals	internals	guided	Decode the timeline and compare both LSNs with the verifier result
 17.12	fdw-callbacks-scan			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Explain which foreign rows reach the executor and where the filter runs
 17.12	tablesample-support-functions			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Predict the sampled block numbers at both percentage limits
 17.12	custom-scan-execution-callbacks			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Trace a custom scan candidate through qualification and compare the sequential plan
 17.12	tableam			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match heap slot callbacks to visible candidates and end of scan
 17.12	index-functions			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Explain the GiST tuple identifier callback and compare the result with the ordinary index
 17.12	custom-rmgr			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Match a flushed marker to the redo LSN and explain why an earlier marker is absent
+18.7	system-catalog-declarations			13	debug builds, statistics and base backups	internals	internals	guided	Explain the lookup annotation on the restriction estimator field
+18.7	system-catalog-initial-data			13	debug builds, statistics and base backups	internals	internals	guided	Resolve the integer equality operator and estimator from the two data files
+18.7	bki-format			13	debug builds, statistics and base backups	internals	internals	guided	Match the generated operator insert with the initialized catalog row
+18.7	row-estimation-examples			13	debug builds, statistics and base backups	internals	internals	guided	Match the debugger return value to the observed frequencies and row estimates
+18.7	backup-manifest-toplevel			13	debug builds, statistics and base backups	internals	internals	guided	Check the cluster identifier and manifest checksum independently
+18.7	backup-manifest-files			13	debug builds, statistics and base backups	internals	internals	guided	Locate the dispatch heap and predict the verifier diagnostic after a bit flip
+18.7	backup-manifest-wal-ranges			13	debug builds, statistics and base backups	internals	internals	guided	Decode the timeline and compare both LSNs with the verifier result
 18.7	fdw-callbacks-scan			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Explain which foreign rows reach the executor and where the filter runs
 18.7	tablesample-support-functions			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Predict the sampled block numbers at both percentage limits
 18.7	custom-scan-execution-callbacks			13	PGXS, query execution and WAL	callbacks	callbacks	guided	Trace a custom scan candidate through qualification and compare the sequential plan
