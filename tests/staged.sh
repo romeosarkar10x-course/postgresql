@@ -49,7 +49,9 @@ for task in backups compare; do
     removed
     [ "$status" = 143 ]
     status=0
-    DRILL_TIMEOUT=1 ./fieldwork/run.sh "$task" > "$log" 2>&1 || status=$?
+    set -- "$task"
+    if [ "$task" = backups ]; then set -- backups 17.12 delayed; fi
+    DRILL_TIMEOUT=1 ./fieldwork/run.sh "$@" > "$log" 2>&1 || status=$?
     removed
     [ "$status" = 124 ]
     for rows in 7500 12345; do

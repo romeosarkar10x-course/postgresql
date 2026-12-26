@@ -173,6 +173,11 @@ Run `sh tests/pair.sh` after [caching both images](../fieldwork/operations.md#tw
 isolation, limits, interruption, timeout and cleanup for the [two-server worker](../fieldwork/pair.sh) under `run.sh`.
 It runs `move`, `transfer`, `physical`, `logical` and `upgrade` twice each with different row counts.
 
+Run `sh tests/backups.sh` with both images cached. The
+[backup rehearsal](../fieldwork/operations.md#losing-the-order-server) checks encrypted WAL and dump restores,
+retention, independent key recovery, row digests and measured budgets. It also tests delayed failure, an unrelated key,
+a changed timestamp and a missing bundle on each release.
+
 Run `sh tests/staged.sh` with the same cached images. The terminal `backups` and `compare` commands share
 [offline limits](../fieldwork/offline.sh) with the single-container runner. The test interrupts each command, triggers a
 one-second timeout and checks for leftover containers, volumes and networks after each run. It verifies both recovery

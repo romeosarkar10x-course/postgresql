@@ -72,6 +72,16 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(mapped, {"transaction-iso", "xact-read-committed", "xact-repeatable-read",
                                       "xact-serializable", "mvcc-serialization-failure-handling"}, version)
 
+    def test_backups(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version and "backups" in r["existing"].split()
+                      and r["status"] in ("guided", "passed")}
+            expected = {"backup-dump-all", "backup-archiving-wal", "app-pgbasebackup", "app-pgverifybackup"}
+            if version == "17.12":
+                expected.add("backup-pitr-recovery")
+            self.assertEqual(mapped, expected, version)
+
     def test_quota(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         for version in ("17.12", "18.7"):
@@ -491,7 +501,8 @@ class ReleaseTest(unittest.TestCase):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
         reviewed = {r["id"]: r for r in reviews if r["version"] == "18.7"}
         primary = [r for r in reviewed.values() if r["exercise"] in exercises]
-        self.assertEqual(len(primary), 162)
+        self.assertEqual(len(primary), 161)
+        self.assertEqual(reviewed["backup-dump-all"]["exercise"], "backups")
         self.assertEqual(reviewed["sql-createindex-concurrently"]["exercise"], "rollout")
         self.assertEqual(reviewed["streaming-replication-monitoring"]["exercise"], "stream")
         self.assertEqual(reviewed["how-parallel-query-works"]["exercise"], "planner")

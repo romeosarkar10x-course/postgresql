@@ -6,7 +6,10 @@ case "$1" in
         shift
         exec python3 -I fieldwork/portability.py "$@"
         ;;
-    backups) exec sh fieldwork/backups.sh ;;
+    backups)
+        shift
+        exec sh fieldwork/backups.sh "$@"
+        ;;
     move | transfer | upgrade | logical | physical)
         limit=${DRILL_TIMEOUT:-90}
         case "$limit" in

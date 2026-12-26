@@ -9,7 +9,19 @@ case ${DRILL_ROWS:-100} in
         ;;
 esac
 rows=${DRILL_ROWS:-100}
-image=$(sh manual/postgres-image.sh 17.12)
+release=${1:-17.12}
+fault=${2:-none}
+[ "$#" -le 2 ] || exit 2
+case "$fault" in
+    none | delayed | wrong-key | changed-row | missing-dump) ;;
+    *) exit 2 ;;
+esac
+case "$release" in
+    17.12) store=/var/lib/postgresql/data ;;
+    18.7) store=/var/lib/postgresql ;;
+    *) exit 2 ;;
+esac
+image=$(sh manual/postgres-image.sh "$release")
 docker image inspect "$image" > /dev/null
 project=ledger-backups-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
 label=org.nightmarket.backup=$project
@@ -34,16 +46,19 @@ storage() {
 stage() {
     role=$1
     access=,readonly
-    if [ "$role" = source ]; then access=; fi
+    if [ "$role" = source ] || [ "$role" = custodian ]; then access=; fi
     if [ "$role" = keeper ]; then
-        set -- "$image" sleep "$((limit * 2 + 30))"
+        set -- "$image" sleep "$((limit * 3 + 30))"
     else
-        set -- -e "DRILL_ROWS=$rows" --mount "type=bind,src=$PWD/fieldwork/backup-stage.sh,dst=/stage.sh,readonly" \
+        set -- -e "DRILL_ROWS=$rows" -e "BACKUP_RELEASE=$release" -e "BACKUP_FAULT=$fault" \
+            --mount "type=bind,src=$PWD/fieldwork/backup-stage.sh,dst=/stage.sh,readonly" \
             "$image" timeout -k 3 "$limit" sh /stage.sh "$role" "${2:-}"
     fi
+    if [ "$role" != source ]; then
+        set -- --mount "type=volume,src=$project-escrow,dst=/var/run/postgresql,volume-nocopy$access" "$@"
+    fi
     create_offline --label "$label" --name "$project-$role" \
-        --mount "type=volume,src=$project-offsite,dst=/var/lib/postgresql/data,volume-nocopy$access" \
-        --mount "type=volume,src=$project-escrow,dst=/var/run/postgresql,volume-nocopy$access" "$@"
+        --mount "type=volume,src=$project-offsite,dst=$store,volume-nocopy$access" "$@"
 }
 echo "Fieldwork project $project" >&2
 storage offsite 128m
@@ -52,6 +67,9 @@ storage escrow 1m
 stage keeper
 docker start "$project-keeper" > /dev/null
 echo "Simulating source loss after one unarchived order. Initial orders=$rows RPO=5000ms RTO=30000ms"
+stage custodian
+docker start -a "$project-custodian"
+docker rm "$project-custodian" > /dev/null
 stage source
 docker start -a "$project-source" > "$clock" &
 source_pid=$!

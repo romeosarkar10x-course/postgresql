@@ -94,7 +94,7 @@ async function cleanup(reason = "Lab resources removed") {
         const role = container.Labels?.["org.nightmarket.role"];
         if (
             owned(container) &&
-            (Object.hasOwn(roles, role) || ["physical", "logical", "keeper"].includes(role)) &&
+            (Object.hasOwn(roles, role) || ["physical", "logical", "keeper", "custodian"].includes(role)) &&
             container.Names.includes("/" + prefix + "-" + role)
         ) {
             await remove("/containers/" + container.Id + "?force=true&v=true");

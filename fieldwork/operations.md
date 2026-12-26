@@ -756,22 +756,46 @@ the retried ID and final count before inspecting the evidence.
 
 ## Losing the order server
 
-Run `./fieldwork/run.sh backups > backups.log 2>&1`. Aim to lose at most five seconds of orders (RPO) and restore
-service in 30 seconds (RTO). Predict which method can recover an order placed after the logical dump and base backup but
-before the archived dispatch point. One more order commits before the source disappears.
+Set the recovery point objective (RPO) to at most five seconds of lost work and the recovery time objective (RTO) to 30
+seconds from failure to a verified service. Predict which restore includes the order booked after both the dump and base
+backup but before the archived `dispatch` point. A final order commits outside that archive.
 
-The [wrapper](backups.sh) uses the cached 17.12 image and Linux Docker local tmpfs volumes. It removes the source before
-starting two parallel restores. Each stage gets its own `DRILL_TIMEOUT`. A read-only helper keeps the encrypted bundle
-(128 MiB maximum) and key escrow (1 MiB maximum) mounted separately across source removal. Only the source can write to
-either volume. The [backup job](backup-stage.sh) expires the previous encrypted dump and keeps one encrypted bundle.
-Both restores need the separately stored passphrase. The wrapper removes both volumes on exit. A real site-loss test
-needs independent infrastructure.
+```sh
+./fieldwork/run.sh backups > backups.log 2>&1
+DRILL_ROWS=7500 ./fieldwork/run.sh backups 18.7 > backups-repeat.log 2>&1
+```
 
-Save the command, archived segment, retention result and both restore reports. Each checks the read-only clerk login,
-order count and total, duplicate and invalid amount rejection, and a safe generated ID. Explain any sequence gaps.
-Compare lost orders with `loss_window_ms` (last recovered booking timestamp to failure) and `elapsed_ms` (failure
-through container startup, decryption, restore and checks). Missed budgets appear in the reports even when data checks
-pass. Repeat independently with `DRILL_ROWS=7500 ./fieldwork/run.sh backups > backups-repeat.log 2>&1`.
+The [wrapper](backups.sh) defaults to 17.12. Cache both Linux amd64 images for the repeat. Each stage has its own
+`DRILL_TIMEOUT`. All containers run offline. A read-only helper holds two separate Linux tmpfs volumes across container
+removal. Follow the [backup job](backup-stage.sh) and record the following evidence.
+
+1. A custodian creates a disposable OpenPGP key pair. The source gets the public key on the 128 MiB backup volume. It
+   has no mount for the 1 MiB private key escrow. The custodian exits before the source starts.
+2. Save the retention result and archived segment. The source takes three encrypted custom dumps with cluster globals,
+   starting with an empty shop and then one order. The latest also carries a streamed base backup and expected digests.
+   The archiver encrypts each completed WAL file separately. A forced switch seals the dispatch segment. The source
+   waits for archive success and checks both retained files before removing the oldest. All archived WAL stays
+   available.
+3. After source removal two clean containers import the escrowed key independently. Both mounts are read-only. One
+   restores globals as a bootstrap administrator, loads the current dump and tests the previous dump in another
+   database. The other checks the base manifest with `pg_verifybackup` and replays WAL through dispatch. Why would the
+   manifest alone fail to establish that dispatch is reachable?
+4. Compare clerk reads, grants, count, total, duplicate and invalid amount rejection and next generated ID. Explain any
+   sequence gaps. Each restore compares a SHA-256 digest of all order fields in ID order with the matching source state.
+   The fixture has no competing writers during capture.
+5. Compare `lost_orders` with `loss_window_ms` (last recovered booking to failure) and `elapsed_ms` (failure through
+   startup, decryption, restore and checks). The booking clock approximates the commit point here. Idle time can inflate
+   the window. A successful restore may miss either budget. Escalate misses before approving a recovery plan.
+
+Repeat with `./fieldwork/run.sh backups 18.7 delayed`. Six idle seconds before the final booking should change both RPO
+verdicts without changing the lost counts. Substitute `wrong-key`, `changed-row` or `missing-dump` for `delayed`.
+Predict which check stops each run. Look for failed decryption, a digest mismatch after a timestamp edit that preserves
+the total, or blocked expiration when the latest bundle disappears. Compare the [automated checks](../tests/backups.sh).
+
+This simulates off-site storage on one Docker host. The wrapper removes both volumes on exit. The unprotected test key,
+writable backup destination and file presence checks cannot establish independent custody, immutability or site
+survival. For a real exercise use separately administered storage and key custody, verify restores before expiring
+dependencies and include incident detection, infrastructure provisioning and client cutover in the recovery clock.
 
 ## An independent recovery point
 

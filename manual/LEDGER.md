@@ -186,6 +186,10 @@ The [booking replay lab](../fieldwork/replay.md) links four existing guided entr
 INSERT, reconcile a lost COMMIT response, check rollback on a rejected debit and retry the whole transaction after a
 serialization failure.
 
+The [backup rehearsal](../fieldwork/operations.md#losing-the-order-server) adds four links per release and moves cluster
+globals from explained to guided. Capture a base, archive completed segments, verify the manifest and restore the
+clerk's privileges. The separate primary recovery exercise still needs review on 18.7.
+
 The [full volume lab](../fieldwork/quota.md) extends tablespace practice and adds four guided entries per release.
 Identify the files behind lost headroom, recover from disk exhaustion, rotate logs and verify parameter suppression.
 

@@ -238,9 +238,10 @@ section 10.
       restore headroom safely, move a relation between tablespaces and verify restart. Test log rotation, retention,
       redaction, alert delivery and recovery of monitoring after an outage. See the
       [full volume lab](fieldwork/quota.md) and [checks](tests/quota.sh) on both pins.
-- [ ] Define recovery point and time objectives. Automate logical dumps, globals, base backups and continuous WAL
+- [x] Define recovery point and time objectives. Automate logical dumps, globals, base backups and continuous WAL
       archiving. Test encrypted off-site copies, independent key recovery and retention. Restore on clean storage and
-      verify manifest, roles, grants, constraints, sequences, row digests and application reads.
+      verify manifest, roles, grants, constraints, sequences, row digests and application reads. See the
+      [backup rehearsal](fieldwork/operations.md#losing-the-order-server) and [checks](tests/backups.sh) on both pins.
 - [ ] Build a full plus incremental backup chain with WAL summaries. Reconstruct with pg_combinebackup and verify with
       pg_verifybackup and a real restore. Break a parent, backup file and WAL segment separately. Identify the last
       reachable target and prove alerts fire before retention removes a required dependency.

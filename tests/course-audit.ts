@@ -329,7 +329,9 @@ export function inventory() {
             "Script assertions, manager output checkpoints, changed row count, cleanup and evidence download" +
                 (id === "rollout"
                     ? ". Concurrent rollback, per-client parity and rejected unit error on both releases (tests/rollout.sh)"
-                    : ""),
+                    : id === "backups"
+                      ? ". Encrypted dump and WAL recovery, escrow, rotation, budget verdicts and rejected faults on both releases (tests/backups.sh)"
+                      : ""),
             "scripted",
             "Review independent diagnosis",
         ]);

@@ -80,6 +80,8 @@ review. Resetting the fixture keeps your history but starts a new set of observa
   repair with the same requests, results and cache conditions.
 - **Plan selection.** [Compare ticket plans](fieldwork/planner.md) through ten reversible changes. Predict join choices,
   spills and worker launches and check the results on both releases.
+- **Backup and restore.** [Recover the order server](fieldwork/operations.md#losing-the-order-server) from encrypted
+  dumps and archived WAL. Compare data loss and recovery times on both releases.
 - **Full volumes.** [Recover a full volume](fieldwork/quota.md) after table, temporary, log and WAL growth. Trace
   monitor downtime, alert delivery and recovery after restart.
 - **Routine maintenance.** [Recover a pinned parcel table](fieldwork/maintenance.md), set age warnings and compare
@@ -316,11 +318,12 @@ These automated runs leave course completion unchanged.
 
 Only a template name and a run mode reach the manager. It executes packaged fieldwork scripts as the postgres user.
 Standalone drills have networking disabled. Server moves and the upgrade use a private internal network. The backup
-drill removes the source before two clean restores. A read-only helper keeps separate Linux tmpfs volumes mounted for
-ciphertext (128 MiB) and key escrow (1 MiB). The restores also mount them read-only. They share a Docker host, so this
-drill simulates off-site storage. Set `LAB_REHEARSAL_SECONDS` to a whole number from 1 to 90 to shorten the default
-90-second deadline. The manager stops the run before cleanup and removes its labeled containers, networks and temporary
-volumes on success, failure or restart. The comparison image remains cached on the host.
+drill isolates the private key from the source and removes the source before two clean restores. A read-only helper
+keeps separate Linux tmpfs volumes mounted for ciphertext (128 MiB) and key escrow (1 MiB). The restores also mount them
+read-only. They share a Docker host, so this drill simulates off-site storage. Set `LAB_REHEARSAL_SECONDS` to a whole
+number from 1 to 90 to shorten the default 90-second deadline. The manager stops the run before cleanup and removes its
+labeled containers, networks and temporary volumes on success, failure or restart. The comparison image remains cached
+on the host.
 
 ## Production skills path
 

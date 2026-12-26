@@ -1,14 +1,14 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 42 of 71 engineering tasks complete, 29 remaining, 601 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 43 of 71 engineering tasks complete, 28 remaining, 601 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Continue with operations and recovery
 
-1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with recovery point and time objectives, logical
-   dumps, globals, base backups, continuous WAL archiving, encrypted off-site retention, independent key recovery and
-   verified restores on clean storage.
+1. Continue [§9](TODO.md#9-operate-and-recover-a-damaged-service) with full and incremental backups, WAL summaries,
+   pg_combinebackup, pg_verifybackup and a real restore. Break a parent, file and WAL segment separately, identify the
+   last reachable target and check alerts before retention can remove a required dependency.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -17,6 +17,10 @@ development is complete.
    fixtures.
 
 ## Last verified work
+
+The [backup rehearsal](fieldwork/operations.md#losing-the-order-server) continues §9. Run `sh tests/backups.sh` with
+both images cached. All 12 scenarios passed across 17.12 and 18.7. Compare two clean restores and an older dump, recover
+the escrow key, measure loss and elapsed time and reject key, digest and retention failures.
 
 The [full volume lab](fieldwork/quota.md) continues §9. Run `sh tests/quota.sh` with both images cached. All 12
 scenarios passed across 17.12 and 18.7. Recover table, temporary, log and WAL space separately. Check the tablespace

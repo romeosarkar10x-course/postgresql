@@ -119,26 +119,27 @@ export async function runAttempt(
     if (template === "backups") {
         const store = await volume("offsite");
         const escrow = await volume("escrow");
-        const storage = (readOnly) =>
-            [store, escrow].map((Source, i) => ({
+        const storage = (role) =>
+            (role === "source" ? [store] : [store, escrow]).map((Source, i) => ({
                 Type: "volume",
                 Source,
                 Target: i ? "/var/run/postgresql" : "/var/lib/postgresql/data",
-                ReadOnly: readOnly,
+                ReadOnly: role !== "source" && role !== "custodian",
                 VolumeOptions: { NoCopy: true },
             }));
         // Keep tmpfs mounted read-only until cleanup, including the gap after source removal.
-        await create("keeper", "none", password, { env, mounts: storage(true) });
+        await create("keeper", "none", password, { env, mounts: storage("keeper") });
         async function stage(role, timestamp) {
-            const id = await create(role, "none", password, { env, mounts: storage(role !== "source") });
+            const id = await create(role, "none", password, { env, mounts: storage(role) });
             const result = await run(id, "backup-stage", role, timestamp ?? "");
             await remove("/containers/" + id + "?force=true&v=true");
             report.cleanup.push("Removed " + role + " container and temporary files");
             return result;
         }
         report.output = "RPO=5000ms RTO=30000ms\n";
+        await stage("custodian");
         const failure = await stage("source");
-        report.output += "Source removed. Only the encrypted bundle and separate escrow remain.\n";
+        report.output += "Source removed. Encrypted backups and separate escrow remain.\n";
         // Always settle both restores before cleanup can remove storage.
         const restores = await Promise.allSettled([stage("logical", failure), stage("physical", failure)]);
         for (const result of restores) if (result.status === "rejected") throw result.reason;
