@@ -153,8 +153,9 @@ review. Resetting the fixture keeps your history but starts a new set of observa
 - **Change assessments.** Submit the full tab in Workshop. See [stockroom and till exercises](fieldwork/changes.md) for
   grading, backfills, functions, procedures and triggers.
 - **Performance fieldwork.** Run `docker compose --profile fieldwork run --rm benchmark` to compare measured latency
-  distributions for the same lookups before and after indexing. Follow the [executor source tour](fieldwork/executor.md)
-  to trace how LIMIT affects the work of a scan and a sort.
+  distributions for the same lookups before and after indexing. Follow the
+  [executor source tour](fieldwork/executor.md#trace-the-executor) to trace how LIMIT affects the work of a scan and a
+  sort.
 - **Browser labs.** [Enable on-demand containers](#browser-migration-lab) for a server migration and
   [ten production rehearsals](#browser-rehearsals).
 - **Migration fieldwork.** Run `./fieldwork/run.sh move` to

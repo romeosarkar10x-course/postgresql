@@ -165,7 +165,8 @@ rights, then explain which layer rejects or allows a read of the same disposable
 
 The [process lab](../fieldwork/executor.md#follow-a-live-query) extends the activity view exercise and adds seven guided
 entries per release for the query path, connection, analysis, rewrite, planner, Linux processes and vacuum progress. The
-separate source tour still needs review on 18.7.
+[executor tour](../fieldwork/executor.md#trace-the-executor) adds guided practice on 18.7. On both pins, compare
+requests, scan callbacks and blocking sort input with the executed plans and the indexed retry.
 
 The [storage lab](../fieldwork/storage.md) extends the TOAST mapping exercise and adds six guided entries per release.
 Check tablespace paths, file layout, free space and visibility maps, the unlogged initialization fork and on-disk TOAST

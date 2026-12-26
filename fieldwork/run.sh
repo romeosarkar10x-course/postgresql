@@ -6,6 +6,10 @@ case "$1" in
         shift
         exec sh fieldwork/upstream.sh "$@"
         ;;
+    executor)
+        shift
+        exec sh fieldwork/executor.sh "$@"
+        ;;
     internals)
         shift
         exec sh fieldwork/internals.sh "$@"

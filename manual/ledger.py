@@ -216,6 +216,9 @@ def fingerprint(version, entry, review, course_rows, root):
     if "fieldwork/upstream.sh" in files:
         files.update(("fieldwork/upstream.md", "tests/upstream.sh", "manual/SHA256SUMS",
                       "fieldwork/build-source.sh", "fieldwork/build-pgxs.sh"))
+    if "fieldwork/executor.sh" in files:
+        files.update(("fieldwork/executor.md", "fieldwork/executor.py", "fieldwork/executor.gdb",
+                      "fieldwork/build-source.sh", "fieldwork/build-pgxs.sh", "manual/SHA256SUMS", "tests/executor.sh"))
     if "fieldwork/internals.sh" in files:
         files.update(("fieldwork/internals.md", "fieldwork/manifest.py", "fieldwork/build-source.sh",
                       "fieldwork/build-pgxs.sh", "tests/internals.sh"))

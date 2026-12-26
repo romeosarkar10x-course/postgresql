@@ -7,12 +7,16 @@ development is complete.
 ## Finish evidence checks
 
 1. Continue §1 by strengthening specific practical checks and auditing coverage across the migration, rehearsals,
-   projects, terminal drills and source tours. Keep learner assessment deferred.
+   projects and terminal drills. Keep learner assessment deferred.
 2. Regenerate with `node tests/course-audit.ts` and follow the [ledger checks](manual/LEDGER.md). Verify counts before
    updating documentation. Run `pnpm test`, `pnpm lint`, `pnpm format:check` and `pnpm build`. See the
    [reproduction guide](audit/README.md#reproduce-from-the-repository-root).
 
 ## Last verified work
+
+The [executor tours](fieldwork/executor.md#trace-the-executor) continue §1. With both debug builds cached and GDB child
+tracing allowed, run `sh tests/executor.sh`. Both pins checked live call counts, stacks and plans across changed limits,
+offsets and indexed retries. Review the learner’s own predictions and explanations separately.
 
 The [offline journal](README.md#save-a-fieldwork-attempt) continues §1 for the other 94 objectives. Run
 `node --test tests/fieldwork-attempt.test.ts tests/attempt.test.ts`. The CLI checks include all five kinds, rejected

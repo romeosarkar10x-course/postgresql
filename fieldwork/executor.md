@@ -79,8 +79,9 @@ container name and save the empty listing. Rerun to reset. Keep the SQL with you
 
 ## Collect the plans
 
-Open a PostgreSQL 17 session. From the course directory, `docker compose exec db psql -U course_admin -d night_market`
-opens a suitable one. Keep one session for the entire exercise so the temporary table stays available.
+Open a PostgreSQL 17 or 18 session. From the course directory,
+`docker compose exec db psql -U course_admin -d night_market` opens a suitable one. Keep one session for the entire
+exercise so the temporary table stays available.
 
 ```sql
 SHOW server_version;
@@ -109,49 +110,96 @@ every input row. Record the observed sort method and local buffer counts.
 
 1. Open `ExecLimit`. Find the call to `ExecProcNode(outerPlan)` and the transition to `LIMIT_WINDOWEND`. On a forward
    scan, predict whether the fourth caller request for `LIMIT 3` will reach the outer plan.
-   [PostgreSQL 17 limit node](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/executor/nodeLimit.c)
+   [PostgreSQL 17 limit node](https://github.com/postgres/postgres/blob/REL_17_12/src/backend/executor/nodeLimit.c)
 2. In the first plan the outer node scans the table. Follow `ExecSeqScan` to its scan callback, `SeqNext`. Find where
    the callback asks the table access method for the next visible tuple. Match each successful retrieval to the plan’s
    three emitted rows.
-   [PostgreSQL 17 sequential scan](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/executor/nodeSeqscan.c)
+   [PostgreSQL 17 sequential scan](https://github.com/postgres/postgres/blob/REL_17_12/src/backend/executor/nodeSeqscan.c)
 3. In the ordered plan, follow `ExecSort` into the first-call input loop. Locate the outer-node calls, the end-of-input
    check and `tuplesort_performsort`. Which of these must finish before the Limit can receive its first row?
-   [PostgreSQL 17 sort node](https://github.com/postgres/postgres/blob/REL_17_STABLE/src/backend/executor/nodeSort.c)
+   [PostgreSQL 17 sort node](https://github.com/postgres/postgres/blob/REL_17_12/src/backend/executor/nodeSort.c)
 
 **Transfer challenge.** Create an index on `dispatch_receipts (total DESC, receipt_id)` and re-run the ordered plan.
 Identify the node supplying the ordering and count the rows supplied to Limit. Explain why a dispatcher requesting every
 receipt could still favor a different plan.
 
-## Optional debugger session
+## Trace the executor
 
-For a local C-level walkthrough, get the source release matching the exact 17.x version printed above. In its extracted
-directory, build an unoptimized copy with debug symbols. Run these commands as your regular user on a machine with GDB
-and PostgreSQL's build prerequisites. This uses a fresh, separate data directory.
-[Release sources](https://www.postgresql.org/ftp/source/) ·
-[PostgreSQL 17 build instructions](https://www.postgresql.org/docs/17/install-make.html)
+Use the [debug builds](pgxs.md#build-and-run), Linux, GDB with permission to trace child processes, Python 3.9+, GNU
+timeout and prlimit. From a trusted checkout as an ordinary user, run `sh fieldwork/build-pgxs.sh /path/to/archives`
+once. Keep both matching archives for source inspection. Open the three files above under `src/backend/executor` in each
+release. Compare [17.12](https://github.com/postgres/postgres/tree/REL_17_12/src/backend/executor) with
+[18.7](https://github.com/postgres/postgres/tree/REL_18_7/src/backend/executor).
+
+### Prediction contract
+
+Use the [offline journal](../README.md#save-a-fieldwork-attempt) before opening the worked example. Start one record per
+source ID (`nodeLimit`, `nodeSeqscan`, `nodeSort`). They can share one transcript. Record release, site, starting plan,
+query and predicted counts, including what changes when the offset increases. For example, start the first ID from the
+repository root with Node 26.
 
 ```sh
-ledger_debug=$(mktemp -d)
-./configure --prefix="$ledger_debug/install" --enable-debug CFLAGS="-O0 -g"
-make -j2
-make install
-"$ledger_debug/install/bin/initdb" -D "$ledger_debug/data"
-gdb --args "$ledger_debug/install/bin/postgres" --single -D "$ledger_debug/data" postgres
+work=$(mktemp -d)
+node fieldwork/attempt.ts start nodeLimit "$work/limit.draft"
 ```
 
-At the GDB prompt enter `run`. At the PostgreSQL standalone prompt, enter the CREATE TEMP TABLE statement above on **one
-line**, then enter ANALYZE on its own line. Press Ctrl+C to return to GDB. Enter the following commands, then issue the
-unordered SELECT on one line at the standalone prompt.
+The [runner](executor.sh) uses a new private single-user cluster for each invocation. To keep breakpoint counts small,
+the desk starts with 100 rows, LIMIT 3 and OFFSET 0. It repeats on an undisclosed combination of size, limit and offset.
+The regular table `receipts(id,total)` uses the same formula as the temporary table above. Predict three plans in a text
+file of at most 1,024 bytes. Write one line per plan in any order, starting with its name.
 
-```text
-break SeqNext
-continue
+- `plain` takes rows without ordering.
+- `ordered` orders by total descending then ID ascending.
+- `indexed` repeats that order after adding a matching index and discouraging sequential scans for this comparison.
+
+After each name write four space-separated expressions predicting, in order, the number of calls to `ExecLimit`,
+`SeqNext`, `ExecSort` and the cumulative `SeqNext` count at entry to `tuplesort_performsort` (zero if absent). Use `n`
+for table size, `k` for limit, `s` for offset, constants `0` and `1` and addition without spaces. Assume positive limits
+and enough input to fill every window. Count function entries even when no tuple comes back.
+
+### Worked desk trace
+
+```sh
+cat > "$work/desk" << 'MODEL'
+plain k+1 k+s 0 0
+ordered k+1 n+1 k+s n+1
+indexed k+1 0 0 0
+MODEL
+./fieldwork/run.sh executor 17.12 desk "$work/desk" > "$work/17.log" 2>&1
+echo "$?"
+./fieldwork/run.sh executor 18.7 desk "$work/desk" > "$work/18.log" 2>&1
+echo "$?"
 ```
 
-At the first stop, enter `bt`. Locate the sequential scan and the Limit caller on the stack. Continue through the
-remaining rows. Repeat with the ordered SELECT. At the first scan callback for that statement, locate `ExecSort` between
-the scan and Limit. Disable the breakpoint with `disable 1` before continuing through the remaining 10,000 rows.
+Read each [GDB trace](executor.gdb) beside its executed plan. The [checker](executor.py) compares predictions to live
+counters and checks the following evidence on both releases.
 
-For the casebook, keep both plans, the differing stack frames and one sentence predicting the effect of changing the
-limit from 3 to 30. The deciding observation is how much work the parent demands from its child before the first result
-can be delivered.
+1. `nodeLimit` starts with `COUNTERS 4 3 0 0`. Three rows reach the caller. The fourth request finds the window full.
+   The final state at teardown is `LIMIT_WINDOWEND`. No fourth scan call occurs. Explain why an offset increases child
+   demand even though the caller still sees only three rows for LIMIT 3.
+2. For `nodeSeqscan`, read the first stack upward from `ExecLimit` through `ExecSeqScan`. Find `ExecScan` on 17 and
+   `ExecScanExtended` on 18 before `ExecScanFetch` and `SeqNext`. Match the plan's rows and loops. Removing `+s` from
+   the plain scan prediction works on the first case but fails on the changed input. Save that failure and repair it.
+3. For `nodeSort`, find `ExecSort` between Limit and the scan. The ordered counters are `4 101 3 101`. The last scan
+   call reports exhaustion before sorting. Top-N heapsort limits retained candidates while consuming all 100 rows. The
+   indexed retry gives `4 0 0 0`. Locate the three rows from Index Only Scan and inspect Heap Fetches before making a
+   claim about heap access. Explain why discouraging sequential scans cannot establish the fastest plan.
+
+### Independent depot trace
+
+Close the worked solution. Start new records and derive a model from scratch for 250 rows, LIMIT 8 and OFFSET 6. Use
+`./fieldwork/run.sh executor 18.7 depot "$work/depot"` and repeat on 17.12. Keep each model, command, exit status and
+full log including the changed case. Reviewers should require the final state and caller demand, both versioned stacks,
+and reconciliation of callback totals with plan rows before and after indexing. Reject explanations that count an
+exhaustion probe as an emitted row or infer scan work from the root row count alone.
+
+Each run removes its private directory and leaves the debug builds unchanged. Verify the path printed after
+`Private executor` is gone with `test ! -e PATH`, save the status and rerun to reset. Finish each record, for example
+with `node fieldwork/attempt.ts finish "$work/limit.draft" "$work/limit.json"` and
+`node fieldwork/attempt.ts check "$work/limit.json"`. Cite trace lines, explanations, corrections and cleanup. The
+journal checks structure only.
+
+Run `sh tests/executor.sh` with cached builds for both pins. The suite checks equivalent expressions, three incorrect
+models, interruption, timeout and a fresh repeat. Allow 512 MiB free under /tmp. The fixed workload runs without a
+listener and uses up to 90 seconds plus 15 seconds for shutdown. Each process gets 45 CPU seconds, 1 GiB of address
+space and a 64 MiB limit per file. Set `DRILL_TIMEOUT` to 1 through 90 seconds to shorten a run.

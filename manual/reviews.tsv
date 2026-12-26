@@ -996,7 +996,7 @@ version	id	evidence	reviewer	section	prerequisites	existing	exercise	status	miss
 18.7	upgrading-via-pg-upgrade			11	cluster backups and binary compatibility	cutover	cutover	guided	Recover candidate writes after a copy-mode upgrade
 18.7	upgrading-via-replication			11	publications and standby replay	cutover	cutover	guided	Measure lag, fence writers and preserve sequence gaps
 18.7	module/hstore			12	CREATE EXTENSION	compare bundled	compare	guided	Explain hstore operators and verify restored values
-18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	missing	Verify on 18.7 — Record and explain the executor call chain
+18.7	executor			13	source build and debugger	nodeLimit nodeSeqscan nodeSort	nodeLimit	guided	Record and explain the executor call chain
 18.7	rules-select			13	views and EXPLAIN	query-path	query-path	guided	Trace expansion of a view through rewriting and planning
 18.7	app-clusterdb			9	tables, indexes and maintenance locks	utilities	utilities	guided	Choose and justify a safe clusterdb invocation and diagnose a new failure
 18.7	app-createdb			2	database connections and role ownership	utilities	utilities	guided	Choose and justify a safe createdb invocation and diagnose a new failure

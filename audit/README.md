@@ -76,7 +76,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [psql](../tests/psql.sh) checked help, interpolation, error handling, atomicity and exact reports on both releases.                                                                                                                            |
 | scripted  |   1 | [Utilities](../tests/utilities.sh) checked successful and rejected uses for the other 34 Part VI programs against both manuals on two fixtures per release.                                                                                    |
 | scripted  |   6 | [Project probes](../tests/project-probes.ts) exercised [first and retest assertions](../fieldwork/projects/assess.sh) after the baseline. No learner submissions or reviewer records assessed.                                                 |
-| guided    |   3 | [Executor walkthrough](../fieldwork/executor.md) indexed by source file stem. Plans, debugger frames and the optional counter exercise require review. No debugger session run.                                                                |
+| scripted  |   3 | [Executor walkthrough](../tests/executor.sh) checked GDB stacks, counters and plans before and after indexing on both pins. It accepted equivalent predictions and rejected three mistakes.                                                    |
 
 ## Where to strengthen existing checks
 
@@ -219,9 +219,9 @@ With both images cached, run `sh tests/pgxs.sh ARCHIVE_DIRECTORY` and [server mo
 `sh tests/modules.sh ARCHIVE_DIRECTORY` using the [parcel counter sources](../fieldwork/pgxs.md). Omit the directory to
 reuse both debug builds. Run `sh tests/callbacks.sh` with the same builds for
 [scan callbacks and recovery](../fieldwork/callbacks.md). With GDB and local child tracing enabled, run
-`sh tests/internals.sh` for the [backend trace](../fieldwork/internals.md). With both debug builds, source archives,
-gettext and DocBook tools, run `sh tests/upstream.sh ARCHIVE_DIRECTORY` for the
-[upstream review](../fieldwork/upstream.md).
+`sh tests/internals.sh` for the [backend trace](../fieldwork/internals.md) and `sh tests/executor.sh` for the
+[executor tour](../fieldwork/executor.md#trace-the-executor). With both debug builds, source archives, gettext and
+DocBook tools, run `sh tests/upstream.sh ARCHIVE_DIRECTORY` for the [upstream review](../fieldwork/upstream.md).
 
 Cache both images and the [pg_cron packages](../fieldwork/series.md). Run `sh tests/series.sh` to compare refresh
 policies and check hourly totals and archived readings on both releases.

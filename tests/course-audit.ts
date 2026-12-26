@@ -388,9 +388,12 @@ const terminal = {
 } as const;
 
 const tours = {
-    nodeLimit: ["Trace ExecLimit stopping requests", "Predict fourth request at LIMIT_WINDOWEND"],
-    nodeSeqscan: ["Trace ExecSeqScan to SeqNext", "Compare scan rows and debugger stack frames"],
-    nodeSort: ["Trace blocking input in ExecSort", "Compare top-N input and index transfer plans"],
+    nodeLimit: ["Trace ExecLimit stopping requests", "ExecLimit calls and LIMIT_WINDOWEND with changed offsets"],
+    nodeSeqscan: ["Trace ExecSeqScan to SeqNext", "SeqNext calls, scan rows and version-specific caller frames"],
+    nodeSort: [
+        "Trace blocking input in ExecSort",
+        "ExecSort calls, input at tuplesort_performsort, top-N and index plans",
+    ],
 } as const;
 
 export function inventory() {
@@ -457,11 +460,11 @@ export function inventory() {
             id,
             "source",
             goal,
-            "fieldwork/executor.md",
-            "README.md",
-            check,
-            "guided",
-            "Review trace, diagnostic counter and regression",
+            "fieldwork/run.sh",
+            "fieldwork/executor.sh",
+            check + " on both debug builds, alternative and rejected predictions (tests/executor.sh)",
+            "scripted",
+            "Review independent prediction, trace and explanation",
         ]);
     return rows;
 }
