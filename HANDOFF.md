@@ -1,13 +1,13 @@
 # PostgreSQL roadmap handoff
 
-As of 2026-12-26 the [roadmap](TODO.md) has 60 of 71 engineering tasks complete, 11 remaining, 618 objectives and 530
+As of 2026-12-26 the [roadmap](TODO.md) has 61 of 71 engineering tasks complete, 10 remaining, 619 objectives and 530
 exercises. No learner reviews or independent passes have been recorded. Defer learner assessment until course
 development is complete.
 
 ## Develop extensions and contribute upstream
 
-1. Continue [§13](TODO.md#13-develop-extensions-and-contribute-upstream) by tracing callbacks for FDWs, table sampling,
-   custom scans, table and index access methods. Compare built-ins and demonstrate extension WAL logging and replay.
+1. Continue [§13](TODO.md#13-develop-extensions-and-contribute-upstream) by tracing catalog initialization and planner
+   selectivity. Follow a backend with a debugger and compare a decoded backup manifest with a verifier.
 2. Map both releases in `manual/reviews.tsv`. Regenerate with `node tests/course-audit.ts` and follow the
    [ledger checks](manual/LEDGER.md). Verify counts before updating documentation. Run `pnpm test`, `pnpm lint`,
    `pnpm format:check` and `pnpm build`. See the
@@ -16,6 +16,10 @@ development is complete.
    OAuth provider fixture.
 
 ## Last verified work
+
+The [scan callbacks](fieldwork/callbacks.md) continue §13. Run `sh tests/callbacks.sh ARCHIVE_DIRECTORY` or omit the
+directory with both debug builds cached. Both releases passed the five scan checks and replayed only the marker flushed
+after the checkpoint. Match its LSN to the recovery log.
 
 The [server modules](fieldwork/modules.md) continue §13. Run `sh tests/modules.sh ARCHIVE_DIRECTORY` or omit the
 directory with both debug builds cached. Both releases passed handler, worker, decoding, archive and shutdown checks. On

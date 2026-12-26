@@ -34,7 +34,7 @@ They describe planned coverage. Measure actual coverage at the level of individu
 - [x] Track version, prerequisites, section, existing IDs, missing skill, exercise, test, evidence and reviewer per
       entry. Distinguish missing, explained, guided, independently passed and blocked. Record explicit version
       exclusions with sources. Keep optional third-party dependencies separate from bundled features. See the
-      [coverage ledger](manual/LEDGER.md) for links from all 618 objectives on both releases and the review rules.
+      [coverage ledger](manual/LEDGER.md) for links from all 619 objectives on both releases and the review rules.
 - [x] Publish counts by version and section with independently passed entries over applicable entries. Fail checks for
       omitted manual entries, duplicate IDs, broken mappings, unsupported exclusions or passes without evidence. Diff
       the inventory on every minor update and before adding a major. Reopen changed behavior and rerun affected tests.
@@ -311,9 +311,9 @@ section 10.
 - [x] Create separate minimal examples for a procedural language handler, background worker, logical decoding output
       plugin and archive module. Exercise shutdown and failure paths. Add an OAuth validator module on 18 and test
       rejection using synthetic identities. See [server modules](fieldwork/modules.md).
-- [ ] Trace and instrument one callback path each for a foreign data wrapper, table sampler, custom scan provider, table
+- [x] Trace and instrument one callback path each for a foreign data wrapper, table sampler, custom scan provider, table
       access method and index access method. Compare with built-in implementations. Demonstrate extension WAL logging
-      and replay in a disposable debug build.
+      and replay in a disposable debug build. See [scan callbacks and WAL](fieldwork/callbacks.md).
 - [ ] Trace catalog declarations through initialization and inspect planner selectivity calculations. Follow a backend
       with a debugger. Decode a backup manifest and compare findings with a verifier.
 - [ ] Use the source repository, coding conventions, native language support and documentation build. Produce a minimal

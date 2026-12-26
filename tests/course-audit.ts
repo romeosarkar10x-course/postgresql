@@ -147,6 +147,10 @@ const terminal = {
         "Trace snapshots and repair a lost update and write skew across two cash desks",
         "Statement barriers, four isolation levels, predicate locks, SQLSTATE 40001, whole-transaction retries, exact balances and alternative and rejected withdrawals on both releases (tests/isolation.sh)",
     ],
+    callbacks: [
+        "Trace parcel scans and replay an extension WAL record after an immediate stop",
+        "Foreign, sampled, custom, heap and GiST scans against built-in controls plus checkpoint and redo LSN checks on both debug builds (tests/callbacks.sh)",
+    ],
     modules: [
         "Trace server module failures, retries and shutdown during parcel dispatch",
         "Language errors, worker exit, slot recovery and archive retry on both releases plus synthetic OAuth rejection on 18 (tests/modules.sh)",

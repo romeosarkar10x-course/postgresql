@@ -64,7 +64,7 @@ case "$script" in
         case "$2" in [1-9] | [1-9][0-9] | [1-9][0-9][0-9] | 1000) ;; *) exit 2 ;; esac
         case "$3" in standard | rush | compact) ;; *) exit 2 ;; esac
         ;;
-    bundled | fdw | series | pgxs | modules)
+    bundled | fdw | series | pgxs | modules | callbacks)
         [ "$#" = 1 ] || exit 2
         release=$1
         image=$(sh manual/postgres-image.sh "$release")
@@ -274,7 +274,7 @@ case "$script" in
             --tmpfs /stage:size=700m,nosuid,nodev,exec \
             --mount "type=bind,src=$scratch/packages,dst=/packages,readonly" "$@"
         ;;
-    pgxs | modules)
+    pgxs | modules | callbacks)
         set -- --mount "type=bind,src=$PWD/.debug/$release/opt/course,dst=/opt/course,readonly" \
             --mount "type=bind,src=$PWD/fieldwork/$script,dst=/fieldwork/$script,readonly" "$@"
         ;;

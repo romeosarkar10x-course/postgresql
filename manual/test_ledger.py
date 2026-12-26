@@ -17,7 +17,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(rows), 18765 + 19088)
         self.assertEqual(sum(row["scope"] == "core" for row in rows), 14711 + 14975)
         courses = ledger.course(ledger.ROOT)
-        self.assertEqual(len(courses), 618)
+        self.assertEqual(len(courses), 619)
         for version in ("17.12", "18.7"):
             self.assertEqual(ledger.mapped_courses(rows, version), courses.keys())
             for row in rows:
@@ -88,6 +88,15 @@ class ReleaseTest(unittest.TestCase):
             self.assertEqual(mapped, headings | objects | {"external-extensions"})
             for key in objects:
                 self.assertIn("`" + entries[key]["title"] + "`", guide)
+
+    def test_callbacks(self):
+        reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
+        for version in ("17.12", "18.7"):
+            mapped = {r["id"] for r in reviews if r["version"] == version
+                      and "callbacks" in r["existing"].split() and r["status"] in ("guided", "passed")}
+            self.assertEqual(mapped, {"fdw-callbacks-scan", "tablesample-support-functions",
+                                      "custom-scan-execution-callbacks", "tableam", "index-functions",
+                                      "custom-rmgr"}, version)
 
     def test_modules(self):
         reviews = list(ledger.rows(ledger.ROOT / "manual/reviews.tsv", ledger.REVIEW))
