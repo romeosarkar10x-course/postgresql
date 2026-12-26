@@ -9,10 +9,20 @@ check() { grep -Eq "$1" "$log" || {
     exit 1
 }; }
 run() {
-    ./fieldwork/run.sh incidents "$@" > "$log" 2>&1 || {
+    want=$1
+    shift
+    status=0
+    ./fieldwork/run.sh incidents "$@" > "$log" 2>&1 || status=$?
+    [ "$want" = "$status" ] || {
         cat "$log"
         exit 1
     }
+    check '^Timeline .* complete$'
+    if [ "$want" = 0 ]; then
+        [ "$(grep -c '^PASS ' "$log")" = 9 ] || exit 1
+    else
+        check "^FAIL $miss$"
+    fi
     check "^Dispatch $1 / $2 "
     check '^Dashboard initial$'
     check '^sales\|[0-9]+\|[0-9]+$'
@@ -22,11 +32,115 @@ run() {
 for bad in 0 -1 012 1000000 '3;'; do
     if ./fieldwork/run.sh incidents 17.12 "$bad"; then exit 1; fi
 done
-echo 'select 42 as diagnostic;' > "$tmp/session"
+index='create index tickets on orders(ticket);'
+abort="select pg_terminate_backend(pid,1000) from pg_stat_activity where application_name='writer';"
+live='update routing set live=true;'
+grant='grant usage on sequence orders_id_seq to checkout;'
+dedup="delete from jobs where worker='west';"
+cases() {
+    case "$n" in
+        0)
+            good=$index
+            bad='analyze orders;'
+            miss=latency
+            ;;
+        1)
+            good='alter role checkout reset all;'
+            bad='set enable_indexscan=on;'
+            miss=latency
+            ;;
+        2 | 3)
+            good=$abort
+            bad="select pg_cancel_backend(pid) from pg_stat_activity where application_name='writer';"
+            miss=availability
+            ;;
+        4)
+            good=$live
+            bad='refresh materialized view summary;'
+            miss=freshness
+            ;;
+        5)
+            good='create or replace view totals as select count(*) sales,sum(cents) gross from orders;'
+            bad='create or replace view totals as table summary;'
+            miss=freshness
+            ;;
+        6 | 7)
+            good="$dedup drop index if exists jobs_ticket_key; create unique index jobs_ticket_key on jobs(upper(ticket));"
+            bad=$dedup
+            miss=retry
+            ;;
+        8)
+            good='truncate stage;'
+            bad='delete from archive where id in (select id from stage);'
+            miss=state
+            ;;
+        9)
+            good='alter table stage drop constraint cap;'
+            bad='delete from archive where cents>=1000;'
+            miss=state
+            ;;
+        10)
+            good='truncate spool;'
+            bad='delete from spool;'
+            miss=budget
+            ;;
+        11)
+            good='truncate traces;'
+            bad='analyze traces;'
+            miss=budget
+            ;;
+        12)
+            good=$grant
+            bad='grant all on sequence orders_id_seq to checkout;'
+            miss=permissions
+            ;;
+        13)
+            good='alter role reporting login;'
+            bad='grant select on totals to reporting;'
+            miss=report
+            ;;
+        14)
+            good='alter table orders disable row level security;'
+            bad='alter role checkout bypassrls;'
+            miss=permissions
+            ;;
+        15)
+            good='grant insert on orders to checkout;'
+            bad='grant all on orders to checkout;'
+            miss=permissions
+            ;;
+        16)
+            good='alter role checkout reset default_transaction_read_only;'
+            bad='set default_transaction_read_only=off;'
+            miss=durability
+            ;;
+        17)
+            good="$index truncate stage;"
+            bad=$index
+            miss=availability
+            ;;
+        18)
+            good="$abort $grant"
+            bad=$abort
+            miss=durability
+            ;;
+        19)
+            good="$live truncate spool;"
+            bad=$live
+            miss=budget
+            ;;
+    esac
+}
+seeds=${1:-$(seq 1 20)}
 for pin in 17.12 18.7; do
-    for seed in $(seq 1 20); do
-        run "$pin" "$seed"
+    for seed in $seeds; do
+        run 0 "$pin" "$seed" --control
         n=$(((7 * seed + 11) % 20))
+        cases
+        echo "$bad" > "$tmp/session"
+        run 1 "$pin" "$seed" "$tmp/session"
+        sed '/^Timeline .* intervention/,$d' "$log" > "$tmp/initial"
+        cp "$tmp/initial" "$log"
         case "$n" in
             0 | 1 | 17) check 'Seq Scan on orders' ;;
             2 | 3 | 18)
@@ -49,12 +163,42 @@ for pin in 17.12 18.7; do
             18) check 'permission denied for sequence' ;;
             19) awk -F'|' '/^scratch bytes/{ok=$2>2097152} END{exit !ok}' "$log" ;;
         esac
+        grep -E '^(Dispatch|Acknowledged|sales|jobs)' "$log" > "$tmp/before"
+        echo "$good" > "$tmp/session"
+        run 0 "$pin" "$seed" "$tmp/session"
+        grep -E '^(Dispatch|Acknowledged|sales|jobs)' "$log" | head -4 > "$tmp/after"
+        cmp "$tmp/before" "$tmp/after"
         echo "Checked $pin seed $seed"
     done
-    grep -E '^(Dispatch|Acknowledged|sales|jobs)' "$log" > "$tmp/before"
-    run "$pin" 20 "$tmp/session"
-    check diagnostic
-    check '^Dashboard current$'
-    grep -E '^(Dispatch|Acknowledged|sales|jobs)' "$log" | head -4 > "$tmp/after"
-    cmp "$tmp/before" "$tmp/after"
+done
+
+# A replacement ticket keeps counts, gross, lookup and the report healthy.
+for pin in 17.12 18.7; do
+    echo "$index update orders set ticket='replacement' where id=1;" > "$tmp/session"
+    status=0
+    sh fieldwork/replay-incident.sh "$pin" 7 "$tmp/session" "$tmp/$pin" > "$log" 2>&1 || status=$?
+    [ "$status" = 1 ] && [ -s "$tmp/$pin/diagnosis.txt" ] || {
+        cat "$log"
+        exit 1
+    }
+    for result in 'FAIL state' 'PASS availability' 'PASS report' 'PASS freshness' 'FAIL durability' 'Timeline .* complete'; do
+        [ "$(grep -c "^$result$" "$log")" = 2 ] || exit 1
+    done
+    check '^Original fault after replay — Missing ticket index$'
+    echo "$index alter table orders set unlogged;" > "$tmp/session"
+    miss=durability
+    run 1 "$pin" 7 "$tmp/session"
+    check '^PASS state$'
+    check '^PASS freshness$'
+done
+
+# A correct final state still misses the recovery window.
+for pin in 17.12 18.7; do
+    {
+        echo "$index"
+        for pause in 1 2 3 4; do echo 'select pg_sleep(2.55);'; done
+    } > "$tmp/session"
+    miss=budget
+    run 1 "$pin" 7 "$tmp/session"
+    check '^PASS durability$'
 done

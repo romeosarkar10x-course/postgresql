@@ -149,7 +149,7 @@ const terminal = {
     ],
     incidents: [
         "Investigate a seeded Dispatch incident using live client requests and a replayable SQL session",
-        "Twenty blind incident fixtures, client symptoms, seed replay and cleanup on both releases (tests/incidents.sh)",
+        "Twenty repairs, incomplete fixes and controls, masked loss, crash durability and failure replay on both releases (tests/incidents.sh)",
     ],
     upstream: [
         "Report and repair a synthetic pg_config regression with a portable test and documentation patch",

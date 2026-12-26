@@ -20,7 +20,7 @@ difficulty label and a solved flag cannot establish who did the work or whether 
 | scripted  |   1 | [Index methods](../tests/indexes.sh) verified six methods, scan results, BRIN rechecks, key order, expressions, partial uniqueness, INCLUDE, heap fetches, size and insert WAL on both releases.                                               |
 | scripted  |   1 | [Multilingual search](../tests/search.sh) checked English and Spanish stems, stop words, phrase scores, highlights, updates, trigram precision and both GIN indexes on both releases.                                                          |
 | scripted  |   1 | [JSON storage](../tests/json.sh) checked JSON_TABLE, validation, nulls, line updates and equivalent path and containment queries against relational rows with both GIN classes on both releases.                                               |
-| scripted  |   1 | [Incident Room](../tests/incidents.sh) checked twenty seeded incidents, replay and cleanup on both releases. Repairs remain ungraded.                                                                                                          |
+| scripted  |   1 | [Incident Room](../tests/incidents.sh) checked twenty repairs, incomplete fixes and controls, masked loss, crash durability and replay on both releases.                                                                                       |
 | scripted  |   1 | [Upstream review](../tests/upstream.sh) checked a synthetic failure and reapplied patch, TAP, boolean regression, isolation, translated help, color and rendered documentation links on both releases.                                         |
 | scripted  |   1 | [Backend trace](../tests/internals.sh) checked bootstrap OIDs, planner estimates, a GDB return value and verifier results on clean and damaged backups on both releases.                                                                       |
 | scripted  |   1 | [Scan callbacks](../tests/callbacks.sh) checked five scan interfaces, built-in controls and extension WAL replay across a checkpoint on both debug builds.                                                                                     |
@@ -199,7 +199,10 @@ Run `sh tests/backups.sh` with both images cached. The
 retention, independent key recovery, row digests and measured budgets. It also tests delayed failure, an unrelated key,
 a changed timestamp and a missing bundle on each release.
 
-With both images cached, run `sh tests/incidents.sh` to verify the [Incident Room](../fieldwork/incidents.md).
+With both images cached, run `sh tests/incidents.sh` to verify the [Incident Room](../fieldwork/incidents.md). Pass a
+decimal seed to run its repair, incomplete fix and clean control on both releases alongside the loss tests. For a
+fault-free dashboard and grade use `./fieldwork/run.sh incidents 18.7 35824 --control`. Keep these checks outside the
+blind attempt.
 
 With both images cached, run `sh tests/pgxs.sh ARCHIVE_DIRECTORY` and [server modules](../fieldwork/modules.md) with
 `sh tests/modules.sh ARCHIVE_DIRECTORY` using the [parcel counter sources](../fieldwork/pgxs.md). Omit the directory to

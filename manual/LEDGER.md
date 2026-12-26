@@ -197,7 +197,8 @@ both releases and adds recovery target configuration. Inspect the stop record an
 the till.
 
 The [Incident Room](../fieldwork/incidents.md) adds one entry per release for reading activity statistics. Compare
-current session states and waits with a fresh snapshot after intervention.
+current session states and waits with a fresh snapshot after intervention. The fingerprint includes the repair probes,
+replay helper and both release checks.
 
 The [upstream review](../fieldwork/upstream.md) adds eleven entries per release covering the report, repository, C
 formatting, regression, isolation and TAP checks, translation, HTML build, acronyms, glossary and color. Compare the

@@ -66,6 +66,7 @@ test("every fieldwork script has a mapping or a documented parent", () => {
         "single",
         "pair",
         "cluster",
+        "replay-incident",
         "backup-stage",
         "selective",
         "fallback",

@@ -71,12 +71,17 @@ case "$script" in
         if [ "$release" = 18.7 ]; then volume=/var/lib/postgresql; fi
         ;;
     incidents)
+        control=no
+        if [ "${3:-}" = --control ] && [ "$#" = 3 ]; then
+            control=yes
+            set -- "$1" "$2"
+        fi
         [ "$#" = 2 ] || { [ "$#" = 3 ] && [ -f "$3" ]; } || exit 2
         image=$(sh manual/postgres-image.sh "$1")
         if [ "$1" = 18.7 ]; then volume=/var/lib/postgresql; fi
         case "$2" in '' | 0* | *[!0-9]* | ???????*) exit 2 ;; esac
         answer=${3:-/dev/null}
-        set -- "$1" "$2"
+        set -- "$1" "$2" "$control"
         ;;
     managed)
         [ "$#" = 2 ] || exit 2

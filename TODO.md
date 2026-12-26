@@ -328,7 +328,7 @@ section 10.
       duplicate jobs, failed restores, disk pressure, access failures and compound faults. Randomize data, timing and
       symptoms with replayable seeds. Give learners only a service brief, dashboards, logs and permitted tools. See the
       [Incident Room](fieldwork/incidents.md).
-- [ ] Validate each seed with a known repair, a tempting incomplete fix and a clean control. Grade resulting state,
+- [x] Validate each seed with a known repair, a tempting incomplete fix and a clean control. Grade resulting state,
       durable writes, availability, latency, permissions and recovery budgets from independent probes. Reject data loss
       masked by a healthy endpoint. Preserve timelines and replay failures before revealing the diagnosis.
 - [ ] Require triage, containment, recovery, stakeholder updates, a postmortem and a prevention test. Supply a rubric
